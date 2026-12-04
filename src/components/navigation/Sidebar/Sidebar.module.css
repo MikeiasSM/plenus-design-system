@@ -161,6 +161,11 @@
   color: var(--sidebar-icon-color, currentColor);
 }
 
+/* O módulo atual mantém a cor de estado no ícone, como o item atual do submenu. */
+.railItem[aria-current='page'] .railIcon {
+  color: inherit;
+}
+
 .railAccount {
   margin-top: 6px;
   font-size: inherit;

@@ -184,11 +184,21 @@ describe('SortableList', () => {
   });
 });
 
-describe('SortableList, posição', () => {
-  it('a lista é a referência de posição, e o texto oculto fica ancorado no topo', () => {
+describe('SortableList, texto oculto', () => {
+  it('fica fora da grade, ancorado no topo pela própria regra, e não depende de um ancestral posicionado', () => {
+    const { container } = render(<SortableList items={blocos} label="Estrutura" onReorder={vi.fn()} />);
+    const grade = screen.getByRole('grid', { name: 'Estrutura' });
+    const ocultos = [...container.querySelectorAll(`.${styles.hiddenText}`)];
     const regras = regrasDaFolha('src/components/data-display/SortableList/SortableList.module.css');
 
-    expect(regras.get('.list')?.position).toBe('relative');
+    expect(ocultos).toHaveLength(2);
+    for (const oculto of ocultos) {
+      expect(grade.contains(oculto)).toBe(false);
+      expect(oculto.parentElement).toBe(grade.parentElement);
+    }
+    expect(container.querySelector(`[aria-describedby="${ocultos[0].id}"]`)).not.toBeNull();
+    expect(ocultos[1]).toHaveAttribute('role', 'status');
     expect(regras.get('.hiddenText')).toMatchObject({ position: 'absolute', top: '0', left: '0' });
+    expect(regras.get('.list')?.position).toBe('relative');
   });
 });

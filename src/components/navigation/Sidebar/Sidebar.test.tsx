@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { AppShell, type AppShellProps } from '../AppShell';
 import { regrasDaFolha } from '../../../test/folha';
 import { Sidebar } from './Sidebar';
+import styles from './Sidebar.module.css';
 import panelStyles from './SidebarPanel.module.css';
 import type { SidebarAccountMode, SidebarNestedMode } from './SidebarPanel.context';
 
@@ -535,6 +536,17 @@ describe('Sidebar', () => {
 
       expect(regras.get('.railHeader')?.['border-bottom']).toBe('1px solid var(--pl-shell-border, var(--pl-color-border))');
       expect(regras.get('.railIcon')).toMatchObject({ display: 'contents', color: 'var(--sidebar-icon-color, currentColor)' });
+    });
+
+    it('o módulo atual mantém a cor de estado no ícone, mesmo com a cor de ícone definida', () => {
+      const regras = regrasDaFolha('src/components/navigation/Sidebar/Sidebar.module.css');
+      render(<Example />);
+      const atual = within(screen.getByRole('navigation', { name: 'Módulos' })).getByRole('link', { name: 'Vendas' });
+
+      expect(atual).toHaveAttribute('aria-current', 'page');
+      expect(atual.firstElementChild).toHaveClass(styles.railIcon!);
+      expect(regras.get(".railItem[aria-current='page'] .railIcon")).toEqual({ color: 'inherit' });
+      expect(regras.get(".railItem[aria-current='page']")?.color).toBe('var(--pl-color-on-primary-container)');
     });
 
     it('o ícone do módulo fica dentro do item, oculto à tecnologia assistiva', () => {

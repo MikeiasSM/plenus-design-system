@@ -54,13 +54,16 @@ const plainNumber = new Intl.NumberFormat('pt-BR', { useGrouping: false, maximum
 /** Só sinal, dígitos, espaço e pontuação, como um telefone ou um percentual: não é fórmula. */
 const NUMBER_LIKE = /^[\s+\-\d.,;:/()%]*$/;
 const FORMULA_START = /^[=+\-@\t\r]/;
+/** Hora, como `08:30` ou `08:30:15`: o zero à frente é da forma, e a planilha a lê como hora sem perder nada. */
+const TIME_SHAPE = /^\d{1,2}:\d{2}(?::\d{2})?$/;
+const DATE_TYPES: ReadonlySet<string> = new Set(['date', 'time', 'datetime']);
 
 /** Texto que a planilha converteria e perderia: zero à esquerda, 12 dígitos ou mais, sinal à frente, notação científica, ponto entre dígitos ou forma de data. */
 function spreadsheetConverts(text: string) {
   const trimmed = text.trim();
 
   return (
-    /^0\d/.test(trimmed) ||
+    (/^0\d/.test(trimmed) && !TIME_SHAPE.test(trimmed)) ||
     /^\d{12,}$/.test(trimmed) ||
     /^[+-]\s*\d/.test(trimmed) ||
     /^\d+(?:[.,]\d+)?e[+-]?\d+$/i.test(trimmed) ||
@@ -72,7 +75,8 @@ function spreadsheetConverts(text: string) {
 /**
  * Número ou moeda com valor cru numérico sai como número que a planilha em português lê, mesmo com `format`.
  * O texto que a planilha leria como fórmula ganha o apóstrofo, como a OWASP pede, olhando o primeiro caractere que não é espaço;
- * o que só tem sinal, dígitos e pontuação não é fórmula. O texto que a planilha converteria sai como `="00123"`.
+ * o que só tem sinal, dígitos e pontuação não é fórmula. O texto que a planilha converteria sai como `="00123"`, fora das
+ * colunas de data e hora e da forma de hora, que a planilha lê sem perder nada.
  */
 function csvText(column: DataGridExportColumn, cell: DataGridExportCell) {
   if ((column.type === 'number' || column.type === 'currency') && typeof cell.value === 'number' && Number.isFinite(cell.value)) {
@@ -82,7 +86,8 @@ function csvText(column: DataGridExportColumn, cell: DataGridExportCell) {
     return `'${cell.text}`;
   }
 
-  return spreadsheetConverts(cell.text) ? `="${cell.text}"` : cell.text;
+  /* Data e hora saem como a tela as mostra: a planilha as lê como data e hora, que é o que a coluna é. */
+  return !DATE_TYPES.has(column.type) && spreadsheetConverts(cell.text) ? `="${cell.text}"` : cell.text;
 }
 
 function csvField(text: string) {

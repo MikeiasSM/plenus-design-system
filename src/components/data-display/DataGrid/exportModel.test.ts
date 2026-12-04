@@ -85,6 +85,32 @@ describe('csv', () => {
     expect(firstField('Pedido 24.10')).toBe('Pedido 24.10');
   });
 
+  it('leaves the time shape out of the leading zero rule in a text column', () => {
+    expect(firstField('00:00')).toBe('00:00');
+    expect(firstField('08:30')).toBe('08:30');
+    expect(firstField('08:30:15')).toBe('08:30:15');
+    expect(firstField('23:53')).toBe('23:53');
+    expect(firstField('0830')).toBe(`"=""0830"""`);
+  });
+
+  it('writes date, time and date-time columns as shown, without the text formula', () => {
+    const rows = [
+      ['01/01/2026', '00:00', '01/01/2026 00:00'],
+      ['04/12/2026', '23:53', '04/12/2026 23:53'],
+    ];
+    const csv = toCsv({
+      ...model,
+      columns: [
+        { id: 'date', header: 'Emissão', numeric: false, type: 'date', align: 'start', width: 120 },
+        { id: 'time', header: 'Hora', numeric: false, type: 'time', align: 'start', width: 100 },
+        { id: 'datetime', header: 'Momento', numeric: false, type: 'datetime', align: 'start', width: 160 },
+      ],
+      rows: rows.map((texts) => ({ depth: 0, cells: texts.map((text) => ({ text, value: text })) })),
+    });
+
+    expect(csv.split('\r\n').slice(1, 3)).toEqual(['01/01/2026;00:00;01/01/2026 00:00', '04/12/2026;23:53;04/12/2026 23:53']);
+  });
+
   it('writes UTF-8 with BOM, semicolons and plain decimal numbers', () => {
     expect(toCsv(model)).toBe('﻿Nº;Cliente;Total\r\nP-1;"Atacado; ""Sul""";1250,5\r\n');
   });

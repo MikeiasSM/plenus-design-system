@@ -256,6 +256,23 @@ Outras variáveis lidas com padrão no ponto de uso, que o produto define quando
 | `--pl-shell-height` | A altura da moldura do `AppShell`, como `100%` dentro de uma caixa. | `100dvh` |
 | `--pl-avatar-group-ring` | A cor do anel entre os avatares do `AvatarGroup`. | `var(--pl-color-surface)` |
 | `--pl-card-media-size` | A largura da imagem do `Card.Media` com `placement="end"`. | `88px` |
+| `--pl-avatar-bg` | O fundo das iniciais do `Avatar`. | `var(--pl-color-primary-container)` |
+| `--pl-avatar-fg` | O texto das iniciais do `Avatar`. | `var(--pl-color-on-primary-container)` |
+| `--pl-badge-surface` | O fundo de qualquer `Badge`. | O fundo do tom do `Badge` |
+| `--pl-button-bg` | O fundo do `Button` em repouso. | O fundo da variante, como `var(--pl-color-primary)` no `primary` |
+| `--pl-button-fg` | O texto do `Button`. | O texto da variante, como `var(--pl-color-on-primary)` no `primary` |
+| `--pl-button-border` | A cor da borda do `Button`. | A borda da variante, como `transparent` no `primary` |
+| `--pl-button-bg-hover` | O fundo do `Button` sob o ponteiro. | O hover da variante |
+| `--pl-button-bg-active` | O fundo do `Button` pressionado. | O pressionado da variante |
+| `--pl-button-bg-pressed` | O fundo do `Button` de alternar ligado (`aria-pressed`). | `var(--pl-color-primary-container)` |
+| `--pl-color-picker-size` | O diâmetro da amostra do `ColorPicker`. | `28px`; `20px` no `sm` e `36px` no `lg` |
+| `--pl-color-picker-gap` | O espaço entre as amostras do `ColorPicker`. | `var(--pl-space-3)`; `var(--pl-space-2)` no `sm` |
+| `--pl-input-icon-color` | A cor do ícone inicial do `InputText`. | `var(--pl-color-text-tertiary)` |
+| `--pl-tag-radius` | O raio do `Tag`. | `var(--pl-radius-sm)` |
+| `--pl-tag-bg` | O fundo do `Tag`. | `var(--pl-color-surface)`; `var(--pl-color-surface-muted)` no preenchido |
+| `--pl-tag-shadow` | A sombra do `Tag`. | `none` |
+| `--pl-field-row-label-width` | A largura comum dos textos numa lista de `FieldRow`. | Sem padrão: cada texto fica com a largura do próprio conteúdo |
+| `--pl-tour-scrim` | A cor do fundo escurecido do `Tour`. | `var(--pl-color-scrim)` |
 | `--sidebar-rail-width` | A largura do trilho da `Sidebar`. | `56px` |
 | `--sidebar-row` | A altura dos itens do trilho e do submenu. | `34px`; `42px` com ponteiro grosso |
 | `--sidebar-rail-icon-size` | O tamanho do ícone do módulo no trilho. | `20px` |

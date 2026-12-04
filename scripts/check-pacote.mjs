@@ -143,7 +143,7 @@ if (arquivoComConteudo('dist/docs/tokens.json', 1) && arquivoComConteudo('dist/d
   const publicos = new Set(regrasDoVerificador.tokens);
   const doProduto = new Set(regrasDoVerificador.definidasPeloProduto);
 
-  for (const nome of ['--pl-sheet-border', '--pl-sheet-radius', '--pl-sheet-shadow', '--pl-shell-border', '--pl-shell-height', '--pl-avatar-group-ring', '--pl-card-media-size', '--sidebar-icon-color']) {
+  for (const nome of ['--pl-sheet-border', '--pl-sheet-radius', '--pl-sheet-shadow', '--pl-shell-border', '--pl-shell-height', '--pl-avatar-group-ring', '--pl-card-media-size', '--pl-tour-scrim', '--pl-tag-bg', '--pl-field-row-label-width', '--pl-button-bg', '--sidebar-icon-color']) {
     exigir(ganchos[nome]?.$extensions?.papel === 'definida pelo produto', `dist/docs/tokens.json: \`${nome}\` ausente do grupo produto/ganchos`);
     exigir(publicos.has(nome), `dist/docs/regras.json: \`${nome}\` ausente dos nomes públicos do pl-verificar`);
     exigir(doProduto.has(nome), `dist/docs/regras.json: \`${nome}\` ausente das variáveis definidas pelo produto`);
