@@ -1,7 +1,7 @@
 import { createRef } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { formatCurrency } from '../../../utils/formatters';
-import { DataGrid, dataGridGroupKey, type DataGridApi, type DataGridColumn, type DataGridFilter } from '.';
+import { DataGrid, dataGridExportMatrix, dataGridGroupKey, type DataGridApi, type DataGridColumn, type DataGridFilter } from '.';
 
 interface Order {
   id: string;
@@ -738,5 +738,48 @@ describe('DataGrid, export access', () => {
     renderGrid({ apiRef: api, defaultSelectedIds: ['P-2'], selectionMode: 'multiple' });
 
     expect(api.current?.getExportModel('selected').rows.map((row) => row.cells[0].text)).toEqual(['P-2']);
+  });
+
+  it('describes each column with its type, alignment and width', () => {
+    const api = createRef<DataGridApi>();
+    renderGrid({ apiRef: api });
+
+    expect(api.current!.getExportModel().columns[0]).toMatchObject({ id: 'id', type: 'text', align: 'start', width: 80 });
+    expect(api.current!.getExportModel().columns[3]).toMatchObject({ id: 'total', type: 'currency', align: 'end' });
+    expect(api.current!.getExportModel().columns[3].width).toBeGreaterThan(0);
+  });
+
+  it('leaves a column out of the model, the matrix and the copied text with exportable false', () => {
+    const api = createRef<DataGridApi>();
+    renderGrid({
+      apiRef: api,
+      copyable: true,
+      defaultSelectedIds: ['P-1'],
+      selectionMode: 'multiple',
+      columns: [...columns, { id: 'actions', header: 'Ações', exportable: false, value: () => 'Abrir' }],
+    });
+    const model = api.current!.getExportModel();
+
+    expect(model.columns.map((column) => column.id)).toEqual(['id', 'customer', 'region', 'total']);
+    expect(dataGridExportMatrix(model, 'text').header).toEqual(['Nº', 'Cliente', 'Região', 'Total']);
+    expect(dataGridExportMatrix(model, 'raw').rows[0]).toHaveLength(4);
+    expect(copyFrom(cell('Atacado Sul')).data['text/plain']).toBe(`P-1	Atacado Sul	Sul	${formatCurrency(300)}`);
+  });
+
+  it('uses exportValue in place of the text and the raw value', () => {
+    const api = createRef<DataGridApi>();
+    renderGrid({
+      apiRef: api,
+      columns: [
+        { ...columns[0], exportValue: (value) => `Pedido ${String(value)}` },
+        { ...columns[3], format: (value) => `${String(value)} un.`, exportValue: (value) => Number(value) * 2 },
+        { id: 'empty', header: 'Vazio', exportValue: () => null },
+      ],
+    });
+    const cells = api.current!.getExportModel().rows[0].cells;
+
+    expect(cells[0]).toEqual({ text: 'Pedido P-1', value: 'Pedido P-1' });
+    expect(cells[1]).toEqual({ text: formatCurrency(600), value: 600 });
+    expect(cells[2]).toEqual({ text: '', value: null });
   });
 });

@@ -26,6 +26,8 @@ import { Checkbox } from '../../forms/Checkbox';
 import { IconChevronRight } from '../../icons';
 import { Pagination } from '../../navigation/Pagination';
 import type { MenuSection } from '../../overlays/Menu';
+import { PortalProvider, useChosenPortalContainer } from '../../overlays/Portal/PortalContext';
+import { useMergedRefs } from '../../../hooks/useMergedRefs';
 import {
   effectiveHidden,
   flattenColumns,
@@ -77,6 +79,7 @@ import {
   distinctTexts,
   filterRows,
   hasLegacySortDirection,
+  exportCell,
   moveFocus,
   normalizeSort,
   pageCountOf,
@@ -211,6 +214,8 @@ export interface DataGridProps<Row> extends Omit<ComponentPropsWithRef<'div'>, '
   defaultDensity?: DataGridDensity;
   defaultExpandedIds?: readonly string[];
   defaultFilter?: DataGridFilter;
+  /** Tela cheia inicial, sem controlar o estado. */
+  defaultFullScreen?: boolean;
   defaultGroupBy?: readonly string[];
   defaultPage?: number;
   defaultPageSize?: number;
@@ -230,6 +235,8 @@ export interface DataGridProps<Row> extends Omit<ComponentPropsWithRef<'div'>, '
   filter?: DataGridFilter;
   /** `button` só filtra no "Aplicar" do painel, para filtros caros no servidor. */
   filterApplyMode?: DataGridFilterApplyMode;
+  /** Tela cheia controlada. A raiz leva `data-fullscreen` enquanto ela vale. */
+  fullScreen?: boolean;
   /** Árvore: os filhos de cada linha, na mesma grade; `undefined` enquanto não carregaram. Memorizada, como `columns`. */
   getChildren?: (row: Row) => readonly Row[] | undefined;
   getRowId: (row: Row) => string;
@@ -255,6 +262,8 @@ export interface DataGridProps<Row> extends Omit<ComponentPropsWithRef<'div'>, '
   onDensityChange?: (density: DataGridDensity) => void;
   onExpandedIdsChange?: (ids: readonly string[]) => void;
   onFilterChange?: (filter: DataGridFilter) => void;
+  /** Entrada e saída da tela cheia, pelo menu da tabela ou pelo Esc. */
+  onFullScreenChange?: (fullScreen: boolean) => void;
   onGroupByChange?: (columnIds: readonly string[]) => void;
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (pageSize: number) => void;
@@ -419,6 +428,7 @@ export function DataGrid<Row>({
   density: densityProp,
   defaultExpandedIds = [],
   defaultFilter = EMPTY_FILTER,
+  defaultFullScreen = false,
   defaultGroupBy = [],
   defaultPage = 1,
   defaultPageSize,
@@ -432,6 +442,7 @@ export function DataGrid<Row>({
   expandMode = 'multiple',
   filter: filterProp,
   filterApplyMode = 'immediate',
+  fullScreen: fullScreenProp,
   getChildren,
   getRowId,
   groupBy: groupByProp,
@@ -445,6 +456,7 @@ export function DataGrid<Row>({
   onDensityChange,
   onExpandedIdsChange,
   onFilterChange,
+  onFullScreenChange,
   onGroupByChange,
   onPageChange,
   onPageSizeChange,
@@ -524,7 +536,12 @@ export function DataGrid<Row>({
     onDensityChange,
   );
   const rowHeight = ROW_HEIGHTS[density];
-  const [fullScreen, setFullScreen] = useState(false);
+  const [fullScreen, setFullScreen] = useSlice(fullScreenProp, defaultFullScreen, onFullScreenChange);
+  /* Na tela cheia, os menus e as dicas abertos de dentro da grade vão para ela, e não para o fim da página: ficam acima
+     dela mesmo quando o produto sobe a camada da tela cheia. */
+  const [rootElement, setRootElement] = useState<HTMLDivElement | null>(null);
+  const rootRef = useMergedRefs<HTMLDivElement>(props.ref, setRootElement);
+  const outerPortal = useChosenPortalContainer();
   const [rawColumnState, setColumnState] = useSlice(columnStateProp, savedColumnState, onColumnStateChange);
   /* Concilia a cada troca das colunas: a coluna nova entra, a removida sai, inclusive no estado controlado. */
   const columnState = useMemo(
@@ -979,7 +996,8 @@ export function DataGrid<Row>({
   }
 
   function exportModelOf(scope: DataGridExportScope): DataGridExportModel {
-    const exported = placed.map((item) => item.column);
+    const exportedItems = placed.filter((item) => item.column.exportable !== false);
+    const exported = exportedItems.map((item) => item.column);
     const everyNode = everyTreeNode();
     const flat = (list: readonly Row[]) => list.map((row) => ({ row, depth: 0, key: rowIdOf.current(row) }));
     const pageStart = (currentPage - 1) * pageSize;
@@ -994,14 +1012,17 @@ export function DataGrid<Row>({
       title: label,
       scope,
       tree,
-      columns: exported.map((column) => ({
+      columns: exportedItems.map(({ column, width }) => ({
+        align: columnAlign(column),
         header: column.header,
         id: column.id,
         numeric: (column.type === 'number' || column.type === 'currency') && !column.format,
+        type: column.type ?? 'text',
+        width,
       })),
       rows: chosen.map(({ row, depth }) => ({
         depth,
-        cells: exported.map((column) => ({ text: cellText(column, row), value: cellValue(column, row) })),
+        cells: exported.map((column) => exportCell(column, row)),
       })),
       summary:
         showsSummary && scope === 'filtered' && !server
@@ -2427,142 +2448,146 @@ export function DataGrid<Row>({
   return (
     <DataGridScrollContext.Provider value={nested ? outerScroll : ownScroll}>
       <DataGridContext.Provider value={contextValue}>
-        <div
-          {...props}
-          className={[styles.dataGrid, nested && styles.nested, fullScreen && styles.fullScreen, fillsContainer && styles.fill, className]
-            .filter(Boolean)
-            .join(' ')}
-          onKeyDown={(event) => {
-            props.onKeyDown?.(event);
-            const inField = (event.target as HTMLElement).closest('input, select, textarea, [contenteditable="true"]');
-            if (fullScreen && event.key === 'Escape' && !event.defaultPrevented && !inField) {
-              setFullScreen(false);
-            }
-          }}
-        >
-          {children}
-          <div className={styles.viewport}>
-            <div
-              className={[
-                styles.scroller,
-                thinScrollbar,
-                /* Com a altura fixa, a calha da barra vertical fica reservada: a largura útil não muda quando as linhas
-                   passam da altura, e as colunas flexíveis não pulam. */
-                ownHeight && typeof height === 'number' && styles.stableGutter,
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              data-scrolled-end={edges.end || undefined}
-              data-scrolled-start={edges.start || undefined}
-              ref={scrollerRef}
-              style={{
-                height: ownHeight && typeof height === 'number' ? height : undefined,
-                maxHeight: ownHeight && height === 'auto' ? maxHeight : undefined,
-                ...(withDetail && viewWidth > 0 && { '--data-grid-view-width': `${viewWidth}px` }),
-              }}
-              onScroll={() => {
-                readEdges();
-                syncColumnWindow();
-                if (!nested) {
-                  root.scrolled();
-                }
-              }}
-            >
+        <PortalProvider container={fullScreen && rootElement ? rootElement : outerPortal}>
+          <div
+            {...props}
+            className={[styles.dataGrid, nested && styles.nested, fullScreen && styles.fullScreen, fillsContainer && styles.fill, className]
+              .filter(Boolean)
+              .join(' ')}
+            data-fullscreen={fullScreen || undefined}
+            ref={rootRef}
+            onKeyDown={(event) => {
+              props.onKeyDown?.(event);
+              const inField = (event.target as HTMLElement).closest('input, select, textarea, [contenteditable="true"]');
+              if (fullScreen && event.key === 'Escape' && !event.defaultPrevented && !inField) {
+                setFullScreen(false);
+              }
+            }}
+          >
+            {children}
+            <div className={styles.viewport}>
               <div
-                aria-busy={loading || undefined}
-                aria-colcount={columnIds.length}
-                aria-label={label}
-                aria-multiselectable={multiple || undefined}
-                aria-rowcount={tree && server ? -1 : groupRows + pinnedCount + bodyRowCount + 1 + (showsSummary ? 1 : 0)}
-                className={styles.grid}
-                role={expandable ? 'treegrid' : 'grid'}
-                onBlur={(event) => {
-                  gridHasFocus.current = event.currentTarget.contains(event.relatedTarget as Node | null);
+                className={[
+                  styles.scroller,
+                  thinScrollbar,
+                  /* Com a altura fixa, a calha da barra vertical fica reservada: a largura útil não muda quando as linhas
+                     passam da altura, e as colunas flexíveis não pulam. */
+                  ownHeight && typeof height === 'number' && styles.stableGutter,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                data-scrolled-end={edges.end || undefined}
+                data-scrolled-start={edges.start || undefined}
+                ref={scrollerRef}
+                style={{
+                  height: ownHeight && typeof height === 'number' ? height : undefined,
+                  maxHeight: ownHeight && height === 'auto' ? maxHeight : undefined,
+                  ...(withDetail && viewWidth > 0 && { '--data-grid-view-width': `${viewWidth}px` }),
                 }}
-                onCopy={copyToClipboard}
-                onFocus={(event) => {
-                  gridHasFocus.current = event.currentTarget.contains(event.target);
+                onScroll={() => {
+                  readEdges();
+                  syncColumnWindow();
+                  if (!nested) {
+                    root.scrolled();
+                  }
                 }}
-                onKeyDown={handleKeyDown}
               >
                 <div
-                  className={[styles.head, groupRows > 0 && styles.grouped].filter(Boolean).join(' ')}
-                  ref={headRef}
-                  role="rowgroup"
-                  style={{ gridTemplateColumns: placed.map((item) => `${item.width}px`).join(' ') }}
+                  aria-busy={loading || undefined}
+                  aria-colcount={columnIds.length}
+                  aria-label={label}
+                  aria-multiselectable={multiple || undefined}
+                  aria-rowcount={tree && server ? -1 : groupRows + pinnedCount + bodyRowCount + 1 + (showsSummary ? 1 : 0)}
+                  className={styles.grid}
+                  role={expandable ? 'treegrid' : 'grid'}
+                  onBlur={(event) => {
+                    gridHasFocus.current = event.currentTarget.contains(event.relatedTarget as Node | null);
+                  }}
+                  onCopy={copyToClipboard}
+                  onFocus={(event) => {
+                    gridHasFocus.current = event.currentTarget.contains(event.target);
+                  }}
+                  onKeyDown={handleKeyDown}
                 >
-                  {Array.from({ length: groupRows }, (_, level) => (
-                    <div aria-rowindex={level + 1} className={styles.headerRow} key={level} role="row">
-                      {segments.filter((segment) => segment.level === level).map(renderSegment)}
+                  <div
+                    className={[styles.head, groupRows > 0 && styles.grouped].filter(Boolean).join(' ')}
+                    ref={headRef}
+                    role="rowgroup"
+                    style={{ gridTemplateColumns: placed.map((item) => `${item.width}px`).join(' ') }}
+                  >
+                    {Array.from({ length: groupRows }, (_, level) => (
+                      <div aria-rowindex={level + 1} className={styles.headerRow} key={level} role="row">
+                        {segments.filter((segment) => segment.level === level).map(renderSegment)}
+                      </div>
+                    ))}
+                    <div aria-rowindex={groupRows + 1} className={styles.headerRow} role="row">
+                      {drawnColumns.map((column) => renderHeaderCell(rowColumns[column.colIndex - 1], column.colIndex - 1))}
                     </div>
-                  ))}
-                  <div aria-rowindex={groupRows + 1} className={styles.headerRow} role="row">
-                    {drawnColumns.map((column) => renderHeaderCell(rowColumns[column.colIndex - 1], column.colIndex - 1))}
                   </div>
+                  {pinnedCount > 0 && (
+                    <div className={styles.pinnedTop} ref={pinnedRef} role="rowgroup" style={{ top: headHeight }}>
+                      {(pinnedRows ?? []).map(renderPinnedRow)}
+                    </div>
+                  )}
+                  <div
+                    className={styles.body}
+                    ref={bodyRef}
+                    role="rowgroup"
+                    style={{ height: error || !rowKeys.length ? undefined : totalHeight(layout) }}
+                  >
+                    {error
+                      ? renderMessage(error, true)
+                      : rowKeys.length === 0
+                        ? loading
+                          ? null
+                          : renderMessage(emptyContent)
+                        : drawnIndexes.map((index) => {
+                            const item = items[index];
+                            return item.detail && renderDetail
+                              ? renderDetailRow(item, index, renderDetail)
+                              : renderRow(item, index);
+                          })}
+                  </div>
+                  {showsSummary && (
+                    <div className={styles.foot} ref={footRef} role="rowgroup">
+                      {renderSummaryRow()}
+                    </div>
+                  )}
                 </div>
-                {pinnedCount > 0 && (
-                  <div className={styles.pinnedTop} ref={pinnedRef} role="rowgroup" style={{ top: headHeight }}>
-                    {(pinnedRows ?? []).map(renderPinnedRow)}
-                  </div>
-                )}
-                <div
-                  className={styles.body}
-                  ref={bodyRef}
-                  role="rowgroup"
-                  style={{ height: error || !rowKeys.length ? undefined : totalHeight(layout) }}
-                >
-                  {error
-                    ? renderMessage(error, true)
-                    : rowKeys.length === 0
-                      ? loading
-                        ? null
-                        : renderMessage(emptyContent)
-                      : drawnIndexes.map((index) => {
-                          const item = items[index];
-                          return item.detail && renderDetail
-                            ? renderDetailRow(item, index, renderDetail)
-                            : renderRow(item, index);
-                        })}
-                </div>
-                {showsSummary && (
-                  <div className={styles.foot} ref={footRef} role="rowgroup">
-                    {renderSummaryRow()}
-                  </div>
-                )}
               </div>
+              {loading && (
+                <div className={styles.loading}>
+                  <Spinner label="Carregando" />
+                </div>
+              )}
             </div>
-            {loading && (
-              <div className={styles.loading}>
-                <Spinner label="Carregando" />
+            {pagination && (
+              <div className={styles.footer}>
+                <Pagination
+                  disabled={loading}
+                  label={`Paginação de ${label}`}
+                  page={currentPage}
+                  pageCount={pageCountOf(totalRows, pageSize)}
+                  pageSize={pageSize}
+                  pageSizeOptions={pageSizeOptions}
+                  showFirstLast
+                  totalItems={totalRows}
+                  onPageChange={setPage}
+                  onPageSizeChange={setPageSize}
+                />
               </div>
             )}
-          </div>
-          {pagination && (
-            <div className={styles.footer}>
-              <Pagination
-                disabled={loading}
-                label={`Paginação de ${label}`}
-                page={currentPage}
-                pageCount={pageCountOf(totalRows, pageSize)}
-                pageSize={pageSize}
-                pageSizeOptions={pageSizeOptions}
-                showFirstLast
-                totalItems={totalRows}
-                onPageChange={setPage}
-                onPageSizeChange={setPageSize}
-              />
+            {editableGrid && (
+              <span hidden id={editHintId}>
+                {rowClickAction === 'none' ? 'Editável: Enter ou F2 edita.' : 'Editável: F2 edita.'}
+              </span>
+            )}
+            <div aria-live="polite" className={styles.visuallyHidden} role="status">
+              {announcement.text}
+              {announcement.repeat && '\u00a0'}
             </div>
-          )}
-          {editableGrid && (
-            <span hidden id={editHintId}>
-              {rowClickAction === 'none' ? 'Editável: Enter ou F2 edita.' : 'Editável: F2 edita.'}
-            </span>
-          )}
-          <div aria-live="polite" className={styles.visuallyHidden} role="status">
-            {announcement.text}
-            {announcement.repeat && '\u00a0'}
           </div>
-        </div>
+        </PortalProvider>
       </DataGridContext.Provider>
     </DataGridScrollContext.Provider>
   );

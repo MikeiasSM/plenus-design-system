@@ -136,6 +136,20 @@ exigir(arquivoComConteudo('dist/docs/index.md', 5000), 'dist/docs/index.md ausen
 exigir(arquivoComConteudo('dist/docs/tokens.json', 5000), 'dist/docs/tokens.json ausente ou pequeno demais');
 exigir(arquivoComConteudo('dist/docs/regras.json', 2000), 'dist/docs/regras.json, do pl-verificar, ausente ou pequeno demais');
 
+/* As variáveis que a biblioteca lê e o produto define constam do catálogo e das regras do verificador. */
+if (arquivoComConteudo('dist/docs/tokens.json', 1) && arquivoComConteudo('dist/docs/regras.json', 1)) {
+  const ganchos = JSON.parse(readFileSync(resolve(raiz, 'dist/docs/tokens.json'), 'utf8'))['produto/ganchos'] ?? {};
+  const regrasDoVerificador = JSON.parse(readFileSync(resolve(raiz, 'dist/docs/regras.json'), 'utf8'));
+  const publicos = new Set(regrasDoVerificador.tokens);
+  const doProduto = new Set(regrasDoVerificador.definidasPeloProduto);
+
+  for (const nome of ['--pl-sheet-border', '--pl-sheet-radius', '--pl-sheet-shadow', '--pl-shell-border', '--pl-shell-height', '--pl-avatar-group-ring', '--pl-card-media-size', '--pl-tour-scrim', '--pl-tag-bg', '--pl-field-row-label-width', '--pl-button-bg', '--sidebar-icon-color']) {
+    exigir(ganchos[nome]?.$extensions?.papel === 'definida pelo produto', `dist/docs/tokens.json: \`${nome}\` ausente do grupo produto/ganchos`);
+    exigir(publicos.has(nome), `dist/docs/regras.json: \`${nome}\` ausente dos nomes públicos do pl-verificar`);
+    exigir(doProduto.has(nome), `dist/docs/regras.json: \`${nome}\` ausente das variáveis definidas pelo produto`);
+  }
+}
+
 if (arquivoComConteudo('dist/design-system.css', 1)) {
   const css = readFileSync(resolve(raiz, 'dist/design-system.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 

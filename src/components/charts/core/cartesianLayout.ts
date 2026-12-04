@@ -60,6 +60,11 @@ export interface AxisTitles {
 
 export interface CartesianLayoutOptions {
   axisTitles?: AxisTitles;
+  /**
+   * As categorias de baixo ficam em escala de banda, com o rotulo no centro de cada faixa: o primeiro e o ultimo
+   * rotulo ficam a meia faixa da borda, e so o que passa dessa meia faixa pede folga lateral.
+   */
+  bottomBand?: boolean;
   bottomLabels: readonly string[];
   font: LabelFont;
   height: number;
@@ -141,6 +146,26 @@ function alturaDosRotulos(
 }
 
 /**
+ * O que a metade do rotulo mais largo passa da meia faixa da banda nas pontas. A faixa sai da largura util, que
+ * encolhe com a propria folga: a conta se repete ate assentar, o que leva poucas voltas.
+ */
+function excedenteDaBanda(meioRotulo: number, larguraUtil: number, categorias: number, esquerda: number, direita: number) {
+  if (categorias === 0 || meioRotulo === 0) {
+    return 0;
+  }
+
+  let excedente = 0;
+
+  for (let volta = 0; volta < 4; volta += 1) {
+    const extra = Math.max(excedente - esquerda, 0) + Math.max(excedente - direita, 0);
+    const faixa = Math.max(larguraUtil - extra, 0) / categorias;
+    excedente = Math.max(meioRotulo - faixa / 2, 0);
+  }
+
+  return excedente;
+}
+
+/**
  * Margens derivadas do conteudo, e nao de constantes. A ordem resolve sozinha a
  * dependencia entre elas: as calhas laterais definem a largura util, a largura
  * util define o passo entre categorias, o passo define o angulo dos rotulos e o
@@ -148,6 +173,7 @@ function alturaDosRotulos(
  */
 export function cartesianLayout({
   axisTitles = {},
+  bottomBand = false,
   bottomLabels,
   font,
   height,
@@ -179,8 +205,10 @@ export function cartesianLayout({
       : labelAngle;
 
   // Sem rotacao o rotulo das pontas transborda meia largura para cada lado; a
-  // folga so precisa cobrir o que a calha lateral ainda nao cobre.
-  const bordaLateral = rotation === 0 ? meioRotulo : 0;
+  // folga so precisa cobrir o que a calha lateral ainda nao cobre. Na banda, o
+  // rotulo ja fica a meia faixa da borda, e a folga e so o excedente.
+  const bordaDaPonta = bottomBand ? excedenteDaBanda(meioRotulo, plotWidth, bottomLabels.length, left, right) : meioRotulo;
+  const bordaLateral = rotation === 0 ? bordaDaPonta : 0;
   const rotulos = alturaDosRotulos(bottomLabels, font, rotation, embaixo);
   const emCima = xAxisPosition === 'top';
   const girados = emCima && embaixo && rotation !== 0;

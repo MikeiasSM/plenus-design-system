@@ -27,6 +27,8 @@ import {
 import { DecomposicaoDoBar } from '../estrutura/decomposicao';
 
 const SEMANAS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
+const VENDEDORES = ['Maximiliano', 'Rosemeire', 'Bernadete', 'Valdecir', 'Edinaldo', 'Cleusa', 'Dorival', 'Francisca'];
+const COMPRAS_POR_VENDEDOR = [14200, 11800, 9600, 8900, 7400, 6100, 5200, 3900];
 const ATENDIMENTOS = [58, 72, 84, 69, 91, 77];
 
 const LADOS_DA_LEGENDA = ['top', 'right', 'bottom', 'left', 'none'] as const;
@@ -362,6 +364,29 @@ export const pagina: Pagina = {
     { type: 'line', value: 80, label: 'Meta' },
     { type: 'band', from: 60, to: 95, label: 'Faixa aceitável', tone: 'success' },
   ]}
+/>`,
+    },
+    {
+      titulo: 'Eixo de valor ao passar o ponteiro, com nomes longos',
+      descricao: 'Com yAxis="onHover", o eixo de valor some em repouso e o desenho ocupa a largura toda. Os nomes ficam no centro de faixas largas, e a margem lateral reserva só o que o nome mais largo passa da meia faixa: com o ponteiro parado sobre o gráfico, o desenho encolhe e o eixo entra na calha que se abriu.',
+      largo: true,
+      Previa: () => (
+        <div style={{ width: '100%' }}>
+          <ChartBar
+            categories={VENDEDORES}
+            formatValue={formatarCompacto}
+            height={260}
+            series={[{ label: 'Compras', values: COMPRAS_POR_VENDEDOR }]}
+            title="Compras por vendedor"
+            yAxis="onHover"
+          />
+        </div>
+      ),
+      codigo: `<ChartBar
+  title="Compras por vendedor"
+  categories={['Maximiliano', 'Rosemeire', 'Bernadete', …]}
+  series={[{ label: 'Compras', values: compras }]}
+  yAxis="onHover"
 />`,
     },
     {

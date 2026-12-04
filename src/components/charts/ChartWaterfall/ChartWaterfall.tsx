@@ -172,6 +172,7 @@ export function ChartWaterfall({
   const { axisReveal, margins, plot, removed, rotation } = useCartesianLayout({
     decomposition: { fillHeight, legendPosition: 'none', valueAxes: ['yRight', 'y'] },
     axisTitles: { x: xAxisTitle, y: yAxisTitle, yRight: yAxisRightTitle },
+    bottomBand: true,
     bottomLabels: steps.map((passo) => passo.label),
     font,
     height: alturaDoDesenho,

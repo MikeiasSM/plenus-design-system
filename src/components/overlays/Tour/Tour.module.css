@@ -180,13 +180,24 @@
   white-space: nowrap;
 }
 
-/* Decorativos: o progresso é o texto ao lado. Contorno a 3:1 contra a superfície nos dois temas. */
+/* Decorativos: o progresso é o texto ao lado. Contorno a 3:1 contra a superfície nos dois temas. Os pontos que não
+   cabem ao lado das ações quebram para uma linha que a altura de um ponto esconde: nunca passam por cima de Voltar. */
+.progress > :first-child {
+  flex: none;
+}
+
 .dots {
   display: inline-flex;
-  gap: var(--pl-space-1);
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 0 var(--pl-space-1);
+  height: 6px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .dot {
+  flex: none;
   width: 6px;
   height: 6px;
   border: 1px solid var(--pl-color-text-tertiary);

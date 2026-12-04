@@ -1088,6 +1088,36 @@ describe('DataGrid', () => {
       expect(root.className).not.toMatch(/fullScreen/);
     });
 
+    it('marks the full screen on the root, reports it and opens the menus inside it', () => {
+      const onFullScreenChange = vi.fn();
+      const { container } = renderWithMenu({ onFullScreenChange });
+      const root = container.firstElementChild as HTMLElement;
+
+      expect(root).not.toHaveAttribute('data-fullscreen');
+      expect(root.contains(openTableMenu())).toBe(false);
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Tela cheia' }));
+
+      expect(onFullScreenChange).toHaveBeenLastCalledWith(true);
+      expect(root).toHaveAttribute('data-fullscreen', 'true');
+      expect(root.contains(openTableMenu())).toBe(true);
+    });
+
+    it('follows a controlled full screen', () => {
+      const onFullScreenChange = vi.fn();
+      const { container, rerender } = render(
+        <DataGrid columns={columns} fullScreen getRowId={getRowId} label="Pedidos" onFullScreenChange={onFullScreenChange} rows={orders} />,
+      );
+      const root = container.firstElementChild as HTMLElement;
+
+      expect(root).toHaveAttribute('data-fullscreen', 'true');
+      fireEvent.keyDown(screen.getByRole('gridcell', { name: 'Atacado Sul' }), { key: 'Escape' });
+      expect(onFullScreenChange).toHaveBeenLastCalledWith(false);
+      expect(root).toHaveAttribute('data-fullscreen', 'true');
+
+      rerender(<DataGrid columns={columns} fullScreen={false} getRowId={getRowId} label="Pedidos" rows={orders} />);
+      expect(root).not.toHaveAttribute('data-fullscreen');
+    });
+
     it('restores the default columns, order and density', () => {
       renderWithMenu({ defaultSort: [{ columnId: 'total', direction: 'ascending' }] });
 

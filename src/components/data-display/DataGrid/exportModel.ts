@@ -1,12 +1,20 @@
 /** Modelo de exportação do DataGrid e o CSV do núcleo. Sem React e sem DOM: o arquivo sai por um exportador. */
 
+import type { DataGridAlign, DataGridColumnType } from './gridState';
+
 export type DataGridExportScope = 'filtered' | 'selected' | 'page';
 
 export interface DataGridExportColumn {
+  /** O alinhamento da coluna na tela, do tipo ou de `align`. */
+  align: DataGridAlign;
   header: string;
   id: string;
   /** Número ou moeda sem formato próprio: o valor cru vale o mesmo que a tela mostra. */
   numeric: boolean;
+  /** O tipo da coluna, `text` quando ela não declara outro. */
+  type: DataGridColumnType;
+  /** A largura da coluna na tela, em pixels. */
+  width: number;
 }
 
 export interface DataGridExportCell {
@@ -43,13 +51,43 @@ const SEPARATOR = ';';
 /** Sem milhar, com vírgula e sem o ruído do ponto flutuante nem notação científica. */
 const plainNumber = new Intl.NumberFormat('pt-BR', { useGrouping: false, maximumSignificantDigits: 15 });
 
-/** Número que a planilha em português lê como número; o texto que ela leria como fórmula ganha o apóstrofo, como a OWASP pede. */
+/** Só sinal, dígitos, espaço e pontuação, como um telefone ou um percentual: não é fórmula. */
+const NUMBER_LIKE = /^[\s+\-\d.,;:/()%]*$/;
+const FORMULA_START = /^[=+\-@\t\r]/;
+/** Hora, como `08:30` ou `08:30:15`: o zero à frente é da forma, e a planilha a lê como hora sem perder nada. */
+const TIME_SHAPE = /^\d{1,2}:\d{2}(?::\d{2})?$/;
+const DATE_TYPES: ReadonlySet<string> = new Set(['date', 'time', 'datetime']);
+
+/** Texto que a planilha converteria e perderia: zero à esquerda, 12 dígitos ou mais, sinal à frente, notação científica, ponto entre dígitos ou forma de data. */
+function spreadsheetConverts(text: string) {
+  const trimmed = text.trim();
+
+  return (
+    (/^0\d/.test(trimmed) && !TIME_SHAPE.test(trimmed)) ||
+    /^\d{12,}$/.test(trimmed) ||
+    /^[+-]\s*\d/.test(trimmed) ||
+    /^\d+(?:[.,]\d+)?e[+-]?\d+$/i.test(trimmed) ||
+    (/^\d+(?:[.,]\d+)*$/.test(trimmed) && trimmed.includes('.')) ||
+    /^\d{1,4}([/-])\d{1,2}(?:\1\d{1,4})?$/.test(trimmed)
+  ) && NUMBER_LIKE.test(trimmed);
+}
+
+/**
+ * Número ou moeda com valor cru numérico sai como número que a planilha em português lê, mesmo com `format`.
+ * O texto que a planilha leria como fórmula ganha o apóstrofo, como a OWASP pede, olhando o primeiro caractere que não é espaço;
+ * o que só tem sinal, dígitos e pontuação não é fórmula. O texto que a planilha converteria sai como `="00123"`, fora das
+ * colunas de data e hora e da forma de hora, que a planilha lê sem perder nada.
+ */
 function csvText(column: DataGridExportColumn, cell: DataGridExportCell) {
-  if (column.numeric && typeof cell.value === 'number' && Number.isFinite(cell.value)) {
+  if ((column.type === 'number' || column.type === 'currency') && typeof cell.value === 'number' && Number.isFinite(cell.value)) {
     return plainNumber.format(cell.value);
   }
+  if (FORMULA_START.test(cell.text.replace(/^ +/, '')) && !NUMBER_LIKE.test(cell.text)) {
+    return `'${cell.text}`;
+  }
 
-  return /^[=+\-@\t\r]/.test(cell.text) ? `'${cell.text}` : cell.text;
+  /* Data e hora saem como a tela as mostra: a planilha as lê como data e hora, que é o que a coluna é. */
+  return !DATE_TYPES.has(column.type) && spreadsheetConverts(cell.text) ? `="${cell.text}"` : cell.text;
 }
 
 function csvField(text: string) {

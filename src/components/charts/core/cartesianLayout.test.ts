@@ -1,6 +1,6 @@
 import { bottomLabelRotation, cartesianLayout, chartHeight, valueLabelsFor } from './cartesianLayout';
-import { labelFontOf } from './measureText';
-import { CHART_LABEL_OFFSET, valueLabelRoom } from './spacing';
+import { labelFontOf, widestLabel } from './measureText';
+import { CHART_EDGE_GAP, CHART_LABEL_OFFSET, valueLabelRoom } from './spacing';
 
 const fonte = labelFontOf(null);
 
@@ -183,5 +183,36 @@ describe('rotulos de medida', () => {
 
     expect(rotulos[0]).toBe('0%');
     expect(rotulos.at(-1)).toBe('100%');
+  });
+});
+
+describe('folga das pontas na escala de banda', () => {
+  const nomes = ['FRANCIELI', 'JHENIFER', 'MAXIMILIANO', 'ROSEMEIRE', 'VALDECIR', 'ANTÔNIO', 'BERNADETE', 'CLEUSA', 'DORIVAL', 'EDINALDO'];
+  const eixoNoHover = { bottomLabels: nomes, leftLabels: ['0', '5K', '10K', '15K'], width: 1700, yAxis: 'onHover' } as const;
+
+  it('com faixas largas, o eixo oculto deixa so o vao da borda, e o revelado so a largura do eixo', () => {
+    const oculto = layout({ ...eixoNoHover, bottomBand: true });
+    const revelado = layout({ ...eixoNoHover, bottomBand: true, revealed: true });
+
+    expect(oculto.margins.left).toBe(CHART_EDGE_GAP);
+    expect(oculto.margins.right).toBe(CHART_EDGE_GAP);
+    expect(revelado.margins.left).toBeCloseTo(widestLabel(eixoNoHover.leftLabels, fonte) + CHART_LABEL_OFFSET);
+    expect(revelado.plot.width).toBeLessThan(oculto.plot.width);
+  });
+
+  it('em escala continua, a folga continua sendo meio rotulo', () => {
+    const meio = widestLabel(nomes, fonte) / 2;
+
+    expect(layout({ ...eixoNoHover }).margins.left).toBeCloseTo(Math.max(meio, CHART_EDGE_GAP));
+  });
+
+  it('com faixas estreitas, so o que passa da meia faixa entra na folga', () => {
+    const estreito = layout({ ...eixoNoHover, bottomBand: true, width: 400, yAxis: 'hidden' });
+    const faixa = estreito.plot.width / nomes.length;
+    const excedente = widestLabel(nomes, fonte) / 2 - faixa / 2;
+
+    expect(excedente).toBeGreaterThan(CHART_EDGE_GAP);
+    expect(estreito.margins.left).toBeCloseTo(excedente, 0);
+    expect(estreito.margins.left).toBeLessThan(widestLabel(nomes, fonte) / 2);
   });
 });

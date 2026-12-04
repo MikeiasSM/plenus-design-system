@@ -1,4 +1,4 @@
-import { toCsv, type DataGridExporter } from './exportModel';
+import { toCsv, type DataGridExporter, type DataGridExportModel } from './exportModel';
 
 const REVOKE_DELAY = 40_000;
 
@@ -14,8 +14,22 @@ export function downloadText(fileName: string, content: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY);
 }
 
-export const dataGridCsvExporter: DataGridExporter = {
-  id: 'csv',
-  label: 'CSV',
-  export: (model) => downloadText(`${model.title.trim() || 'dados'}.csv`, toCsv(model), 'text/csv;charset=utf-8'),
-};
+export interface DataGridCsvExporterOptions {
+  /** O nome do arquivo, com a extensão. Sem ele, o título da grade mais `.csv`. */
+  fileName?: (model: DataGridExportModel) => string;
+}
+
+function defaultFileName(model: DataGridExportModel) {
+  return `${model.title.trim() || 'dados'}.csv`;
+}
+
+/** O exportador de CSV do núcleo, com o nome do arquivo decidido pelo produto, como o título e a data. */
+export function createCsvExporter({ fileName = defaultFileName }: DataGridCsvExporterOptions = {}): DataGridExporter {
+  return {
+    id: 'csv',
+    label: 'CSV',
+    export: (model) => downloadText(fileName(model), toCsv(model), 'text/csv;charset=utf-8'),
+  };
+}
+
+export const dataGridCsvExporter: DataGridExporter = createCsvExporter();

@@ -104,11 +104,32 @@ function resolveTarget(target: TourTarget): HTMLElement | null {
   return target.current;
 }
 
-function isVisible(element: HTMLElement) {
-  if (!element.isConnected) {
+/** Alvo em movimento: o próprio alvo ou um ancestral numa animação ou transição com fim, como uma gaveta que abre. */
+function isMoving(element: HTMLElement) {
+  if (typeof document.getAnimations !== 'function') {
     return false;
   }
-  return typeof element.checkVisibility === 'function' ? element.checkVisibility() : !element.closest('[hidden]');
+  return document.getAnimations().some((animation) => {
+    const target = (animation.effect as KeyframeEffect | null)?.target ?? null;
+    return (
+      animation.playState === 'running' &&
+      target !== null &&
+      target.contains(element) &&
+      animation.effect?.getComputedTiming().endTime !== Infinity
+    );
+  });
+}
+
+/**
+ * O alvo vale quando está à vista, fora de uma área inerte, como um submenu ou um painel fechados que ainda ocupam o
+ * lugar, e parado: o contorno medido no meio da animação ficaria na posição antiga.
+ */
+function isVisible(element: HTMLElement) {
+  if (!element.isConnected || element.closest('[inert]')) {
+    return false;
+  }
+  const shown = typeof element.checkVisibility === 'function' ? element.checkVisibility() : !element.closest('[hidden]');
+  return shown && !isMoving(element);
 }
 
 export function Tour({
@@ -560,11 +581,12 @@ function TourLayer({
   return (
     <>
       {showScrim && (
-        <svg aria-hidden="true" className={styles.scrim} data-interactive={isAction || undefined}>
+        // Camada de cima, como o painel: o toque no fundo não conta como toque fora de uma gaveta aberta pelo passo.
+        <svg aria-hidden="true" className={styles.scrim} data-interactive={isAction || undefined} data-react-aria-top-layer="true">
           <path fillRule="evenodd" ref={pathRef} />
         </svg>
       )}
-      {modalNow && <div aria-hidden="true" className={styles.blocker} />}
+      {modalNow && <div aria-hidden="true" className={styles.blocker} data-react-aria-top-layer="true" />}
       {target && <div aria-hidden="true" className={styles.ring} ref={ringRef} />}
       <FocusScope contain={modalNow}>
         <div

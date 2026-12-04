@@ -53,6 +53,10 @@ export interface DataGridColumnModel<Row> {
   compare?: (a: unknown, b: unknown) => number;
   /** Habilita a edição da célula, para todas as linhas ou para as que a função aceita. */
   editable?: boolean | ((row: Row) => boolean);
+  /** `false` tira a coluna do CSV, da cópia em texto, da matriz e do modelo de exportação, como numa coluna de ações. */
+  exportable?: boolean;
+  /** O valor que a exportação usa no lugar do texto da tela e do valor cru. */
+  exportValue?: (value: unknown, row: Row) => string | number | Date | null;
   /** Tipo do filtro no funil; sem ele, sai do tipo da coluna. `false` tira o funil. */
   filter?: DataGridFilterKind | false;
   /** Substitui os operadores do tipo, como `[...dataGridFilterOperators.text, proprio]`. */
@@ -171,6 +175,27 @@ export function cellText<Row>(column: DataGridColumnModel<Row>, row: Row) {
   }
 
   return column.format ? column.format(value, row) : typeOf(column).format(value);
+}
+
+/** O texto e o valor da célula na exportação: os da tela, ou os de `exportValue` quando a coluna o tem. */
+export function exportCell<Row>(column: DataGridColumnModel<Row>, row: Row): { text: string; value: unknown } {
+  if (!column.exportValue) {
+    return { text: cellText(column, row), value: cellValue(column, row) };
+  }
+
+  const value = column.exportValue(cellValue(column, row), row);
+
+  if (isEmpty(value)) {
+    return { text: '', value };
+  }
+  if (value instanceof Date) {
+    return { text: columnTypes[column.type === 'time' || column.type === 'datetime' ? column.type : 'date'].format(value), value };
+  }
+  if (typeof value === 'number') {
+    return { text: columnTypes[column.type === 'currency' ? 'currency' : 'number'].format(value), value };
+  }
+
+  return { text: String(value), value };
 }
 
 export function columnAlign<Row>(column: DataGridColumnModel<Row>) {
