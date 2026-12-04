@@ -254,6 +254,7 @@ function excecoesDoArquivo(texto) {
  */
 export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) => readFileSync(arquivo, 'utf8'), opcoes = {}) {
   const tokens = new Set(regras.tokens);
+  const doProduto = new Set(regras.definidasPeloProduto ?? []);
   const corPorValor = new Map();
   for (const cor of regras.cores) if (!corPorValor.has(cor.valor)) corPorValor.set(cor.valor, cor.nome);
   const desligadas = new Set(opcoes.desligar ?? []);
@@ -289,7 +290,7 @@ export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) =
 
       // A reserva depois de um token que existe sobra: sai inteira, e o que ha nela nao passa pelas outras regras.
       for (const reserva of reservasDeToken(valor)) {
-        if (!tokens.has(reserva.nome) && !regras.aliases[reserva.nome]) continue;
+        if ((!tokens.has(reserva.nome) && !regras.aliases[reserva.nome]) || doProduto.has(reserva.nome)) continue;
         const conteudo = valor.slice(reserva.virgula + 1, reserva.fecha).trim();
         const cor = new RegExp(COR.source).test(conteudo) ? '; a cor fixa da reserva também não acompanha o tema escuro' : '';
         achar(inicio + reserva.virgula, 'reserva-desnecessaria', `Reserva dispensável \`${conteudo}\` em \`var(${reserva.nome}, …)\`: o token está sempre definido com os estilos da biblioteca${cor}. Forma equivalente: \`var(${reserva.nome})\`.`, {
@@ -361,8 +362,13 @@ export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) =
       continue;
     }
 
-    // Codigo: tokens em qualquer lugar, e o resto nas strings que sao estilo.
-    for (const { 0: nome, index } of codigo.matchAll(/--pl-[\w-]+/g)) verificarToken(nome, index);
+    // Codigo: tokens em qualquer lugar, e o resto nas strings que sao estilo. O nome montado por concatenacao, como
+    // `--pl-palette-${degrau}` ou '--pl-palette-' + degrau, e so o comeco: vale quando algum token comeca por ele.
+    for (const { 0: nome, index } of codigo.matchAll(/--pl-[\w-]+/g)) {
+      const montado = nome.endsWith('-') && /^(\$\{|['"`]\s*\+)/.test(codigo.slice(index + nome.length));
+      if (montado && regras.tokens.some((token) => token.startsWith(nome))) continue;
+      verificarToken(nome, index);
+    }
 
     for (const literal of literais) {
       const antes = codigo.slice(Math.max(0, literal.inicio - 80), literal.inicio - 1);

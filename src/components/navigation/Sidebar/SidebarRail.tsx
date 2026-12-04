@@ -47,6 +47,7 @@ export interface SidebarRailItemProps extends Omit<SidebarActionProps, 'aria-lab
 export function SidebarRailItem({ className, current = false, icon, label, onClick, toggleSubmenu = true, ...props }: SidebarRailItemProps) {
   const { collapsePanel, expandPanel, narrow, panelId, panelKind, setMenuOpen, side, submenuOpen, tooltipDelay } = useSidebarContext();
   const toggles = current && toggleSubmenu && panelKind === 'items';
+  const navigates = props.href !== undefined || props.linkProps !== undefined;
 
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
     onClick?.(event);
@@ -55,8 +56,11 @@ export function SidebarRailItem({ className, current = false, icon, label, onCli
       return;
     }
 
+    /* Na gaveta sem submenu, só o item que navega a fecha: o que só aciona algo, como abrir um módulo, a mantém. */
     if (narrow && panelKind !== 'items') {
-      setMenuOpen(false);
+      if (navigates) {
+        setMenuOpen(false);
+      }
       return;
     }
 
@@ -80,7 +84,9 @@ export function SidebarRailItem({ className, current = false, icon, label, onCli
           className={[styles.railItem, className].filter(Boolean).join(' ')}
           onClick={handleClick}
         >
-          {icon}
+          <span aria-hidden="true" className={styles.railIcon}>
+            {icon}
+          </span>
         </SidebarAction>
       </Tooltip>
     </li>

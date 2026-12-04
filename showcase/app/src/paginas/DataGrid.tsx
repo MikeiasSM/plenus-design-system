@@ -4,6 +4,7 @@ import {
   Button,
   ButtonIcon,
   ChartBar,
+  createCsvExporter,
   DataGrid,
   dataGridExportMatrix,
   formatCurrency,
@@ -23,6 +24,7 @@ import {
   type DataGridRowClickAction,
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
+import { exportadorXlsx } from './exportadorXlsx';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 
 interface Pedido {
@@ -853,13 +855,32 @@ function ColunasVirtuais() {
   );
 }
 
-/** O mesmo contrato de um exportador de planilha, sem a biblioteca: mostra a matriz que ela receberia. */
+/* A coluna de ações não vai ao arquivo, e o código sai com o prefixo que a tela não mostra. */
+const COLUNAS_EXPORTAVEIS: DataGridColumn<Pedido>[] = [
+  { ...COLUNAS[0], exportValue: (valor) => `PED-${String(valor)}` },
+  ...COLUNAS.slice(1),
+  {
+    id: 'acoes',
+    header: 'Ações',
+    exportable: false,
+    width: 90,
+    searchable: false,
+    filter: false,
+    renderCell: ({ row }) => (
+      <ButtonIcon icon={<IconChartBar size={14} />} label={`Abrir ${row.id}`} size="sm" tabIndex={-1} variant="ghost" />
+    ),
+  },
+];
+
+/** O CSV com o nome do arquivo do produto, um XLSX escrito pelo produto sem dependência e a matriz que um exportador recebe. */
 function ExportacaoPorMecanismo() {
   const pedidos = useMemo(() => gerarPedidos(120), []);
   const api = useRef<DataGridApi>(null);
   const [matriz, setMatriz] = useState('');
   const exportadores = useMemo<DataGridExporter[]>(
     () => [
+      createCsvExporter({ fileName: (modelo) => `${modelo.title} ${new Date().toISOString().slice(0, 10)}.csv` }),
+      exportadorXlsx,
       {
         id: 'matriz',
         label: 'Matriz (demonstração)',
@@ -873,7 +894,7 @@ function ExportacaoPorMecanismo() {
     <div>
       <DataGrid
         apiRef={api}
-        columns={COLUNAS}
+        columns={COLUNAS_EXPORTAVEIS}
         exporters={exportadores}
         getRowId={idDoPedido}
         height={280}
@@ -1084,11 +1105,11 @@ export const pagina: Pagina = {
     {
       titulo: 'Exportação por mecanismo',
       descricao:
-        'CSV vem no núcleo. XLSX e PDF entram por exporters, sem dependência na biblioteca: o exportador do produto recebe o modelo, e dataGridExportMatrix o entrega em matrizes de texto ou de valor cru. apiRef lê o mesmo modelo fora do menu.',
+        'CSV vem no núcleo, e createCsvExporter dá o nome do arquivo. XLSX e PDF entram por exporters, sem dependência na biblioteca: o exportador do produto recebe o modelo, com o type, o align e a width de cada coluna e o texto e o valor cru de cada célula. O Excel deste exemplo é escrito pelo próprio exemplo, sem dependência nova: número e moeda saem como número, data como data. A coluna de ações tem exportable: false, e o código do pedido sai pelo exportValue. apiRef lê o mesmo modelo fora do menu.',
       Previa: ExportacaoPorMecanismo,
       largo: true,
       codigo:
-        "// No produto: npm install xlsx\nimport * as XLSX from 'xlsx';\nimport { dataGridExportMatrix, type DataGridExporter } from '@plenustech/design-system';\n\nconst exportadorXlsx: DataGridExporter = {\n  id: 'xlsx',\n  label: 'Excel',\n  export: (modelo) => {\n    const { header, rows, summary } = dataGridExportMatrix(modelo, 'raw');\n    const planilha = XLSX.utils.aoa_to_sheet([header, ...rows, ...(summary ? [summary] : [])]);\n    const livro = XLSX.utils.book_new();\n    XLSX.utils.book_append_sheet(livro, planilha, modelo.title.slice(0, 31));\n    XLSX.writeFile(livro, `${modelo.title}.xlsx`);\n  },\n};\n\n<DataGrid exporters={[dataGridCsvExporter, exportadorXlsx]} apiRef={api} … />\n// Fora do menu: api.current.getExportModel('filtered' | 'selected' | 'page')",
+        "import { createCsvExporter, type DataGridExporter } from '@plenustech/design-system';\n\n// O CSV do núcleo, com o nome do arquivo do produto.\nconst exportadorCsv = createCsvExporter({ fileName: (modelo) => `${modelo.title} ${hoje}.csv` });\n\n// XLSX escrito pelo produto, sem dependência: um ZIP sem compressão com as partes mínimas da planilha.\n// Cada coluna do modelo traz type, align e width; cada célula, o texto da tela e o valor cru.\nconst exportadorXlsx: DataGridExporter = {\n  id: 'xlsx',\n  label: 'Excel',\n  export: (modelo) => {\n    const linhas = modelo.rows.map((row) =>\n      row.cells.map((cell, i) => {\n        const { type } = modelo.columns[i];\n        if ((type === 'number' || type === 'currency') && typeof cell.value === 'number') return numero(cell.value, type);\n        if (type === 'date' || type === 'datetime') return data(cell.value, type);\n        if (type === 'boolean') return booleano(cell.value);\n        return texto(cell.text);\n      }),\n    );\n    baixar(zip(planilha(modelo.columns, linhas)), `${modelo.title}.xlsx`);\n  },\n};\n\nconst colunas = [\n  { id: 'id', header: 'Pedido', exportValue: (valor) => `PED-${valor}` },\n  // …\n  { id: 'acoes', header: 'Ações', exportable: false, renderCell: … },\n];\n\n<DataGrid columns={colunas} exporters={[exportadorCsv, exportadorXlsx]} apiRef={api} … />\n// Fora do menu: api.current.getExportModel('filtered' | 'selected' | 'page')",
     },
     {
       titulo: 'Altura automática',

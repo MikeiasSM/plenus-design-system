@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { SortableList, type SortableListItem } from './SortableList';
 import styles from './SortableList.module.css';
+import { regrasDaFolha } from '../../../test/folha';
 
 const blocos: SortableListItem[] = [
   { excerpt: 'Como o editor funciona', key: 'titulo', title: 'Título' },
@@ -180,5 +181,14 @@ describe('SortableList', () => {
       expect(onReorder).not.toHaveBeenCalled();
       expect(document.querySelector(`.${styles.dropBefore}, .${styles.dropAfter}`)).toBeNull();
     });
+  });
+});
+
+describe('SortableList, posição', () => {
+  it('a lista é a referência de posição, e o texto oculto fica ancorado no topo', () => {
+    const regras = regrasDaFolha('src/components/data-display/SortableList/SortableList.module.css');
+
+    expect(regras.get('.list')?.position).toBe('relative');
+    expect(regras.get('.hiddenText')).toMatchObject({ position: 'absolute', top: '0', left: '0' });
   });
 });

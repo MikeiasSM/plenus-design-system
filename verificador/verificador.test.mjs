@@ -33,6 +33,26 @@ describe('pl-verificar', () => {
     expect(achados[1].mensagem).toContain('Token de nome próximo: `--pl-color-text`');
   });
 
+  it('não acusa o começo de um nome montado por concatenação, quando algum token começa por ele', () => {
+    const comPaleta = { ...regras, tokens: [...regras.tokens, '--pl-palette-50', '--pl-palette-100'] };
+    const arquivos = {
+      'src/App.tsx': `${ESTILOS}const a = \`var(--pl-palette-\${degrau})\`;\nconst b = 'var(--pl-palette-' + degrau + ')';\nconst c = \`var(--pl-palete-\${degrau})\`;`,
+    };
+    const achados = verificar(Object.keys(arquivos), comPaleta, (a) => arquivos[a]);
+
+    expect(achados.map((a) => [a.regra, a.linha])).toEqual([['token-inexistente', 5]]);
+  });
+
+  it('reconhece as variáveis definidas pelo produto que constam do catálogo', () => {
+    const doProduto = ['--pl-sheet-border', '--pl-shell-border', '--pl-shell-height'];
+    const comGanchos = { ...regras, tokens: [...regras.tokens, ...doProduto], definidasPeloProduto: doProduto };
+    const arquivos = {
+      'a.css': '.casca { --pl-shell-height: 100%; --pl-sheet-border: none; border-color: var(--pl-shell-border, var(--pl-color-border)); }',
+    };
+
+    expect(verificar(Object.keys(arquivos), comGanchos, (a) => arquivos[a]).map((a) => a.regra)).toEqual([]);
+  });
+
   it('troca o nome antigo pelo atual', () => {
     const { regras: r, corrigido } = rodar({ 'a.css': '.x { color: var(--pl-text-2); }' });
     expect(r).toEqual(['token-antigo']);

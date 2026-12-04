@@ -387,6 +387,29 @@ describe('Sidebar', () => {
       expect(screen.getByRole('dialog', { name: 'Menu' })).toBeInTheDocument();
     });
 
+    it('sem submenu, o módulo que só aciona algo mantém a gaveta, e o que navega a fecha', () => {
+      render(
+        <AppShell>
+          <Sidebar>
+            <Sidebar.Rail>
+              <Sidebar.RailItem icon="A" label="Alertas" />
+              <Sidebar.RailItem href="/inicio" icon="I" label="Início" />
+            </Sidebar.Rail>
+          </Sidebar>
+          <AppShell.Page>
+            <AppShell.PageBar />
+          </AppShell.Page>
+        </AppShell>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Alertas' }));
+      expect(screen.getByRole('dialog', { name: 'Menu' })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('link', { name: 'Início' }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
     it('fecha a gaveta quando o módulo escolhido não tem submenu', () => {
       function Rota() {
         const [module, setModule] = useState('vendas');
@@ -503,6 +526,23 @@ describe('Sidebar', () => {
       const pai = painel().get(".branch:not([data-expanded='true']):has([aria-current='page']) > .item")!;
 
       expect(pai).toEqual({ color: 'var(--pl-color-on-primary-container)' });
+    });
+  });
+
+  describe('trilho', () => {
+    it('o grupo do alto tem divisor na borda da casca, e o ícone do módulo lê a cor de ícone', () => {
+      const regras = regrasDaFolha('src/components/navigation/Sidebar/Sidebar.module.css');
+
+      expect(regras.get('.railHeader')?.['border-bottom']).toBe('1px solid var(--pl-shell-border, var(--pl-color-border))');
+      expect(regras.get('.railIcon')).toMatchObject({ display: 'contents', color: 'var(--sidebar-icon-color, currentColor)' });
+    });
+
+    it('o ícone do módulo fica dentro do item, oculto à tecnologia assistiva', () => {
+      render(<Example />);
+      const item = within(screen.getByRole('navigation', { name: 'Módulos' })).getByRole('link', { name: 'Clientes' });
+
+      expect(item.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+      expect(item).toHaveTextContent('C');
     });
   });
 

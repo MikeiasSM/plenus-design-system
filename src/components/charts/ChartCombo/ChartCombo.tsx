@@ -253,6 +253,7 @@ export function ChartCombo({
   const { axisReveal, margins, plot, removed, rotation } = useCartesianLayout({
     decomposition: { fillHeight, legend: entradasDaLegenda, legendPosition: legend, valueAxes: ['yRight', 'y'] },
     axisTitles: { x: xAxisTitle, y: yAxisTitle, yRight: yAxisRightTitle },
+    bottomBand: true,
     bottomLabels: categories,
     font,
     height: alturaDoDesenho,

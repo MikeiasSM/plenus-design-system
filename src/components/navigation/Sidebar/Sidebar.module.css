@@ -107,8 +107,11 @@
   list-style: none;
 }
 
+/* O divisor do grupo do alto separa o que é fixo dos módulos, na mesma linha da borda da casca. */
 .railHeader {
+  margin-bottom: 8px;
   padding-bottom: 8px;
+  border-bottom: 1px solid var(--pl-shell-border, var(--pl-color-border));
 }
 
 .railFooter {
@@ -150,6 +153,12 @@
 .railItem[aria-current='page'] {
   background: var(--pl-color-primary-tint);
   color: var(--pl-color-on-primary-container);
+}
+
+/* O ícone do módulo lê a mesma cor de ícone do submenu; sem ela, acompanha o estado do item. */
+.railIcon {
+  display: contents;
+  color: var(--sidebar-icon-color, currentColor);
 }
 
 .railAccount {

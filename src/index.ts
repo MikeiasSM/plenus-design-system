@@ -346,6 +346,7 @@ export type {
   TableToolbarProps,
 } from './components/data-display/Table';
 export {
+  createCsvExporter,
   DataGrid,
   dataGridAggregators,
   dataGridCsvExporter,
@@ -366,6 +367,7 @@ export type {
   DataGridColumnGroup,
   DataGridColumnState,
   DataGridColumnType,
+  DataGridCsvExporterOptions,
   DataGridDetailContext,
   DataGridDetailLayoutProps,
   DataGridDetailState,

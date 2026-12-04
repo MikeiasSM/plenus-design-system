@@ -278,6 +278,7 @@ export function ChartBar({
   const { axisReveal, margins, plot, removed, rotation } = useCartesianLayout({
     axisTitles: { x: xAxisTitle, y: yAxisTitle, yRight: vertical ? yAxisRightTitle : undefined },
     decomposition: { fillHeight, legend: entradasDaLegenda, legendPosition: posicaoDaLegenda, valueAxes: vertical ? ['yRight', 'y'] : ['x'] },
+    bottomBand: vertical,
     bottomLabels: vertical ? categories : rotulosEsquerda,
     font,
     height: alturaDoDesenho,

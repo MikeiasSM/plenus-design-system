@@ -86,6 +86,24 @@ for (const pasta of pastasDeTokens) {
   }
 }
 
+// Variaveis que a biblioteca le com padrao no ponto de uso e que o produto define: as tabelas de "Ganchos de aparencia"
+// em `docs/TOKENS.md`. Nao sao tokens da biblioteca, mas sao publicas: o catalogo as traz com o papel e o padrao.
+const GRUPO_DO_PRODUTO = 'produto/ganchos';
+const ganchos = ler('docs/TOKENS.md').split(/^### Ganchos de aparência\s*$/m)[1]?.split(/^## /m)[0] ?? '';
+for (const [, nome, papel, padrao] of ganchos.matchAll(/^\| `(--[\w-]+)` \| ([^|]+) \| ([^|]+) \|\r?$/gm)) {
+  const valor = padrao.match(/`([^`]+)`/)?.[1] ?? padrao.trim();
+  const $type = tipo(nome, valor);
+  tokens[GRUPO_DO_PRODUTO] ??= {};
+  tokens[GRUPO_DO_PRODUTO][nome] = {
+    $value: valor,
+    ...($type && { $type }),
+    $description: `Definida pelo produto. ${papel.trim()}`,
+    $extensions: { papel: 'definida pelo produto' },
+  };
+}
+if (!tokens[GRUPO_DO_PRODUTO]?.['--pl-sheet-border']) throw new Error('docs/TOKENS.md: as tabelas de "Ganchos de aparência" não foram encontradas');
+nomesPorGrupo.set(GRUPO_DO_PRODUTO, Object.keys(tokens[GRUPO_DO_PRODUTO]));
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Componentes, do catalogo
 
@@ -140,6 +158,9 @@ const comPrefixo = (prefixo) => [...publicos].filter((nome) => nome.startsWith(p
 const regras = {
   $description: `Regras do pl-verificar para ${pacote} ${version}. Gerado no build; nao edite.`,
   tokens: [...publicos].sort(),
+  // Lidas pela biblioteca e definidas pelo produto: a reserva em `var(--x, reserva)` e necessaria, porque a biblioteca
+  // nao as declara.
+  definidasPeloProduto: Object.keys(tokens[GRUPO_DO_PRODUTO]).sort(),
   aliases,
   cores: comPrefixo('--pl-color-')
     .map((nome) => ({ nome, valor: normalizarCor(valorClaro(nome)) }))
@@ -253,7 +274,14 @@ for (const { titulo, pecas } of secoes) {
   linhas.push('');
 }
 
-linhas.push('## Tokens', '', 'Os primitivos de cor (`primitive/brand`, `primitive/neutral`, `primitive/status`) alimentam os semânticos. Só o semântico acompanha o tema escuro e a paleta própria.', '');
+linhas.push(
+  '## Tokens',
+  '',
+  'Os primitivos de cor (`primitive/brand`, `primitive/neutral`, `primitive/status`) alimentam os semânticos. Só o semântico acompanha o tema escuro e a paleta própria.',
+  '',
+  `O grupo \`${GRUPO_DO_PRODUTO}\` reúne as variáveis definidas pelo produto: a biblioteca as lê com um padrão no ponto de uso, e o produto as declara num ancestral para mudar esse padrão.`,
+  '',
+);
 for (const [grupo, nomes] of nomesPorGrupo) {
   if (nomes.length) linhas.push(`- ${grupo}: ${nomes.map((n) => `\`${n}\``).join(', ')}`);
 }

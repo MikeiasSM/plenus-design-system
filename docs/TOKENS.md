@@ -249,6 +249,28 @@ Gancho de casca, lido pelas linhas da moldura da aplicação: a cor da borda da 
 
 O valor do gancho é do produto, e o laudo `check:contraste` não o mede. Os ganchos de um componente só, como `--card-gap`, ficam na seção dele no `COMPONENTS-CATALOG.md`.
 
+Outras variáveis lidas com padrão no ponto de uso, que o produto define quando quer mudar o padrão. O detalhe de cada uma está na seção da peça no `COMPONENTS-CATALOG.md`.
+
+| Variável | O que muda | Padrão |
+| --- | --- | --- |
+| `--pl-shell-height` | A altura da moldura do `AppShell`, como `100%` dentro de uma caixa. | `100dvh` |
+| `--pl-avatar-group-ring` | A cor do anel entre os avatares do `AvatarGroup`. | `var(--pl-color-surface)` |
+| `--pl-card-media-size` | A largura da imagem do `Card.Media` com `placement="end"`. | `88px` |
+| `--sidebar-rail-width` | A largura do trilho da `Sidebar`. | `56px` |
+| `--sidebar-row` | A altura dos itens do trilho e do submenu. | `34px`; `42px` com ponteiro grosso |
+| `--sidebar-rail-icon-size` | O tamanho do ícone do módulo no trilho. | `20px` |
+| `--sidebar-brand-size` | A altura da marca no trilho e no submenu. | `36px` |
+| `--sidebar-panel-width` | A largura do submenu. | `256px` |
+| `--sidebar-drawer-width` | A largura da gaveta no celular. | `auto` |
+| `--sidebar-icon-color` | A cor do ícone do módulo no trilho e do item do submenu. | `currentColor` |
+| `--sidebar-icon-size` | O tamanho do ícone do item do submenu. | `18px` |
+| `--sidebar-item-weight` | O peso do texto do item do submenu. | `var(--pl-type-label-weight)` |
+| `--sidebar-branch-weight` | O peso do item com filhos. | `var(--sidebar-item-weight)` |
+| `--sidebar-avatar-size` | O tamanho do avatar da conta no submenu. | `40px` |
+| `--sidebar-stack-offset` | O deslocamento da entrada do nível na pilha e da conta cobrindo a lista. | `16px` |
+
+As variáveis desta seção constam de `dist/docs/tokens.json`, no grupo `produto/ganchos`, com o papel "Definida pelo produto" e o padrão em `$value`, e do índice `dist/docs/index.md`. O `pl-verificar` as reconhece: definir ou ler uma delas não é token inexistente.
+
 ## 11. Valores técnicos
 
 Nem todo valor numérico precisa obrigatoriamente ser um token.

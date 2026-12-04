@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import { regrasDaFolha } from '../../../test/folha';
 import { Tour, type TourProps, type TourStep } from './Tour';
 import { TourProvider, useTour, type TourEvent, type TourStorage } from './TourProvider';
 
@@ -165,6 +166,82 @@ describe('Tour', () => {
     });
 
     expect(screen.getByRole('dialog', { name: 'Filtre a lista' })).toHaveAttribute('data-ready');
+  });
+
+  it('recusa o alvo dentro de uma área inerte, como um painel fechado', () => {
+    vi.useFakeTimers();
+    function Fechado() {
+      const [aberto, setAberto] = useState(false);
+      return (
+        <div>
+          <button onClick={() => setAberto(true)} type="button">Abrir</button>
+          <div inert={!aberto}>
+            <button id="filtros" type="button">Filtros</button>
+          </div>
+          <Tour defaultOpen id="pedidos" step={1} steps={PASSOS.slice(0, 2)} />
+        </div>
+      );
+    }
+    render(<Fechado />);
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.getByRole('dialog', { hidden: true })).not.toHaveAttribute('data-ready');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir', hidden: true }));
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+
+    expect(screen.getByRole('dialog', { name: 'Filtre a lista' })).toHaveAttribute('data-ready');
+  });
+
+  it('aceita o alvo só quando as animações dos ancestrais terminam, e não espera as que não têm fim', () => {
+    vi.useFakeTimers();
+    const animacao = (target: Element, endTime: number) => ({
+      effect: { target, getComputedTiming: () => ({ endTime }) },
+      playState: 'running',
+    });
+    const gaveta = document.body.appendChild(document.createElement('div'));
+    let animacoes = [animacao(gaveta, 240), animacao(document.body, Infinity)];
+    Object.defineProperty(document, 'getAnimations', { configurable: true, value: () => animacoes });
+
+    try {
+      render(
+        <>
+          <button id="filtros" type="button">Filtros</button>
+          <Tour defaultOpen id="pedidos" step={1} steps={PASSOS.slice(0, 2)} />
+        </>,
+        { container: gaveta },
+      );
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(screen.getByRole('dialog', { hidden: true })).not.toHaveAttribute('data-ready');
+
+      animacoes = [animacao(document.body, Infinity)];
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+
+      expect(screen.getByRole('dialog', { name: 'Filtre a lista' })).toHaveAttribute('data-ready');
+    } finally {
+      Reflect.deleteProperty(document, 'getAnimations');
+    }
+  });
+
+  it('marca o fundo e o bloqueio como camada de cima, para o toque nele não fechar uma gaveta aberta pelo passo', () => {
+    render(<Tela />);
+
+    expect(document.querySelector('svg[data-react-aria-top-layer="true"]')).not.toBeNull();
+    expect(document.querySelectorAll('div[aria-hidden="true"][data-react-aria-top-layer="true"]')).not.toHaveLength(0);
+  });
+
+  it('esconde os pontos do progresso que não cabem ao lado das ações', () => {
+    const css = regrasDaFolha('src/components/overlays/Tour/Tour.module.css');
+
+    expect(css.get('.dots')).toMatchObject({ 'flex-wrap': 'wrap', height: '6px', overflow: 'hidden', 'min-width': '0' });
+    expect(css.get('.dot')).toMatchObject({ flex: 'none', height: '6px' });
   });
 
   it('no passo de ação, não é modal, leva o foco ao alvo, descreve-o e conclui pelo clique nele', () => {
