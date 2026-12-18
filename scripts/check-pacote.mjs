@@ -1,7 +1,8 @@
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 /**
  * Confere o pacote construido, e nao o codigo-fonte. A suite do Vitest nunca
@@ -12,6 +13,7 @@ import { basename, resolve } from 'node:path';
 const raiz = resolve(import.meta.dirname, '..');
 const require = createRequire(import.meta.url);
 const falhas = [];
+const atualizarOrcamento = process.argv.includes('--atualizar-orcamento');
 
 function exigir(condicao, mensagem) {
   if (!condicao) {
@@ -295,6 +297,147 @@ function folhasPorComponente() {
 }
 
 folhasPorComponente();
+
+const FOLGA_DO_ORCAMENTO = 1.1;
+const CAMINHO_DO_ORCAMENTO = resolve(raiz, 'scripts/orcamento.json');
+
+function gzipDe(caminho) {
+  return gzipSync(readFileSync(resolve(raiz, caminho))).length;
+}
+
+function ordenado(objeto) {
+  return Object.fromEntries(Object.entries(objeto).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+}
+
+function medirPacote() {
+  const pasta = resolve(raiz, 'dist/styles');
+  const componentes = existsSync(pasta)
+    ? readdirSync(pasta)
+        .filter((nome) => nome.endsWith('.css') && nome !== 'base.css')
+        .map((nome) => [basename(nome, '.css'), gzipDe(`dist/styles/${nome}`)])
+    : [];
+
+  return {
+    folhaInteira: existsSync(resolve(raiz, 'dist/design-system.css')) ? gzipDe('dist/design-system.css') : undefined,
+    base: existsSync(resolve(pasta, 'base.css')) ? gzipDe('dist/styles/base.css') : undefined,
+    js: Object.fromEntries(
+      ['index.cjs', 'index.js']
+        .filter((nome) => existsSync(resolve(raiz, 'dist', nome)))
+        .map((nome) => [nome, gzipDe(`dist/${nome}`)]),
+    ),
+    componentes: ordenado(Object.fromEntries(componentes)),
+  };
+}
+
+const limiteDe = (medido) => Math.ceil((medido * FOLGA_DO_ORCAMENTO) / 100) * 100;
+
+function conferirOrcamento() {
+  const medido = medirPacote();
+
+  if (atualizarOrcamento) {
+    const novo = {
+      base: limiteDe(medido.base),
+      componentes: Object.fromEntries(
+        Object.entries(medido.componentes).map(([nome, bytes]) => [nome, limiteDe(bytes)]),
+      ),
+      folhaInteira: limiteDe(medido.folhaInteira),
+      js: Object.fromEntries(Object.entries(medido.js).map(([nome, bytes]) => [nome, limiteDe(bytes)])),
+    };
+
+    writeFileSync(CAMINHO_DO_ORCAMENTO, JSON.stringify(novo, null, 2) + '\n');
+    console.log(`Orcamento regravado em scripts/orcamento.json (folga de 10% sobre o medido).`);
+
+    return;
+  }
+
+  if (!existsSync(CAMINHO_DO_ORCAMENTO)) {
+    falhas.push('scripts/orcamento.json ausente; gere com `node scripts/check-pacote.mjs --atualizar-orcamento`');
+
+    return;
+  }
+
+  const orcamento = JSON.parse(readFileSync(CAMINHO_DO_ORCAMENTO, 'utf8'));
+  const itens = [];
+
+  const conferir = (rotulo, grupo, medidoDoItem, limite) => {
+    if (limite === undefined) {
+      falhas.push(
+        `${rotulo} nao tem orcamento em scripts/orcamento.json; acrescente-o (\`node scripts/check-pacote.mjs --atualizar-orcamento\`)`,
+      );
+
+      return;
+    }
+
+    itens.push({ rotulo, grupo, medido: medidoDoItem, limite });
+
+    if (medidoDoItem > limite) {
+      falhas.push(`${rotulo} estourou o orcamento: ${medidoDoItem} bytes com gzip, limite ${limite}`);
+    }
+  };
+
+  conferir('dist/design-system.css', 'Folha', medido.folhaInteira, orcamento.folhaInteira);
+  conferir('dist/styles/base.css', 'Folha', medido.base, orcamento.base);
+
+  for (const [nome, bytes] of Object.entries(medido.js)) {
+    conferir(`dist/${nome}`, 'JS', bytes, orcamento.js?.[nome]);
+  }
+
+  for (const [nome, bytes] of Object.entries(medido.componentes)) {
+    conferir(`dist/styles/${nome}.css`, 'Componente', bytes, orcamento.componentes?.[nome]);
+  }
+
+  for (const nome of Object.keys(orcamento.js ?? {})) {
+    exigir(nome in medido.js, `scripts/orcamento.json orca dist/${nome}, que nao existe mais; remova a entrada`);
+  }
+
+  for (const nome of Object.keys(orcamento.componentes ?? {})) {
+    exigir(
+      nome in medido.componentes,
+      `scripts/orcamento.json orca dist/styles/${nome}.css, que nao existe mais; remova a entrada`,
+    );
+  }
+
+  const uso = (item) => item.medido / item.limite;
+  const total = (grupo) => itens.filter((item) => item.grupo === grupo).reduce((soma, item) => soma + item.medido, 0);
+  const maiores = [...itens].sort((a, b) => uso(b) - uso(a)).slice(0, 5);
+
+  console.log(
+    `Tamanho com gzip: folha inteira ${medido.folhaInteira} B, base ${medido.base} B, ` +
+      `${Object.keys(medido.componentes).length} folhas de componente (${total('Componente')} B), ` +
+      `JS de entrada ${total('JS')} B.`,
+  );
+  console.log(
+    'Maiores usos do orcamento:\n' +
+      maiores
+        .map((item) => `  ${item.rotulo}: ${item.medido}/${item.limite} B (${Math.round(uso(item) * 100)}%)`)
+        .join('\n'),
+  );
+
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const linha = (item) =>
+      `| \`${item.rotulo}\` | ${item.medido} | ${item.limite} | ${(uso(item) * 100).toFixed(1)}% |`;
+    const tabela = (lista) =>
+      ['| Item | gzip (B) | Limite (B) | Uso |', '| --- | ---: | ---: | ---: |', ...lista.map(linha)].join('\n');
+
+    appendFileSync(
+      process.env.GITHUB_STEP_SUMMARY,
+      [
+        '### Orcamento de tamanho do pacote',
+        '',
+        tabela(itens.filter((item) => item.grupo !== 'Componente')),
+        '',
+        `<details><summary>${Object.keys(medido.componentes).length} folhas de componente</summary>`,
+        '',
+        tabela(itens.filter((item) => item.grupo === 'Componente')),
+        '',
+        '</details>',
+        '',
+      ].join('\n'),
+    );
+  }
+}
+
+conferirOrcamento();
 
 const esm = await import('../dist/index.js').catch((erro) => {
   falhas.push(`a entrada ESM nao carregou: ${erro.message}`);
