@@ -44,7 +44,7 @@
   min-width: 0;
 }
 
- /* A area de desenho fica fora do fluxo, para que a medida da altura seja o que
+/* A area de desenho fica fora do fluxo, para que a medida da altura seja o que
    o layout concedeu e nao o que o proprio desenho ocupou. Sem isso, medir a
    altura do contêiner realimentaria a altura do svg. */
 .plot {
@@ -209,7 +209,6 @@
   opacity: 1;
 }
 
-
 @media print {
   .dot {
     opacity: 1;
@@ -352,7 +351,9 @@
   font-family: var(--pl-font-body);
   font-size: var(--pl-type-caption-size);
   border-radius: var(--pl-radius-sm);
-  transition: background-color var(--pl-speed-1) var(--pl-ease), box-shadow var(--pl-speed-1) var(--pl-ease);
+  transition:
+    background-color var(--pl-speed-1) var(--pl-ease),
+    box-shadow var(--pl-speed-1) var(--pl-ease);
 }
 
 .swatch {

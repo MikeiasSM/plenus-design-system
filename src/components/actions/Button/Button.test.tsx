@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { lerCss } from '../../../test/folha';
 import { createRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -77,7 +78,7 @@ describe('Button', () => {
 });
 
 describe('icone do Button num espaco apertado', () => {
-  const ler = (caminho: string) => readFileSync(resolve(process.cwd(), caminho), 'utf8');
+  const ler = (caminho: string) => lerCss(resolve(process.cwd(), caminho));
   const bloco = (css: string, seletor: string) =>
     css.slice(css.indexOf(`${seletor} {`), css.indexOf('}', css.indexOf(`${seletor} {`)));
 
@@ -98,7 +99,7 @@ describe('icone do Button num espaco apertado', () => {
 });
 
 describe('hover do Button ghost', () => {
-  const css = readFileSync(resolve(process.cwd(), 'src/components/actions/Button/Button.module.css'), 'utf8');
+  const css = lerCss(resolve(process.cwd(), 'src/components/actions/Button/Button.module.css'));
 
   const bloco = (seletor: string) => {
     const inicio = css.indexOf(`${seletor} {`);
@@ -303,10 +304,7 @@ describe('Button: cliques repetidos', () => {
 });
 
 describe('Button: variantes neutral e link', () => {
-  const css = readFileSync(resolve(process.cwd(), 'src/components/actions/Button/Button.module.css'), 'utf8').replace(
-    /\r\n/g,
-    '\n',
-  );
+  const css = lerCss(resolve(process.cwd(), 'src/components/actions/Button/Button.module.css')).replace(/\r\n/g, '\n');
   const bloco = (seletor: string) => {
     const inicio = css.indexOf(`${seletor} {`);
 
@@ -366,7 +364,7 @@ describe('Button: variantes neutral e link', () => {
   it('link: o foco e o contorno, nao o halo, e o hover nao tem sombra', () => {
     const foco = bloco('.button.link:not(:disabled):focus-visible');
     const hover = bloco(
-      ".button.link:not(:disabled):not([aria-disabled='true']):hover,\n  .button.link:not(:disabled):not([aria-disabled='true']):hover:focus-visible",
+      ".button.link:not(:disabled):not([aria-disabled='true']):hover, .button.link:not(:disabled):not([aria-disabled='true']):hover:focus-visible",
     );
 
     expect(foco).toContain('outline: 2px solid var(--pl-color-primary-strong);');

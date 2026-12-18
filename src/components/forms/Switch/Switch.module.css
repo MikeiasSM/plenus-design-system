@@ -28,7 +28,10 @@
   border-radius: var(--pl-radius-full);
   background: var(--pl-color-surface-muted);
   cursor: inherit;
-  transition: background-color var(--pl-speed-2) var(--pl-ease), border-color var(--pl-speed-2) var(--pl-ease), box-shadow var(--pl-speed-2) var(--pl-ease);
+  transition:
+    background-color var(--pl-speed-2) var(--pl-ease),
+    border-color var(--pl-speed-2) var(--pl-ease),
+    box-shadow var(--pl-speed-2) var(--pl-ease);
 }
 
 .input::after {
@@ -120,7 +123,6 @@
 }
 
 /* A ajuda e o erro sao os do Field: sem familia propria, saiam na fonte do hospedeiro. */
-
 
 @media (pointer: coarse) {
   .control {

@@ -8,7 +8,5 @@ package-lock.json
 src/components/icons/suite.tsx
 showcase/app/public/dados-mapa
 showcase/app/src/dadosDoMapa.ts
-**/*.css
-scripts/contraste-tokens.mjs
 eslint-suppressions.json
 stylelint-suppressions.json

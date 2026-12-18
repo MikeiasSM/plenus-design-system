@@ -9,7 +9,9 @@
 
 .trend:focus-visible {
   outline: none;
-  box-shadow: var(--pl-control-focus-halo), 0 0 0 1px var(--pl-color-primary-strong);
+  box-shadow:
+    var(--pl-control-focus-halo),
+    0 0 0 1px var(--pl-color-primary-strong);
 }
 
 /* Partes de uma comparacao. Os numeros nunca quebram; rotulo e explicacao quebram livres, sem reticencias.

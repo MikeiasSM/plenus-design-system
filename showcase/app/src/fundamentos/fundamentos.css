@@ -36,7 +36,8 @@
   overflow: hidden;
   border: 1px solid var(--pl-color-border-strong);
   border-radius: var(--pl-radius-md);
-  background: repeating-conic-gradient(var(--pl-color-surface-muted) 0% 25%, var(--pl-color-surface) 0% 50%) 0 0 / 10px 10px;
+  background: repeating-conic-gradient(var(--pl-color-surface-muted) 0% 25%, var(--pl-color-surface) 0% 50%) 0 0 / 10px
+    10px;
 }
 
 .amostra-cor {

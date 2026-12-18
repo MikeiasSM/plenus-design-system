@@ -4,8 +4,7 @@
   width: 100%;
   height: var(--pl-shell-height, 100dvh);
   min-height: 0;
-  padding:
-    calc(var(--pl-shell-gap) + env(safe-area-inset-top, 0px))
+  padding: calc(var(--pl-shell-gap) + env(safe-area-inset-top, 0px))
     calc(var(--pl-shell-gap) + env(safe-area-inset-right, 0px))
     calc(var(--pl-shell-gap) + env(safe-area-inset-bottom, 0px))
     calc(var(--pl-shell-gap) + env(safe-area-inset-left, 0px));

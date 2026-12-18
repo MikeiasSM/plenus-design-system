@@ -39,7 +39,8 @@
 
 /* Sem cor: a superficie riscada na diagonal. */
 .none {
-  background: linear-gradient(
+  background:
+    linear-gradient(
       to top right,
       transparent calc(50% - 1px),
       var(--pl-color-text-tertiary) calc(50% - 1px),
@@ -68,13 +69,17 @@
 
 @media (hover: hover) {
   .swatch:hover:not(:has(.input:checked, .input:disabled)) {
-    box-shadow: 0 0 0 2px var(--pl-color-surface), 0 0 0 4px var(--pl-color-border-strong);
+    box-shadow:
+      0 0 0 2px var(--pl-color-surface),
+      0 0 0 4px var(--pl-color-border-strong);
   }
 }
 
 /* O anel no texto principal passa 4,5:1 sobre a superfície nos dois temas; o visto diz o mesmo sem depender de cor. */
 .swatch:has(.input:checked) {
-  box-shadow: 0 0 0 2px var(--pl-color-surface), 0 0 0 4px var(--pl-color-text);
+  box-shadow:
+    0 0 0 2px var(--pl-color-surface),
+    0 0 0 4px var(--pl-color-text);
 }
 
 .swatch:has(.input:checked) .check {
@@ -104,7 +109,10 @@
   .sm,
   .md,
   .lg {
-    gap: max(var(--pl-color-picker-gap, var(--pl-space-2)), calc(44px - var(--pl-color-picker-size, var(--color-picker-size))));
+    gap: max(
+      var(--pl-color-picker-gap, var(--pl-space-2)),
+      calc(44px - var(--pl-color-picker-size, var(--color-picker-size)))
+    );
   }
 
   .swatch::after {

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Drawer } from './Drawer';
@@ -236,11 +236,11 @@ describe('Drawer', () => {
   });
 
   it('nas laterais, a folha define a largura de cada size, e o teto de altura so vale sob a base', () => {
-    const css = readFileSync(resolve(__dirname, 'Drawer.module.css'), 'utf8');
+    const css = lerCss(resolve(__dirname, 'Drawer.module.css'));
 
-    expect(css).toMatch(/^\.sm \{\s*max-width: 360px;\s*\}/m);
-    expect(css).toMatch(/^\.md \{\s*max-width: 480px;\s*\}/m);
-    expect(css).toMatch(/^\.lg \{\s*max-width: 640px;\s*\}/m);
+    expect(css).toMatch(/(?<=^|\} |\*\/ )\.sm \{\s*max-width: 360px;\s*\}/);
+    expect(css).toMatch(/(?<=^|\} |\*\/ )\.md \{\s*max-width: 480px;\s*\}/);
+    expect(css).toMatch(/(?<=^|\} |\*\/ )\.lg \{\s*max-width: 640px;\s*\}/);
     // Toda altura maxima da folha fica presa a `.bottom`, e nao alcanca a esquerda nem a direita.
     const regrasComAltura = css.match(/[^{}]+\{[^}]*max-height[^}]*\}/g) ?? [];
     expect(regrasComAltura).toHaveLength(3);

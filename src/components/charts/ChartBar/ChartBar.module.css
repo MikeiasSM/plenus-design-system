@@ -3,4 +3,3 @@
 .bar {
   transition: opacity var(--pl-speed-1) var(--pl-ease);
 }
-

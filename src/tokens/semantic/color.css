@@ -1,118 +1,118 @@
 :root,
-[data-theme="light"] {
-  --pl-color-background: #F6F7F8;
+[data-theme='light'] {
+  --pl-color-background: #f6f7f8;
   --pl-color-surface: var(--pl-neutral-white);
-  --pl-color-surface-subtle: #FAFAFB;
-  --pl-color-surface-muted: #F1F2F4;
-  --pl-color-border: #E9E9E9;
-  --pl-color-border-strong: #DEDFE1;
-  --pl-control-border: #8F8F8F;
+  --pl-color-surface-subtle: #fafafb;
+  --pl-color-surface-muted: #f1f2f4;
+  --pl-color-border: #e9e9e9;
+  --pl-color-border-strong: #dedfe1;
+  --pl-control-border: #8f8f8f;
   --pl-color-text: var(--pl-neutral-graphite);
   --pl-color-text-secondary: var(--pl-neutral-gray);
-  --pl-color-text-tertiary: #6E7175;
-  --pl-color-ink: #26282A;
-  --pl-color-on-ink: #E9EAEB;
+  --pl-color-text-tertiary: #6e7175;
+  --pl-color-ink: #26282a;
+  --pl-color-on-ink: #e9eaeb;
   --pl-color-scrim: rgba(16, 17, 19, 0.38);
 
   --pl-color-success: var(--pl-status-green);
-  --pl-color-success-container: #E8F6EF;
-  --pl-color-on-success-container: #276B2E;
+  --pl-color-success-container: #e8f6ef;
+  --pl-color-on-success-container: #276b2e;
   --pl-color-warning: var(--pl-status-yellow);
-  --pl-color-warning-container: #FDF3E3;
-  --pl-color-on-warning-container: #7A4F00;
+  --pl-color-warning-container: #fdf3e3;
+  --pl-color-on-warning-container: #7a4f00;
   --pl-rating-fill: var(--pl-color-warning);
-  --pl-rating-stroke: #996A00;
+  --pl-rating-stroke: #996a00;
   --pl-color-danger: var(--pl-status-red);
-  --pl-color-danger-solid: #B01B20;
-  --pl-color-danger-hover: #9E181D;
-  --pl-color-danger-active: #8E1519;
+  --pl-color-danger-solid: #b01b20;
+  --pl-color-danger-hover: #9e181d;
+  --pl-color-danger-active: #8e1519;
   --pl-color-on-danger: var(--pl-neutral-white);
-  --pl-color-danger-container: #FBECEA;
-  --pl-color-danger-text: #A31419;
+  --pl-color-danger-container: #fbecea;
+  --pl-color-danger-text: #a31419;
   --pl-color-on-danger-container: var(--pl-color-danger-text);
   --pl-color-info: var(--pl-brand-blue-50);
-  --pl-color-info-container: #EAF2FB;
+  --pl-color-info-container: #eaf2fb;
   --pl-color-on-info-container: var(--pl-brand-blue-70);
 }
 
-[data-theme="dark"] {
+[data-theme='dark'] {
   --pl-color-background: #141517;
-  --pl-color-surface: #1B1D20;
+  --pl-color-surface: #1b1d20;
   --pl-color-surface-subtle: #202226;
-  --pl-color-surface-muted: #282B2F;
-  --pl-color-border: #2C2F33;
-  --pl-color-border-strong: #3A3E43;
-  --pl-control-border: #6A6F74;
-  --pl-color-text: #E9EAEB;
-  --pl-color-text-secondary: #A5A8AC;
-  --pl-color-text-tertiary: #8E9297;
+  --pl-color-surface-muted: #282b2f;
+  --pl-color-border: #2c2f33;
+  --pl-color-border-strong: #3a3e43;
+  --pl-control-border: #6a6f74;
+  --pl-color-text: #e9eaeb;
+  --pl-color-text-secondary: #a5a8ac;
+  --pl-color-text-tertiary: #8e9297;
   --pl-color-ink: #101113;
-  --pl-color-on-ink: #E9EAEB;
+  --pl-color-on-ink: #e9eaeb;
   --pl-color-scrim: rgba(0, 0, 0, 0.62);
 
-  --pl-color-success: #4FBE8B;
-  --pl-color-success-container: #16281F;
+  --pl-color-success: #4fbe8b;
+  --pl-color-success-container: #16281f;
   --pl-color-on-success-container: var(--pl-color-success);
-  --pl-color-warning: #DDA24A;
-  --pl-color-warning-container: #2A2116;
+  --pl-color-warning: #dda24a;
+  --pl-color-warning-container: #2a2116;
   --pl-color-on-warning-container: var(--pl-color-warning);
   --pl-rating-fill: var(--pl-color-warning);
   --pl-rating-stroke: var(--pl-color-warning);
-  --pl-color-danger: #E8776B;
-  --pl-color-danger-solid: #C0392B;
-  --pl-color-danger-hover: #AD3327;
-  --pl-color-danger-active: #A12F23;
+  --pl-color-danger: #e8776b;
+  --pl-color-danger-solid: #c0392b;
+  --pl-color-danger-hover: #ad3327;
+  --pl-color-danger-active: #a12f23;
   --pl-color-on-danger: var(--pl-neutral-white);
-  --pl-color-danger-container: #2A1917;
+  --pl-color-danger-container: #2a1917;
   --pl-color-danger-text: var(--pl-color-danger);
   --pl-color-on-danger-container: var(--pl-color-danger-text);
-  --pl-color-info: #6BA6E8;
-  --pl-color-info-container: #16202C;
+  --pl-color-info: #6ba6e8;
+  --pl-color-info-container: #16202c;
   --pl-color-on-info-container: var(--pl-color-info);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --pl-color-background: #141517;
-    --pl-color-surface: #1B1D20;
+    --pl-color-surface: #1b1d20;
     --pl-color-surface-subtle: #202226;
-    --pl-color-surface-muted: #282B2F;
-    --pl-color-border: #2C2F33;
-    --pl-color-border-strong: #3A3E43;
-    --pl-control-border: #6A6F74;
-    --pl-color-text: #E9EAEB;
-    --pl-color-text-secondary: #A5A8AC;
-    --pl-color-text-tertiary: #8E9297;
+    --pl-color-surface-muted: #282b2f;
+    --pl-color-border: #2c2f33;
+    --pl-color-border-strong: #3a3e43;
+    --pl-control-border: #6a6f74;
+    --pl-color-text: #e9eaeb;
+    --pl-color-text-secondary: #a5a8ac;
+    --pl-color-text-tertiary: #8e9297;
     --pl-color-ink: #101113;
-    --pl-color-on-ink: #E9EAEB;
+    --pl-color-on-ink: #e9eaeb;
     --pl-color-scrim: rgba(0, 0, 0, 0.62);
 
-    --pl-color-success: #4FBE8B;
-    --pl-color-success-container: #16281F;
+    --pl-color-success: #4fbe8b;
+    --pl-color-success-container: #16281f;
     --pl-color-on-success-container: var(--pl-color-success);
-    --pl-color-warning: #DDA24A;
-    --pl-color-warning-container: #2A2116;
+    --pl-color-warning: #dda24a;
+    --pl-color-warning-container: #2a2116;
     --pl-color-on-warning-container: var(--pl-color-warning);
     --pl-rating-fill: var(--pl-color-warning);
     --pl-rating-stroke: var(--pl-color-warning);
-    --pl-color-danger: #E8776B;
-    --pl-color-danger-solid: #C0392B;
-    --pl-color-danger-hover: #AD3327;
-    --pl-color-danger-active: #A12F23;
+    --pl-color-danger: #e8776b;
+    --pl-color-danger-solid: #c0392b;
+    --pl-color-danger-hover: #ad3327;
+    --pl-color-danger-active: #a12f23;
     --pl-color-on-danger: var(--pl-neutral-white);
-    --pl-color-danger-container: #2A1917;
+    --pl-color-danger-container: #2a1917;
     --pl-color-danger-text: var(--pl-color-danger);
     --pl-color-on-danger-container: var(--pl-color-danger-text);
-    --pl-color-info: #6BA6E8;
-    --pl-color-info-container: #16202C;
+    --pl-color-info: #6ba6e8;
+    --pl-color-info-container: #16202c;
     --pl-color-on-info-container: var(--pl-color-info);
   }
 }
 
 /* Texto sobre a superficie escura (`ink`), igual nos dois temas. */
 :root {
-  --pl-on-ink-2: #A5A8AC;
-  --pl-on-ink-3: #7C8085;
+  --pl-on-ink-2: #a5a8ac;
+  --pl-on-ink-3: #7c8085;
 }
 
 /* A cor primaria sai da paleta ativa e do tema. O solido e o preenchimento; o forte e o traco, lido contra a
@@ -168,10 +168,10 @@
   color-scheme: light dark;
 }
 
-[data-theme="light"] {
+[data-theme='light'] {
   color-scheme: light;
 }
 
-[data-theme="dark"] {
+[data-theme='dark'] {
   color-scheme: dark;
 }

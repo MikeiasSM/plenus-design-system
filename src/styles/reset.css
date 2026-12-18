@@ -24,19 +24,39 @@ body {
 }
 
 /* O tamanho de cada titulo e da pagina; a entrelinha acompanha o tamanho, qualquer que seja. */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   margin: 0;
   font-family: var(--pl-font-heading);
   font-weight: var(--pl-type-headline-medium-weight);
   line-height: 1.2;
 }
 
-p, figure, blockquote { margin: 0; }
-ul, ol { margin: 0; padding: 0; }
-img, svg, video { display: block; }
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+img,
+svg,
+video {
+  display: block;
+}
 /* So a midia encolhe com o conteiner. Icone com teto percentual encolhe ate sumir
    num espaco apertado, como o botao de uma coluna de tabela. */
-img, video { max-width: 100%; }
+img,
+video {
+  max-width: 100%;
+}
 
 a {
   color: var(--pl-color-primary-active);
@@ -44,11 +64,16 @@ a {
 }
 
 @media (hover: hover) {
-  a:hover { text-decoration: underline; }
+  a:hover {
+    text-decoration: underline;
+  }
 }
 
 /* Controles nativos herdam a tipografia do contexto. */
-input, button, textarea, select {
+input,
+button,
+textarea,
+select {
   font-family: inherit;
   font-size: inherit;
   color: inherit;
@@ -75,7 +100,10 @@ select {
   outline-offset: 2px;
 }
 
-::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
 
 ::-webkit-scrollbar-thumb {
   background: var(--pl-color-border-strong);

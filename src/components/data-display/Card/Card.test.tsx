@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { regrasDaFolha } from '../../../test/folha';
 import { Card } from './Card';
 
 describe('Card.Header: estilo', () => {
-  const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/Card/Card.module.css'), 'utf8');
+  const css = lerCss(resolve(process.cwd(), 'src/components/data-display/Card/Card.module.css'));
   const bloco = (seletor: string) => {
     const inicio = css.indexOf(`${seletor} {`);
 
@@ -336,7 +336,7 @@ describe('Card', () => {
 });
 
 describe('palavra longa sem espaco no Card.Header', () => {
-  const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/Card/Card.module.css'), 'utf8');
+  const css = lerCss(resolve(process.cwd(), 'src/components/data-display/Card/Card.module.css'));
 
   const bloco = (seletor: RegExp) => {
     const inicio = css.search(seletor);
@@ -346,15 +346,15 @@ describe('palavra longa sem espaco no Card.Header', () => {
   };
 
   it('a descricao quebra a palavra longa sem passar do cartao nem cobrir o trailing', () => {
-    const regra = bloco(/^\.description \{/m);
+    const regra = bloco(/(?<=^|\} |\*\/ )\.description \{/);
 
     expect(regra).toContain('min-width: 0;');
     expect(regra).toContain('overflow-wrap: break-word;');
   });
 
   it('no sm, o titulo continua cortado na terceira linha e a descricao na segunda', () => {
-    expect(bloco(/^\.headerSm \.title \{/m)).toContain('-webkit-line-clamp: 3;');
-    expect(bloco(/^\.headerSm \.description \{/m)).toContain('-webkit-line-clamp: 2;');
+    expect(bloco(/(?<=^|\} |\*\/ )\.headerSm \.title \{/)).toContain('-webkit-line-clamp: 3;');
+    expect(bloco(/(?<=^|\} |\*\/ )\.headerSm \.description \{/)).toContain('-webkit-line-clamp: 2;');
   });
 });
 

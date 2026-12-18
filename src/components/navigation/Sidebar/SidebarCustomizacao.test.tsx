@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { useState, type ReactNode } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
@@ -679,10 +679,7 @@ describe('SidebarProvider: lado (side)', () => {
 
   it('o terceiro nível em pilha entra pelo lado oposto com side right, e sem animação com movimento reduzido', () => {
     const panel = regrasDaFolha('src/components/navigation/Sidebar/SidebarPanel.module.css');
-    const folha = readFileSync(
-      resolve(process.cwd(), 'src/components/navigation/Sidebar/SidebarPanel.module.css'),
-      'utf8',
-    );
+    const folha = lerCss(resolve(process.cwd(), 'src/components/navigation/Sidebar/SidebarPanel.module.css'));
 
     expect(panel.get(".panel[data-side='right'] .stacked")).toEqual({ 'animation-name': 'stack-in-end' });
     expect(folha).toMatch(

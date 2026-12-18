@@ -31,7 +31,10 @@
   background-position: center;
   background-repeat: no-repeat;
   cursor: inherit;
-  transition: background-color var(--pl-speed-1) var(--pl-ease), border-color var(--pl-speed-1) var(--pl-ease), box-shadow var(--pl-speed-1) var(--pl-ease);
+  transition:
+    background-color var(--pl-speed-1) var(--pl-ease),
+    border-color var(--pl-speed-1) var(--pl-ease),
+    box-shadow var(--pl-speed-1) var(--pl-ease);
 }
 
 @media (hover: hover) {
@@ -117,7 +120,6 @@
 }
 
 /* A ajuda e o erro sao os do Field: sem familia propria, saiam na fonte do hospedeiro. */
-
 
 @media (pointer: coarse) {
   .control {

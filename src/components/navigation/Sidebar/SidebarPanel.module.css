@@ -7,7 +7,9 @@
   min-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: width var(--pl-speed-2) var(--pl-ease), opacity var(--pl-speed-2) var(--pl-ease);
+  transition:
+    width var(--pl-speed-2) var(--pl-ease),
+    opacity var(--pl-speed-2) var(--pl-ease);
 }
 
 @media (pointer: coarse) {
@@ -167,7 +169,9 @@
   text-align: start;
   text-decoration: none;
   cursor: pointer;
-  transition: background var(--pl-speed-1) var(--pl-ease), color var(--pl-speed-1) var(--pl-ease);
+  transition:
+    background var(--pl-speed-1) var(--pl-ease),
+    color var(--pl-speed-1) var(--pl-ease);
 }
 
 @media (hover: hover) {

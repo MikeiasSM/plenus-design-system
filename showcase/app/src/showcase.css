@@ -764,7 +764,9 @@ body {
   background: var(--pl-color-surface);
   color: var(--pl-color-text);
   text-decoration: none;
-  transition: border-color var(--pl-speed-1) var(--pl-ease), box-shadow var(--pl-speed-1) var(--pl-ease);
+  transition:
+    border-color var(--pl-speed-1) var(--pl-ease),
+    box-shadow var(--pl-speed-1) var(--pl-ease);
 }
 
 .overview-card:hover {

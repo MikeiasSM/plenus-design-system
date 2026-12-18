@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { lerCss } from '../test/folha';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
 function arquivos(dir: string, extensao: string): string[] {
@@ -14,7 +15,7 @@ function arquivos(dir: string, extensao: string): string[] {
 }
 
 const raiz = resolve(process.cwd(), 'src');
-const ler = (caminho: string) => readFileSync(resolve(raiz, caminho), 'utf8');
+const ler = (caminho: string) => lerCss(resolve(raiz, caminho));
 const rolam = arquivos(resolve(raiz, 'components'), '.module.css').filter((caminho) =>
   /overflow(-[xy])?:\s*(auto|scroll)\b/.test(readFileSync(caminho, 'utf8')),
 );
@@ -36,10 +37,10 @@ describe('barra de rolagem dos contêineres', () => {
     const scroll = ler('tokens/semantic/scroll.css');
 
     expect(scroll).toMatch(
-      /:root,\s*\[data-theme="light"\] \{\s*--pl-scrollbar-thumb: color-mix\(in srgb, var\(--pl-color-text\) 54%, transparent\)/,
+      /:root,\s*\[data-theme='light'\] \{\s*--pl-scrollbar-thumb: color-mix\(in srgb, var\(--pl-color-text\) 54%, transparent\)/,
     );
     expect(scroll).toMatch(
-      /\[data-theme="dark"\] \{\s*--pl-scrollbar-thumb: color-mix\(in srgb, var\(--pl-color-text\) 37%, transparent\)/,
+      /\[data-theme='dark'\] \{\s*--pl-scrollbar-thumb: color-mix\(in srgb, var\(--pl-color-text\) 37%, transparent\)/,
     );
     expect(scroll).toMatch(
       /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme\]\) \{\s*--pl-scrollbar-thumb: color-mix\(in srgb, var\(--pl-color-text\) 37%, transparent\)/,

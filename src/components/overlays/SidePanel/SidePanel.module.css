@@ -6,7 +6,9 @@
   min-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: width var(--pl-speed-2) var(--pl-ease), opacity var(--pl-speed-2) var(--pl-ease);
+  transition:
+    width var(--pl-speed-2) var(--pl-ease),
+    opacity var(--pl-speed-2) var(--pl-ease);
 }
 
 .sm {

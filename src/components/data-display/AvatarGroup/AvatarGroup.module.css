@@ -60,7 +60,9 @@ button.more[aria-expanded='true'] {
 .group > button.more:focus-visible {
   position: relative;
   outline: none;
-  box-shadow: var(--pl-control-focus-halo), 0 0 0 1px var(--pl-color-primary-strong);
+  box-shadow:
+    var(--pl-control-focus-halo),
+    0 0 0 1px var(--pl-color-primary-strong);
 }
 
 .more.xs {

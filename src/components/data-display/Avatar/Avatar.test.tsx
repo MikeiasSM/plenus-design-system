@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Avatar } from './Avatar';
@@ -69,7 +69,7 @@ describe('Avatar', () => {
   });
 
   it('le as variaveis de aparencia com o valor do sistema de reserva, sem declara-las na raiz', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/Avatar/Avatar.module.css'), 'utf8');
+    const css = lerCss(resolve(process.cwd(), 'src/components/data-display/Avatar/Avatar.module.css'));
 
     expect(css).toContain('var(--pl-avatar-bg, var(--pl-color-primary-container))');
     expect(css).toContain('var(--pl-avatar-fg, var(--pl-color-on-primary-container))');

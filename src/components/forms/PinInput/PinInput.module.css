@@ -47,7 +47,9 @@
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   line-height: 1;
-  transition: border-color var(--pl-speed-1) var(--pl-ease), box-shadow var(--pl-speed-1) var(--pl-ease);
+  transition:
+    border-color var(--pl-speed-1) var(--pl-ease),
+    box-shadow var(--pl-speed-1) var(--pl-ease);
 }
 
 /* O traco entre os grupos, so visual. */

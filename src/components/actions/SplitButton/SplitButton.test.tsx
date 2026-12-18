@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { MenuItem, MenuSection } from '../../overlays/Menu';
@@ -255,7 +255,7 @@ describe('SplitButton', () => {
     });
 
     it('fecha os cantos de dentro, separa o primário por um fio e o secundário pela borda dividida', () => {
-      const css = readFileSync(resolve(__dirname, 'SplitButton.module.css'), 'utf8');
+      const css = lerCss(resolve(__dirname, 'SplitButton.module.css'));
 
       expect(css).toMatch(/\.splitButton \.main \{[^}]*border-top-right-radius: 0;[^}]*border-bottom-right-radius: 0;/);
       expect(css).toMatch(/\.splitButton \.more \{[^}]*border-top-left-radius: 0;[^}]*border-bottom-left-radius: 0;/);

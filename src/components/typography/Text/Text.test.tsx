@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
@@ -76,7 +76,7 @@ describe('Text', () => {
   // O jsdom não aplica o CSS do módulo: a regra é conferida na folha. A margem lateral fica com o contexto, como a
   // margin-inline-start: auto que o Card.Footer dá ao filho único para levá-lo à direita.
   it('zera só a margem de bloco, sem tocar na lateral', () => {
-    const folha = readFileSync(resolve(process.cwd(), 'src/components/typography/Text/Text.module.css'), 'utf8');
+    const folha = lerCss(resolve(process.cwd(), 'src/components/typography/Text/Text.module.css'));
     const raiz = folha.slice(folha.indexOf('.root {'), folha.indexOf('}', folha.indexOf('.root {')));
     const declaracoes = raiz.replace(/\/\*[\s\S]*?\*\//g, '');
 

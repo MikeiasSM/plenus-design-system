@@ -1,17 +1,14 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { lerCss } from '../../../test/folha';
 import { Profiler } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Pagination, montarFaixa } from './Pagination';
 import { formatPaginationRange } from '.';
 
 describe('Pagination: estilo', () => {
-  const css = readFileSync(
-    resolve(process.cwd(), 'src/components/navigation/Pagination/Pagination.module.css'),
-    'utf8',
-  );
+  const css = lerCss(resolve(process.cwd(), 'src/components/navigation/Pagination/Pagination.module.css'));
   const bloco = (seletor: string) => {
     const inicio = css.indexOf(`${seletor} {`);
 

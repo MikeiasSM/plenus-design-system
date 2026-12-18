@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../test/folha';
 import { resolve } from 'node:path';
 import { contrast, toOklch } from './color';
 import { createPalette, nearestPaletteColor } from './createPalette';
@@ -214,8 +214,8 @@ describe('nearestPaletteColor', () => {
 });
 
 describe('fill tokens under the primary text', () => {
-  const color = readFileSync(resolve(process.cwd(), 'src/tokens/semantic/color.css'), 'utf8');
-  const button = readFileSync(resolve(process.cwd(), 'src/components/actions/Button/Button.module.css'), 'utf8');
+  const color = lerCss(resolve(process.cwd(), 'src/tokens/semantic/color.css'));
+  const button = lerCss(resolve(process.cwd(), 'src/components/actions/Button/Button.module.css'));
 
   it('are declared in every theme and palette scope, falling back to the hover and pressed steps', () => {
     const block = color.slice(color.search(/\[data-palette\] \{/));
@@ -236,7 +236,7 @@ describe('fill tokens under the primary text', () => {
 });
 
 describe('outline of a faint fill', () => {
-  const button = readFileSync(resolve(process.cwd(), 'src/components/actions/Button/Button.module.css'), 'utf8');
+  const button = lerCss(resolve(process.cwd(), 'src/components/actions/Button/Button.module.css'));
 
   it('declares the stroke as outline when the fill is below 3:1 on the light surface', () => {
     const style = tokens('#EED037');
@@ -268,11 +268,11 @@ describe('outline of a faint fill', () => {
 });
 
 describe('outline in nested palettes', () => {
-  const color = readFileSync(resolve(process.cwd(), 'src/tokens/semantic/color.css'), 'utf8');
-  const palettes = readFileSync(resolve(process.cwd(), 'src/tokens/semantic/palette.css'), 'utf8');
+  const color = lerCss(resolve(process.cwd(), 'src/tokens/semantic/color.css'));
+  const palettes = lerCss(resolve(process.cwd(), 'src/tokens/semantic/palette.css'));
 
   it('is reset in every palette scope, so a nested palette does not inherit the outline of the outer one', () => {
-    expect(color).toMatch(/(^|\n)\[data-palette\] \{\s+--pl-color-primary-outline: initial;\s+\}/);
+    expect(color).toMatch(/(^|\} |\*\/ )\[data-palette\] \{\s+--pl-color-primary-outline: initial;\s+\}/);
   });
 
   it('is never declared by the fixed palettes, which rely on the reset', () => {

@@ -16,7 +16,6 @@
     0 0 6px 1px color-mix(in srgb, var(--pl-color-primary-strong) 16%, transparent);
 }
 
-
 :root {
   --pl-control-font-size-touch: 16px;
 }

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { createRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -479,7 +479,7 @@ describe('Table', () => {
 });
 
 describe('CSS da Table', () => {
-  const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/Table/Table.module.css'), 'utf8');
+  const css = lerCss(resolve(process.cwd(), 'src/components/data-display/Table/Table.module.css'));
   const bloco = (seletor: RegExp) => {
     const inicio = css.search(seletor);
 
@@ -488,11 +488,11 @@ describe('CSS da Table', () => {
   };
 
   it('o contêiner de rolagem é posicionado, para o texto absoluto do título não alargar a página', () => {
-    expect(bloco(/^\.scroll \{/m)).toContain('position: relative;');
+    expect(bloco(/(?<=^|\} |\*\/ )\.scroll \{/)).toContain('position: relative;');
   });
 
   it('o hideBelow mede a largura do envoltório que rola, por container query, e não a da janela', () => {
-    expect(bloco(/^\.scroll \{/m)).toContain('container-type: inline-size;');
+    expect(bloco(/(?<=^|\} |\*\/ )\.scroll \{/)).toContain('container-type: inline-size;');
     expect(css).not.toMatch(/@media \(max-width/);
     expect(css).toMatch(/@container \(max-width: 900px\) \{\s*\.table \[data-hide-below='sm'\] \{\s*display: none;/);
     expect(css).toMatch(/@container \(max-width: 1180px\) \{\s*\.table \[data-hide-below='md'\] \{\s*display: none;/);
@@ -581,7 +581,7 @@ describe('Table surface', () => {
   });
 
   it('com stickyHeader, o cabecalho do inherit fica sobre a cor de --table-surface, lida sem ser declarada', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/Table/Table.module.css'), 'utf8');
+    const css = lerCss(resolve(process.cwd(), 'src/components/data-display/Table/Table.module.css'));
     const fundo = regrasDaFolha('src/components/data-display/Table/Table.module.css').get(
       '.inherit.sticky .head',
     )?.background;

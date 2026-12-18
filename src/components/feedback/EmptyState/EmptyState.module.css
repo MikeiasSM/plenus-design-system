@@ -55,7 +55,9 @@
   border: 1px solid var(--pl-color-border);
   border-radius: var(--pl-radius-md);
   background: var(--pl-color-surface);
-  box-shadow: var(--pl-sh-1), 0 8px 20px rgba(24, 26, 28, 0.08);
+  box-shadow:
+    var(--pl-sh-1),
+    0 8px 20px rgba(24, 26, 28, 0.08);
   color: var(--pl-color-text-secondary);
   font-size: var(--empty-glyph-size);
 }

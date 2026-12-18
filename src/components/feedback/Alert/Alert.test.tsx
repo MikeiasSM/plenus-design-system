@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Alert } from './Alert';
@@ -115,7 +115,7 @@ describe('Alert', () => {
   });
 
   it('a acao muda de lugar pela largura da propria mensagem, por container query', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/components/feedback/Alert/Alert.module.css'), 'utf8');
+    const css = lerCss(resolve(process.cwd(), 'src/components/feedback/Alert/Alert.module.css'));
 
     expect(css).toMatch(/container: pl-alert \/ inline-size/);
     expect(css).toMatch(/@container pl-alert \(min-width: 480px\)/);

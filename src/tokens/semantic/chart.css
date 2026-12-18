@@ -1,7 +1,7 @@
 /* Cores de serie para graficos. A ordem e fixa: a serie N usa sempre o mesmo
    token, para que um filtro que reduza as series nao repinte as restantes. */
 :root,
-[data-theme="light"] {
+[data-theme='light'] {
   --pl-chart-series-1: var(--pl-brand-blue-50);
   --pl-chart-series-2: var(--pl-brand-orange-50);
   --pl-chart-series-3: var(--pl-brand-purple-50);
@@ -11,7 +11,6 @@
   --pl-chart-series-4: var(--pl-brand-blue-70);
   --pl-chart-series-5: var(--pl-brand-orange-70);
   --pl-chart-series-6: var(--pl-brand-purple-40);
-
 
   /* Texto escrito sobre a propria cor, como a porcentagem dentro da fatia. Cada
      cor aponta para o lado que mede mais contraste contra ela, em cada tema. */
@@ -39,24 +38,24 @@
   --pl-chart-sequential-1: var(--pl-brand-blue-20);
   --pl-chart-sequential-2: var(--pl-brand-blue-30);
   --pl-chart-sequential-3: var(--pl-brand-blue-40);
-  --pl-chart-sequential-4: #6B81B6;
+  --pl-chart-sequential-4: #6b81b6;
   --pl-chart-sequential-5: var(--pl-brand-blue-50);
   --pl-chart-sequential-6: var(--pl-brand-blue-70);
   --pl-chart-sequential-7: var(--pl-brand-blue-90);
-  --pl-chart-diverging-negative-3: #A11D22;
-  --pl-chart-diverging-negative-1: #F6A3A5;
-  --pl-chart-diverging-center: #E6E8EB;
-  --pl-chart-diverging-positive-1: #B8DDA9;
-  --pl-chart-diverging-positive-3: #3E7D2D;
+  --pl-chart-diverging-negative-3: #a11d22;
+  --pl-chart-diverging-negative-1: #f6a3a5;
+  --pl-chart-diverging-center: #e6e8eb;
+  --pl-chart-diverging-positive-1: #b8dda9;
+  --pl-chart-diverging-positive-3: #3e7d2d;
 
   /* Ausencia de dado: neutro proprio e o traco da hachura, para nao parecer o menor valor. */
-  --pl-chart-no-data: #EEEFF1;
-  --pl-chart-no-data-hatch: #D3D6DA;
+  --pl-chart-no-data: #eeeff1;
+  --pl-chart-no-data-hatch: #d3d6da;
 }
 
 /* O tema escuro recebe tons proprios das mesmas rampas. A paleta do claro
    reprova em contraste contra a superficie escura. */
-[data-theme="dark"] {
+[data-theme='dark'] {
   --pl-chart-series-1: var(--pl-brand-blue-40);
   --pl-chart-series-2: var(--pl-brand-orange-40);
   --pl-chart-series-3: var(--pl-brand-purple-40);
@@ -65,7 +64,7 @@
   --pl-chart-series-6: var(--pl-brand-purple-30);
 
   /* O cinza medio some contra a superficie escura, em 2,69:1. */
-  --pl-chart-neutral: #9A9DA1;
+  --pl-chart-neutral: #9a9da1;
 
   /* Os tons do escuro sao todos claros, e o texto sobre eles e o preto. */
   --pl-chart-on-series-1: var(--pl-chart-on-light);
@@ -79,19 +78,19 @@
   /* Mais escuro continua sendo maior. O tom mais escuro para no azul 60, que
      ainda mede 2,17:1 contra a superficie; a borda forte contorna as regioes. */
   --pl-chart-sequential-1: var(--pl-brand-blue-30);
-  --pl-chart-sequential-2: #A8B7DC;
+  --pl-chart-sequential-2: #a8b7dc;
   --pl-chart-sequential-3: var(--pl-brand-blue-40);
-  --pl-chart-sequential-4: #778CBE;
-  --pl-chart-sequential-5: #5D73AA;
+  --pl-chart-sequential-4: #778cbe;
+  --pl-chart-sequential-5: #5d73aa;
   --pl-chart-sequential-6: var(--pl-brand-blue-50);
   --pl-chart-sequential-7: var(--pl-brand-blue-60);
-  --pl-chart-diverging-negative-3: #B4473C;
-  --pl-chart-diverging-negative-1: #F0ADA5;
-  --pl-chart-diverging-center: #CDD0D4;
-  --pl-chart-diverging-positive-1: #98CFB3;
-  --pl-chart-diverging-positive-3: #2B7F5B;
-  --pl-chart-no-data: #25282C;
-  --pl-chart-no-data-hatch: #3F434A;
+  --pl-chart-diverging-negative-3: #b4473c;
+  --pl-chart-diverging-negative-1: #f0ada5;
+  --pl-chart-diverging-center: #cdd0d4;
+  --pl-chart-diverging-positive-1: #98cfb3;
+  --pl-chart-diverging-positive-3: #2b7f5b;
+  --pl-chart-no-data: #25282c;
+  --pl-chart-no-data-hatch: #3f434a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -104,7 +103,7 @@
     --pl-chart-series-6: var(--pl-brand-purple-30);
 
     /* O cinza medio some contra a superficie escura, em 2,69:1. */
-    --pl-chart-neutral: #9A9DA1;
+    --pl-chart-neutral: #9a9da1;
 
     /* Os tons do escuro sao todos claros, e o texto sobre eles e o preto. */
     --pl-chart-on-series-1: var(--pl-chart-on-light);
@@ -118,19 +117,19 @@
     /* Mais escuro continua sendo maior. O tom mais escuro para no azul 60, que
        ainda mede 2,17:1 contra a superficie; a borda forte contorna as regioes. */
     --pl-chart-sequential-1: var(--pl-brand-blue-30);
-    --pl-chart-sequential-2: #A8B7DC;
+    --pl-chart-sequential-2: #a8b7dc;
     --pl-chart-sequential-3: var(--pl-brand-blue-40);
-    --pl-chart-sequential-4: #778CBE;
-    --pl-chart-sequential-5: #5D73AA;
+    --pl-chart-sequential-4: #778cbe;
+    --pl-chart-sequential-5: #5d73aa;
     --pl-chart-sequential-6: var(--pl-brand-blue-50);
     --pl-chart-sequential-7: var(--pl-brand-blue-60);
-    --pl-chart-diverging-negative-3: #B4473C;
-    --pl-chart-diverging-negative-1: #F0ADA5;
-    --pl-chart-diverging-center: #CDD0D4;
-    --pl-chart-diverging-positive-1: #98CFB3;
-    --pl-chart-diverging-positive-3: #2B7F5B;
-    --pl-chart-no-data: #25282C;
-    --pl-chart-no-data-hatch: #3F434A;
+    --pl-chart-diverging-negative-3: #b4473c;
+    --pl-chart-diverging-negative-1: #f0ada5;
+    --pl-chart-diverging-center: #cdd0d4;
+    --pl-chart-diverging-positive-1: #98cfb3;
+    --pl-chart-diverging-positive-3: #2b7f5b;
+    --pl-chart-no-data: #25282c;
+    --pl-chart-no-data-hatch: #3f434a;
   }
 }
 

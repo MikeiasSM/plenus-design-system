@@ -70,7 +70,9 @@
   font-weight: var(--pl-type-label-weight);
   line-height: var(--pl-type-label-line-height);
   cursor: pointer;
-  transition: color var(--pl-speed-1) var(--pl-ease), border-color var(--pl-speed-1) var(--pl-ease);
+  transition:
+    color var(--pl-speed-1) var(--pl-ease),
+    border-color var(--pl-speed-1) var(--pl-ease);
 }
 
 @media (hover: hover) {
