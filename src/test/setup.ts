@@ -39,17 +39,14 @@ if (typeof window !== 'undefined') {
   );
 }
 
-// O CSS dos modulos nao chega ao jsdom. O jsdom 26 devolvia `display` vazio para o elemento sem regra, e o calculo do
-// nome acessivel separa por espaco todo filho que nao seja "inline"; o 31 devolve "inline" para o `<span>`, e o
-// `VisuallyHidden` (absoluto, logo em bloco no navegador) deixa de separar o texto vizinho. Aqui o `<span>` sem regra
-// volta a separar, como o do navegador que recebe o CSS.
+// O CSS dos modulos nao chega ao jsdom: o elemento com classe deixa de ser "inline", como no navegador.
 if (typeof window !== 'undefined') {
   const computedStyleOriginal = window.getComputedStyle.bind(window);
 
   window.getComputedStyle = (elemento, pseudo) => {
     const estilo = computedStyleOriginal(elemento, pseudo);
 
-    if (pseudo !== undefined && pseudo !== null) {
+    if ((pseudo !== undefined && pseudo !== null) || !elemento.getAttribute('class')?.trim()) {
       return estilo;
     }
 

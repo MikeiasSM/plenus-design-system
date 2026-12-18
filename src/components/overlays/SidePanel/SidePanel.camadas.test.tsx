@@ -181,9 +181,6 @@ const camadas: Camada[] = [
     abrir: () => {
       const alca = screen.getByRole('button', { name: 'Reordenar Título' });
       act(() => alca.focus());
-      window.PointerEvent = class extends MouseEvent {
-        pointerId = 1;
-      } as typeof PointerEvent;
       alca.setPointerCapture = vi.fn();
       fireEvent.pointerDown(alca, { button: 0, pointerId: 1 });
     },
@@ -220,8 +217,6 @@ const camadas: Camada[] = [
 ];
 
 describe('camadas de dentro do SidePanel', () => {
-  afterEach(() => Reflect.deleteProperty(window, 'PointerEvent'));
-
   it.each(camadas)('$nome: o Escape fecha só a camada, e o próximo fecha o painel', ({ abrir, aberta, montar }) => {
     render(<DentroDoPainel>{montar()}</DentroDoPainel>);
     abrir();

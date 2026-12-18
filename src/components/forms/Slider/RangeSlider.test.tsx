@@ -2,22 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { RangeSlider, type SliderRange } from './RangeSlider';
 
-// O jsdom nao tem `PointerEvent`: sem ele, o `fireEvent` perde a posicao, o botao e o tipo do ponteiro.
-if (typeof window.PointerEvent === 'undefined') {
-  class PointerEventDeTeste extends MouseEvent {
-    pointerId: number;
-    pointerType: string;
-
-    constructor(type: string, init: PointerEventInit = {}) {
-      super(type, init);
-      this.pointerId = init.pointerId ?? 1;
-      this.pointerType = init.pointerType ?? 'mouse';
-    }
-  }
-
-  window.PointerEvent = PointerEventDeTeste as unknown as typeof PointerEvent;
-}
-
 // O trilho mede 100px a partir da borda: no intervalo de 0 a 100, a posicao em pixels e o valor.
 function trilhoDe100px() {
   return vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({

@@ -72,6 +72,13 @@ function isTopPanel(panel: PanelRef) {
   return leaves.at(-1)?.panel === panel;
 }
 
+function hasName(element: HTMLElement) {
+  return (
+    ['aria-label', 'aria-labelledby', 'title'].some((name) => element.getAttribute(name)?.trim()) ||
+    Boolean(element.textContent?.trim())
+  );
+}
+
 type PopoverContentProps = Omit<PopoverProps, 'defaultOpen' | 'onOpenChange' | 'open'> & { onClose: () => void };
 
 function PopoverContent({
@@ -93,6 +100,7 @@ function PopoverContent({
   const named = Boolean(ariaLabel || ariaLabelledby);
   const fallbackId = useId();
   const [triggerId, setTriggerId] = useState<string>();
+  const warned = useRef(false);
 
   useLayoutEffect(() => {
     if (named) {
@@ -101,12 +109,20 @@ function PopoverContent({
 
     const trigger = triggerRef.current;
     if (!trigger) {
-      if (isDevelopment()) {
+      if (isDevelopment() && !warned.current) {
+        warned.current = true;
         console.warn(
           'Popover: painel sem nome acessível. O nome vem de `aria-label`, `aria-labelledby` ou do gatilho em `triggerRef`, que não está montado.',
         );
       }
       return;
+    }
+
+    if (isDevelopment() && !warned.current && !hasName(trigger)) {
+      warned.current = true;
+      console.warn(
+        'Popover: painel sem nome acessível. O gatilho em `triggerRef` não tem nome; dê `aria-label` ou `aria-labelledby` ao Popover ou ao gatilho.',
+      );
     }
 
     const ownId = !trigger.id;

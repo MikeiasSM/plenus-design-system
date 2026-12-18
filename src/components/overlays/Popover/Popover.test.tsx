@@ -112,6 +112,43 @@ describe('Popover', () => {
 
       expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-labelledby');
     });
+
+    function PainelComGatilho(props: { gatilho: Record<string, string>; texto?: string; conteudo?: string }) {
+      const gatilho = useRef<HTMLButtonElement>(null);
+
+      return (
+        <>
+          <button ref={gatilho} type="button" {...props.gatilho}>
+            <svg aria-hidden="true" />
+            {props.texto}
+          </button>
+          <Popover open triggerRef={gatilho}>
+            {props.conteudo ?? 'Conteúdo'}
+          </Popover>
+        </>
+      );
+    }
+
+    it('avisa uma vez por abertura quando o gatilho montado nao tem nome', () => {
+      esperarAviso('Popover: painel sem nome acessível. O gatilho em `triggerRef` não tem nome');
+      const aviso = vi.spyOn(console, 'warn');
+
+      const { rerender } = render(<PainelComGatilho gatilho={{}} />);
+      rerender(<PainelComGatilho conteudo="Outro conteúdo" gatilho={{}} />);
+
+      expect(aviso).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('dialog')).not.toHaveAccessibleName();
+    });
+
+    it.each([
+      ['texto', {}, 'Filtros'],
+      ['aria-label', { 'aria-label': 'Filtros' }, undefined],
+      ['title', { title: 'Filtros' }, undefined],
+    ])('nao avisa quando o gatilho tem nome por %s', (_, atributos, texto) => {
+      render(<PainelComGatilho gatilho={atributos} texto={texto} />);
+
+      expect(screen.getByRole('dialog', { name: 'Filtros' })).toBeInTheDocument();
+    });
   });
 
   it('fecha pelo Escape e devolve o foco ao gatilho', () => {
