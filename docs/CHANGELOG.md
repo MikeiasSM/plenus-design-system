@@ -4,6 +4,12 @@ Mudanças de cada versão publicada de `@plenustech/design-system`, da mais rece
 
 A política de versão está em `CONTRIBUTING.md` §11. Cada versão tem uma seção `## [X.Y.Z] — AAAA-MM-DD`, com os grupos que se aplicarem, nesta ordem: **Incompatível**, **Adicionado**, **Alterado**, **Corrigido** e **Removido**. Mudanças ainda não publicadas ficam em `## [Não publicado]`.
 
+## [Não publicado]
+
+### Corrigido
+
+- Tipos: com `moduleResolution` `node16` ou `nodenext`, as partes do `AppShell.Navigation` e os tipos do núcleo dos gráficos não eram encontrados e perdiam o tipo. As declarações passam a apontar para o arquivo com extensão.
+
 ## [0.7.5] — 2026-12-04
 
 ### Adicionado

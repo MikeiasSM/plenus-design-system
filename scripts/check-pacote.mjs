@@ -129,7 +129,33 @@ function seletoresDePagina(css) {
   return [...seletores];
 }
 
+function declaracoesDe(pasta) {
+  return readdirSync(pasta, { withFileTypes: true }).flatMap((entrada) => {
+    const caminho = resolve(pasta, entrada.name);
+
+    if (entrada.isDirectory()) {
+      return declaracoesDe(caminho);
+    }
+
+    return entrada.name.endsWith('.d.ts') ? [caminho] : [];
+  });
+}
+
 exigir(arquivoComConteudo('dist/types/index.d.ts', 100), 'dist/types/index.d.ts ausente ou vazio');
+
+if (existsSync(resolve(raiz, 'dist/types'))) {
+  for (const arquivo of declaracoesDe(resolve(raiz, 'dist/types'))) {
+    const conteudo = readFileSync(arquivo, 'utf8');
+
+    for (const [, , especificador] of conteudo.matchAll(/(?:from\s+|import\s+|import\(\s*)(['"])(\.{1,2}\/[^'"]*)\1/g)) {
+      exigir(
+        especificador.endsWith('.js'),
+        `${arquivo.slice(raiz.length + 1).replaceAll('\\', '/')}: especificador relativo sem extensao, ${especificador}`
+      );
+    }
+  }
+}
+
 exigir(arquivoComConteudo('dist/reset.css', 500), 'dist/reset.css ausente ou pequeno demais');
 exigir(arquivoComConteudo('dist/design-system.css', 1000), 'dist/design-system.css ausente ou pequeno demais');
 exigir(arquivoComConteudo('dist/docs/index.md', 5000), 'dist/docs/index.md ausente ou pequeno demais');
