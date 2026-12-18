@@ -2,17 +2,19 @@ import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
+import { empacotar } from './empacotar.mjs';
 import { excecoesAceitasDoTema } from './contraste-tokens.mjs';
 
 /**
- * Instala o tarball de `npm pack` em apps minimos, fora do repositorio, e confere o consumo real: Vite com React
+ * Instala o tarball do pacote (o passado em `CONSUMO_TARBALL` ou no primeiro argumento, ou o de `npm pack`) em apps minimos, fora do repositorio, e confere o consumo real: Vite com React
  * aberto em Chrome (com axe, no claro e no escuro, e o tema por subarvore), Next com Server Components e CommonJS.
- * As dependencias dos apps ficam so nos apps temporarios. Exige `npm run build` feito antes.
+ * As dependencias dos apps ficam so nos apps temporarios. Sem tarball pronto, exige `npm run build` feito antes.
  */
 
 const raiz = resolve(import.meta.dirname, '..');
-const base = resolve(process.env.CONSUMO_DIR ?? 'F:/temp/agente-testes-pacote');
+const base = resolve(process.env.CONSUMO_DIR ?? join(tmpdir(), 'pl-consumo'));
 const pacote = '@plenustech/design-system';
 const resultados = [];
 const violacoesAxe = [];
@@ -411,23 +413,31 @@ async function rodar(nome, consumo) {
   }
 }
 
-if (!existsSync(resolve(raiz, 'dist/index.js'))) {
-  console.error('dist/ ausente: rode `npm run build` antes.');
-  process.exit(1);
+const tarballPronto = process.argv[2] ?? process.env.CONSUMO_TARBALL;
+
+if (tarballPronto) {
+  tarball = resolve(tarballPronto);
+
+  if (!existsSync(tarball)) {
+    console.error(`Tarball ausente: ${tarball}`);
+    process.exit(1);
+  }
+
+  mkdirSync(base, { recursive: true });
+} else {
+  if (!existsSync(resolve(raiz, 'dist/index.js'))) {
+    console.error('dist/ ausente: rode `npm run build` antes.');
+    process.exit(1);
+  }
+
+  mkdirSync(base, { recursive: true });
+
+  for (const antigo of readdirSync(base).filter((f) => f.endsWith('.tgz'))) {
+    rmSync(join(base, antigo));
+  }
+
+  tarball = empacotar(base);
 }
-
-mkdirSync(base, { recursive: true });
-
-for (const antigo of readdirSync(base).filter((f) => f.endsWith('.tgz'))) {
-  rmSync(join(base, antigo));
-}
-
-const nomeDoTarball = executar('npm', ['pack', '--ignore-scripts', '--pack-destination', `"${base}"`, '--silent'], raiz)
-  .trim()
-  .split('\n')
-  .pop();
-
-tarball = join(base, nomeDoTarball.trim());
 
 await rodar('Vite com React (Chrome)', consumoVite);
 await rodar('Vite com folhas por componente (Chrome)', consumoViteComponentes);
