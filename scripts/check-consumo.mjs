@@ -2,17 +2,19 @@ import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
+import { empacotar } from './empacotar.mjs';
 import { excecoesAceitasDoTema } from './contraste-tokens.mjs';
 
 /**
- * Instala o tarball de `npm pack` em apps minimos, fora do repositorio, e confere o consumo real: Vite com React
+ * Instala o tarball do pacote (o passado em `CONSUMO_TARBALL` ou no primeiro argumento, ou o de `npm pack`) em apps minimos, fora do repositorio, e confere o consumo real: Vite com React
  * aberto em Chrome (com axe, no claro e no escuro, e o tema por subarvore), Next com Server Components e CommonJS.
- * As dependencias dos apps ficam so nos apps temporarios. Exige `npm run build` feito antes.
+ * As dependencias dos apps ficam so nos apps temporarios. Sem tarball pronto, exige `npm run build` feito antes.
  */
 
 const raiz = resolve(import.meta.dirname, '..');
-const base = resolve(process.env.CONSUMO_DIR ?? 'F:/temp/agente-testes-pacote');
+const base = resolve(process.env.CONSUMO_DIR ?? join(tmpdir(), 'pl-consumo'));
 const pacote = '@plenustech/design-system';
 const resultados = [];
 const violacoesAxe = [];
@@ -75,6 +77,7 @@ function App() {
       <AppShell.Page>
         <AppShell.PageBar>Pedidos</AppShell.PageBar>
         <AppShell.PageBody>
+          <h1>Consumo do pacote</h1>
           <div id="subarvore" data-theme="dark">
             <Button>Dentro do escuro</Button>
           </div>
@@ -271,9 +274,13 @@ async function consumoVite() {
       await varrer(`dialogo aberto, tema ${escolhido}`, escolhido);
     }
 
+    for (const v of violacoesAxe) {
+      problemas.push(`axe [${v.cenario}] ${v.regra} (${v.impacto}) x${v.ocorrencias}: ${v.alvo}`);
+    }
+
     return {
       problemas,
-      detalhe: `montou ${Object.keys(montado).join(', ')}; tema por subarvore confere; ${violacoesAxe.length} violacao(oes) do axe`,
+      detalhe: `montou ${Object.keys(montado).join(', ')}; tema por subarvore confere; sem violacoes do axe`,
     };
   } finally {
     await navegador.close();
@@ -411,23 +418,31 @@ async function rodar(nome, consumo) {
   }
 }
 
-if (!existsSync(resolve(raiz, 'dist/index.js'))) {
-  console.error('dist/ ausente: rode `npm run build` antes.');
-  process.exit(1);
+const tarballPronto = process.argv[2] ?? process.env.CONSUMO_TARBALL;
+
+if (tarballPronto) {
+  tarball = resolve(tarballPronto);
+
+  if (!existsSync(tarball)) {
+    console.error(`Tarball ausente: ${tarball}`);
+    process.exit(1);
+  }
+
+  mkdirSync(base, { recursive: true });
+} else {
+  if (!existsSync(resolve(raiz, 'dist/index.js'))) {
+    console.error('dist/ ausente: rode `npm run build` antes.');
+    process.exit(1);
+  }
+
+  mkdirSync(base, { recursive: true });
+
+  for (const antigo of readdirSync(base).filter((f) => f.endsWith('.tgz'))) {
+    rmSync(join(base, antigo));
+  }
+
+  tarball = empacotar(base);
 }
-
-mkdirSync(base, { recursive: true });
-
-for (const antigo of readdirSync(base).filter((f) => f.endsWith('.tgz'))) {
-  rmSync(join(base, antigo));
-}
-
-const nomeDoTarball = executar('npm', ['pack', '--ignore-scripts', '--pack-destination', `"${base}"`, '--silent'], raiz)
-  .trim()
-  .split('\n')
-  .pop();
-
-tarball = join(base, nomeDoTarball.trim());
 
 await rodar('Vite com React (Chrome)', consumoVite);
 await rodar('Vite com folhas por componente (Chrome)', consumoViteComponentes);
@@ -442,14 +457,6 @@ if (omitidosPorExcecao > 0) {
   console.log(
     `\n${omitidosPorExcecao} aviso(s) de color-contrast omitido(s) por ja serem excecao aceita em check-contraste.mjs.`,
   );
-}
-
-if (violacoesAxe.length > 0) {
-  console.log('\nViolacoes do axe (informativas, nao reprovam):');
-
-  for (const v of violacoesAxe) {
-    console.log(`  [${v.cenario}] ${v.regra} (${v.impacto}) x${v.ocorrencias}: ${v.alvo}`);
-  }
 }
 
 process.exit(resultados.every((r) => r.ok) ? 0 : 1);
