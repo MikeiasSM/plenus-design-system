@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { Rating } from './Rating';
-import { esperarAviso } from '../../../test/avisos';
 
 const NOMES = ['Péssimo', 'Ruim', 'Regular', 'Bom', 'Ótimo'];
 
@@ -282,11 +281,10 @@ describe('Rating', () => {
     it('warns when a prop of the other mode is passed', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       const exibicao = { readOnly: true, value: 4, clearable: true } as unknown as Parameters<typeof Rating>[0];
-      // O uso invalido e forcado: o React reclama do `clearable` que chega ao DOM (T-027).
-      esperarAviso('non-boolean attribute `clearable`');
       render(<Rating {...exibicao} />);
 
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('`clearable` só se aplica à entrada'));
+      expect(screen.getByRole('img')).not.toHaveAttribute('clearable');
       warn.mockRestore();
     });
 

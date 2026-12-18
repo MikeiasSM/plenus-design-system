@@ -235,6 +235,7 @@ export function Rating(props: RatingProps) {
 function RatingDisplay({
   'aria-label': ariaLabel,
   className,
+  clearable: _clearable,
   compact = false,
   count,
   icon,
