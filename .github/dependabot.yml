@@ -7,7 +7,16 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "bootstrap-icons"
+      - dependency-name: "@types/node"
+        versions:
+          - ">=25"
     groups:
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
       dependencias:
         update-types:
           - minor
