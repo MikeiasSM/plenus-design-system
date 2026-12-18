@@ -77,6 +77,7 @@ function App() {
       <AppShell.Page>
         <AppShell.PageBar>Pedidos</AppShell.PageBar>
         <AppShell.PageBody>
+          <h1>Consumo do pacote</h1>
           <div id="subarvore" data-theme="dark">
             <Button>Dentro do escuro</Button>
           </div>
@@ -273,9 +274,13 @@ async function consumoVite() {
       await varrer(`dialogo aberto, tema ${escolhido}`, escolhido);
     }
 
+    for (const v of violacoesAxe) {
+      problemas.push(`axe [${v.cenario}] ${v.regra} (${v.impacto}) x${v.ocorrencias}: ${v.alvo}`);
+    }
+
     return {
       problemas,
-      detalhe: `montou ${Object.keys(montado).join(', ')}; tema por subarvore confere; ${violacoesAxe.length} violacao(oes) do axe`,
+      detalhe: `montou ${Object.keys(montado).join(', ')}; tema por subarvore confere; sem violacoes do axe`,
     };
   } finally {
     await navegador.close();
@@ -452,14 +457,6 @@ if (omitidosPorExcecao > 0) {
   console.log(
     `\n${omitidosPorExcecao} aviso(s) de color-contrast omitido(s) por ja serem excecao aceita em check-contraste.mjs.`,
   );
-}
-
-if (violacoesAxe.length > 0) {
-  console.log('\nViolacoes do axe (informativas, nao reprovam):');
-
-  for (const v of violacoesAxe) {
-    console.log(`  [${v.cenario}] ${v.regra} (${v.impacto}) x${v.ocorrencias}: ${v.alvo}`);
-  }
 }
 
 process.exit(resultados.every((r) => r.ok) ? 0 : 1);
