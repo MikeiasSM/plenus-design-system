@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import ts from 'typescript';
+import { empacotar } from './empacotar.mjs';
 
 /**
  * Snapshot da API publicada: o que um consumidor enxerga em cada entrada e em cada modo de resolucao,
@@ -17,6 +18,7 @@ const tarballArg = process.argv.slice(2).find((arg) => arg.endsWith('.tgz'));
 const ENTRADAS = [
   ['.', '@plenustech/design-system'],
   ['./icons', '@plenustech/design-system/icons'],
+  ['./icons/IconCheck', '@plenustech/design-system/icons/IconCheck'],
 ];
 
 const MODOS = {
@@ -39,29 +41,21 @@ const CODIGOS_DE_RESOLUCAO = new Set([2307, 2792, 2834, 2835]);
 const base = resolve(raiz, 'node_modules/.cache/check-exports');
 const pasta = resolve(base, `${process.pid}`);
 const destino = resolve(pasta, 'node_modules/@plenustech/design-system');
-let tarballTemporario;
 
 function descompactar() {
   let tarball = tarballArg && resolve(tarballArg);
 
   if (!tarball) {
-    mkdirSync(pasta, { recursive: true });
-    const saida = execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', pasta], {
-      cwd: raiz,
-      encoding: 'utf8',
-      shell: process.platform === 'win32',
-      stdio: ['ignore', 'pipe', 'inherit'],
-    });
-
-    tarball = tarballTemporario = resolve(pasta, JSON.parse(saida.slice(saida.search(/^\[$/m)))[0].filename);
+    tarball = empacotar(pasta);
   }
 
   // package.json proprio do consumidor: sem ele o TS acharia o do repositorio e resolveria o pacote por autorreferencia, ao `dist/` do repositorio.
   writeFileSync(resolve(pasta, 'package.json'), '{"name":"consumidor-check-exports","private":true}');
   mkdirSync(destino, { recursive: true });
-  // Caminho relativo e cwd no destino: o tar do Git Bash toma `C:` por maquina remota.
-  execFileSync('tar', ['-xzf', relative(destino, tarball).replaceAll('\\', '/'), '--strip-components=1'], {
+  // Pela entrada padrao: o tar do Git Bash toma `C:` por maquina remota, mesmo num caminho relativo entre discos.
+  execFileSync('tar', ['-xzf', '-', '--strip-components=1'], {
     cwd: destino,
+    input: readFileSync(tarball),
     stdio: 'pipe',
   });
 }
@@ -143,20 +137,55 @@ function montarSnapshot() {
   return { texto: linhas.join('\n') + '\n', problemas };
 }
 
-function resumoDoDiff(salvo, atual) {
-  const antes = new Set(salvo.split('\n'));
-  const depois = new Set(atual.split('\n'));
-  const saida = [];
+/** Linhas de cada secao (`## entrada (modo)` com `### execucao` ou `### tipo`), indexadas pelo cabecalho sem a contagem. */
+function secoes(texto) {
+  const mapa = new Map();
+  let entrada = '';
+  let atual;
 
-  for (const linha of antes) {
-    if (!depois.has(linha)) saida.push(`- ${linha}`);
+  for (const linha of texto.split('\n')) {
+    if (linha.startsWith('## ')) {
+      entrada = linha.slice(3);
+      atual = new Set();
+      mapa.set(entrada, atual);
+    } else if (linha.startsWith('### ')) {
+      atual = new Set();
+      mapa.set(`${entrada} / ${linha.slice(4).replace(/ \(\d+\)$/, '')}`, atual);
+    } else if (linha && !linha.startsWith('#') && atual) {
+      atual.add(linha);
+    }
   }
 
-  for (const linha of depois) {
-    if (!antes.has(linha)) saida.push(`+ ${linha}`);
+  return mapa;
+}
+
+function resumoDoDiff(salvo, atual, limitePorSecao = 10, limiteDeSecoes = 12) {
+  const antes = secoes(salvo);
+  const depois = secoes(atual);
+  const listar = (sinal, nomes) =>
+    nomes.length > limitePorSecao
+      ? [
+          ...nomes.slice(0, limitePorSecao).map((nome) => `  ${sinal} ${nome}`),
+          `  ${sinal} ... e mais ${nomes.length - limitePorSecao}`,
+        ]
+      : nomes.map((nome) => `  ${sinal} ${nome}`);
+  const blocos = [];
+
+  for (const secao of new Set([...antes.keys(), ...depois.keys()])) {
+    const a = antes.get(secao) ?? new Set();
+    const d = depois.get(secao) ?? new Set();
+    const rotulo = !antes.has(secao) ? ' secao nova' : !depois.has(secao) ? ' secao removida' : '';
+    const sairam = [...a].filter((nome) => !d.has(nome));
+    const entraram = [...d].filter((nome) => !a.has(nome));
+
+    if (rotulo || sairam.length > 0 || entraram.length > 0) {
+      blocos.push([`${secao}:${rotulo}`, ...listar('+', entraram), ...listar('-', sairam)]);
+    }
   }
 
-  return saida.length > 40 ? [...saida.slice(0, 40), `... e mais ${saida.length - 40} linhas`] : saida;
+  return blocos.length > limiteDeSecoes
+    ? [...blocos.slice(0, limiteDeSecoes).flat(), `... e mais ${blocos.length - limiteDeSecoes} secoes`]
+    : blocos.flat();
 }
 
 let codigo = 0;

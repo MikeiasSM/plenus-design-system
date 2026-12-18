@@ -6231,3 +6231,16 @@ IconProps
 
 ## ./icons (node10)
 nao resolve
+
+## ./icons/IconCheck (bundler)
+### execucao (1)
+IconCheck
+### tipo (0)
+
+## ./icons/IconCheck (node16)
+### execucao (1)
+IconCheck
+### tipo (0)
+
+## ./icons/IconCheck (node10)
+nao resolve
