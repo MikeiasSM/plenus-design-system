@@ -6,6 +6,10 @@ A política de versão está em `CONTRIBUTING.md` §11. Cada versão tem uma se�
 
 ## [Não publicado]
 
+### Incompatível
+
+- `Table`, `Dialog` e `Drawer`: o ícone do `help` passa a ser um botão nomeado "Ajuda", com o texto de ajuda como descrição, e não mais uma imagem focável nomeada pelo texto; o leitor de tela deixa de ler o texto duas vezes. Teste que busca o ícone por `getByRole('img', { name: <texto> })` passa a buscar `getByRole('button', { name: 'Ajuda' })`.
+
 ### Corrigido
 
 - `pl-verificar`: deixam de ser apontados como token inexistente o nome dentro de uma expressão regular (`/^--pl-z-/`), o começo de um nome citado ou montado em JSX (`--pl-type-*`, `--pl-palette-*`, `--pl-type-{papel}-size`) e o marcador de documentação `--pl-space-N`, quando algum token começa por eles; o começo que nenhum token tem continua apontado. As variáveis que o `createPalette` gera, como `--pl-palette-fill-hover`, passam a constar das regras, com a reserva em `var()` mantida como necessária. Um número como `#1042` na chave de um dado ou num atributo (`pedido: '#1042'`) deixa de ser lido como cor; o mesmo valor em estilo, numa chave de cor, numa constante ou no CSS continua apontado, assim como o cinza de um dígito repetido, como `#333`.

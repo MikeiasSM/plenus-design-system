@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { Button } from '../../actions/Button';
 import { Dialog } from './Dialog';
@@ -439,11 +440,12 @@ describe('Dialog', () => {
     it('fica ao lado do titulo, fora do h2 e do nome do dialogo, e o foco inicial continua no Fechar', () => {
       render(<Dialog help="Os campos com asterisco são obrigatórios." open title="Cadastro" />);
 
-      const ajuda = screen.getByRole('img', { name: 'Os campos com asterisco são obrigatórios.' });
+      const ajuda = screen.getByRole('button', { name: 'Ajuda' });
 
       expect(screen.getByRole('dialog', { name: 'Cadastro' })).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: 'Cadastro' })).not.toContainElement(ajuda);
-      expect(ajuda).toHaveAttribute('tabindex', '0');
+      expect(ajuda).toHaveAttribute('type', 'button');
+      expect(ajuda).not.toHaveAccessibleDescription();
       expect(screen.getByRole('button', { name: 'Fechar' })).toHaveFocus();
       expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
@@ -458,20 +460,32 @@ describe('Dialog', () => {
       expect(screen.getByRole('textbox', { name: 'Nome' })).toHaveFocus();
     });
 
-    it('o foco de teclado no icone abre a dica', () => {
+    it('o Tab leva ao botao de ajuda, que abre a dica como descricao, e o Escape fecha so a dica', async () => {
+      const user = userEvent.setup();
       render(<Dialog help="Os campos com asterisco são obrigatórios." open title="Cadastro" />);
-      const ajuda = screen.getByRole('img', { name: 'Os campos com asterisco são obrigatórios.' });
+      const ajuda = screen.getByRole('button', { name: 'Ajuda' });
 
-      fireEvent.keyDown(document.body, { key: 'Tab' });
-      act(() => ajuda.focus());
+      await user.tab({ shift: true });
 
+      expect(ajuda).toHaveFocus();
       expect(screen.getByRole('tooltip')).toHaveTextContent('Os campos com asterisco são obrigatórios.');
+      expect(ajuda).toHaveAccessibleName('Ajuda');
+      expect(ajuda).toHaveAccessibleDescription('Os campos com asterisco são obrigatórios.');
+
+      await user.keyboard('{Enter}');
+
+      expect(screen.getByRole('tooltip')).toBeInTheDocument();
+
+      await user.keyboard('{Escape}');
+
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+      expect(screen.getByRole('dialog', { name: 'Cadastro' })).toBeInTheDocument();
     });
 
     it('sem help, o titulo continua sozinho no cabecalho', () => {
       render(<Dialog open title="Cadastro" />);
 
-      expect(screen.queryByRole('img')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Ajuda' })).not.toBeInTheDocument();
       expect(document.querySelector(`.${styles.titleRow}`)).toBeNull();
     });
   });

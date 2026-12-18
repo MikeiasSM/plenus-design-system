@@ -123,7 +123,7 @@ function DialogFrameContent({
   const descriptionId = `${generatedId}-description`;
   const bodyLabelId = `${generatedId}-body-label`;
   const scroll = useScrollFocusable();
-  const helpRef = useRef<HTMLSpanElement>(null);
+  const helpRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const hasTitle = title !== undefined && title !== null && title !== false && title !== '';
 
@@ -142,7 +142,7 @@ function DialogFrameContent({
 
   useEffect(() => (ref.current ? ariaHideOutside([ref.current]) : undefined), []);
 
-  // O ícone de ajuda vem antes do botão Fechar e seria o primeiro focável: o foco inicial continua no Fechar, como sem
+  // O botão de ajuda vem antes do botão Fechar e seria o primeiro focável: o foco inicial continua no Fechar, como sem
   // ele. No layout, antes do `autoFocus` do `FocusScope`, que roda depois e respeita o foco já dentro do diálogo; o
   // campo com `autoFocus`, focado antes pelo React, continua com o foco.
   useLayoutEffect(() => {
@@ -176,16 +176,15 @@ function DialogFrameContent({
               )}
               <div className={styles.heading}>
                 {help ? (
-                  // A ajuda fica fora do `h2`: o título é o nome do diálogo, e ela é a descrição do próprio ícone.
+                  // A ajuda fica fora do `h2`: o título é o nome do diálogo, e o texto dela é a descrição do botão.
                   <div className={styles.titleRow}>
                     <h2 className={styles.title} id={titleId}>
                       {title}
                     </h2>
                     <Tooltip content={help} placement="bottom">
-                      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- ícone de ajuda focável, convenção do help da Table */}
-                      <span aria-label={help} className={styles.help} ref={helpRef} role="img" tabIndex={0}>
+                      <button aria-label="Ajuda" className={styles.help} ref={helpRef} type="button">
                         <IconQuestionCircle size={16} />
-                      </span>
+                      </button>
                     </Tooltip>
                   </div>
                 ) : (

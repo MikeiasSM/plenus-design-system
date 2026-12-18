@@ -573,9 +573,9 @@ function Modos() {
         <code>help</code>
       </dt>
       <dd>
-        Ícone de ajuda focável ao lado do título da coluna, com a dica no Tooltip, fora do botão de ordenação. A dica
-        abre embaixo do título: em cima, cobriria a barra de filtros ou o cabeçalho da página, e embaixo cobre só o
-        respiro da primeira linha. Sem espaço embaixo, ela inverte sozinha. O lado não se configura.
+        Botão "Ajuda" ao lado do título da coluna, com o texto na dica do Tooltip como descrição, fora do botão de
+        ordenação. A dica abre embaixo do título: em cima, cobriria a barra de filtros ou o cabeçalho da página, e
+        embaixo cobre só o respiro da primeira linha. Sem espaço embaixo, ela inverte sozinha. O lado não se configura.
       </dd>
       <dt>
         <code>stickyHeader</code>

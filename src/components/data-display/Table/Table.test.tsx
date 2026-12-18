@@ -2,6 +2,7 @@ import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { createRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { regrasDaFolha } from '../../../test/folha';
 import { Table } from './Table';
 import styles from './Table.module.css';
@@ -126,10 +127,40 @@ describe('Table', () => {
     expect(screen.queryByText('Ana Prado')).not.toBeInTheDocument();
   });
 
-  it('descreve a coluna com ajuda sem exigir o ponteiro', () => {
+  it('a ajuda da coluna e o botao "Ajuda", alcancado pelo Tab, com o texto como descricao na dica', async () => {
+    const user = userEvent.setup();
     montar();
+    const ajuda = screen.getByRole('button', { name: 'Ajuda' });
 
-    expect(screen.getByRole('img', { name: 'Situação do convite' })).toHaveAttribute('tabindex', '0');
+    expect(ajuda).toHaveAttribute('type', 'button');
+    expect(ajuda).not.toHaveAccessibleDescription();
+
+    await user.tab();
+    await user.tab();
+
+    expect(ajuda).toHaveFocus();
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Situação do convite');
+    expect(ajuda).toHaveAccessibleName('Ajuda');
+    expect(ajuda).toHaveAccessibleDescription('Situação do convite');
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(ajuda).toHaveFocus();
+  });
+
+  it('pressionar a ajuda nao fecha a dica', async () => {
+    const user = userEvent.setup();
+    montar();
+    const ajuda = screen.getByRole('button', { name: 'Ajuda' });
+
+    await user.tab();
+    await user.tab();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    await user.click(ajuda);
+
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Situação do convite');
   });
 
   it('nao oferece selecao quando o modo e nenhum', () => {
@@ -234,9 +265,12 @@ describe('Table', () => {
       </Table>,
     );
 
-    const ajuda = screen.getByRole('img', { name: 'Nome civil' });
+    const ajuda = screen.getByRole('button', { name: 'Ajuda' });
+    const ordenar = screen.getByRole('button', { name: 'Nome' });
 
-    expect(ajuda.closest('button')).toBeNull();
+    expect(ajuda.parentElement?.closest('button')).toBeNull();
+    expect(ordenar).not.toContainElement(ajuda);
+    expect(ajuda.parentElement).toBe(ordenar.parentElement);
   });
 
   it('ajusta o vazio as colunas que ficaram', () => {

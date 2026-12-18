@@ -481,7 +481,7 @@ export const pagina: Pagina = {
     {
       titulo: 'Título em nó, ajuda e corpo sem respiro',
       descricao:
-        'title e description aceitam ênfase. help põe o ícone de ajuda ao lado do título, fora do nome do diálogo; o foco inicial continua no Fechar. flush tira o respiro do corpo, para a lista que desenha a própria margem.',
+        'title e description aceitam ênfase. help põe o botão de ajuda ao lado do título, fora do nome do diálogo; o foco inicial continua no Fechar. flush tira o respiro do corpo, para a lista que desenha a própria margem.',
       Previa: TituloComAjuda,
       codigo:
         '<Dialog\n  open={aberto}\n  onOpenChange={setAberto}\n  title={<>Anexos do processo <em>2041</em></>}\n  description={<>Os arquivos ficam com o processo <strong>2041</strong> até o arquivamento.</>}\n  help="Só aparecem os arquivos já conferidos."\n  flush\n  footer={<Button onClick={fechar}>Concluir</Button>}\n>\n  <ListaDeArquivos />\n</Dialog>',
@@ -627,7 +627,7 @@ export const pagina: Pagina = {
     {
       nome: 'help',
       tipo: 'string',
-      descricao: 'Dica num ícone de ajuda ao lado do título, fora do h2 e do nome do diálogo.',
+      descricao: 'Dica num botão "Ajuda" ao lado do título, fora do h2 e do nome do diálogo, como descrição do botão.',
     },
     {
       nome: 'flush',

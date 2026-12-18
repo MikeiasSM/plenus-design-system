@@ -122,8 +122,12 @@
   align-items: center;
   justify-content: center;
   height: var(--pl-type-title-line-height);
+  padding: 0;
+  border: 0;
   border-radius: var(--pl-radius-full);
+  background: none;
   color: var(--pl-color-text-tertiary);
+  font: inherit;
   cursor: help;
 }
 

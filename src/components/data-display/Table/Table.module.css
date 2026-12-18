@@ -105,8 +105,13 @@
 .help {
   display: inline-flex;
   margin-left: var(--pl-space-1);
+  padding: 0;
   vertical-align: middle;
+  border: 0;
   border-radius: var(--pl-radius-full);
+  background: none;
+  color: inherit;
+  font: inherit;
   cursor: help;
 }
 
