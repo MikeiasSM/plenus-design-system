@@ -1,0 +1,40 @@
+name: Defeito
+description: Um componente, token ou o pl-verificar não se comporta como documentado.
+labels: [defeito]
+body:
+  - type: markdown
+    attributes:
+      value: Obrigado por reportar. Confira antes se o defeito acontece na versão mais recente do pacote.
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do pacote
+      placeholder: 0.7.6
+    validations:
+      required: true
+  - type: input
+    id: componente
+    attributes:
+      label: Componente, token ou ferramenta
+      placeholder: Select, --pl-color-text-primary, pl-verificar
+    validations:
+      required: true
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: Como reproduzir
+      description: O menor código que mostra o defeito, e os passos.
+      render: tsx
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que era esperado e o que acontece
+    validations:
+      required: true
+  - type: textarea
+    id: ambiente
+    attributes:
+      label: Ambiente
+      description: Navegador, React, empacotador (Vite, Next...), tema claro ou escuro, leitor de tela, se for o caso.

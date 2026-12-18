@@ -180,8 +180,31 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: npm run check:changelog
 
+  origem:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Barrar mudancas em fluxos e scripts de verificacao
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          alterados=$(git diff --name-only --no-renames "$BASE_SHA" "$HEAD_SHA" | grep -E '^(\.github|scripts)/' || true)
+          if [ -n "$alterados" ]; then
+            echo "$alterados"
+            echo "::error::Este PR vem de um fork e altera .github/ ou scripts/. Mudancas em fluxos e scripts de verificacao vem so do repositorio principal."
+            exit 1
+          fi
+
   gate:
-    needs: [tipos, lint, testes, pacote, consumo, changelog]
+    needs: [tipos, lint, testes, pacote, consumo, changelog, origem]
     if: always()
     runs-on: ubuntu-latest
     permissions: {}
