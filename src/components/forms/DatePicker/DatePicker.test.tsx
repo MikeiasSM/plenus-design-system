@@ -1,6 +1,7 @@
 import { getLocalTimeZone, today } from '@internationalized/date';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { DatePicker } from './DatePicker';
+import { pressionar, soltar } from '../../../test/ponteiro';
 
 function montar(props: Partial<React.ComponentProps<typeof DatePicker>> = {}) {
   render(<DatePicker label="Vencimento" {...props} />);
@@ -187,10 +188,8 @@ describe('DatePicker', () => {
       fireEvent.click(gatilho());
       fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
       fireEvent.click(gatilho());
-      fireEvent.pointerDown(document.body);
-      fireEvent.mouseDown(document.body);
-      fireEvent.pointerUp(document.body);
-      fireEvent.mouseUp(document.body);
+      pressionar(document.body);
+      soltar(document.body);
       fireEvent.click(gatilho());
       fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
 

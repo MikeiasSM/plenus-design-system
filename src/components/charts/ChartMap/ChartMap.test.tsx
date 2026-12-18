@@ -6,9 +6,6 @@ import { ChartsProvider } from '../ChartsProvider';
 import type { ChartMapFeature } from './mapGeometry';
 import legendStyles from '../core/ColorLegend.module.css';
 import styles from './ChartMap.module.css';
-import { comPointerEvent } from '../../../test/pointerEvent';
-
-comPointerEvent();
 
 type Ring = number[][];
 
@@ -742,25 +739,6 @@ describe('ChartMap', () => {
     });
 
     describe('arraste', () => {
-      /** O jsdom nao tem PointerEvent: sem ele, `pointerId` e `pointerType` nao chegam ao gesto. */
-      class PointerEventDoJsdom extends MouseEvent {
-        readonly pointerId: number;
-        readonly pointerType: string;
-
-        constructor(type: string, init: PointerEventInit = {}) {
-          super(type, init);
-          this.pointerId = init.pointerId ?? 0;
-          this.pointerType = init.pointerType ?? '';
-        }
-      }
-
-      beforeAll(() => {
-        vi.stubGlobal('PointerEvent', PointerEventDoJsdom);
-      });
-      afterAll(() => {
-        vi.unstubAllGlobals();
-      });
-
       const press = (target: Element, x: number, y: number) =>
         fireEvent.pointerDown(target, { button: 0, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse' });
       const move = (x: number, y: number) =>

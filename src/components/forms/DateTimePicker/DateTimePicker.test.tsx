@@ -1,6 +1,7 @@
 import { getLocalTimeZone, now, toCalendarDateTime, today } from '@internationalized/date';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { DateTimePicker } from './DateTimePicker';
+import { pressionar, soltar } from '../../../test/ponteiro';
 
 describe('DateTimePicker', () => {
   it('apresenta data e hora no mesmo campo', () => {
@@ -167,10 +168,8 @@ describe('DateTimePicker', () => {
       fireEvent.click(gatilho());
       fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
       fireEvent.click(gatilho());
-      fireEvent.pointerDown(document.body);
-      fireEvent.mouseDown(document.body);
-      fireEvent.pointerUp(document.body);
-      fireEvent.mouseUp(document.body);
+      pressionar(document.body);
+      soltar(document.body);
       fireEvent.click(gatilho());
       fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
 

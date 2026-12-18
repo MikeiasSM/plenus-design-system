@@ -7,6 +7,7 @@ import { Dialog } from './Dialog';
 import { Drawer } from './Drawer';
 import { Menu } from './Menu';
 import { Popover } from './Popover';
+import { pressionar, soltar } from '../../test/ponteiro';
 
 function ComDialog({ onPagina, Moldura = Dialog }: { Moldura?: typeof Dialog; onPagina: () => void }) {
   const [aberto, setAberto] = useState(false);
@@ -75,8 +76,8 @@ describe('o clique que fecha não atravessa para a página', () => {
     const onOpenChange = vi.fn();
     render(<Dialog onOpenChange={onOpenChange} open title="Editar" />);
 
-    fireEvent.mouseDown(document.body, { detail: 2 });
-    fireEvent.mouseUp(document.body, { detail: 2 });
+    pressionar(document.body, { detail: 2 });
+    soltar(document.body, { detail: 2 });
 
     expect(onOpenChange).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -86,8 +87,8 @@ describe('o clique que fecha não atravessa para a página', () => {
     const onOpenChange = vi.fn();
     render(<Dialog onOpenChange={onOpenChange} open title="Editar" />);
 
-    fireEvent.mouseDown(document.body, { detail: 1 });
-    fireEvent.mouseUp(document.body, { detail: 1 });
+    pressionar(document.body, { detail: 1 });
+    soltar(document.body, { detail: 1 });
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });

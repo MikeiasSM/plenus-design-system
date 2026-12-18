@@ -1,8 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ChartScatter, type ChartScatterSeries } from './ChartScatter';
-import { comPointerEvent } from '../../../test/pointerEvent';
-
-comPointerEvent();
 
 const carteira: ChartScatterSeries[] = [
   {

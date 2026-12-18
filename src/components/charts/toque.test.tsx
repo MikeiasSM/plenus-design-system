@@ -10,25 +10,6 @@ const fatias = [
   { label: 'Beta', value: 70 },
 ];
 
-/** O jsdom nao tem PointerEvent: sem ele, `pointerType` e `isPrimary` nao chegam ao gestor. */
-class PointerEventDoJsdom extends MouseEvent {
-  readonly isPrimary: boolean;
-  readonly pointerType: string;
-
-  constructor(type: string, init: PointerEventInit = {}) {
-    super(type, init);
-    this.isPrimary = init.isPrimary ?? false;
-    this.pointerType = init.pointerType ?? '';
-  }
-}
-
-beforeAll(() => {
-  vi.stubGlobal('PointerEvent', PointerEventDoJsdom);
-});
-afterAll(() => {
-  vi.unstubAllGlobals();
-});
-
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 640 });
   Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, value: 320 });

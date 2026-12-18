@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Button } from '../../actions/Button';
 import { useOverlayPosition } from '@react-aria/overlays';
 import { Menu, type MenuItem } from './Menu';
+import { pressionar, soltar } from '../../../test/ponteiro';
 
 vi.mock('@react-aria/overlays', async (importOriginal) => {
   const original = await importOriginal<typeof import('@react-aria/overlays')>();
@@ -189,11 +190,9 @@ describe('Menu', () => {
     const busca = screen.getByLabelText('Busca');
 
     fireEvent.click(screen.getByRole('button', { name: 'Acoes' }));
-    fireEvent.pointerDown(busca);
-    fireEvent.mouseDown(busca);
+    pressionar(busca);
     busca.focus();
-    fireEvent.pointerUp(busca);
-    fireEvent.mouseUp(busca);
+    soltar(busca);
 
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     expect(busca).toHaveFocus();
@@ -565,10 +564,8 @@ describe('Menu', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Acoes' }));
       fireEvent.click(screen.getByRole('menuitem', { name: 'Exportar' }));
       const clicar = (alvo: Element) => {
-        fireEvent.pointerDown(alvo);
-        fireEvent.mouseDown(alvo);
-        fireEvent.pointerUp(alvo);
-        fireEvent.mouseUp(alvo);
+        pressionar(alvo);
+        soltar(alvo);
       };
 
       clicar(screen.getByRole('menu', { name: 'Exportar' }));

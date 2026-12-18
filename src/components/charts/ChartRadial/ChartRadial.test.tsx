@@ -1,8 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ChartRadial, type ChartRadialTrack } from './ChartRadial';
-import { comPointerEvent } from '../../../test/pointerEvent';
-
-comPointerEvent();
 
 const metas: ChartRadialTrack[] = [
   { label: 'Vendas', max: 100, value: 72 },
