@@ -118,6 +118,7 @@ export function SidePanel({
   }
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape delegado dos controles de dentro
     <aside
       {...props}
       aria-labelledby={titleId}

@@ -297,6 +297,7 @@ export function TimePicker({
                   style={{ ...positionProps.style, zIndex: 'var(--pl-z-popover)' }}
                 >
                   <TimeSlots
+                    // eslint-disable-next-line jsx-a11y/no-autofocus -- foco inicial do diálogo ao abrir, padrão APG
                     autoFocus
                     baseId={providedId ?? idDaLista}
                     max={horaMaxima}

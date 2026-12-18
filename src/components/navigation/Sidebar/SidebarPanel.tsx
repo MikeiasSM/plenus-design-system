@@ -179,6 +179,7 @@ export function SidebarPanel({
             : ({ ...style, '--sidebar-panel-width': typeof width === 'number' ? `${width}px` : width } as CSSProperties)
         }
       >
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- clique fora só do ponteiro; no teclado, Escape fecha a conta */}
         <div className={styles.inner} onClick={handleInnerClick}>
           {hasItems && (
             <nav aria-label={label} className={styles.navigation} data-covered={accountMode === 'cover' && accountOpen}>

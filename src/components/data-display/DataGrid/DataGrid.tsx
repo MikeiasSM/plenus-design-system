@@ -2562,6 +2562,7 @@ export function DataGrid<Row>({
     <DataGridScrollContext.Provider value={nested ? outerScroll : ownScroll}>
       <DataGridContext.Provider value={contextValue}>
         <PortalProvider container={fullScreen && rootElement ? rootElement : outerPortal}>
+          {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- só escuta o Esc que sobe dos controles, para sair da tela cheia */}
           <div
             {...props}
             className={[

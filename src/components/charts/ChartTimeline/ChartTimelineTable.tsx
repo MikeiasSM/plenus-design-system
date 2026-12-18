@@ -1,5 +1,6 @@
 import type { ChartTimelineSummary } from './ChartTimeline';
 import styles from './ChartTimeline.module.css';
+import { useScrollFocusable } from '../../../hooks/useScrollFocusable';
 import { thinScrollbar } from '../../../utils/scrollbar/scrollbar';
 
 export interface TimelineTableEntry {
@@ -29,13 +30,15 @@ interface ChartTimelineTableProps {
 /** Leitura medida a medida do grafico: uma secao por linha, com o rotulo, a descricao e o resumo no cabecalho dela. */
 export function ChartTimelineTable({ emptyRowLabel, rows, showProgress, title }: ChartTimelineTableProps) {
   const columns = showProgress ? 5 : 4;
+  const rolagem = useScrollFocusable();
 
   return (
     <div
-      aria-label={`Tabela: ${title}`}
+      aria-label={rolagem.focusable ? `Tabela: ${title}` : undefined}
       className={[styles.tableScroll, thinScrollbar].join(' ')}
-      role="region"
-      tabIndex={0}
+      ref={rolagem.ref}
+      role={rolagem.focusable ? 'region' : undefined}
+      tabIndex={rolagem.focusable ? 0 : undefined}
     >
       <table className={styles.table}>
         <caption className={styles.visuallyHidden}>{title}</caption>

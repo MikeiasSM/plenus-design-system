@@ -89,6 +89,7 @@ export const DataGridRow = memo(function DataGridRow<Row>({
   withExpander,
 }: DataGridRowProps<Row>) {
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- o foco é da célula, e Enter aciona a linha no onKeyDown da grade
     <div
       aria-busy={loading || undefined}
       aria-expanded={expanded}

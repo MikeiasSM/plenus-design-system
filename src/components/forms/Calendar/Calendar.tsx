@@ -112,6 +112,7 @@ export function Calendar(props: CalendarProps) {
   return (
     <div {...rest} className={[styles.calendar, className].filter(Boolean).join(' ')} role="group">
       <CalendarGrid
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- opção do produto, desligada por padrão
         autoFocus={autoFocus}
         isDateUnavailable={limits.isDateUnavailable}
         locale={locale}

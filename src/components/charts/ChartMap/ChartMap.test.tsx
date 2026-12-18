@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ChartMap, type ChartMapProps } from './ChartMap';
+import { ChartMapTable } from './ChartMapTable';
 import { ChartsProvider } from '../ChartsProvider';
 import type { ChartMapFeature } from './mapGeometry';
 import legendStyles from '../core/ColorLegend.module.css';
@@ -848,5 +850,50 @@ describe('ChartMap: ChartsProvider', () => {
     rerender(<ChartsProvider showTableToggle>{map({ showTableToggle: false })}</ChartsProvider>);
 
     expect(botao()).toBeNull();
+  });
+});
+
+describe('ChartMapTable', () => {
+  class Observador {
+    constructor(private aviso: () => void) {}
+    observe() {
+      this.aviso();
+    }
+    disconnect() {}
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollHeight');
+    Reflect.deleteProperty(HTMLElement.prototype, 'clientHeight');
+  });
+
+  it('não ganha parada de Tab própria, mesmo rolando: os botões de ordenar já estão dentro', async () => {
+    vi.stubGlobal('ResizeObserver', Observador);
+    Object.defineProperty(HTMLElement.prototype, 'scrollHeight', { configurable: true, value: 400 });
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, value: 100 });
+    const user = userEvent.setup();
+    render(
+      <ChartMapTable
+        formatPercent={String}
+        markerRows={[]}
+        markerValueLabel="Valor"
+        maxHeight={100}
+        noDataLabel="Sem dado"
+        regionRows={[{ id: 'AA', name: 'Alfa', selected: false, value: 1, valueText: '1' }]}
+        showClasses={false}
+        showRank={false}
+        showShare={false}
+        showValue
+        title="Mapa"
+        valueLabel="Valor"
+      />,
+    );
+
+    await user.tab();
+    await user.tab();
+
+    expect(screen.queryByRole('region')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Nome' })).toHaveFocus();
   });
 });

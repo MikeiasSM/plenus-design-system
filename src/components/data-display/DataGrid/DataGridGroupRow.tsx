@@ -49,6 +49,7 @@ export const DataGridGroupRow = memo(function DataGridGroupRow<Row>({
   const count = `${formatNumber(group.rows.length)} ${group.rows.length === 1 ? 'linha' : 'linhas'}`;
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- o foco é da célula, e Enter e Espaço abrem o grupo no onKeyDown da grade
     <div
       aria-expanded={expanded}
       aria-level={level}

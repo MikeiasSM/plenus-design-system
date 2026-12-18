@@ -1,5 +1,6 @@
 import { afterEach, beforeEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { DatePickerRange, defaultDateRangeShortcuts, type DatePickerRangeProps } from '.';
 
 function montar(props: Partial<DatePickerRangeProps> = {}) {
@@ -28,6 +29,17 @@ describe('DatePickerRange', () => {
 
     expect(gatilho).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('dialog', { name: 'Período de Período' })).toBeInTheDocument();
+  });
+
+  it('aponta o painel aberto por aria-controls', async () => {
+    const user = userEvent.setup();
+    const gatilho = montar();
+
+    expect(gatilho).not.toHaveAttribute('aria-controls');
+
+    await user.keyboard('{Enter}');
+
+    expect(gatilho).toHaveAttribute('aria-controls', screen.getByRole('dialog').id);
   });
 
   it('escolhe o início e o fim, e só aplica ao confirmar', () => {

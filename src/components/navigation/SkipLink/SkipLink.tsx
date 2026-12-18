@@ -7,7 +7,7 @@ export interface SkipLinkProps extends ComponentPropsWithRef<'a'> {
 }
 
 /** Primeiro item da pagina para quem navega por teclado: some ate receber foco e leva direto ao conteudo. */
-export function SkipLink({ children = 'Pular para o conteúdo', className, onClick, ...props }: SkipLinkProps) {
+export function SkipLink({ children = 'Pular para o conteúdo', className, href, onClick, ...props }: SkipLinkProps) {
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     onClick?.(event);
 
@@ -42,7 +42,7 @@ export function SkipLink({ children = 'Pular para o conteúdo', className, onCli
   }
 
   return (
-    <a {...props} className={[styles.skipLink, className].filter(Boolean).join(' ')} onClick={handleClick}>
+    <a {...props} className={[styles.skipLink, className].filter(Boolean).join(' ')} href={href} onClick={handleClick}>
       {children}
     </a>
   );

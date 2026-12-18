@@ -44,8 +44,12 @@ function PageHeaderBack({ as: Link = 'a', children, className, label, linkProps,
 
 export type PageHeaderTitleProps = ComponentPropsWithRef<'h1'>;
 
-function PageHeaderTitle({ className, ...props }: PageHeaderTitleProps) {
-  return <h1 {...props} className={join(styles.title, className)} />;
+function PageHeaderTitle({ children, className, ...props }: PageHeaderTitleProps) {
+  return (
+    <h1 {...props} className={join(styles.title, className)}>
+      {children}
+    </h1>
+  );
 }
 
 export type PageHeaderBadgesProps = ComponentPropsWithRef<'div'>;

@@ -99,6 +99,7 @@ export function SidebarAccount({
   }
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape delegado dos controles de dentro
     <div
       {...props}
       className={[styles.account, className].filter(Boolean).join(' ')}
@@ -107,6 +108,7 @@ export function SidebarAccount({
       onKeyDown={handleKeyDown}
     >
       <div className={styles.accountCard} inert={!accountOpen}>
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- clique delegado dos links e botões, que já respondem ao teclado */}
         <nav
           aria-label={accountLabel}
           className={[styles.accountNav, thinScrollbar].join(' ')}

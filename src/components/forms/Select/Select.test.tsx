@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Select, type SelectOption } from './Select';
 
 const opcoes: SelectOption[] = [
@@ -19,6 +20,18 @@ describe('Select', () => {
     expect(gatilho).toHaveTextContent('Selecione');
     expect(gatilho).toHaveAttribute('aria-haspopup', 'listbox');
     expect(gatilho).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('aponta a lista aberta por aria-controls', async () => {
+    const user = userEvent.setup();
+    const gatilho = montar();
+
+    expect(gatilho).not.toHaveAttribute('aria-controls');
+
+    gatilho.focus();
+    await user.keyboard('{ArrowDown}');
+
+    expect(gatilho).toHaveAttribute('aria-controls', screen.getByRole('listbox').id);
   });
 
   it('abre a lista e expoe as opcoes com estado de selecao', () => {

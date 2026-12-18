@@ -233,6 +233,7 @@ export function SortableList({
 
   return (
     <>
+      {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus -- grade com foco itinerante nas linhas, como no APG */}
       <div
         {...props}
         aria-label={label}
@@ -246,6 +247,7 @@ export function SortableList({
           const excerptId = `${baseId}-${index}-excerpt`;
 
           return (
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- Enter e Espaço na linha ficam no onKeyDown da grade
             <div
               aria-describedby={item.excerpt ? excerptId : undefined}
               aria-labelledby={titleId}

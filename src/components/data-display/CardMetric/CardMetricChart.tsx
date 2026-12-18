@@ -50,6 +50,7 @@ export function CardMetricChart({
   }
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- pelo teclado, o cartão abre no botão de cobertura
     <div
       {...props}
       className={[styles.chart, interactive && styles.raised, className].filter(Boolean).join(' ')}
