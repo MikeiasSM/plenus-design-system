@@ -53,29 +53,17 @@ describe('DataGrid, redimensionar a coluna', () => {
 
   const originais = {
     capture: Element.prototype.setPointerCapture,
-    pointerEvent: window.PointerEvent,
     range: Range.prototype.getBoundingClientRect,
   };
 
   afterEach(() => {
     Element.prototype.setPointerCapture = originais.capture;
-    window.PointerEvent = originais.pointerEvent;
     Range.prototype.getBoundingClientRect = originais.range;
   });
 
   beforeEach(() => {
     vi.useRealTimers();
     Element.prototype.setPointerCapture = vi.fn();
-    window.PointerEvent ??= class extends MouseEvent {
-      pointerId: number;
-      pointerType: string;
-
-      constructor(type: string, init: PointerEventInit = {}) {
-        super(type, init);
-        this.pointerId = init.pointerId ?? 0;
-        this.pointerType = init.pointerType ?? '';
-      }
-    } as typeof PointerEvent;
     Range.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 90, 20);
   });
 

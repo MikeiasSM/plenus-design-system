@@ -145,16 +145,8 @@ describe('SortableList', () => {
   });
 
   describe('arrasto pela alca', () => {
-    // O jsdom nao tem PointerEvent nem captura de ponteiro.
+    // O jsdom nao tem captura de ponteiro.
     beforeEach(() => {
-      window.PointerEvent = class extends MouseEvent {
-        pointerId: number;
-
-        constructor(type: string, init: PointerEventInit = {}) {
-          super(type, init);
-          this.pointerId = init.pointerId ?? 0;
-        }
-      } as typeof PointerEvent;
       HTMLElement.prototype.setPointerCapture = vi.fn();
       // Linhas de 40px empilhadas: o meio da linha i fica em 40 * i + 20.
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
@@ -174,7 +166,6 @@ describe('SortableList', () => {
 
     afterEach(() => {
       vi.restoreAllMocks();
-      Reflect.deleteProperty(window, 'PointerEvent');
       Reflect.deleteProperty(HTMLElement.prototype, 'setPointerCapture');
     });
 
