@@ -11,3 +11,4 @@ showcase/app/src/dadosDoMapa.ts
 **/*.css
 scripts/contraste-tokens.mjs
 eslint-suppressions.json
+stylelint-suppressions.json

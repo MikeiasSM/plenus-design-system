@@ -57,6 +57,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run lint
 
+      - name: Conferir o CSS
+        if: ${{ !cancelled() }}
+        run: npm run lint:css
+
       - name: Conferir o showcase com o pl-verificar
         if: ${{ !cancelled() }}
         run: npm run check:showcase

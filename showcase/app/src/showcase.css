@@ -2,9 +2,6 @@
   color: var(--pl-color-text);
   background: var(--pl-color-background);
   font-family: var(--pl-font-body);
-}
-
-:root {
   --pl-shell-height: 100%;
 }
 
