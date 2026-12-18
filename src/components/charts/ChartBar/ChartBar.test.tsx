@@ -2,6 +2,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import chartStyles from '../core/Chart.module.css';
 import { CHART_LABEL_BAND, labelFontOf, measureLabel } from '../core';
 import { ChartBar, type ChartBarSeries } from './ChartBar';
+import { comPointerEvent } from '../../../test/pointerEvent';
+
+comPointerEvent();
 
 const periodos = ['08/2026', '09/2026'];
 

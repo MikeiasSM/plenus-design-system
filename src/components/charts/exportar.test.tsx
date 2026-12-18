@@ -80,7 +80,10 @@ describe('exportable', () => {
     expect(nomes).toEqual(['receita-por-canal.svg']);
     expect(blobs[0].type).toBe('image/svg+xml;charset=utf-8');
 
-    const conteudo = await lerBlob(blobs[0]);
+    let conteudo = '';
+    await act(async () => {
+      conteudo = await lerBlob(blobs[0]);
+    });
     expect(conteudo).toContain('Receita por canal');
     expect(conteudo).toContain('Novembro de 2026');
   });

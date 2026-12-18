@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { useScrollFocusable } from './useScrollFocusable';
 
 class Observador {
@@ -33,11 +33,11 @@ afterEach(() => {
 });
 
 describe('useScrollFocusable', () => {
-  it('fica focável quando transborda e não tem nada focável dentro', () => {
+  it('fica focável quando transborda e não tem nada focável dentro', async () => {
     medir(true);
     render(<Rolavel />);
 
-    expect(screen.getByTestId('rolavel')).toHaveAttribute('tabindex', '0');
+    await waitFor(() => expect(screen.getByTestId('rolavel')).toHaveAttribute('tabindex', '0'));
   });
 
   it('não ganha tabindex quando o conteúdo cabe', () => {

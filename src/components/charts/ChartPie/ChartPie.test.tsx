@@ -1,5 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ChartPie, type ChartPieSlice } from './ChartPie';
+import { comPointerEvent } from '../../../test/pointerEvent';
+
+comPointerEvent();
 
 const composicao: ChartPieSlice[] = [
   { label: 'Serviços', value: 60 },
@@ -185,12 +188,16 @@ describe('ChartPie: legenda e costura', () => {
 
     fireEvent.pointerEnter(entrada);
     // O jsdom nao tem PointerEvent, e sem ele o `relatedTarget` se perde: o evento sai como MouseEvent.
-    entrada.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: lista }));
+    act(() => {
+      entrada.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: lista }));
+    });
 
     expect(aoPassar).not.toHaveBeenLastCalledWith(null);
     expect(fatias()[0].getAttribute('class')).toMatch(/sliceDim/);
 
-    lista.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.body }));
+    act(() => {
+      lista.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.body }));
+    });
     expect(aoPassar).toHaveBeenLastCalledWith(null);
   });
 

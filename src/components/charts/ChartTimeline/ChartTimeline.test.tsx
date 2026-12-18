@@ -10,6 +10,9 @@ import {
 import { ChartsProvider } from '../ChartsProvider';
 import chartStyles from '../core/Chart.module.css';
 import styles from './ChartTimeline.module.css';
+import { comPointerEvent } from '../../../test/pointerEvent';
+
+comPointerEvent();
 
 const series: ChartTimelineSeries[] = [
   { label: 'Horário da jornada', color: 'var(--pl-color-border)' },

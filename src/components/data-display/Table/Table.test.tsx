@@ -540,11 +540,11 @@ describe('CSS da Table', () => {
       Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
     });
 
-    it('fica focável e nomeado quando transborda', () => {
+    it('fica focável e nomeado quando transborda', async () => {
       transbordar(true);
       render(simples());
 
-      expect(screen.getByRole('region', { name: 'Tabela: Membros' })).toHaveAttribute('tabindex', '0');
+      expect(await screen.findByRole('region', { name: 'Tabela: Membros' })).toHaveAttribute('tabindex', '0');
     });
 
     it('não ganha tabindex quando a tabela cabe', () => {

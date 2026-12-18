@@ -284,7 +284,7 @@ describe('SidePanel', () => {
   });
 
   describe('corpo que rola', () => {
-    it('fica focável e nomeado quando transborda', () => {
+    it('fica focável e nomeado quando transborda', async () => {
       transbordar();
       render(
         <SidePanel open title="Filtros">
@@ -292,7 +292,7 @@ describe('SidePanel', () => {
         </SidePanel>,
       );
 
-      expect(screen.getByRole('region', { name: 'Conteúdo de Filtros' })).toHaveAttribute('tabindex', '0');
+      expect(await screen.findByRole('region', { name: 'Conteúdo de Filtros' })).toHaveAttribute('tabindex', '0');
     });
 
     it('não ganha tabindex quando cabe nem quando há algo focável dentro', () => {
