@@ -81,14 +81,14 @@ export const TOTAL_DE_DESPESAS = DESPESAS.flatMap((grupo) => grupo.children ?? [
 );
 
 const CORES_DE_TEMA = [
-  ['Laranja', '#F26B35'],
-  ['Azul', '#49619C'],
-  ['Roxo', '#6E2A92'],
-  ['Verde', '#67BD50'],
-  ['Vermelho', '#ED3237'],
-  ['Amarelo', '#FCB52F'],
-  ['Grafite', '#373435'],
-  ['Cinza', '#606062'],
+  ['Laranja', '#F26B35'], // pl-verificar-ignorar cor-fixa paleta de cores do tema, dado do exemplo
+  ['Azul', '#49619C'], // pl-verificar-ignorar cor-fixa paleta de cores do tema, dado do exemplo
+  ['Roxo', '#6E2A92'], // pl-verificar-ignorar cor-fixa paleta de cores do tema, dado do exemplo
+  ['Verde', '#67BD50'], // pl-verificar-ignorar cor-fixa paleta de cores do tema, dado do exemplo
+  ['Vermelho', '#ED3237'], // pl-verificar-ignorar cor-fixa paleta de cores do tema, dado do exemplo
+  ['Amarelo', '#FCB52F'], // pl-verificar-ignorar cor-fixa paleta de cores do tema, dado do exemplo
+  ['Grafite', '#373435'], // pl-verificar-ignorar cor-fixa paleta de cores do tema, dado do exemplo
+  ['Cinza', '#606062'], // pl-verificar-ignorar cor-fixa paleta de cores do tema, dado do exemplo
 ] as const;
 
 /** Opções do controle `accent` nos playgrounds, com o nome da cor ao lado do código: sem cor de tema, ou uma delas. */

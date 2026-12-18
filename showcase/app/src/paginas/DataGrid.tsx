@@ -731,6 +731,7 @@ function Edicao() {
         minWidth: 160,
         editable: true,
         renderEditor: ({ commit, error, errorId, onChange, value }) => (
+          // pl-verificar-ignorar html-cru editor de célula personalizado, o exemplo mostra renderEditor
           <select
             aria-describedby={error ? errorId : undefined}
             aria-label="Cidade"

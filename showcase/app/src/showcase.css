@@ -191,7 +191,7 @@ body {
 
 .sidebar-planned {
   color: var(--pl-color-text-tertiary);
-  font-size: 10px;
+  font-size: var(--pl-type-micro-size);
   font-weight: 700;
 }
 
@@ -243,7 +243,7 @@ body {
 .page-title h1 {
   margin: 0;
   font-family: var(--pl-font-heading);
-  font-size: 36px;
+  font-size: var(--pl-type-display-large-size);
   font-weight: 600;
   line-height: 44px;
 }
@@ -252,7 +252,7 @@ body {
   max-width: 720px;
   margin: 0 0 var(--pl-space-5);
   color: var(--pl-color-text-secondary);
-  font-size: 16px;
+  font-size: var(--pl-type-title-size);
   line-height: 26px;
 }
 

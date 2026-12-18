@@ -5,17 +5,17 @@ import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/t
 import { VerCodigo } from '../estrutura/VerCodigo';
 
 const CORES = [
-  { color: '#3F4143', label: 'Grafite', value: 'grafite' },
-  { color: '#C0392B', label: 'Vermelho', value: 'vermelho' },
-  { color: '#F87500', label: 'Laranja', value: 'laranja' },
-  { color: '#22885B', label: 'Verde', value: 'verde' },
-  { color: '#2C6DB5', label: 'Azul', value: 'azul' },
-  { color: '#7A4FB5', label: 'Roxo', value: 'roxo' },
+  { color: '#3F4143', label: 'Grafite', value: 'grafite' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
+  { color: '#C0392B', label: 'Vermelho', value: 'vermelho' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
+  { color: '#F87500', label: 'Laranja', value: 'laranja' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
+  { color: '#22885B', label: 'Verde', value: 'verde' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
+  { color: '#2C6DB5', label: 'Azul', value: 'azul' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
+  { color: '#7A4FB5', label: 'Roxo', value: 'roxo' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
 ];
 
 const EXTREMOS = [
-  { color: '#FFFFFF', label: 'Branco', value: 'branco' },
-  { color: '#000000', label: 'Preto', value: 'preto' },
+  { color: '#FFFFFF', label: 'Branco', value: 'branco' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
+  { color: '#000000', label: 'Preto', value: 'preto' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
   ...CORES.slice(1, 3),
 ];
 

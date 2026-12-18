@@ -3,6 +3,7 @@ import {
   AppShell,
   Avatar,
   Badge,
+  Button,
   IconChartBar,
   IconClock,
   IconFile,
@@ -255,7 +256,7 @@ function MolduraPropria() {
                 alignItems: 'center',
                 gap: 8,
                 height: 46,
-                padding: '0 8px',
+                padding: '0 var(--pl-space-2)',
                 borderBottom: '1px solid var(--pl-color-border)',
               }}
             >
@@ -341,9 +342,9 @@ function PilhaEmVariosNiveis() {
             <p style={{ color: 'var(--pl-color-text-secondary)', fontSize: 13 }}>
               Caminho: <code>{caminho.length > 0 ? caminho.join(' › ') : 'vazio'}</code>
             </p>
-            <button onClick={() => setAtual('Sul')} type="button">
+            <Button onClick={() => setAtual('Sul')} size="sm">
               Ir para Sul pela página
-            </button>
+            </Button>
           </div>
         </div>
       </SidebarProvider>
@@ -351,7 +352,7 @@ function PilhaEmVariosNiveis() {
   );
 }
 
-const CASCA = createPalette('#67BD50');
+const CASCA = createPalette('#67BD50'); // pl-verificar-ignorar cor-fixa cor própria do exemplo, que não acompanha o tema
 
 /** A cor própria só na navegação: o `createPalette` vai à raiz da Sidebar, e as dicas do trilho vão a um destino com a mesma paleta. */
 function CorSoNaCasca() {
@@ -415,7 +416,7 @@ function LogotipoDoGestor({ cor }: { cor: string }) {
   );
 }
 
-const logotipo = { dark: <LogotipoDoGestor cor="#E8EAED" />, light: <LogotipoDoGestor cor="#1F2933" /> };
+const logotipo = { dark: <LogotipoDoGestor cor="#E8EAED" />, light: <LogotipoDoGestor cor="#1F2933" /> }; // pl-verificar-ignorar cor-fixa cor própria do exemplo, que não acompanha o tema
 
 /** O mesmo trilho e submenu em dois temas lado a lado: o logotipo de cada tema vem do `data-theme` mais próximo. */
 function MarcaComLogotipo() {

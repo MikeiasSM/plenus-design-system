@@ -18,8 +18,8 @@ const ilustracao = (fundo: string, forma: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="${fundo}"/>` +
       `<circle cx="58" cy="40" r="18" fill="${forma}"/><path d="M0 90l52-34 30 20 28-18 50 32z" fill="${forma}"/></svg>`,
   );
-const IMAGEM_A = ilustracao('#7c9cbf', '#e9eef5');
-const IMAGEM_B = ilustracao('#8fb3a0', '#eef5f0');
+const IMAGEM_A = ilustracao('#7c9cbf', '#e9eef5'); // pl-verificar-ignorar cor-fixa cores da imagem de exemplo
+const IMAGEM_B = ilustracao('#8fb3a0', '#eef5f0'); // pl-verificar-ignorar cor-fixa cores da imagem de exemplo
 
 const NIVEIS = ['1', '2', '3', '4', '5', '6'] as const;
 const TAMANHOS = ['md', 'sm'] as const;

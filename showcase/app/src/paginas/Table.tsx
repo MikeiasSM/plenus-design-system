@@ -36,9 +36,9 @@ const equipe: Membro[] = [
 ];
 
 const vendas = [
-  { id: 'v1', pedido: '#1042', cliente: 'Comércio Aurora', progresso: 100, valor: 'R$ 12.400,00' },
-  { id: 'v2', pedido: '#1043', cliente: 'Indústria Belo', progresso: 60, valor: 'R$ 8.150,00' },
-  { id: 'v3', pedido: '#1044', cliente: 'Transportes Cruz', progresso: 25, valor: 'R$ 3.720,00' },
+  { id: 'v1', pedido: '#1042', cliente: 'Comércio Aurora', progresso: 100, valor: 'R$ 12.400,00' }, // pl-verificar-ignorar cor-fixa falso positivo do verificador, T-028
+  { id: 'v2', pedido: '#1043', cliente: 'Indústria Belo', progresso: 60, valor: 'R$ 8.150,00' }, // pl-verificar-ignorar cor-fixa falso positivo do verificador, T-028
+  { id: 'v3', pedido: '#1044', cliente: 'Transportes Cruz', progresso: 25, valor: 'R$ 3.720,00' }, // pl-verificar-ignorar cor-fixa falso positivo do verificador, T-028
 ];
 
 const MODOS_DE_SELECAO = ['none', 'single', 'multiple'] as const;

@@ -238,6 +238,7 @@ export function App() {
 
             return (
               <div className="sidebar-group" key={familia.nome}>
+                {/* pl-verificar-ignorar html-cru navegação do próprio showcase, estilizada por showcase.css */}
                 <button
                   aria-controls={listaId}
                   aria-expanded={aberta}

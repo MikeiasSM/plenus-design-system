@@ -109,6 +109,7 @@ function SuiteCompleta() {
       </p>
       <div className="icon-grid">
         {achados.slice(0, limite).map(([nome, Desenho]) => (
+          // pl-verificar-ignorar html-cru célula da grade do catálogo do showcase
           <button
             aria-label={`Copiar o import de ${nome}`}
             className="icon-cell"

@@ -556,6 +556,7 @@ exportChart(ref.current, { format: 'png', fileName: 'atendimentos' });`,
       Previa: () => (
         <div style={{ width: '100%' }}>
           <ChartBar
+            // pl-verificar-ignorar cor-fixa a cor de tema do gráfico é o dado do exemplo
             accent="#F26B35"
             categories={['08/2026', '09/2026']}
             formatValue={formatarCompacto}
@@ -661,6 +662,7 @@ const cores = resolveSeriesColors(formas.map(() => ({})));
     Previa: () => (
       <div style={{ width: '100%' }}>
         <ChartBar
+          // pl-verificar-ignorar cor-fixa a cor de tema do gráfico é o dado do exemplo
           accent="#49619C"
           categories={['08/2026', '09/2026']}
           formatValue={formatarCompacto}
@@ -688,6 +690,7 @@ const cores = resolveSeriesColors(formas.map(() => ({})));
     Previa: () => (
       <div style={{ width: '100%' }}>
         <ChartBar
+          // pl-verificar-ignorar cor-fixa a cor de tema do gráfico é o dado do exemplo
           accent="#49619C"
           categories={['08/2026', '09/2026']}
           formatValue={formatarCompacto}

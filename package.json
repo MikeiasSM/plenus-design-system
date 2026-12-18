@@ -77,6 +77,7 @@
     "check:pacote": "node scripts/check-pacote.mjs",
     "check:publicacao": "node scripts/check-publicacao.mjs",
     "check:consumo": "node scripts/check-consumo.mjs",
+    "check:showcase": "node verificador/cli.mjs --strict showcase",
     "gerar:icones": "node scripts/gerar-icones.mjs",
     "check:contraste": "node scripts/check-contraste.mjs",
     "prepare": "npm run build:pacote",
