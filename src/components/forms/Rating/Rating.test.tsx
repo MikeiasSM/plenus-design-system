@@ -282,7 +282,7 @@ describe('Rating', () => {
     it('warns when a prop of the other mode is passed', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       const exibicao = { readOnly: true, value: 4, clearable: true } as unknown as Parameters<typeof Rating>[0];
-      // O uso invalido e forcado: o React reclama do `clearable` que chega ao DOM.
+      // O uso invalido e forcado: o React reclama do `clearable` que chega ao DOM (T-027).
       esperarAviso('non-boolean attribute `clearable`');
       render(<Rating {...exibicao} />);
 

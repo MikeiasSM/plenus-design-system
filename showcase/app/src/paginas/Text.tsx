@@ -154,9 +154,8 @@ export const pagina: Pagina = {
 </Text>`,
   },
   evite: {
-    Previa: () => (
-      <span style={{ color: 'var(--pl-color-text-tertiary)', fontSize: 12, lineHeight: '16px' }}>Vence em 10/12</span>
-    ),
+    // pl-verificar-ignorar cor-fixa o exemplo mostra a má prática de propósito
+    Previa: () => <span style={{ color: '#6E7175', fontSize: 12, lineHeight: '16px' }}>Vence em 10/12</span>,
     texto:
       'Escrever à mão o tamanho e a cor do texto de apoio: o valor deixa de seguir os tokens e não acompanha o tema escuro.',
     codigo: `<span style={{ color: '#6E7175', fontSize: 12, lineHeight: '16px' }}>

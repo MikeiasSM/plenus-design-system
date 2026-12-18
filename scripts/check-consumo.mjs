@@ -14,6 +14,16 @@ import { excecoesAceitasDoTema } from './contraste-tokens.mjs';
  */
 
 const raiz = resolve(import.meta.dirname, '..');
+const axeDoRepo = JSON.parse(readFileSync(join(raiz, 'package.json'), 'utf8')).devDependencies['axe-core'];
+const versoes = {
+  react: 'react@19',
+  reactDom: 'react-dom@19',
+  vite: 'vite@6',
+  pluginReact: '@vitejs/plugin-react@4',
+  next: 'next@~16.5.3',
+  puppeteer: 'puppeteer-core@~26.3.0',
+  axe: `axe-core@~${axeDoRepo.replace(/^[\^~]/, '')}`,
+};
 const base = resolve(process.env.CONSUMO_DIR ?? join(tmpdir(), 'pl-consumo'));
 const pacote = '@plenustech/design-system';
 const resultados = [];
@@ -170,7 +180,7 @@ async function consumoVite() {
       'main.jsx': mainVite,
       'vite.config.js': "import react from '@vitejs/plugin-react';\nexport default { plugins: [react()] };\n",
     },
-    ['react@19', 'react-dom@19', 'vite@6', '@vitejs/plugin-react@4', 'puppeteer-core', 'axe-core'],
+    [versoes.react, versoes.reactDom, versoes.vite, versoes.pluginReact, versoes.puppeteer, versoes.axe],
   );
 
   executar('npx', ['vite', 'build'], pasta);
@@ -313,7 +323,7 @@ async function consumoViteComponentes() {
       'main.jsx': mainViteComponentes,
       'vite.config.js': "import react from '@vitejs/plugin-react';\nexport default { plugins: [react()] };\n",
     },
-    ['react@19', 'react-dom@19', 'vite@6', '@vitejs/plugin-react@4', 'puppeteer-core'],
+    [versoes.react, versoes.reactDom, versoes.vite, versoes.pluginReact, versoes.puppeteer],
   );
 
   executar('npx', ['vite', 'build'], pasta);
@@ -369,7 +379,7 @@ function consumoNext() {
       'app/page.jsx': `import { Badge } from '${pacote}';\nimport { Cliente } from './cliente';\nexport default function Page() {\n  return <main><Badge>Servidor</Badge><Cliente /></main>;\n}\n`,
       'app/cliente.jsx': `'use client';\nimport { useState } from 'react';\nimport { Button } from '${pacote}';\nexport function Cliente() {\n  const [n, setN] = useState(0);\n  return <Button onClick={() => setN(n + 1)}>Cliente {n}</Button>;\n}\n`,
     },
-    ['next@latest', 'react@19', 'react-dom@19'],
+    [versoes.next, versoes.react, versoes.reactDom],
   );
 
   rmSync(join(pasta, '.next'), { recursive: true, force: true });
@@ -402,7 +412,7 @@ import('${pacote}').then((esm) => {
 });
 `,
     },
-    ['react@19', 'react-dom@19'],
+    [versoes.react, versoes.reactDom],
   );
 
   return { problemas: [], detalhe: executar('node', ['teste.cjs'], pasta).trim() };

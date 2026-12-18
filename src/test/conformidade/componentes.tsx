@@ -484,6 +484,16 @@ const entradas = {
     semCapacidade: { interativo: 'nao tem elemento focavel: so exibe conteudo' },
     render: (e) => <Alert {...e}>Aviso</Alert>,
   },
+  'Alert (acao)': {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => (
+      <Alert action={<Button>Desfazer</Button>} {...e}>
+        Aviso
+      </Alert>
+    ),
+  },
   Progress: {
     ref: true,
     className: true,
@@ -511,6 +521,12 @@ const entradas = {
     interativo: false,
     semCapacidade: { interativo: 'nao tem elemento focavel: so exibe conteudo' },
     render: (e) => <EmptyState title="Nada aqui" {...e} />,
+  },
+  'EmptyState (acoes)': {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => <EmptyState actions={<Button>Criar</Button>} title="Nada aqui" {...e} />,
   },
   Skeleton: {
     ref: true,
@@ -659,6 +675,22 @@ const entradas = {
       />
     ),
   },
+  'Steps (navegavel)': {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => (
+      <Steps
+        items={[
+          { key: 'a', label: 'Um' },
+          { key: 'b', label: 'Dois' },
+        ]}
+        label="Etapas"
+        onCurrentChange={nada}
+        {...e}
+      />
+    ),
+  },
   Accordion: {
     ref: true,
     className: true,
@@ -758,6 +790,16 @@ const entradas = {
     semCapacidade: { interativo: 'nao tem elemento focavel: so exibe conteudo' },
     render: (e) => <Tag {...e}>Tag</Tag>,
   },
+  'Tag (removivel)': {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => (
+      <Tag onRemove={nada} {...e}>
+        Tag
+      </Tag>
+    ),
+  },
   Kbd: {
     ref: true,
     className: true,
@@ -815,12 +857,32 @@ const entradas = {
     semCapacidade: { interativo: 'nao tem elemento focavel: so exibe conteudo' },
     render: (e) => <Card {...e}>Conteúdo</Card>,
   },
+  'Card (link)': {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => (
+      <Card {...e}>
+        <Card.Header href="/pedidos" title="Pedidos" />
+      </Card>
+    ),
+  },
   CardMetric: {
     ref: true,
     className: true,
     interativo: false,
     semCapacidade: { interativo: 'nao tem elemento focavel: so exibe conteudo' },
     render: (e) => <CardMetric {...e}>Métrica</CardMetric>,
+  },
+  'CardMetric (ativavel)': {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => (
+      <CardMetric onActivate={nada} {...e}>
+        <Card.Header title="Receita" />
+      </CardMetric>
+    ),
   },
   CodeBlock: {
     ref: true,
@@ -886,6 +948,46 @@ const entradas = {
         <Table.Body items={[{ id: '1', nome: 'Maria' }]}>
           {(m) => (
             <Table.Row id={m.id}>
+              <Table.Cell>{m.nome}</Table.Cell>
+            </Table.Row>
+          )}
+        </Table.Body>
+      </Table>
+    ),
+  },
+  'Table (ordenavel)': {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => (
+      <Table label="Membros" {...e}>
+        <Table.Header>
+          <Table.Column id="nome" sortable>
+            Nome
+          </Table.Column>
+        </Table.Header>
+        <Table.Body items={[{ id: '1', nome: 'Maria' }]}>
+          {(m) => (
+            <Table.Row id={m.id}>
+              <Table.Cell>{m.nome}</Table.Cell>
+            </Table.Row>
+          )}
+        </Table.Body>
+      </Table>
+    ),
+  },
+  'Table (selecao)': {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => (
+      <Table label="Membros" rows={[{ id: '1' }]} selectionMode="multiple" {...e}>
+        <Table.Header>
+          <Table.Column id="nome">Nome</Table.Column>
+        </Table.Header>
+        <Table.Body items={[{ id: '1', nome: 'Maria' }]}>
+          {(m) => (
+            <Table.Row id={m.id} label={m.nome}>
               <Table.Cell>{m.nome}</Table.Cell>
             </Table.Row>
           )}

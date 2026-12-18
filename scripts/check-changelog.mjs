@@ -24,7 +24,7 @@ function ehTeste(arquivo) {
   return /\.test\.(tsx?|mjs)$/.test(arquivo) || arquivo.startsWith('src/test/');
 }
 
-const alterados = git('diff', '--name-only', '-z', `${base}...${head}`).split('\0').filter(Boolean);
+const alterados = git('diff', '--name-only', '--no-renames', '-z', `${base}...${head}`).split('\0').filter(Boolean);
 const emSrc = alterados.filter((arquivo) => arquivo.startsWith('src/') && !ehTeste(arquivo));
 
 if (emSrc.length === 0) {
