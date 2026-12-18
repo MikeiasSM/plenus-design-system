@@ -64,6 +64,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        react: [atual, minimo]
         parte: [1, 2]
 
     steps:
@@ -76,6 +77,15 @@ jobs:
 
       - name: Instalar dependencias
         run: npm ci
+
+      - name: Instalar o React minimo
+        if: matrix.react == 'minimo'
+        run: |
+          minimo=$(node -p "require('./package.json').peerDependencies.react.replace('^', '')")
+          npm install --no-save --no-audit --no-fund "react@$minimo" "react-dom@$minimo"
+
+      - name: Mostrar a versao do React
+        run: node -p "require('react/package.json').version"
 
       - name: Rodar a suite
         run: npx vitest run --shard=${{ matrix.parte }}/2
