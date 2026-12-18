@@ -114,7 +114,7 @@
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.4.1",
     "@vitest/coverage-v8": "^4.1.12",
-    "bootstrap-icons": "1.11.3",
+    "bootstrap-icons": "1.13.2",
     "jsdom": "^26.1.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
