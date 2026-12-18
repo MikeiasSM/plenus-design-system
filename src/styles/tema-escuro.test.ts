@@ -1,4 +1,4 @@
-import { lerCss } from '../test/folha';
+import { lerCss, regrasDaFolha } from '../test/folha';
 import { resolve } from 'node:path';
 
 const lerTokens = (arquivo: string) => lerCss(resolve(process.cwd(), 'src/tokens/semantic', arquivo));
@@ -53,9 +53,11 @@ describe('escopo do tema', () => {
 
   it('acompanha o color-scheme em cada escopo', () => {
     expect(declaracoes(corCss, "[data-theme='light']").size).toBeGreaterThan(0);
-    expect(corCss).toMatch(/\[data-theme='light'\]\s*\{\s*color-scheme:\s*light;\s*\}/);
-    expect(corCss).toMatch(/\[data-theme='dark'\]\s*\{\s*color-scheme:\s*dark;\s*\}/);
-    expect(corCss).toMatch(/:root\s*\{\s*color-scheme:\s*light dark;\s*\}/);
+    const regras = regrasDaFolha('src/tokens/semantic/color.css');
+
+    expect(regras.get("[data-theme='light']")?.['color-scheme']).toBe('light');
+    expect(regras.get("[data-theme='dark']")?.['color-scheme']).toBe('dark');
+    expect(regras.get(':root')?.['color-scheme']).toBe('light dark');
   });
 
   it('escolhe a cor primaria por light-dark(), que segue o color-scheme do escopo', () => {

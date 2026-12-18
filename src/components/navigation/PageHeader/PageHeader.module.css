@@ -109,6 +109,7 @@
   justify-content: flex-end;
   gap: var(--pl-space-2);
   margin-inline-start: var(--pl-space-4);
+  margin-block-start: calc((var(--pl-type-headline-medium-line-height) - var(--pl-control-height-md)) / 2);
 }
 
 .search {
@@ -126,10 +127,6 @@
 .badges,
 .actions {
   align-self: start;
-}
-
-.actions {
-  margin-block-start: calc((var(--pl-type-headline-medium-line-height) - var(--pl-control-height-md)) / 2);
 }
 
 /* Sem busca, as ações ocupam as linhas do título, da descrição e do contexto: a fileira que quebra desce ao lado do

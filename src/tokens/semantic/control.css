@@ -4,6 +4,7 @@
   --pl-control-height-sm: 32px;
   --pl-control-height-md: 36px;
   --pl-control-height-lg: 56px;
+  --pl-control-font-size-touch: 16px;
 }
 
 /* Derivados da cor primaria e da borda: recalculados em cada escopo de tema e de paleta, como elas. */
@@ -14,10 +15,6 @@
   --pl-control-focus-halo:
     0 0 0 3px color-mix(in srgb, var(--pl-color-primary-strong) 14%, transparent),
     0 0 6px 1px color-mix(in srgb, var(--pl-color-primary-strong) 16%, transparent);
-}
-
-:root {
-  --pl-control-font-size-touch: 16px;
 }
 
 @media (pointer: coarse) {

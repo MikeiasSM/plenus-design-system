@@ -1,3 +1,11 @@
+/* O tema escolhido no elemento vale para a subarvore. Sem `data-theme` em lugar nenhum, o sistema decide. */
+:root {
+  color-scheme: light dark;
+  /* Texto sobre a superficie escura (`ink`), igual nos dois temas. */
+  --pl-on-ink-2: #a5a8ac;
+  --pl-on-ink-3: #7c8085;
+}
+
 :root,
 [data-theme='light'] {
   --pl-color-background: #f6f7f8;
@@ -35,7 +43,12 @@
   --pl-color-on-info-container: var(--pl-brand-blue-70);
 }
 
+[data-theme='light'] {
+  color-scheme: light;
+}
+
 [data-theme='dark'] {
+  color-scheme: dark;
   --pl-color-background: #141517;
   --pl-color-surface: #1b1d20;
   --pl-color-surface-subtle: #202226;
@@ -109,12 +122,6 @@
   }
 }
 
-/* Texto sobre a superficie escura (`ink`), igual nos dois temas. */
-:root {
-  --pl-on-ink-2: #a5a8ac;
-  --pl-on-ink-3: #7c8085;
-}
-
 /* A cor primaria sai da paleta ativa e do tema. O solido e o preenchimento; o forte e o traco, lido contra a
    superficie: texto, borda e foco. No escuro, o solido desce ao passo 40, que se le contra a superficie escura em todas
    as paletas. `light-dark()` escolhe pelo `color-scheme` de quem usa o token, entao a escolha acompanha o tema mais
@@ -161,17 +168,4 @@
    elemento, que vence esta regra. */
 [data-palette] {
   --pl-color-primary-outline: initial;
-}
-
-/* O tema escolhido no elemento vale para a subarvore. Sem `data-theme` em lugar nenhum, o sistema decide. */
-:root {
-  color-scheme: light dark;
-}
-
-[data-theme='light'] {
-  color-scheme: light;
-}
-
-[data-theme='dark'] {
-  color-scheme: dark;
 }
