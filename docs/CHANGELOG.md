@@ -10,6 +10,7 @@ A política de versão está em `CONTRIBUTING.md` §11. Cada versão tem uma se�
 
 - `pl-verificar`: deixam de ser apontados como token inexistente o nome dentro de uma expressão regular (`/^--pl-z-/`), o começo de um nome citado ou montado em JSX (`--pl-type-*`, `--pl-palette-*`, `--pl-type-{papel}-size`) e o marcador de documentação `--pl-space-N`, quando algum token começa por eles; o começo que nenhum token tem continua apontado. As variáveis que o `createPalette` gera, como `--pl-palette-fill-hover`, passam a constar das regras, com a reserva em `var()` mantida como necessária. Um número como `#1042` na chave de um dado ou num atributo (`pedido: '#1042'`) deixa de ser lido como cor; o mesmo valor em estilo, numa chave de cor, numa constante ou no CSS continua apontado, assim como o cinza de um dígito repetido, como `#333`.
 - `Rating`: as props de um modo passadas por engano no outro (como `clearable` na exibição, ou `compact` na entrada) não chegam mais ao HTML.
+- `Popover`: o painel passa a ter nome acessível; sem `aria-label` ou `aria-labelledby`, é nomeado pelo gatilho.
 
 ## [0.7.6] — 2026-12-18
 

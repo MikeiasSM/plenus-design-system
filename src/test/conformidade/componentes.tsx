@@ -543,14 +543,6 @@ const entradas = {
     render: (e) => <ToastRegion {...e} />,
   },
   Popover: {
-    excecoes: [
-      {
-        regra: 'axe:aria-dialog-name',
-        tarefa: 'T-029',
-        motivo:
-          'o Popover tem role=dialog fixo e a API nao exige nem oferece rotulo proprio: sem aria-label do produto o dialogo fica sem nome',
-      },
-    ],
     ref: true,
     className: true,
     interativo: true,
