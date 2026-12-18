@@ -12,18 +12,16 @@ concurrency:
   group: publicar-npm
   cancel-in-progress: false
 
-permissions:
-  contents: read
-  # O id-token autentica a publicacao no npm (publicador confiavel, OIDC).
-  id-token: write
+permissions: {}
 
 jobs:
-  publicar:
+  conferir:
     runs-on: ubuntu-latest
-    environment: npm
+    permissions:
+      contents: read
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Historico inteiro, para conferir que a tag esta na `main`.
           fetch-depth: 0
@@ -37,14 +35,9 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
-          cache: npm
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: Instalar dependencias
-        run: npm ci
+          node-version-file: .nvmrc
 
       # A tag e o `package.json` tem de dizer a mesma coisa. Sem esta comporta,
       # empurrar `v0.2.0` com o pacote em `0.1.1` publicaria a versao errada sob
@@ -76,20 +69,32 @@ jobs:
             fi
           fi
 
-      - name: Verificar tipos
-        run: npx tsc -b
+  verificar:
+    uses: ./.github/workflows/verificar.yml
+    permissions:
+      contents: read
 
-      - name: Rodar a suite
-        run: npx vitest run
+  publicar:
+    needs: [conferir, verificar]
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      # O id-token autentica a publicacao no npm (publicador confiavel, OIDC).
+      id-token: write
 
-      - name: Construir
-        run: npm run build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Conferir o pacote construido
-        run: npm run check:pacote
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          registry-url: 'https://registry.npmjs.org'
 
-      - name: Conferir o contraste dos tokens
-        run: npm run check:contraste
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
 
       - name: Conferir a versao do npm
         run: |
@@ -100,8 +105,9 @@ jobs:
           fi
           echo "npm $versao."
 
-      # O pacote conferido vira o arquivo que sera publicado. Publicar a pasta
-      # rodava o `prepare` e levava ao registro um build que ninguem conferiu.
+      # O pacote publicado e o `dist` que o job `pacote` do verificar conferiu,
+      # sem reconstruir. Publicar a pasta rodava o `prepare` e levava ao
+      # registro um build que ninguem conferiu.
       - name: Empacotar o build conferido
         run: echo "tarball=$(npm pack --ignore-scripts | tail -n 1)" >> "$GITHUB_OUTPUT"
         id: pacote
