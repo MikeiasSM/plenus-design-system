@@ -263,6 +263,26 @@ Antes de abrir uma alteração:
 - A API pública foi atualizada quando necessário.
 - Não foram introduzidas regras de negócio de uma aplicação.
 
+### Verificações automáticas
+
+Todo pull request para a `main` passa pelo CI e só entra com o check `gate` verde. O `gate` reúne os jobs abaixo, que rodam em paralelo, e cada verificação tem um comando para rodar localmente.
+
+| Job | O que confere | Comando local |
+|---|---|---|
+| `lint` | Formatação (Prettier), código (ESLint), CSS (Stylelint) e o showcase no `pl-verificar` | `npm run format:check`, `npm run lint`, `npm run lint:css` e `npm run check:showcase` |
+| `tipos` | Tipos do repositório inteiro | `npx tsc -b` |
+| `testes` | A suíte, no React atual e no mínimo declarado em `peerDependencies` | `npm test` |
+| `pacote` | Build, conteúdo publicado, contraste dos tokens, orçamento de tamanho e API publicada | `npm run build:pacote`, `npm run check:pacote`, `npm run check:contraste` e `npm run check:publicacao` |
+| `consumo` | O pacote instalado em Vite, em Next com Server Components e em CommonJS, com o axe no tema claro e no escuro | `npm run check:consumo`, depois do build |
+| `changelog` | Mudança em `src/` fora de testes tem entrada em `## [Não publicado]` do `CHANGELOG.md`. O rótulo `sem-changelog` dispensa | `npm run check:changelog -- origin/main HEAD` |
+
+- **Gancho de pre-commit.** Instalado com as dependências, aplica Prettier, ESLint e Stylelint aos arquivos preparados. O CI continua sendo a autoridade.
+- **Formatação.** `npm run format` aplica a formatação. Markdown, CSS e arquivos gerados ficam fora dela.
+- **Achados antigos.** Os achados anteriores à adoção do ESLint e do Stylelint estão em `eslint-suppressions.json` e `stylelint-suppressions.json`. Achado novo bloqueia. Quem corrige um achado suprimido tira a supressão no mesmo PR, com `npx eslint . --prune-suppressions` no ESLint, ou apagando a entrada do arquivo do Stylelint, que não tem poda.
+- **Avisos nos testes.** Um teste falha em `console.error` ou `console.warn` que ele não declarou. O aviso esperado se declara com `esperarAviso`, de `src/test/avisos.ts`.
+- **Conformidade.** Todo componente exportado tem entrada em `src/test/conformidade/componentes.tsx`, que confere axe, `ref`, `className`, renderização no servidor e foco.
+- **API publicada e orçamento.** Mudança intencional na API pública atualiza `scripts/exports.snapshot.txt`, com `node scripts/check-exports.mjs --atualizar`. Crescimento aceito de tamanho atualiza `scripts/orcamento.json`, com `node scripts/check-pacote.mjs --atualizar-orcamento`. As duas mudanças aparecem no diff do PR, para revisão.
+
 ## 13. Revisão
 
 Alterações devem ser avaliadas considerando:
