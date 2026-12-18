@@ -52,6 +52,9 @@ jobs:
       - name: Conferir a formatacao
         run: npm run format:check
 
+      - name: Conferir o lint
+        run: npm run lint
+
   testes:
     runs-on: ubuntu-latest
     permissions:
