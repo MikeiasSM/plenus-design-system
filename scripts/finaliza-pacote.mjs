@@ -57,11 +57,17 @@ let ajustados = 0;
 
 for (const arquivo of declaracoes(resolve(raiz, 'dist/types'))) {
   const original = readFileSync(arquivo, 'utf8');
-  const corrigido = original.replace(/(from\s+|import\s+)'(\.[^']*)'/g, (inteiro, prefixo, especificador) => {
-    const destino = comExtensao(arquivo, especificador);
+  const corrigido = original
+    .replace(/(from\s+|import\s+)'(\.[^']*)'/g, (inteiro, prefixo, especificador) => {
+      const destino = comExtensao(arquivo, especificador);
 
-    return destino ? `${prefixo}'${destino}'` : inteiro;
-  });
+      return destino ? `${prefixo}'${destino}'` : inteiro;
+    })
+    .replace(/import\(\s*(['"])(\.[^'"]*)\1\s*\)/g, (inteiro, aspas, especificador) => {
+      const destino = comExtensao(arquivo, especificador);
+
+      return destino ? `import(${aspas}${destino}${aspas})` : inteiro;
+    });
 
   if (corrigido !== original) {
     writeFileSync(arquivo, corrigido);
