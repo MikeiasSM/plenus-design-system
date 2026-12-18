@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Select, type SelectOption } from './Select';
+import { pressionar, soltar } from '../../../test/ponteiro';
 
 const opcoes: SelectOption[] = [
   { value: 'pix', label: 'Pix' },
@@ -104,10 +105,8 @@ describe('Select', () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
 
     fireEvent.click(gatilho);
-    fireEvent.pointerDown(document.body);
-    fireEvent.mouseDown(document.body);
-    fireEvent.pointerUp(document.body);
-    fireEvent.mouseUp(document.body);
+    pressionar(document.body);
+    soltar(document.body);
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
     expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false], [true], [false]]);
   });

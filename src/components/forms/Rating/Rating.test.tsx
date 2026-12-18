@@ -4,23 +4,6 @@ import { Rating } from './Rating';
 
 const NOMES = ['Péssimo', 'Ruim', 'Regular', 'Bom', 'Ótimo'];
 
-/** O jsdom nao tem PointerEvent: sem ele, `pointerType` nao chega ao componente. */
-class PointerEventDoJsdom extends MouseEvent {
-  readonly pointerType: string;
-
-  constructor(type: string, init: PointerEventInit = {}) {
-    super(type, init);
-    this.pointerType = init.pointerType ?? '';
-  }
-}
-
-beforeAll(() => {
-  vi.stubGlobal('PointerEvent', PointerEventDoJsdom);
-});
-afterAll(() => {
-  vi.unstubAllGlobals();
-});
-
 describe('Rating', () => {
   describe('exibição', () => {
     it('is an image named by the rating, the maximum and the count', () => {

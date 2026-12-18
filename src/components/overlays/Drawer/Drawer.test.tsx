@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Drawer } from './Drawer';
 import styles from './Drawer.module.css';
+import { pressionar, soltar } from '../../../test/ponteiro';
 
 describe('Drawer', () => {
   it('e um dialogo modal nomeado pelo titulo, com corpo e rodape', () => {
@@ -259,8 +260,8 @@ describe('Drawer', () => {
     fireEvent.keyDown(painel, { key: 'Escape' });
     expect(onOpenChange).toHaveBeenCalledTimes(1);
 
-    fireEvent.mouseDown(painel.parentElement!);
-    fireEvent.mouseUp(painel.parentElement!);
+    pressionar(painel.parentElement!);
+    soltar(painel.parentElement!);
     expect(onOpenChange.mock.calls).toEqual([[false], [false]]);
   });
 });

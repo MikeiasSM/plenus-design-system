@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { AvatarGroup } from './AvatarGroup';
 import styles from './AvatarGroup.module.css';
+import { pressionar, soltar } from '../../../test/ponteiro';
 
 const PESSOAS = [
   { name: 'Ana Souza', src: '/ana.jpg' },
@@ -119,9 +120,9 @@ describe('AvatarGroup', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver mais 4 pessoas' }));
     const busca = screen.getByRole('textbox', { name: 'Busca' });
-    fireEvent.mouseDown(busca, { detail: 1 });
+    pressionar(busca, { detail: 1 });
     busca.focus();
-    fireEvent.mouseUp(busca, { detail: 1 });
+    soltar(busca, { detail: 1 });
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(busca).toHaveFocus();

@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Button } from '../../actions/Button';
 import { SidePanel } from '../SidePanel';
 import { Tooltip } from './Tooltip';
+import { pressionar } from '../../../test/ponteiro';
 
 function focusByKeyboard(element: HTMLElement) {
   fireEvent.keyDown(document.body, { key: 'Tab' });
@@ -10,7 +11,7 @@ function focusByKeyboard(element: HTMLElement) {
 }
 
 function focusByPointer(element: HTMLElement) {
-  fireEvent.mouseDown(element);
+  pressionar(element);
   act(() => element.focus());
 }
 

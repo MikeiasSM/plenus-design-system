@@ -1,8 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ChartSankey, type ChartSankeyFlow } from './ChartSankey';
-import { comPointerEvent } from '../../../test/pointerEvent';
-
-comPointerEvent();
 
 const caixa: ChartSankeyFlow[] = [
   { source: 'Receita', target: 'Custos', value: 600 },

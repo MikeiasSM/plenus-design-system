@@ -1,8 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ChartDonut, type ChartDonutSlice } from './ChartDonut';
-import { comPointerEvent } from '../../../test/pointerEvent';
-
-comPointerEvent();
 
 const custos: ChartDonutSlice[] = [
   { label: 'Devoluções de vendas', value: 400 },
@@ -264,10 +261,9 @@ describe('ChartDonut: legenda e costura', () => {
     const aoPassar = vi.fn();
     render(<ChartDonut onHover={aoPassar} slices={custos} title="Custos" />);
     const entrada = entradaDe(/CMV/);
-    // O jsdom nao tem PointerEvent, e sem ele as coordenadas se perdem: o evento sai como MouseEvent.
     const ponteiro = (tipo: string, x: number, y: number) =>
       act(() => {
-        entrada.dispatchEvent(new MouseEvent(tipo, { bubbles: true, clientX: x, clientY: y }));
+        fireEvent(entrada, new PointerEvent(tipo, { bubbles: true, clientX: x, clientY: y }));
       });
 
     ponteiro('pointerover', 100, 40);

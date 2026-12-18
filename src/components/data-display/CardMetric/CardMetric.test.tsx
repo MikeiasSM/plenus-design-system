@@ -168,7 +168,7 @@ describe('CardMetric', () => {
       const balao = abrir({ layout: 'table' });
       const grade = balao.querySelector('[class*="table"]') as HTMLElement;
 
-      expect(grade.style.gridTemplateColumns).toBe('minmax(0, 1fr) auto auto');
+      expect(grade.style.gridTemplateColumns).toBe('minmax(0px, 1fr) auto auto');
       expect(balao).toHaveTextContent('Revisada em março.');
     });
 

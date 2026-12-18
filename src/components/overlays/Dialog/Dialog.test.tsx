@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '../../actions/Button';
 import { Dialog } from './Dialog';
 import styles from './Dialog.module.css';
+import { pressionar, soltar } from '../../../test/ponteiro';
 
 function transbordar() {
   vi.stubGlobal(
@@ -171,8 +172,8 @@ describe('Dialog', () => {
       render(<Dialog onBeforeClose={onBeforeClose} onOpenChange={onOpenChange} open title="Editar" />);
 
       fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-      fireEvent.mouseDown(document.body);
-      fireEvent.mouseUp(document.body);
+      pressionar(document.body);
+      soltar(document.body);
       fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
 
       expect(onBeforeClose).toHaveBeenCalledTimes(3);
@@ -258,8 +259,8 @@ describe('Dialog', () => {
 
       fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
       fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-      fireEvent.mouseDown(document.body);
-      fireEvent.mouseUp(document.body);
+      pressionar(document.body);
+      soltar(document.body);
 
       expect(onBeforeClose).toHaveBeenCalledOnce();
     });

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { TimePicker } from './TimePicker';
+import { pressionar, soltar } from '../../../test/ponteiro';
 
 describe('TimePicker', () => {
   it('aplica a mascara e reporta a hora digitada', () => {
@@ -91,10 +92,8 @@ describe('TimePicker', () => {
       fireEvent.click(gatilho());
       fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
       fireEvent.click(gatilho());
-      fireEvent.pointerDown(document.body);
-      fireEvent.mouseDown(document.body);
-      fireEvent.pointerUp(document.body);
-      fireEvent.mouseUp(document.body);
+      pressionar(document.body);
+      soltar(document.body);
       fireEvent.click(gatilho());
       fireEvent.click(screen.getAllByRole('option')[0]!);
 

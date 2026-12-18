@@ -8,15 +8,8 @@ const distribuicao: ChartTooltipRow[] = [
   { color: 'var(--pl-chart-series-3)', label: 'Outros', values: [18, 6240.8] },
 ];
 
-/**
- * O jsdom nao implementa `PointerEvent`, entao `fireEvent.pointerMove` chega sem
- * coordenada alguma. O evento e montado a mao para que ela chegue.
- */
 function mover(x: number, y: number) {
-  fireEvent(
-    screen.getByTestId('desenho'),
-    Object.assign(new Event('pointermove', { bubbles: true }), { clientX: x, clientY: y }),
-  );
+  fireEvent.pointerMove(screen.getByTestId('desenho'), { clientX: x, clientY: y });
 }
 
 function abrir() {
@@ -336,6 +329,6 @@ describe('ChartTooltip', () => {
     const balao = document.querySelector<HTMLElement>('[class*="tooltip"]')!;
 
     expect(balao).toHaveTextContent('Leitura própria');
-    expect(balao.style.maxWidth).toBe('min(480px, calc(100% - 16px))');
+    expect(balao.style.maxWidth).toBe('min(480px, 100% - 16px)');
   });
 });

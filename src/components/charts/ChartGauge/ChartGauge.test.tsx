@@ -2,9 +2,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { formatCurrency, formatNumber } from '../../../utils/formatters';
 import { ChartGauge, type ChartGaugeProps, type ChartGaugeSegment } from './ChartGauge';
 import styles from './ChartGauge.module.css';
-import { comPointerEvent } from '../../../test/pointerEvent';
-
-comPointerEvent();
 
 const percent = (value: number) => `${formatNumber(value)}%`;
 const currency = (value: number) => formatCurrency(value, { compact: true });
