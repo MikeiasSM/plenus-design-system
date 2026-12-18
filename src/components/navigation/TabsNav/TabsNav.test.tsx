@@ -350,9 +350,7 @@ describe('TabsNav', () => {
     it('centraliza a aba atual na faixa, sem animacao com movimento reduzido', () => {
       const scrollTo = vi.fn();
       Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: scrollTo });
-      vi.spyOn(window, 'matchMedia').mockImplementation(
-        (consulta) => ({ matches: consulta.includes('reduce'), media: consulta }) as MediaQueryList,
-      );
+      vi.stubGlobal('matchMedia', (consulta: string) => ({ matches: consulta.includes('reduce'), media: consulta }) as MediaQueryList);
 
       try {
         const { rerender } = render(<TabsNav current="geral" followScroll items={secoes} label="Seções" />);
@@ -361,6 +359,7 @@ describe('TabsNav', () => {
         expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'auto' }));
       } finally {
         delete (HTMLElement.prototype as unknown as Record<string, unknown>).scrollTo;
+        vi.unstubAllGlobals();
       }
     });
 
