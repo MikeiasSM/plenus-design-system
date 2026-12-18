@@ -278,7 +278,7 @@ Todo pull request para a `main` passa pelo CI e só entra com o check `gate` ver
 
 - **Gancho de pre-commit.** Instalado com as dependências, aplica Prettier, ESLint e Stylelint aos arquivos preparados. O CI continua sendo a autoridade.
 - **Formatação.** `npm run format` aplica a formatação. Markdown, CSS e arquivos gerados ficam fora dela.
-- **Achados antigos.** Os achados anteriores à adoção do ESLint e do Stylelint estão em `eslint-suppressions.json` e `stylelint-suppressions.json`. Achado novo bloqueia. Quem corrige um achado suprimido tira a supressão no mesmo PR, com `npx eslint . --prune-suppressions` no ESLint, ou apagando a entrada do arquivo do Stylelint, que não tem poda.
+- **Achados antigos.** Os achados anteriores à adoção do ESLint estão em `eslint-suppressions.json`. Achado novo bloqueia, no ESLint e no Stylelint. Quem corrige um achado suprimido tira a supressão no mesmo PR, com `npx eslint . --prune-suppressions`.
 - **Avisos nos testes.** Um teste falha em `console.error` ou `console.warn` que ele não declarou. O aviso esperado se declara com `esperarAviso`, de `src/test/avisos.ts`.
 - **Conformidade.** Todo componente exportado tem entrada em `src/test/conformidade/componentes.tsx`, que confere axe, `ref`, `className`, renderização no servidor e foco.
 - **API publicada e orçamento.** Mudança intencional na API pública atualiza `scripts/exports.snapshot.txt`, com `node scripts/check-exports.mjs --atualizar`. Crescimento aceito de tamanho atualiza `scripts/orcamento.json`, com `node scripts/check-pacote.mjs --atualizar-orcamento`. As duas mudanças aparecem no diff do PR, para revisão.
