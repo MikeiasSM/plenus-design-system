@@ -50,7 +50,9 @@
   font-size: var(--pl-type-body-size);
   line-height: var(--pl-type-body-line-height);
   text-decoration: none;
-  transition: background var(--pl-speed-1) var(--pl-ease), color var(--pl-speed-1) var(--pl-ease);
+  transition:
+    background var(--pl-speed-1) var(--pl-ease),
+    color var(--pl-speed-1) var(--pl-ease);
 }
 
 @media (hover: hover) {

@@ -108,7 +108,9 @@
   background: transparent;
   color: var(--pl-color-text-tertiary);
   cursor: pointer;
-  transition: background var(--pl-speed-1) var(--pl-ease), color var(--pl-speed-1) var(--pl-ease);
+  transition:
+    background var(--pl-speed-1) var(--pl-ease),
+    color var(--pl-speed-1) var(--pl-ease);
 }
 
 @media (hover: hover) {

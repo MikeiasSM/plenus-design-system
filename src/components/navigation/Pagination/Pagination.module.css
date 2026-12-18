@@ -103,7 +103,9 @@
   font-size: var(--pl-type-body-size);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background var(--pl-speed-1) var(--pl-ease), color var(--pl-speed-1) var(--pl-ease);
+  transition:
+    background var(--pl-speed-1) var(--pl-ease),
+    color var(--pl-speed-1) var(--pl-ease);
 }
 
 @media (hover: hover) {

@@ -2,40 +2,40 @@
    claro e Darcula no escuro. Os tons que reprovavam contra o fundo do bloco mudaram
    so na luminosidade, e a matiz continua a do tema de origem. */
 :root,
-[data-theme="light"] {
-  --pl-code-keyword: #0033B3;
-  --pl-code-string: #067D17;
-  --pl-code-number: #1750EB;
-  --pl-code-comment: #6E6E6E;
-  --pl-code-annotation: #7A6A00;
-  --pl-code-function: #00627A;
+[data-theme='light'] {
+  --pl-code-keyword: #0033b3;
+  --pl-code-string: #067d17;
+  --pl-code-number: #1750eb;
+  --pl-code-comment: #6e6e6e;
+  --pl-code-annotation: #7a6a00;
+  --pl-code-function: #00627a;
   --pl-code-property: #871094;
-  --pl-code-tag: #0033B3;
-  --pl-code-attribute: #174AD4;
+  --pl-code-tag: #0033b3;
+  --pl-code-attribute: #174ad4;
 }
 
-[data-theme="dark"] {
-  --pl-code-keyword: #CC7832;
-  --pl-code-string: #7DA06B;
-  --pl-code-number: #6897BB;
-  --pl-code-comment: #8F8F8F;
-  --pl-code-annotation: #BBB529;
-  --pl-code-function: #FFC66D;
-  --pl-code-property: #A98BBB;
-  --pl-code-tag: #E8BF6A;
-  --pl-code-attribute: #BABABA;
+[data-theme='dark'] {
+  --pl-code-keyword: #cc7832;
+  --pl-code-string: #7da06b;
+  --pl-code-number: #6897bb;
+  --pl-code-comment: #8f8f8f;
+  --pl-code-annotation: #bbb529;
+  --pl-code-function: #ffc66d;
+  --pl-code-property: #a98bbb;
+  --pl-code-tag: #e8bf6a;
+  --pl-code-attribute: #bababa;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --pl-code-keyword: #CC7832;
-    --pl-code-string: #7DA06B;
-    --pl-code-number: #6897BB;
-    --pl-code-comment: #8F8F8F;
-    --pl-code-annotation: #BBB529;
-    --pl-code-function: #FFC66D;
-    --pl-code-property: #A98BBB;
-    --pl-code-tag: #E8BF6A;
-    --pl-code-attribute: #BABABA;
+    --pl-code-keyword: #cc7832;
+    --pl-code-string: #7da06b;
+    --pl-code-number: #6897bb;
+    --pl-code-comment: #8f8f8f;
+    --pl-code-annotation: #bbb529;
+    --pl-code-function: #ffc66d;
+    --pl-code-property: #a98bbb;
+    --pl-code-tag: #e8bf6a;
+    --pl-code-attribute: #bababa;
   }
 }

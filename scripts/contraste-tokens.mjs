@@ -49,8 +49,18 @@ export const PARES = [
   ['--pl-color-on-primary', '--pl-color-primary-fill-active', TEXTO_MINIMO, 'texto sobre primary pressionado'],
   ['--pl-color-text', '--pl-color-surface-muted', TEXTO_MINIMO, 'texto no hover neutro'],
   ['--pl-color-text', '--pl-color-border-strong', TEXTO_MINIMO, 'texto no fundo pressionado neutro'],
-  ['--pl-color-text-secondary', '--pl-color-border-strong', TEXTO_MINIMO, 'texto secundario no fundo pressionado neutro'],
-  ['--pl-color-primary-active', '--pl-color-surface-muted', TEXTO_MINIMO, 'texto primario no fundo pressionado do secundario'],
+  [
+    '--pl-color-text-secondary',
+    '--pl-color-border-strong',
+    TEXTO_MINIMO,
+    'texto secundario no fundo pressionado neutro',
+  ],
+  [
+    '--pl-color-primary-active',
+    '--pl-color-surface-muted',
+    TEXTO_MINIMO,
+    'texto primario no fundo pressionado do secundario',
+  ],
   ['--pl-color-text-secondary', '--pl-color-surface-muted', TEXTO_MINIMO, 'texto secundario no fundo pressionado'],
   ['--pl-color-danger-text', '--pl-color-surface-muted', TEXTO_MINIMO, 'erro no fundo pressionado'],
   ['--pl-color-on-danger', '--pl-color-danger-solid', TEXTO_MINIMO, 'texto sobre perigo'],
@@ -62,7 +72,12 @@ export const PARES = [
   ['--pl-color-on-primary-container', '--pl-color-primary-selected', TEXTO_MINIMO, 'texto no item selecionado'],
   ['--pl-color-text', '--pl-color-primary-selected', TEXTO_MINIMO, 'texto na selecao pressionada'],
   ['--pl-color-text-secondary', '--pl-color-surface-muted', TEXTO_MINIMO, 'resumo da linha pressionada'],
-  ['--pl-color-on-primary-container', '--pl-color-primary-selected', TEXTO_MINIMO, 'resumo da linha selecionada pressionada'],
+  [
+    '--pl-color-on-primary-container',
+    '--pl-color-primary-selected',
+    TEXTO_MINIMO,
+    'resumo da linha selecionada pressionada',
+  ],
   ['--pl-color-text-secondary', '--pl-color-primary-container', TEXTO_MINIMO, 'texto de apoio no container'],
   ['--pl-color-text', '--pl-color-primary-selected', TEXTO_MINIMO, 'identidade da conta pressionada'],
   ['--pl-color-primary-strong', '--pl-color-primary-selected', CONTROLE_MINIMO, 'icone no item pressionado'],
@@ -76,7 +91,12 @@ export const PARES = [
   ['--pl-color-primary-strong', '--pl-color-surface', TEXTO_MINIMO, 'traco primario'],
   ['--pl-color-primary-strong', '--pl-color-background', TEXTO_MINIMO, 'traco na pagina'],
   ['--pl-color-primary-strong', '--pl-color-background', CONTROLE_MINIMO, 'barra do item ativo da Sidebar'],
-  ['--pl-control-border', '--pl-color-surface', CONTROLE_MINIMO, 'borda de controle: campos, Checkbox, Radio, Switch, cartao de opcao, FileUpload, List, Meter, Slider e PinInput'],
+  [
+    '--pl-control-border',
+    '--pl-color-surface',
+    CONTROLE_MINIMO,
+    'borda de controle: campos, Checkbox, Radio, Switch, cartao de opcao, FileUpload, List, Meter, Slider e PinInput',
+  ],
   ['--pl-control-border', '--pl-color-background', CONTROLE_MINIMO, 'borda de controle na pagina'],
   ['--pl-rating-stroke', '--pl-color-surface', CONTROLE_MINIMO, 'contorno da estrela cheia do Rating'],
   ['--pl-rating-stroke', '--pl-color-background', CONTROLE_MINIMO, 'contorno da estrela cheia do Rating na pagina'],
@@ -102,13 +122,24 @@ export const PARES = [
     CONTROLE_MINIMO,
     `polegar da barra de rolagem no fundo ${fundo === '--pl-color-surface' ? 'do cartao e do dialogo' : 'da pagina'}`,
   ]),
-  ...['series-1', 'series-2', 'series-3', 'series-4', 'series-5', 'series-6', 'positive', 'negative', 'warning', 'neutral'].map(
-    (cor) => [`--pl-chart-on-${cor}`, `--pl-chart-${cor}`, TEXTO_MINIMO, `texto sobre ${cor}`],
+  ...[
+    'series-1',
+    'series-2',
+    'series-3',
+    'series-4',
+    'series-5',
+    'series-6',
+    'positive',
+    'negative',
+    'warning',
+    'neutral',
+  ].map((cor) => [`--pl-chart-on-${cor}`, `--pl-chart-${cor}`, TEXTO_MINIMO, `texto sobre ${cor}`]),
+  ...['keyword', 'string', 'number', 'comment', 'annotation', 'function', 'property', 'tag', 'attribute'].flatMap(
+    (papel) => [
+      [`--pl-code-${papel}`, '--pl-color-surface-subtle', TEXTO_MINIMO, `codigo: ${papel}`],
+      [`--pl-code-${papel}`, '--pl-color-warning-container', TEXTO_MINIMO, `codigo: ${papel} na linha destacada`],
+    ],
   ),
-  ...['keyword', 'string', 'number', 'comment', 'annotation', 'function', 'property', 'tag', 'attribute'].flatMap((papel) => [
-    [`--pl-code-${papel}`, '--pl-color-surface-subtle', TEXTO_MINIMO, `codigo: ${papel}`],
-    [`--pl-code-${papel}`, '--pl-color-warning-container', TEXTO_MINIMO, `codigo: ${papel} na linha destacada`],
-  ]),
 ];
 
 /**
@@ -224,11 +255,16 @@ export function resolverValor(tokens, valor, visitados) {
     return valor;
   }
 
-  return resolver(tokens, referencia[1], visitados) ?? (referencia[2] ? resolverValor(tokens, referencia[2], visitados) : undefined);
+  return (
+    resolver(tokens, referencia[1], visitados) ??
+    (referencia[2] ? resolverValor(tokens, referencia[2], visitados) : undefined)
+  );
 }
 
 function paraOklab(hex) {
-  const [r, g, b] = [0, 2, 4].map((inicio) => canalLinear(parseInt(hex.replace('#', '').slice(inicio, inicio + 2), 16)));
+  const [r, g, b] = [0, 2, 4].map((inicio) =>
+    canalLinear(parseInt(hex.replace('#', '').slice(inicio, inicio + 2), 16)),
+  );
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -250,7 +286,13 @@ function deOklab([L, A, B]) {
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
   ].map((c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055));
 
-  return `#${canais.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, '0')).join('')}`;
+  return `#${canais
+    .map((c) =>
+      Math.round(Math.min(1, Math.max(0, c)) * 255)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 }
 
 function misturarOklab(a, b, parte) {
@@ -263,7 +305,13 @@ function misturarSrgb(a, b, parte) {
   const canais = (hex) => [0, 2, 4].map((inicio) => parseInt(hex.replace('#', '').slice(inicio, inicio + 2), 16));
   const [x, y] = [canais(a), canais(b)];
 
-  return `#${x.map((valor, indice) => Math.round(valor * parte + y[indice] * (1 - parte)).toString(16).padStart(2, '0')).join('')}`;
+  return `#${x
+    .map((valor, indice) =>
+      Math.round(valor * parte + y[indice] * (1 - parte))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 }
 
 function canalLinear(valor) {
@@ -294,7 +342,6 @@ export function contraste(frente, fundo) {
 
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
-
 
 export function excecoesAceitasDoTema(tema, paleta = 'orange') {
   const temas = declaracoesPorTema(paleta);

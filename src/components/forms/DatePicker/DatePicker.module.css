@@ -6,7 +6,9 @@
   border: 1px solid var(--pl-control-border);
   border-radius: var(--pl-radius-md);
   background: var(--pl-color-surface);
-  transition: border-color var(--pl-speed-1) var(--pl-ease), box-shadow var(--pl-speed-1) var(--pl-ease);
+  transition:
+    border-color var(--pl-speed-1) var(--pl-ease),
+    box-shadow var(--pl-speed-1) var(--pl-ease);
 }
 
 @media (hover: hover) {

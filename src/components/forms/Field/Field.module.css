@@ -49,7 +49,9 @@
   font-size: var(--pl-type-body-size);
   font-weight: var(--pl-type-body-weight);
   line-height: var(--pl-type-body-line-height);
-  transition: border-color var(--pl-speed-1) var(--pl-ease), box-shadow var(--pl-speed-1) var(--pl-ease);
+  transition:
+    border-color var(--pl-speed-1) var(--pl-ease),
+    box-shadow var(--pl-speed-1) var(--pl-ease);
 }
 
 .control::placeholder {

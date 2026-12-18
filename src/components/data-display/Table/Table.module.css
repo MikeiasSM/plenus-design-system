@@ -220,7 +220,10 @@
    superficie em volta, que o produto define; sem ela, continua translucido. */
 .inherit.sticky .head {
   background:
-    linear-gradient(color-mix(in srgb, var(--pl-color-text) 4%, transparent), color-mix(in srgb, var(--pl-color-text) 4%, transparent)),
+    linear-gradient(
+      color-mix(in srgb, var(--pl-color-text) 4%, transparent),
+      color-mix(in srgb, var(--pl-color-text) 4%, transparent)
+    ),
     var(--table-surface, transparent);
 }
 
