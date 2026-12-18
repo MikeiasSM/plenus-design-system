@@ -20,9 +20,7 @@ describe('DateTimePicker', () => {
 
   it('escolhe a hora no painel preservando a data', () => {
     const mudou = vi.fn();
-    render(
-      <DateTimePicker label="Agendamento" defaultValue={'2026-03-09T14:30'} onValueChange={mudou} />,
-    );
+    render(<DateTimePicker label="Agendamento" defaultValue={'2026-03-09T14:30'} onValueChange={mudou} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Abrir calendário' }));
     fireEvent.click(screen.getByRole('option', { name: '08:30' }));
@@ -33,9 +31,7 @@ describe('DateTimePicker', () => {
 
   it('escolhe a data pelo calendario preservando a hora', () => {
     const mudou = vi.fn();
-    render(
-      <DateTimePicker label="Agendamento" defaultValue={'2026-03-09T14:30'} onValueChange={mudou} />,
-    );
+    render(<DateTimePicker label="Agendamento" defaultValue={'2026-03-09T14:30'} onValueChange={mudou} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Abrir calendário' }));
     fireEvent.click(screen.getByRole('button', { name: '12 de março de 2026' }));
@@ -96,13 +92,7 @@ describe('DateTimePicker', () => {
   });
 
   it('desabilita no calendario os dias fora dos limites', () => {
-    render(
-      <DateTimePicker
-        label="Agendamento"
-        value={'2026-03-09T14:30'}
-        min={'2026-03-05'}
-      />,
-    );
+    render(<DateTimePicker label="Agendamento" value={'2026-03-09T14:30'} min={'2026-03-05'} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Abrir calendário' }));
 
@@ -184,7 +174,18 @@ describe('DateTimePicker', () => {
       fireEvent.click(gatilho());
       fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
 
-      expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false], [true], [false], [true], [false], [true], [false]]);
+      expect(onOpenChange.mock.calls).toEqual([
+        [true],
+        [false],
+        [true],
+        [false],
+        [true],
+        [false],
+        [true],
+        [false],
+        [true],
+        [false],
+      ]);
     });
 
     it('abre e fecha por open e devolve o foco ao botão', () => {
@@ -378,7 +379,11 @@ describe('DateTimePicker', () => {
 
     it('recusa a data invalida e a fora dos limites', () => {
       const aviso = vi.fn();
-      const campo = montar({ isDateUnavailable: (data) => data === '2026-03-10', max: '2026-03-31', onInvalidText: aviso });
+      const campo = montar({
+        isDateUnavailable: (data) => data === '2026-03-10',
+        max: '2026-03-31',
+        onInvalidText: aviso,
+      });
 
       fireEvent.change(campo, { target: { value: '32/01/2026' } });
       fireEvent.blur(campo);

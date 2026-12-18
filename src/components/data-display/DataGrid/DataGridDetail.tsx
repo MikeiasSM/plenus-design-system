@@ -72,7 +72,13 @@ export const DataGridDetailRow = memo(function DataGridDetailRow<Row>({
   }, [root, path]);
 
   return (
-    <div aria-level={level + 1} className={styles.detailRow} ref={rowRef} role="row" style={{ transform: `translateY(${top}px)` }}>
+    <div
+      aria-level={level + 1}
+      className={styles.detailRow}
+      ref={rowRef}
+      role="row"
+      style={{ transform: `translateY(${top}px)` }}
+    >
       <div
         aria-colindex={1}
         aria-colspan={colCount}

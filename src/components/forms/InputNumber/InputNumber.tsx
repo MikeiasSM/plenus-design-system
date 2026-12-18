@@ -3,7 +3,10 @@ import { useDecimalInput } from '../../../hooks/useDecimalInput';
 import { useMergedRefs } from '../../../hooks/useMergedRefs';
 import { InputText, type InputTextProps } from '../InputText';
 
-export interface InputNumberProps extends Omit<InputTextProps, 'defaultValue' | 'onChange' | 'onValueChange' | 'showCharacterCount' | 'type' | 'value'> {
+export interface InputNumberProps extends Omit<
+  InputTextProps,
+  'defaultValue' | 'onChange' | 'onValueChange' | 'showCharacterCount' | 'type' | 'value'
+> {
   decimalScale?: number;
   defaultValue?: number | null;
   onValueChange?: (value: number | null) => void;
@@ -48,7 +51,9 @@ export function InputNumber({
         type="text"
         value={decimalInput.text}
       />
-      {name && <input disabled={props.disabled} form={props.form} name={name} type="hidden" value={decimalInput.formValue} />}
+      {name && (
+        <input disabled={props.disabled} form={props.form} name={name} type="hidden" value={decimalInput.formValue} />
+      )}
     </>
   );
 }

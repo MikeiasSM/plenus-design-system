@@ -1,4 +1,13 @@
-import { Fragment, useCallback, useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import type { Listing, ListingItem } from './useListing';
 import { useVirtualWindow } from './useVirtualWindow';
 import styles from './List.module.css';

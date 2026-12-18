@@ -36,7 +36,12 @@ export function treeTable(
   root.eachBefore((node) => nodes.push(node));
 
   const items = nodes.slice(1).map((node) => ({
-    label: node.ancestors().reverse().slice(1).map((ancestor) => ancestor.data.label).join(' › '),
+    label: node
+      .ancestors()
+      .reverse()
+      .slice(1)
+      .map((ancestor) => ancestor.data.label)
+      .join(' › '),
     value: node.value ?? 0,
   }));
 

@@ -4,7 +4,13 @@ const nenhumaOculta = () => false;
 
 describe('posicao do rotulo do ponto', () => {
   it('nas pontas alinha para dentro, para nao cobrir os numeros do eixo', () => {
-    const pontos = [[{ x: 0, y: 50 }, { x: 50, y: 40 }, { x: 100, y: 30 }]];
+    const pontos = [
+      [
+        { x: 0, y: 50 },
+        { x: 50, y: 40 },
+        { x: 100, y: 30 },
+      ],
+    ];
 
     expect(pointLabelPlacement(pontos, 0, 0, 16, nenhumaOculta)).toMatchObject({ dx: 6, textAnchor: 'start' });
     expect(pointLabelPlacement(pontos, 0, 1, 16, nenhumaOculta)).toMatchObject({ dx: 0, textAnchor: 'middle' });

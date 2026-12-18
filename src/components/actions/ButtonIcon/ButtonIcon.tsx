@@ -35,7 +35,10 @@ export interface ButtonIconProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
  * O gatilho da dica. A dica repete o nome, e o Tooltip a liga por `aria-describedby`: o leitor ouviria o nome duas
  * vezes. O gatilho descarta a descricao que o Tooltip soma e fica com a do consumidor, mais o motivo do `Button`.
  */
-function IconTrigger({ ownDescribedBy, ...props }: ButtonProps & { ownDescribedBy?: string; ref?: Ref<HTMLButtonElement | HTMLAnchorElement> }) {
+function IconTrigger({
+  ownDescribedBy,
+  ...props
+}: ButtonProps & { ownDescribedBy?: string; ref?: Ref<HTMLButtonElement | HTMLAnchorElement> }) {
   return <Button {...props} aria-describedby={ownDescribedBy} />;
 }
 

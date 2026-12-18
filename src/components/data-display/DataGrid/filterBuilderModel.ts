@@ -20,7 +20,11 @@ export interface DataGridFilterBuilderColumn extends DataGridFilterColumn {
 
 type FilterItem = DataGridFilterCondition | DataGridFilter;
 
-function changeGroup(root: DataGridFilter, path: DataGridFilterPath, change: (group: DataGridFilter) => DataGridFilter): DataGridFilter {
+function changeGroup(
+  root: DataGridFilter,
+  path: DataGridFilterPath,
+  change: (group: DataGridFilter) => DataGridFilter,
+): DataGridFilter {
   if (path.length === 0) {
     return change(root);
   }
@@ -60,7 +64,9 @@ export function removeItem(root: DataGridFilter, itemPath: DataGridFilterPath): 
 
   const parentPath = itemPath.slice(0, -1);
   const parent = parentPath.reduce<FilterItem>((group, i) => (group as DataGridFilter).conditions[i], next);
-  return parentPath.length > 0 && isFilterGroup(parent) && parent.conditions.length === 0 ? removeItem(next, parentPath) : next;
+  return parentPath.length > 0 && isFilterGroup(parent) && parent.conditions.length === 0
+    ? removeItem(next, parentPath)
+    : next;
 }
 
 export function setLogic(root: DataGridFilter, groupPath: DataGridFilterPath, logic: DataGridFilter['logic']) {

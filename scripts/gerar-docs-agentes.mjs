@@ -26,12 +26,18 @@ function blocos(css) {
   const semComentario = css.replace(/\/\*[\s\S]*?\*\//g, '');
   return [...semComentario.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, seletor, corpo]) => ({
     seletor: seletor.trim().replace(/\s+/g, ' '),
-    declaracoes: [...corpo.matchAll(/(--pl-[\w-]+)\s*:\s*([^;]+);/g)].map(([, nome, valor]) => [nome, valor.trim().replace(/\s+/g, ' ')]),
+    declaracoes: [...corpo.matchAll(/(--pl-[\w-]+)\s*:\s*([^;]+);/g)].map(([, nome, valor]) => [
+      nome,
+      valor.trim().replace(/\s+/g, ' '),
+    ]),
   }));
 }
 
 function tipo(nome, valor) {
-  if (/^(#|rgba?\(|hsla?\(|color-mix\(|light-dark\()/.test(valor) || /-(color|palette|chart|code|scrollbar|neutral|brand|status)-/.test(`${nome}-`)) {
+  if (
+    /^(#|rgba?\(|hsla?\(|color-mix\(|light-dark\()/.test(valor) ||
+    /-(color|palette|chart|code|scrollbar|neutral|brand|status)-/.test(`${nome}-`)
+  ) {
     return 'color';
   }
   if (/^-?[\d.]+(px|rem|em|%)$/.test(valor)) return 'dimension';
@@ -55,7 +61,9 @@ const tokens = {};
 const nomesPorGrupo = new Map();
 
 for (const pasta of pastasDeTokens) {
-  for (const arquivo of readdirSync(resolve(raiz, 'src/tokens', pasta)).filter((f) => f.endsWith('.css')).sort()) {
+  for (const arquivo of readdirSync(resolve(raiz, 'src/tokens', pasta))
+    .filter((f) => f.endsWith('.css'))
+    .sort()) {
     const grupo = `${pasta}/${arquivo.replace(/\.css$/, '')}`;
     const itens = {};
 
@@ -89,7 +97,10 @@ for (const pasta of pastasDeTokens) {
 // Variaveis que a biblioteca le com padrao no ponto de uso e que o produto define: as tabelas de "Ganchos de aparencia"
 // em `docs/TOKENS.md`. Nao sao tokens da biblioteca, mas sao publicas: o catalogo as traz com o papel e o padrao.
 const GRUPO_DO_PRODUTO = 'produto/ganchos';
-const ganchos = ler('docs/TOKENS.md').split(/^### Ganchos de aparência\s*$/m)[1]?.split(/^## /m)[0] ?? '';
+const ganchos =
+  ler('docs/TOKENS.md')
+    .split(/^### Ganchos de aparência\s*$/m)[1]
+    ?.split(/^## /m)[0] ?? '';
 for (const [, nome, papel, padrao] of ganchos.matchAll(/^\| `(--[\w-]+)` \| ([^|]+) \| ([^|]+) \|\r?$/gm)) {
   const valor = padrao.match(/`([^`]+)`/)?.[1] ?? padrao.trim();
   const $type = tipo(nome, valor);
@@ -101,7 +112,8 @@ for (const [, nome, papel, padrao] of ganchos.matchAll(/^\| `(--[\w-]+)` \| ([^|
     $extensions: { papel: 'definida pelo produto' },
   };
 }
-if (!tokens[GRUPO_DO_PRODUTO]?.['--pl-sheet-border']) throw new Error('docs/TOKENS.md: as tabelas de "Ganchos de aparência" não foram encontradas');
+if (!tokens[GRUPO_DO_PRODUTO]?.['--pl-sheet-border'])
+  throw new Error('docs/TOKENS.md: as tabelas de "Ganchos de aparência" não foram encontradas');
 nomesPorGrupo.set(GRUPO_DO_PRODUTO, Object.keys(tokens[GRUPO_DO_PRODUTO]));
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -132,11 +144,14 @@ const publicos = new Set(Object.keys(todos));
 
 // Variaveis de componente que o catalogo documenta como ajuste do produto tambem sao publicas.
 const definidasNoCss = new Set(ler('dist/design-system.css').match(/--pl-[\w-]+(?=\s*:)/g));
-for (const [nome] of ler('docs/COMPONENTS-CATALOG.md').matchAll(/--pl-[\w-]+/g)) if (definidasNoCss.has(nome)) publicos.add(nome);
+for (const [nome] of ler('docs/COMPONENTS-CATALOG.md').matchAll(/--pl-[\w-]+/g))
+  if (definidasNoCss.has(nome)) publicos.add(nome);
 
 /** Nomes antigos, que a biblioteca ainda aceita como alias do token atual. */
 const aliases = Object.fromEntries(
-  [...ler('src/styles/tokens.css').matchAll(/(--pl-[\w-]+)\s*:\s*var\((--pl-[\w-]+)\)\s*;/g)].filter(([, antigo]) => !publicos.has(antigo)).map(([, antigo, atual]) => [antigo, atual]),
+  [...ler('src/styles/tokens.css').matchAll(/(--pl-[\w-]+)\s*:\s*var\((--pl-[\w-]+)\)\s*;/g)]
+    .filter(([, antigo]) => !publicos.has(antigo))
+    .map(([, antigo, atual]) => [antigo, atual]),
 );
 
 function resolver(valor, visitados = new Set()) {
@@ -168,7 +183,9 @@ const regras = {
   medidas: {
     espaco: Object.fromEntries(comPrefixo('--pl-space-').map((nome) => [valorClaro(nome), nome])),
     raio: Object.fromEntries(comPrefixo('--pl-radius-').map((nome) => [valorClaro(nome), nome])),
-    fonte: comPrefixo('--pl-type-').filter((nome) => nome.endsWith('-size')).map((nome) => ({ nome, valor: valorClaro(nome) })),
+    fonte: comPrefixo('--pl-type-')
+      .filter((nome) => nome.endsWith('-size'))
+      .map((nome) => ({ nome, valor: valorClaro(nome) })),
   },
   sombras: comPrefixo('--pl-sh-').sort(),
   pecas: [...nomesDasPecas].sort(),
@@ -246,7 +263,11 @@ const linhas = [
   '',
   '   O `styles.css` traz os componentes e os tokens. O `reset.css` dá à página o fundo, a cor do texto e a fonte do tema; sem ele, o texto solto fora dos componentes fica com a fonte e a cor do navegador.',
   '2. O tema escuro vale com `data-theme="dark"` no `<html>`; sem `data-theme`, segue o sistema. O seletor de tema do produto usa o `useColorScheme`.',
-  '3. Tudo vem de um só ponto: `import { Button, InputText } from \'' + pacote + '\'`. Ícones vêm de `\'' + pacote + '/icons\'`.',
+  "3. Tudo vem de um só ponto: `import { Button, InputText } from '" +
+    pacote +
+    "'`. Ícones vêm de `'" +
+    pacote +
+    "/icons'`.",
   '4. Onde a biblioteca tem peça, ela já traz rótulo, foco, estados e tema: botão, campo, tabela, diálogo, lista, abas, aviso. O elemento nativo equivalente não traz.',
   '5. Cor, espaço, raio, tipografia e sombra têm tokens `--pl-*`, listados abaixo; nome fora da lista não existe na biblioteca. Não há `--pl-font-size-*`: o tamanho do texto é `--pl-type-<papel>-size`.',
   '6. Os textos de interface da biblioteca estão em português do Brasil.',
@@ -290,7 +311,10 @@ linhas.push('');
 mkdirSync(saida, { recursive: true });
 writeFileSync(join(saida, 'index.md'), linhas.join('\n'));
 writeFileSync(join(saida, 'regras.json'), `${JSON.stringify(regras, null, 2)}\n`);
-writeFileSync(join(saida, 'tokens.json'), `${JSON.stringify({ $description: `Tokens de ${pacote} ${version}. $value vale no tema claro; $extensions["tema-escuro"], no escuro.`, ...tokens }, null, 2)}\n`);
+writeFileSync(
+  join(saida, 'tokens.json'),
+  `${JSON.stringify({ $description: `Tokens de ${pacote} ${version}. $value vale no tema claro; $extensions["tema-escuro"], no escuro.`, ...tokens }, null, 2)}\n`,
+);
 
 const total = Object.values(tokens).reduce((soma, grupo) => soma + Object.keys(grupo).length, 0);
 console.log(`docs para agentes: ${secoes.reduce((s, x) => s + x.pecas.length, 0)} peças, ${total} tokens`);

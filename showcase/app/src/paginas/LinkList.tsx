@@ -1,5 +1,14 @@
 import type { ComponentPropsWithoutRef, MouseEvent } from 'react';
-import { Badge, Card, IconClock, IconExclamationTriangle, IconFile, LinkList, type LinkListLayout, type LinkListTone } from '@plenustech/design-system';
+import {
+  Badge,
+  Card,
+  IconClock,
+  IconExclamationTriangle,
+  IconFile,
+  LinkList,
+  type LinkListLayout,
+  type LinkListTone,
+} from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
@@ -76,8 +85,20 @@ function Modos() {
           <Card>
             <Card.Body flush>
               <LinkList aria-label="Em linhas" as={LinkDaDemonstracao}>
-                <LinkList.Item description="Parados na fila do gerente" href="/a" icon={<IconClock />} title="Pedidos aguardando aprovação" trailing={<Badge>3</Badge>} />
-                <LinkList.Item description="Extrato de outubro" href="/b" icon={<IconFile />} title="Lançamentos para conciliar" trailing={<Badge>112</Badge>} />
+                <LinkList.Item
+                  description="Parados na fila do gerente"
+                  href="/a"
+                  icon={<IconClock />}
+                  title="Pedidos aguardando aprovação"
+                  trailing={<Badge>3</Badge>}
+                />
+                <LinkList.Item
+                  description="Extrato de outubro"
+                  href="/b"
+                  icon={<IconFile />}
+                  title="Lançamentos para conciliar"
+                  trailing={<Badge>112</Badge>}
+                />
               </LinkList>
             </Card.Body>
           </Card>
@@ -92,7 +113,8 @@ function Modos() {
           </Card>
         </div>
         <p className="note">
-          Em linhas, a seta ao fim e a divisória entre os itens. Em grade, as células se ajustam à largura e não levam seta.
+          Em linhas, a seta ao fim e a divisória entre os itens. Em grade, as células se ajustam à largura e não levam
+          seta.
         </p>
         <VerCodigo
           codigo={`<Card>
@@ -131,7 +153,12 @@ function Modos() {
         <Card>
           <Card.Body flush>
             <LinkList aria-label="Tom" as={LinkDaDemonstracao}>
-              <LinkList.Item description="Reponha antes de faltar" href="/a" icon={<IconFile />} title="Estoque baixo" />
+              <LinkList.Item
+                description="Reponha antes de faltar"
+                href="/a"
+                icon={<IconFile />}
+                title="Estoque baixo"
+              />
               <LinkList.Item
                 description="Renove para não parar a emissão"
                 href="/b"
@@ -144,7 +171,8 @@ function Modos() {
           </Card.Body>
         </Card>
         <p className="note">
-          <code>tone=&quot;danger&quot;</code> pinta o ícone e a descrição; o nome acessível continua sendo o texto do item.
+          <code>tone=&quot;danger&quot;</code> pinta o ícone e a descrição; o nome acessível continua sendo o texto do
+          item.
         </p>
         <VerCodigo
           codigo={`<Card>
@@ -180,7 +208,13 @@ export const pagina: Pagina = {
           <Card.Header headingLevel={2} title="O que pede ação hoje" />
           <Card.Body flush>
             <LinkList aria-label="Pendências" as={LinkDaDemonstracao}>
-              <LinkList.Item description="Parados na fila do gerente" href="/pedidos" icon={<IconClock />} title="Pedidos aguardando aprovação" trailing={<Badge>3</Badge>} />
+              <LinkList.Item
+                description="Parados na fila do gerente"
+                href="/pedidos"
+                icon={<IconClock />}
+                title="Pedidos aguardando aprovação"
+                trailing={<Badge>3</Badge>}
+              />
               <LinkList.Item
                 description="Passaram da data prometida"
                 href="/atrasados"
@@ -189,7 +223,13 @@ export const pagina: Pagina = {
                 tone="danger"
                 trailing={<Badge tone="danger">4</Badge>}
               />
-              <LinkList.Item description="Extrato de outubro" href="/conciliacao" icon={<IconFile />} title="Lançamentos para conciliar" trailing={<Badge>112</Badge>} />
+              <LinkList.Item
+                description="Extrato de outubro"
+                href="/conciliacao"
+                icon={<IconFile />}
+                title="Lançamentos para conciliar"
+                trailing={<Badge>112</Badge>}
+              />
             </LinkList>
           </Card.Body>
         </Card>
@@ -208,7 +248,12 @@ export const pagina: Pagina = {
             <LinkList aria-label="Empresa" as={LinkDaDemonstracao} layout="grid">
               <LinkList.Item description="Razão social, CNPJ e logotipo" href="/dados" title="Dados da empresa" />
               <LinkList.Item description="12 usuários, 4 perfis" href="/usuarios" title="Usuários e permissões" />
-              <LinkList.Item description="Certificado vence em 18 dias" href="/certificado" title="Certificado digital" tone="danger" />
+              <LinkList.Item
+                description="Certificado vence em 18 dias"
+                href="/certificado"
+                title="Certificado digital"
+                tone="danger"
+              />
             </LinkList>
           </Card.Body>
         </Card>
@@ -237,7 +282,8 @@ export const pagina: Pagina = {
         <LinkList.Item href="#" title="Aprovar todos" />
       </LinkList>
     ),
-    texto: 'LinkList para escolher itens, que é o papel da List, ou para ações que não navegam, que continuam sendo botão.',
+    texto:
+      'LinkList para escolher itens, que é o papel da List, ou para ações que não navegam, que continuam sendo botão.',
     codigo: `<LinkList as={Link} aria-label="Ações">
   <LinkList.Item href="#" title="Excluir pedido" />
   <LinkList.Item href="#" title="Aprovar todos" />
@@ -249,19 +295,61 @@ export const pagina: Pagina = {
     { teclas: ['Enter'], acao: 'Abre o destino do item em foco.' },
   ],
   garantias: [
-    { garantia: 'Item é link', como: <>Cada item é um link com nome e endereço, e o item inteiro é a área de clique.</>, teste: 'LinkList.test.tsx' },
-    { garantia: 'Link da aplicação', como: <><code>as</code>, <code>href</code> e <code>linkProps</code> chegam ao link, sem roteador embutido.</>, teste: 'LinkList.test.tsx' },
-    { garantia: 'Seta decorativa', como: <>A seta existe só em linhas e fica escondida da acessibilidade.</>, teste: 'LinkList.test.tsx' },
-    { garantia: 'Tom sem custo', como: <><code>tone</code> muda a cor, não o nome acessível.</>, teste: 'LinkList.test.tsx' },
+    {
+      garantia: 'Item é link',
+      como: <>Cada item é um link com nome e endereço, e o item inteiro é a área de clique.</>,
+      teste: 'LinkList.test.tsx',
+    },
+    {
+      garantia: 'Link da aplicação',
+      como: (
+        <>
+          <code>as</code>, <code>href</code> e <code>linkProps</code> chegam ao link, sem roteador embutido.
+        </>
+      ),
+      teste: 'LinkList.test.tsx',
+    },
+    {
+      garantia: 'Seta decorativa',
+      como: <>A seta existe só em linhas e fica escondida da acessibilidade.</>,
+      teste: 'LinkList.test.tsx',
+    },
+    {
+      garantia: 'Tom sem custo',
+      como: (
+        <>
+          <code>tone</code> muda a cor, não o nome acessível.
+        </>
+      ),
+      teste: 'LinkList.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <ul> e o ref na lista; as de <a> e o ref, no item.',
   api: [
-    { nome: 'layout', tipo: "'list' | 'grid'", padrao: "'list'", descricao: 'Linhas com divisória e seta, ou células numa grade que se ajusta à largura.' },
+    {
+      nome: 'layout',
+      tipo: "'list' | 'grid'",
+      padrao: "'list'",
+      descricao: 'Linhas com divisória e seta, ou células numa grade que se ajusta à largura.',
+    },
     { nome: 'as', tipo: 'ElementType', padrao: "'a'", descricao: 'Componente de link da aplicação.' },
-    { nome: 'LinkList.Item', tipo: 'title: string; href?: string; linkProps?: Record<string, unknown>', descricao: <>Um destino. <code>linkProps</code> vai inteiro ao link, como <code>to</code>.</> },
+    {
+      nome: 'LinkList.Item',
+      tipo: 'title: string; href?: string; linkProps?: Record<string, unknown>',
+      descricao: (
+        <>
+          Um destino. <code>linkProps</code> vai inteiro ao link, como <code>to</code>.
+        </>
+      ),
+    },
     { nome: 'description', tipo: 'ReactNode', descricao: 'Explicação abaixo do título.' },
     { nome: 'icon', tipo: 'ReactNode', descricao: 'Ícone no início da linha.' },
     { nome: 'trailing', tipo: 'ReactNode', descricao: 'Complemento ao fim da linha, como uma contagem.' },
-    { nome: 'tone', tipo: "'neutral' | 'danger'", padrao: "'neutral'", descricao: 'danger marca o item que pede atenção.' },
+    {
+      nome: 'tone',
+      tipo: "'neutral' | 'danger'",
+      padrao: "'neutral'",
+      descricao: 'danger marca o item que pede atenção.',
+    },
   ],
 };

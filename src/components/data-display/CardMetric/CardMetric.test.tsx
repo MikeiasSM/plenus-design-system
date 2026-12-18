@@ -148,7 +148,8 @@ describe('CardMetric', () => {
 
     it('pinta no tom so as partes pedidas, e a neutra fica sem tom', () => {
       const balao = abrir({ tonedParts: ['change'] });
-      const classeDe = (texto: string) => [...balao.querySelectorAll('span')].find((no) => no.textContent === texto)?.className ?? '';
+      const classeDe = (texto: string) =>
+        [...balao.querySelectorAll('span')].find((no) => no.textContent === texto)?.className ?? '';
 
       expect(classeDe('+12,4%')).toMatch(/success/);
       expect(classeDe('-5,0%')).toMatch(/danger/);
@@ -290,6 +291,8 @@ describe('CardMetric', () => {
   it('as partes so existem dentro da moldura', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    expect(() => render(<CardMetric.Value value={1} />)).toThrow('CardMetric.Value deve ser usado dentro de CardMetric.');
+    expect(() => render(<CardMetric.Value value={1} />)).toThrow(
+      'CardMetric.Value deve ser usado dentro de CardMetric.',
+    );
   });
 });

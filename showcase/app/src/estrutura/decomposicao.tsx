@@ -31,19 +31,40 @@ const horas = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'].flatMap((x, coluna) =>
 
 export const DecomposicaoDoBar = () => (
   <ConteinerRedimensavel>
-    <ChartBar categories={MESES} height="fill" series={COMPOSICAO} title="Faturamento" xAxisTitle="Mês" yAxisTitle="Valor" />
+    <ChartBar
+      categories={MESES}
+      height="fill"
+      series={COMPOSICAO}
+      title="Faturamento"
+      xAxisTitle="Mês"
+      yAxisTitle="Valor"
+    />
   </ConteinerRedimensavel>
 );
 
 export const DecomposicaoDoLine = () => (
   <ConteinerRedimensavel>
-    <ChartLine categories={MESES} height="fill" series={COMPOSICAO} title="Faturamento" xAxisTitle="Mês" yAxisTitle="Valor" />
+    <ChartLine
+      categories={MESES}
+      height="fill"
+      series={COMPOSICAO}
+      title="Faturamento"
+      xAxisTitle="Mês"
+      yAxisTitle="Valor"
+    />
   </ConteinerRedimensavel>
 );
 
 export const DecomposicaoDoArea = () => (
   <ConteinerRedimensavel>
-    <ChartArea categories={MESES} height="fill" series={COMPOSICAO} title="Faturamento" xAxisTitle="Mês" yAxisTitle="Valor" />
+    <ChartArea
+      categories={MESES}
+      height="fill"
+      series={COMPOSICAO}
+      title="Faturamento"
+      xAxisTitle="Mês"
+      yAxisTitle="Valor"
+    />
   </ConteinerRedimensavel>
 );
 
@@ -82,8 +103,21 @@ export const DecomposicaoDoScatter = () => (
     <ChartScatter
       height="fill"
       series={[
-        { label: 'Norte', points: [{ x: 12, y: 18 }, { x: 25, y: 22 }, { x: 31, y: 30 }] },
-        { label: 'Sul', points: [{ x: 15, y: 10 }, { x: 28, y: 16 }] },
+        {
+          label: 'Norte',
+          points: [
+            { x: 12, y: 18 },
+            { x: 25, y: 22 },
+            { x: 31, y: 30 },
+          ],
+        },
+        {
+          label: 'Sul',
+          points: [
+            { x: 15, y: 10 },
+            { x: 28, y: 16 },
+          ],
+        },
       ]}
       title="Prazo por margem"
       xAxisTitle="Prazo"
@@ -99,8 +133,21 @@ export const DecomposicaoDoPie = () => (
 );
 
 const GRUPOS_DE_PRODUTO = [
-  'Bebidas', 'Mercearia', 'Limpeza', 'Higiene', 'Frios', 'Laticínios', 'Padaria', 'Hortifrúti',
-  'Açougue', 'Congelados', 'Pet', 'Utilidades', 'Bazar', 'Papelaria', 'Eletro',
+  'Bebidas',
+  'Mercearia',
+  'Limpeza',
+  'Higiene',
+  'Frios',
+  'Laticínios',
+  'Padaria',
+  'Hortifrúti',
+  'Açougue',
+  'Congelados',
+  'Pet',
+  'Utilidades',
+  'Bazar',
+  'Papelaria',
+  'Eletro',
 ].map((label, indice) => ({ label, value: 150 - indice * 8 }));
 
 // Quinze grupos e a legenda ao lado: na altura da caixa a lista não cabe, e rola em vez de empurrar o anel para fora.

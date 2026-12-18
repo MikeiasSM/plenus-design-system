@@ -96,7 +96,10 @@ describe('PageHeader', () => {
 });
 
 describe('palavra longa sem espaco no PageHeader', () => {
-  const css = readFileSync(resolve(process.cwd(), 'src/components/navigation/PageHeader/PageHeader.module.css'), 'utf8');
+  const css = readFileSync(
+    resolve(process.cwd(), 'src/components/navigation/PageHeader/PageHeader.module.css'),
+    'utf8',
+  );
 
   const bloco = (seletor: RegExp) => {
     const inicio = css.search(seletor);

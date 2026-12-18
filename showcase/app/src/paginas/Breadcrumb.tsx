@@ -17,7 +17,6 @@ function LinkDaDemonstracao(props: ComponentPropsWithoutRef<'a'>) {
   return <a {...props} onClick={(evento) => evento.preventDefault()} />;
 }
 
-
 const playground = definirPlayground({
   inicial: { profundidade: 4, label: 'Trilha de navegação', compact: false },
   controles: [
@@ -50,7 +49,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Navegação nomeada', detalhe: `<nav aria-label="${valores.label.trim()}">.` }
-        : { nivel: 'falha', titulo: 'Navegação sem nome', detalhe: 'Com label vazio, a região não se distingue das outras <nav>.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Navegação sem nome',
+            detalhe: 'Com label vazio, a região não se distingue das outras <nav>.',
+          },
       { nivel: 'ok', titulo: 'Página atual', detalhe: 'O último item não é link e leva aria-current="page".' },
     ];
 
@@ -76,8 +79,8 @@ function Modos() {
           items={[{ label: 'Início', href: '/' }, { label: 'Relatórios' }, { label: 'Fechamento de março' }]}
         />
         <p className="note">
-          Um item do meio sem <code>href</code> nem <code>linkProps</code> vira texto da trilha, na cor secundária e sem o
-          peso da página atual: uma seção que não tem página própria. Só o último nível tem o destaque de atual.
+          Um item do meio sem <code>href</code> nem <code>linkProps</code> vira texto da trilha, na cor secundária e sem
+          o peso da página atual: uma seção que não tem página própria. Só o último nível tem o destaque de atual.
         </p>
         <VerCodigo
           codigo={`<Breadcrumb
@@ -89,7 +92,11 @@ function Modos() {
       <div className="subsection">
         <h3>Compacta</h3>
         <div style={{ maxWidth: 360 }}>
-          <Breadcrumb as={LinkDaDemonstracao} compact items={[...CAMINHO, { label: 'Item 3 de um pedido com descrição comprida' }]} />
+          <Breadcrumb
+            as={LinkDaDemonstracao}
+            compact
+            items={[...CAMINHO, { label: 'Item 3 de um pedido com descrição comprida' }]}
+          />
         </div>
         <p className="note">
           Para a barra estreita: o primeiro nível, os intermediários num botão "…" que abre um menu com eles, e o último
@@ -101,8 +108,8 @@ function Modos() {
         <h3>Roteador</h3>
         <p className="note">
           <code>as</code> recebe o componente de link da aplicação, sem acoplar o sistema a um roteador. Para o que pede{' '}
-          <code>to</code> em vez de <code>href</code>, <code>linkProps</code> vai inteiro ao link e basta para o item virar
-          link.
+          <code>to</code> em vez de <code>href</code>, <code>linkProps</code> vai inteiro ao link e basta para o item
+          virar link.
         </p>
       </div>
     </>
@@ -128,7 +135,8 @@ export const pagina: Pagina = {
           items={[{ label: 'Início', linkProps: { href: '/' } }, { label: 'Clientes' }]}
         />
       ),
-      codigo: "<Breadcrumb\n  as={Link}\n  items={[{ label: 'Início', linkProps: { to: '/' } }, { label: 'Clientes' }]}\n/>",
+      codigo:
+        "<Breadcrumb\n  as={Link}\n  items={[{ label: 'Início', linkProps: { to: '/' } }, { label: 'Clientes' }]}\n/>",
     },
   ],
   Modos,
@@ -139,31 +147,87 @@ export const pagina: Pagina = {
     { teclas: ['↓', '↑'], acao: 'No menu dos níveis, passa de um nível ao outro; Enter segue o link do nível.' },
   ],
   garantias: [
-    { garantia: 'Região nomeada', como: <><code>&lt;nav&gt;</code> com <code>aria-label</code> e a trilha numa lista ordenada.</>, teste: 'Breadcrumb.test.tsx' },
     {
-      garantia: 'Página atual',
-      como: <>O último item não vira link e leva <code>aria-current=&quot;page&quot;</code>.</>,
+      garantia: 'Região nomeada',
+      como: (
+        <>
+          <code>&lt;nav&gt;</code> com <code>aria-label</code> e a trilha numa lista ordenada.
+        </>
+      ),
       teste: 'Breadcrumb.test.tsx',
     },
-    { garantia: 'Link da aplicação', como: <><code>as</code> e <code>linkProps</code> chegam ao link, sem roteador embutido.</>, teste: 'Breadcrumb.test.tsx' },
+    {
+      garantia: 'Página atual',
+      como: (
+        <>
+          O último item não vira link e leva <code>aria-current=&quot;page&quot;</code>.
+        </>
+      ),
+      teste: 'Breadcrumb.test.tsx',
+    },
+    {
+      garantia: 'Link da aplicação',
+      como: (
+        <>
+          <code>as</code> e <code>linkProps</code> chegam ao link, sem roteador embutido.
+        </>
+      ),
+      teste: 'Breadcrumb.test.tsx',
+    },
     {
       garantia: 'Só o último é atual',
-      como: <>O nível do meio sem destino é texto da trilha, sem <code>aria-current</code> nem o peso de atual.</>,
+      como: (
+        <>
+          O nível do meio sem destino é texto da trilha, sem <code>aria-current</code> nem o peso de atual.
+        </>
+      ),
       teste: 'Breadcrumb.test.tsx',
     },
     {
       garantia: 'Trilha compacta inteira',
-      como: <>Continua <code>&lt;nav&gt;</code> com <code>&lt;ol&gt;</code>; o botão "…" diz no nome os níveis recolhidos e abre um <code>Menu</code> com eles.</>,
+      como: (
+        <>
+          Continua <code>&lt;nav&gt;</code> com <code>&lt;ol&gt;</code>; o botão "…" diz no nome os níveis recolhidos e
+          abre um <code>Menu</code> com eles.
+        </>
+      ),
       teste: 'Breadcrumb.test.tsx',
     },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <nav> e o ref.',
   api: [
-    { nome: 'items', tipo: 'readonly BreadcrumbItem[]', descricao: <>Cada item: <code>label</code>, <code>href</code> e <code>linkProps</code>.</> },
+    {
+      nome: 'items',
+      tipo: 'readonly BreadcrumbItem[]',
+      descricao: (
+        <>
+          Cada item: <code>label</code>, <code>href</code> e <code>linkProps</code>.
+        </>
+      ),
+    },
     { nome: 'as', tipo: 'ElementType', padrao: "'a'", descricao: 'Componente de link da aplicação.' },
     { nome: 'label', tipo: 'string', padrao: "'Trilha de navegação'", descricao: 'Nome da região de navegação.' },
-    { nome: 'compact', tipo: 'boolean', padrao: 'false', descricao: 'Uma linha só: primeiro nível, intermediários num menu "…" e o último com reticências. Vale com três níveis ou mais.' },
-    { nome: 'compactLabel', tipo: 'string', padrao: "'Níveis intermediários'", descricao: 'Começo do nome do botão "…", seguido dos níveis recolhidos, e nome do menu.' },
-    { nome: 'items[].linkProps', tipo: 'Record<string, unknown>', descricao: <>Entregues inteiras ao link, como <code>to</code>.</> },
+    {
+      nome: 'compact',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao:
+        'Uma linha só: primeiro nível, intermediários num menu "…" e o último com reticências. Vale com três níveis ou mais.',
+    },
+    {
+      nome: 'compactLabel',
+      tipo: 'string',
+      padrao: "'Níveis intermediários'",
+      descricao: 'Começo do nome do botão "…", seguido dos níveis recolhidos, e nome do menu.',
+    },
+    {
+      nome: 'items[].linkProps',
+      tipo: 'Record<string, unknown>',
+      descricao: (
+        <>
+          Entregues inteiras ao link, como <code>to</code>.
+        </>
+      ),
+    },
   ],
 };

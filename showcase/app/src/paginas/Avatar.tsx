@@ -66,21 +66,38 @@ const playground = definirPlayground({
         ? {
             nivel: 'ok',
             titulo: 'Decorativo',
-            detalhe: 'Fora da árvore de acessibilidade: alt="" na foto e aria-hidden nas iniciais. O nome precisa estar escrito ao lado.',
+            detalhe:
+              'Fora da árvore de acessibilidade: alt="" na foto e aria-hidden nas iniciais. O nome precisa estar escrito ao lado.',
           }
         : nome
-          ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${nome}", como alt da imagem ou aria-label das iniciais.` }
+          ? {
+              nivel: 'ok',
+              titulo: 'Nome acessível',
+              detalhe: `"${nome}", como alt da imagem ou aria-label das iniciais.`,
+            }
           : { nivel: 'falha', titulo: 'Sem nome', detalhe: 'O avatar vira "?" e não é anunciado. name é obrigatório.' },
     ];
 
     if (valores.initials) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Iniciais próprias', detalhe: 'O texto muda; o nome acessível continua sendo o name.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Iniciais próprias',
+        detalhe: 'O texto muda; o nome acessível continua sendo o name.',
+      });
     } else if (partes.length > 2) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Iniciais', detalhe: 'Só as duas primeiras palavras entram nas iniciais.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Iniciais',
+        detalhe: 'Só as duas primeiras palavras entram nas iniciais.',
+      });
     }
 
     if (valores.imagem === 'quebrada') {
-      verificacoes.push({ nivel: 'ok', titulo: 'Imagem indisponível', detalhe: 'A falha cai nas iniciais, com o mesmo nome acessível.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Imagem indisponível',
+        detalhe: 'A falha cai nas iniciais, com o mesmo nome acessível.',
+      });
     }
 
     return verificacoes;
@@ -114,13 +131,17 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt>Sem <code>src</code></dt>
+      <dt>
+        Sem <code>src</code>
+      </dt>
       <dd>
         Mostra as iniciais das duas primeiras palavras do nome, em maiúsculas, num <code>span</code> com{' '}
         <code>role=&quot;img&quot;</code> e o nome em <code>aria-label</code>. Nome de uma palavra só dá uma inicial. O
         fundo é só das iniciais.
       </dd>
-      <dt>Com <code>src</code></dt>
+      <dt>
+        Com <code>src</code>
+      </dt>
       <dd>
         Renderiza um <code>img</code> com o nome em <code>alt</code>, sem fundo, com um contorno sutil para dentro que
         separa a foto clara da superfície.
@@ -145,7 +166,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'Pessoa numa célula',
-      descricao: 'O tamanho sm ao lado do nome e do e-mail, como na lista de membros. O nome já está escrito: o avatar é decorativo.',
+      descricao:
+        'O tamanho sm ao lado do nome e do e-mail, como na lista de membros. O nome já está escrito: o avatar é decorativo.',
       Previa: () => (
         <div className="stack">
           {equipe.map((pessoa) => (
@@ -204,18 +226,58 @@ export const pagina: Pagina = {
   Variantes,
   Modos,
   garantias: [
-    { garantia: 'Nome acessível', como: <>As iniciais têm <code>role=&quot;img&quot;</code> e <code>aria-label</code>; a imagem, <code>alt</code>. Os dois com o <code>name</code>.</>, teste: 'Avatar.test.tsx' },
-    { garantia: 'Decorativo', como: <><code>decorative</code> tira o avatar da árvore de acessibilidade: <code>alt=&quot;&quot;</code> na foto, <code>aria-hidden</code> nas iniciais.</>, teste: 'Avatar.test.tsx' },
+    {
+      garantia: 'Nome acessível',
+      como: (
+        <>
+          As iniciais têm <code>role=&quot;img&quot;</code> e <code>aria-label</code>; a imagem, <code>alt</code>. Os
+          dois com o <code>name</code>.
+        </>
+      ),
+      teste: 'Avatar.test.tsx',
+    },
+    {
+      garantia: 'Decorativo',
+      como: (
+        <>
+          <code>decorative</code> tira o avatar da árvore de acessibilidade: <code>alt=&quot;&quot;</code> na foto,{' '}
+          <code>aria-hidden</code> nas iniciais.
+        </>
+      ),
+      teste: 'Avatar.test.tsx',
+    },
     { garantia: 'Imagem que falha', como: 'Volta às iniciais, sem perder o nome.', teste: 'Avatar.test.tsx' },
   ],
   notaDaApi: 'Além destas, os atributos HTML válidos tanto em <span> quanto em <img>.',
   api: [
     { nome: 'name', tipo: 'string', descricao: 'Obrigatório. Nome acessível e origem das iniciais.' },
-    { nome: 'initials', tipo: 'string', descricao: 'Iniciais no lugar das tiradas do name. O nome acessível continua sendo o name.' },
-    { nome: 'size', tipo: "'xs' | 'sm' | 'md' | 'lg'", padrao: "'md'", descricao: '24, 32, 40 ou 56px. O xs usa a fonte micro.' },
+    {
+      nome: 'initials',
+      tipo: 'string',
+      descricao: 'Iniciais no lugar das tiradas do name. O nome acessível continua sendo o name.',
+    },
+    {
+      nome: 'size',
+      tipo: "'xs' | 'sm' | 'md' | 'lg'",
+      padrao: "'md'",
+      descricao: '24, 32, 40 ou 56px. O xs usa a fonte micro.',
+    },
     { nome: 'src', tipo: 'string', descricao: 'Endereço da imagem. Sem ele, ou se ela falhar, ficam as iniciais.' },
-    { nome: 'decorative', tipo: 'boolean', padrao: 'false', descricao: 'Tira o avatar da árvore de acessibilidade, para quando o nome está escrito ao lado.' },
-    { nome: 'onError', tipo: '(event) => void', descricao: 'Chamado quando a imagem não carrega, depois da troca pelas iniciais.' },
-    { nome: '--pl-avatar-bg / --pl-avatar-fg', tipo: 'variável CSS', descricao: 'Fundo e texto das iniciais, lidos com o valor do sistema de reserva. A foto não tem fundo.' },
+    {
+      nome: 'decorative',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Tira o avatar da árvore de acessibilidade, para quando o nome está escrito ao lado.',
+    },
+    {
+      nome: 'onError',
+      tipo: '(event) => void',
+      descricao: 'Chamado quando a imagem não carrega, depois da troca pelas iniciais.',
+    },
+    {
+      nome: '--pl-avatar-bg / --pl-avatar-fg',
+      tipo: 'variável CSS',
+      descricao: 'Fundo e texto das iniciais, lidos com o valor do sistema de reserva. A foto não tem fundo.',
+    },
   ],
 };

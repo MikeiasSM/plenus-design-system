@@ -16,8 +16,9 @@ describe('Switch', () => {
   it('describes hints accessibly', () => {
     render(<Switch label="Modo escuro" hint="Acompanha a preferencia do sistema." />);
 
-    expect(screen.getByRole('switch', { name: 'Modo escuro' }))
-      .toHaveAccessibleDescription('Acompanha a preferencia do sistema.');
+    expect(screen.getByRole('switch', { name: 'Modo escuro' })).toHaveAccessibleDescription(
+      'Acompanha a preferencia do sistema.',
+    );
   });
 
   it('forwards the disabled state', () => {
@@ -43,7 +44,9 @@ describe('Switch', () => {
   });
 
   it('describes itself by the description, keeping the name to the label text', () => {
-    render(<Switch description="Avisos fora do horário comercial." hint="Vale para esta conta." label="Notificações" />);
+    render(
+      <Switch description="Avisos fora do horário comercial." hint="Vale para esta conta." label="Notificações" />,
+    );
 
     const chave = screen.getByRole('switch', { name: 'Notificações' });
 

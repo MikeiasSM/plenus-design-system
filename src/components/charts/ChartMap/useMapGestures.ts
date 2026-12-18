@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type RefObject,
+} from 'react';
 import { initialView, panView, transformView, ZOOM_STEP, zoomView, type ChartMapView, type ViewFrame } from './mapView';
 
 /** Quanto o ponteiro pode andar com o botao pressionado e ainda valer como clique, e nao como arraste. */
@@ -41,7 +49,10 @@ const KEY_PANS: Record<string, Position> = {
 };
 
 function middleAndDistance([a, b]: Position[]) {
-  return { distance: Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, middle: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as Position };
+  return {
+    distance: Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+    middle: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as Position,
+  };
 }
 
 /**
@@ -93,7 +104,10 @@ export function useMapGestures({ frame, onChange, svgRef, view, visible }: Gestu
       event.preventDefault();
       const box = svg.getBoundingClientRect();
       const delta = event.deltaY * (event.deltaMode === 1 ? WHEEL_LINE : 1);
-      const next = zoomView(current, currentView, Math.exp(-delta * WHEEL_SENSITIVITY), [event.clientX - box.left, event.clientY - box.top]);
+      const next = zoomView(current, currentView, Math.exp(-delta * WHEEL_SENSITIVITY), [
+        event.clientX - box.left,
+        event.clientY - box.top,
+      ]);
 
       latest.current.view = next;
       latest.current.onChange(next);
@@ -209,7 +223,9 @@ export function useMapGestures({ frame, onChange, svgRef, view, visible }: Gestu
         if (pinch.current && touching.length === 2) {
           event.stopPropagation();
           const { distance, middle } = middleAndDistance(touching);
-          onChange(transformView(frame, pinch.current.view, distance / pinch.current.distance, pinch.current.middle, middle));
+          onChange(
+            transformView(frame, pinch.current.view, distance / pinch.current.distance, pinch.current.middle, middle),
+          );
         }
         return;
       }

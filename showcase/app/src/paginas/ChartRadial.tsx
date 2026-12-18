@@ -1,9 +1,4 @@
-import {
-  ChartRadial,
-  formatPercent,
-  type ChartLegendAlign,
-  type ChartLegendPosition,
-} from '@plenustech/design-system';
+import { ChartRadial, formatPercent, type ChartLegendAlign, type ChartLegendPosition } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
@@ -85,22 +80,46 @@ const playground = definirPlayground({
     const volta = valores.endAngle - valores.startAngle;
     const verificacoes: Verificacao[] = [
       valores.title.trim()
-        ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `O desenho é role="img" nomeado por "${valores.title.trim()}".` }
-        : { nivel: 'falha', titulo: 'Sem título', detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, a imagem fica sem nome.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome acessível',
+            detalhe: `O desenho é role="img" nomeado por "${valores.title.trim()}".`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Sem título',
+            detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, a imagem fica sem nome.',
+          },
     ];
 
     if (volta <= 0) {
-      verificacoes.push({ nivel: 'falha', titulo: 'Volta vazia', detalhe: 'endAngle precisa passar de startAngle; senão, não há arco a desenhar.' });
+      verificacoes.push({
+        nivel: 'falha',
+        titulo: 'Volta vazia',
+        detalhe: 'endAngle precisa passar de startAngle; senão, não há arco a desenhar.',
+      });
     } else if (volta > 360) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Mais de uma volta', detalhe: 'A volta se limita a 360 graus a partir de startAngle.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Mais de uma volta',
+        detalhe: 'A volta se limita a 360 graus a partir de startAngle.',
+      });
     }
 
     if (valores.tracks === 1) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Legenda dispensada', detalhe: 'Um anel só: a legenda aparece a partir de dois.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Legenda dispensada',
+        detalhe: 'Um anel só: a legenda aparece a partir de dois.',
+      });
     }
 
     if (valores.showCenter && !valores.centerLabel) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Rótulo do centro', detalhe: 'Sem centerLabel, o centro usa o rótulo do primeiro anel visível.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Rótulo do centro',
+        detalhe: 'Sem centerLabel, o centro usa o rótulo do primeiro anel visível.',
+      });
     }
 
     return verificacoes;
@@ -113,17 +132,19 @@ function Modos() {
       <dl className="modes">
         <dt>Pista e arco</dt>
         <dd>
-          Cada anel tem a pista de fundo, que é o quanto falta, e o arco de preenchimento, que cresce ao aparecer. O arco
-          para na meta: valor acima de <code>max</code> preenche a volta inteira.
+          Cada anel tem a pista de fundo, que é o quanto falta, e o arco de preenchimento, que cresce ao aparecer. O
+          arco para na meta: valor acima de <code>max</code> preenche a volta inteira.
         </dd>
-        <dt><code>max</code></dt>
+        <dt>
+          <code>max</code>
+        </dt>
         <dd>A meta do anel. Sem ela, a meta é o maior valor entre os anéis.</dd>
         <dt>Centro</dt>
         <dd>
-          Traz o valor do primeiro anel visível e some quando todos estão desligados. Com um anel em foco, pelo ponteiro,
-          pelo teclado ou pela legenda, mostra o valor e o rótulo dele, no lugar do <code>centerLabel</code>, e volta ao
-          primeiro ao sair. Ele reserva o próprio espaço, até
-          metade do raio: com muitos anéis, quem cede é a espessura deles, e a folga junto.
+          Traz o valor do primeiro anel visível e some quando todos estão desligados. Com um anel em foco, pelo
+          ponteiro, pelo teclado ou pela legenda, mostra o valor e o rótulo dele, no lugar do <code>centerLabel</code>,
+          e volta ao primeiro ao sair. Ele reserva o próprio espaço, até metade do raio: com muitos anéis, quem cede é a
+          espessura deles, e a folga junto.
         </dd>
         <dt>Legenda</dt>
         <dd>Aparece a partir de dois anéis, com o valor de cada um. Desligar esvazia o arco e mantém a pista.</dd>
@@ -132,9 +153,7 @@ function Modos() {
         <h3>Sem dados</h3>
         <ChartRadial title="Metas do trimestre" tracks={[]} />
         <p className="note">Sem anéis, o gráfico anuncia a ausência em vez de desenhar pistas vazias.</p>
-        <VerCodigo
-          codigo={`<ChartRadial title="Metas do trimestre" tracks={[]} />`}
-        />
+        <VerCodigo codigo={`<ChartRadial title="Metas do trimestre" tracks={[]} />`} />
       </div>
     </div>
   );
@@ -145,7 +164,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'Decomposição por encaixe',
-      descricao: 'Arraste o canto da caixa. Sem espaço, o gráfico retira a legenda, o texto do centro e, por fim, só a forma, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
+      descricao:
+        'Arraste o canto da caixa. Sem espaço, o gráfico retira a legenda, o texto do centro e, por fim, só a forma, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
       largo: true,
       Previa: DecomposicaoDoRadial,
       codigo: `<div style={{ height: 240, overflow: 'hidden', resize: 'both' }}>
@@ -218,45 +238,167 @@ export const pagina: Pagina = {
   ],
   Modos,
   teclado: [
-    { teclas: ['Tab'], acao: 'Percorre as entradas da legenda, que são botões a partir de dois anéis. O desenho não recebe foco. Ponteiro ou foco numa entrada realça o anel e abre o balão junto dela.' },
+    {
+      teclas: ['Tab'],
+      acao: 'Percorre as entradas da legenda, que são botões a partir de dois anéis. O desenho não recebe foco. Ponteiro ou foco numa entrada realça o anel e abre o balão junto dela.',
+    },
     { teclas: ['Enter', 'Espaço'], acao: 'Liga ou desliga o anel da entrada focada; aria-pressed acompanha.' },
   ],
   garantias: [
-    { garantia: 'Visão em tabela', como: <>O botão <code>Ver como tabela</code> troca o desenho pela leitura completa; <code>showTableToggle={'{false}'}</code> o tira.</>, teste: 'visao-em-tabela.test.tsx' },
-    { garantia: 'Toque', como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.', teste: 'toque.test.tsx' },
-    { garantia: 'Decomposição por encaixe', como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.', teste: 'decomposicao.test.tsx' },
-    { garantia: 'Nome acessível', como: <>O desenho é <code>role=&quot;img&quot;</code>, nomeado pelo <code>title</code>.</>, teste: 'ChartRadial.test.tsx' },
     {
-      garantia: 'Descrição do anel',
-      como: <><code>aria-label</code> e <code>&lt;title&gt;</code> com rótulo e valor; não há costura com o ChartTooltip.</>,
+      garantia: 'Visão em tabela',
+      como: (
+        <>
+          O botão <code>Ver como tabela</code> troca o desenho pela leitura completa;{' '}
+          <code>showTableToggle={'{false}'}</code> o tira.
+        </>
+      ),
+      teste: 'visao-em-tabela.test.tsx',
+    },
+    {
+      garantia: 'Toque',
+      como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.',
+      teste: 'toque.test.tsx',
+    },
+    {
+      garantia: 'Decomposição por encaixe',
+      como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.',
+      teste: 'decomposicao.test.tsx',
+    },
+    {
+      garantia: 'Nome acessível',
+      como: (
+        <>
+          O desenho é <code>role=&quot;img&quot;</code>, nomeado pelo <code>title</code>.
+        </>
+      ),
       teste: 'ChartRadial.test.tsx',
     },
-    { garantia: 'Medida contra a meta', como: 'O arco se mede contra o max do anel, e não contra o maior valor.', teste: 'ChartRadial.test.tsx' },
-    { garantia: 'Centro legível', como: 'O centro reserva o espaço do valor mesmo com muitos anéis.', teste: 'ChartRadial.test.tsx' },
-    { garantia: 'Número inválido', como: 'Um anel inválido não apaga os demais; o centro some com todos desligados.', teste: 'numeros-invalidos.test.tsx' },
-    { garantia: 'Ausência anunciada', como: 'Sem anéis, um EmptyState no lugar do desenho.', teste: 'ChartRadial.test.tsx' },
+    {
+      garantia: 'Descrição do anel',
+      como: (
+        <>
+          <code>aria-label</code> e <code>&lt;title&gt;</code> com rótulo e valor; não há costura com o ChartTooltip.
+        </>
+      ),
+      teste: 'ChartRadial.test.tsx',
+    },
+    {
+      garantia: 'Medida contra a meta',
+      como: 'O arco se mede contra o max do anel, e não contra o maior valor.',
+      teste: 'ChartRadial.test.tsx',
+    },
+    {
+      garantia: 'Centro legível',
+      como: 'O centro reserva o espaço do valor mesmo com muitos anéis.',
+      teste: 'ChartRadial.test.tsx',
+    },
+    {
+      garantia: 'Número inválido',
+      como: 'Um anel inválido não apaga os demais; o centro some com todos desligados.',
+      teste: 'numeros-invalidos.test.tsx',
+    },
+    {
+      garantia: 'Ausência anunciada',
+      como: 'Sem anéis, um EmptyState no lugar do desenho.',
+      teste: 'ChartRadial.test.tsx',
+    },
   ],
   api: [
-    { nome: 'showTableToggle', tipo: 'boolean', padrao: 'true', descricao: 'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Com a tabela aberta, a legenda sai. Desligado, fica só o desenho.' },
+    {
+      nome: 'showTableToggle',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao:
+        'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Com a tabela aberta, a legenda sai. Desligado, fica só o desenho.',
+    },
     { nome: 'title', tipo: 'string', descricao: 'Título visível e nome acessível do gráfico.' },
-    { nome: 'tracks', tipo: 'readonly ChartRadialTrack[]', descricao: <><code>{'{ label, value, max?, color?, intent? }'}</code>, um por anel, de fora para dentro.</> },
+    {
+      nome: 'tracks',
+      tipo: 'readonly ChartRadialTrack[]',
+      descricao: (
+        <>
+          <code>{'{ label, value, max?, color?, intent? }'}</code>, um por anel, de fora para dentro.
+        </>
+      ),
+    },
     { nome: 'startAngle', tipo: 'number', padrao: '0', descricao: 'Início da volta, em graus a partir do topo.' },
     { nome: 'endAngle', tipo: 'number', padrao: '360', descricao: 'Fim da volta, em graus a partir do topo.' },
-    { nome: 'thickness', tipo: 'number', padrao: '16', descricao: 'Espessura de cada anel, em pixels; cede quando os anéis não cabem.' },
-    { nome: 'showCenter', tipo: 'boolean', padrao: 'true', descricao: 'Valor do primeiro anel visível no centro, ou o do anel em foco.' },
-    { nome: 'centerLabel', tipo: 'string', descricao: 'Texto sob o valor do centro. Sem ele, o rótulo do primeiro anel; o anel em foco mostra o próprio rótulo.' },
-    { nome: 'formatValue', tipo: '(value: number) => string', padrao: 'formatNumber', descricao: 'Formato do centro, da legenda e das descrições.' },
+    {
+      nome: 'thickness',
+      tipo: 'number',
+      padrao: '16',
+      descricao: 'Espessura de cada anel, em pixels; cede quando os anéis não cabem.',
+    },
+    {
+      nome: 'showCenter',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao: 'Valor do primeiro anel visível no centro, ou o do anel em foco.',
+    },
+    {
+      nome: 'centerLabel',
+      tipo: 'string',
+      descricao:
+        'Texto sob o valor do centro. Sem ele, o rótulo do primeiro anel; o anel em foco mostra o próprio rótulo.',
+    },
+    {
+      nome: 'formatValue',
+      tipo: '(value: number) => string',
+      padrao: 'formatNumber',
+      descricao: 'Formato do centro, da legenda e das descrições.',
+    },
     { nome: 'accent', tipo: 'string', descricao: 'Cor de tema que abre a paleta categórica.' },
     { nome: 'trackRadius', tipo: 'number', descricao: 'Raio das pontas do arco. Sem valor, o token de raio pequeno.' },
-    { nome: 'height', tipo: "number | 'fill'", padrao: '260', descricao: 'Altura do desenho; fill a toma do contêiner.' },
-    { nome: 'legend', tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'", padrao: "'bottom'", descricao: 'Posição da legenda, que aparece a partir de dois anéis.' },
-    { nome: 'legendAlign', tipo: "'left' | 'center' | 'right'", padrao: "'center'", descricao: 'Apoio da legenda horizontal.' },
+    {
+      nome: 'height',
+      tipo: "number | 'fill'",
+      padrao: '260',
+      descricao: 'Altura do desenho; fill a toma do contêiner.',
+    },
+    {
+      nome: 'legend',
+      tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
+      padrao: "'bottom'",
+      descricao: 'Posição da legenda, que aparece a partir de dois anéis.',
+    },
+    {
+      nome: 'legendAlign',
+      tipo: "'left' | 'center' | 'right'",
+      padrao: "'center'",
+      descricao: 'Apoio da legenda horizontal.',
+    },
     { nome: 'hidden', tipo: 'readonly string[]', descricao: 'Anéis ocultos, pelo rótulo, no modo controlado.' },
     { nome: 'defaultHidden', tipo: 'readonly string[]', descricao: 'Anéis ocultos de início, no modo não controlado.' },
-    { nome: 'onHiddenChange', tipo: '(hidden: readonly string[]) => void', descricao: 'Avisa cada mudança feita pela legenda.' },
+    {
+      nome: 'onHiddenChange',
+      tipo: '(hidden: readonly string[]) => void',
+      descricao: 'Avisa cada mudança feita pela legenda.',
+    },
     { nome: 'emptyMessage', tipo: 'string', padrao: "'Sem dados no período'", descricao: 'Texto do estado vazio.' },
-    { nome: 'palette', tipo: 'ChartPalette', descricao: <>Lista de cores em rotação, ou <code>{'{ base }'}</code>, que gera os tons. Vence o <code>accent</code>.</> },
-    { nome: 'onHover', tipo: '(track: ChartRadialTrack | null, details?: ChartHoverDetails) => void', descricao: <>Anel sob o ponteiro, o foco ou a entrada da legenda; costura para o ChartTooltip. Da legenda vem o segundo argumento: <code>color</code>, a cor desenhada, e <code>anchor</code>, o ponto da janela onde ancorar o balão.</> },
-    { nome: 'onMarkClick', tipo: '(track: ChartRadialTrack) => void', descricao: 'Torna os anéis botões, percorridos pelas setas; o balão abre no foco.' },
+    {
+      nome: 'palette',
+      tipo: 'ChartPalette',
+      descricao: (
+        <>
+          Lista de cores em rotação, ou <code>{'{ base }'}</code>, que gera os tons. Vence o <code>accent</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'onHover',
+      tipo: '(track: ChartRadialTrack | null, details?: ChartHoverDetails) => void',
+      descricao: (
+        <>
+          Anel sob o ponteiro, o foco ou a entrada da legenda; costura para o ChartTooltip. Da legenda vem o segundo
+          argumento: <code>color</code>, a cor desenhada, e <code>anchor</code>, o ponto da janela onde ancorar o balão.
+        </>
+      ),
+    },
+    {
+      nome: 'onMarkClick',
+      tipo: '(track: ChartRadialTrack) => void',
+      descricao: 'Torna os anéis botões, percorridos pelas setas; o balão abre no foco.',
+    },
   ],
 };

@@ -82,7 +82,14 @@ interface StackOptions {
  * A mecânica da pilha, comum ao submenu e à conta. Os ramos com `defaultExpanded` se oferecem no efeito de montagem, que roda
  * antes do efeito de quem monta a pilha: este escolhe a cadeia mais funda de uma vez, sem a corrida de cada ramo mudar o caminho.
  */
-export function useSidebarStack({ acceptDefaults, change, followCurrent, path, scope, start }: StackOptions): SidebarStack {
+export function useSidebarStack({
+  acceptDefaults,
+  change,
+  followCurrent,
+  path,
+  scope,
+  start,
+}: StackOptions): SidebarStack {
   const focus = useRef<SidebarStackFocus | null>(null);
   const offered = useRef<string[][]>([]);
   const seen = useRef(new Set<string>());

@@ -66,13 +66,21 @@ export interface SliceTooltipOptions {
 }
 
 /** Balao do anel: a fatia sob o ponteiro, com o valor e a parte do total. */
-export function sliceTooltip({ colors, formatPercent, formatValue, index, slices, total }: SliceTooltipOptions): ChartFrameTooltip {
+export function sliceTooltip({
+  colors,
+  formatPercent,
+  formatValue,
+  index,
+  slices,
+  total,
+}: SliceTooltipOptions): ChartFrameTooltip {
   const fatia = index === null ? undefined : slices[index];
 
   return {
     columns: [{ format: formatValue }],
     computed: { compute: (valor) => (total > 0 ? valor / total : 0), format: formatPercent },
-    rows: fatia && index !== null ? [{ color: colors[index], label: fatia.label, values: [Math.max(fatia.value, 0)] }] : [],
+    rows:
+      fatia && index !== null ? [{ color: colors[index], label: fatia.label, values: [Math.max(fatia.value, 0)] }] : [],
   };
 }
 

@@ -82,7 +82,6 @@ export interface ChartTreemapProps extends Omit<ChartRootProps, 'hidden'>, Chart
   title: string;
 }
 
-
 /** Area que o no ocupa. Invalido ou negativo nao ocupa nada. */
 function ocupacao(no: ChartTreemapNode) {
   return Number.isFinite(no.value) ? Math.max(no.value ?? 0, 0) : 0;
@@ -124,7 +123,10 @@ export function ChartTreemap({
   const coresDeGrupo = useMemo(() => resolveSeriesColors(nodes, { accent, palette }), [accent, palette, nodes]);
 
   // Sem valor positivo nao ha area a repartir: anuncia vazio. Desligar todos os grupos, nao: a legenda e a volta.
-  const arvoreCompleta = useMemo(() => assignNodeValues(hierarchy<ChartTreemapNode>({ children: nodes, label: '' }), ocupacao), [nodes]);
+  const arvoreCompleta = useMemo(
+    () => assignNodeValues(hierarchy<ChartTreemapNode>({ children: nodes, label: '' }), ocupacao),
+    [nodes],
+  );
   const semValor = !((arvoreCompleta.value ?? 0) > 0);
 
   const retangulos = useMemo(() => {
@@ -134,12 +136,11 @@ export function ChartTreemap({
       return [];
     }
 
-    const arvore = assignNodeValues(hierarchy<ChartTreemapNode>({ children: visiveis, label: '' }), ocupacao).sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+    const arvore = assignNodeValues(hierarchy<ChartTreemapNode>({ children: visiveis, label: '' }), ocupacao).sort(
+      (a, b) => (b.value ?? 0) - (a.value ?? 0),
+    );
 
-    const posicionar = treemap<ChartTreemapNode>()
-      .size([width, alturaDoDesenho])
-      .paddingInner(gap)
-      .round(true);
+    const posicionar = treemap<ChartTreemapNode>().size([width, alturaDoDesenho]).paddingInner(gap).round(true);
 
     return posicionar(arvore).leaves();
   }, [alturaDoDesenho, gap, isHidden, nodes, width]);
@@ -190,8 +191,9 @@ export function ChartTreemap({
   const medido = width > 0 && alturaDoDesenho > 0;
   const espacoDaLegenda = legendRoom(entradasDaLegenda, legend, font, width, fillHeight);
   const removed = useFit(
-    medido ? ['legend'] as const : [],
-    (partes, legendaEstava) => plotRoom({ height: alturaDoDesenho, width }, espacoDaLegenda, legendaEstava, !partes.has('legend')),
+    medido ? (['legend'] as const) : [],
+    (partes, legendaEstava) =>
+      plotRoom({ height: alturaDoDesenho, width }, espacoDaLegenda, legendaEstava, !partes.has('legend')),
     CHART_MIN_PLOT,
   );
 
@@ -215,7 +217,11 @@ export function ChartTreemap({
       title={title}
       tooltip={
         showTooltip
-          ? pathTooltip({ color: foco ? corDa(foco) : undefined, format: formatTooltipValue ?? formatValue, path: foco && hoverPath(foco) })
+          ? pathTooltip({
+              color: foco ? corDa(foco) : undefined,
+              format: formatTooltipValue ?? formatValue,
+              path: foco && hoverPath(foco),
+            })
           : undefined
       }
       tooltipAnchor={marcas.tooltipAnchor}

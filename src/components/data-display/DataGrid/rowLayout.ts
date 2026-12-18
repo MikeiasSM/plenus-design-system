@@ -45,7 +45,12 @@ export interface RowWindow {
 }
 
 /** Linhas desenhadas: as visíveis e uma margem dos dois lados. `end` é exclusivo. */
-export function visibleWindow(layout: RowLayout, scrollTop: number, viewportHeight: number, overscan: number): RowWindow {
+export function visibleWindow(
+  layout: RowLayout,
+  scrollTop: number,
+  viewportHeight: number,
+  overscan: number,
+): RowWindow {
   const count = layout.offsets.length - 1;
 
   if (count === 0) {

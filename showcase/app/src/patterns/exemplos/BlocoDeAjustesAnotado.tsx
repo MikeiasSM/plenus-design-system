@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { AnnotatedSection, Button, Card, Dialog, FieldRow, IconUndo, InputNumber, Switch, showToast } from '@plenustech/design-system';
+import {
+  AnnotatedSection,
+  Button,
+  Card,
+  Dialog,
+  FieldRow,
+  IconUndo,
+  InputNumber,
+  Switch,
+  showToast,
+} from '@plenustech/design-system';
 
 const PADRAO = { limite: 10, aviso: true };
 
@@ -33,9 +43,17 @@ export function BlocoDeAjustesAnotado() {
                 />
               )}
             </FieldRow>
-            <FieldRow description="Assim que o pedido entra na fila de aprovação." label="Avisar o aprovador por e-mail">
+            <FieldRow
+              description="Assim que o pedido entra na fila de aprovação."
+              label="Avisar o aprovador por e-mail"
+            >
               {({ describedBy, id }) => (
-                <Switch aria-describedby={describedBy} checked={ajustes.aviso} id={id} onCheckedChange={(aviso) => setAjustes({ ...ajustes, aviso })} />
+                <Switch
+                  aria-describedby={describedBy}
+                  checked={ajustes.aviso}
+                  id={id}
+                  onCheckedChange={(aviso) => setAjustes({ ...ajustes, aviso })}
+                />
               )}
             </FieldRow>
           </Card.Body>
@@ -59,7 +77,9 @@ export function BlocoDeAjustesAnotado() {
         description="Todos os pedidos e ajustes do espaço serão apagados."
         footer={
           <>
-            <Button onClick={() => setConfirmando(false)} variant="secondary">Cancelar</Button>
+            <Button onClick={() => setConfirmando(false)} variant="secondary">
+              Cancelar
+            </Button>
             <Button
               onClick={() => {
                 setConfirmando(false);

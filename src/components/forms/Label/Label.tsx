@@ -11,7 +11,11 @@ export function Label({ children, className, required = false, ...props }: Label
   return (
     <label {...props} className={classes}>
       {children}
-      {required && <span className={styles.required} aria-hidden="true">*</span>}
+      {required && (
+        <span className={styles.required} aria-hidden="true">
+          *
+        </span>
+      )}
     </label>
   );
 }

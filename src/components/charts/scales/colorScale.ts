@@ -51,9 +51,15 @@ export interface ColorScale {
 }
 
 export const SEQUENTIAL_TOKENS = [1, 2, 3, 4, 5, 6, 7].map((step) => `var(--pl-chart-sequential-${step})`);
-export const DIVERGING_TOKENS = ['negative-3', 'negative-2', 'negative-1', 'center', 'positive-1', 'positive-2', 'positive-3'].map(
-  (step) => `var(--pl-chart-diverging-${step})`,
-);
+export const DIVERGING_TOKENS = [
+  'negative-3',
+  'negative-2',
+  'negative-1',
+  'center',
+  'positive-1',
+  'positive-2',
+  'positive-3',
+].map((step) => `var(--pl-chart-diverging-${step})`);
 
 /** Os sete tons a partir de uma cor: clareada até ela, depois escurecida. A mistura acompanha a cor, token ou não. */
 export function rampFrom(color: string) {
@@ -161,7 +167,11 @@ function classScale(
   };
 }
 
-function continuousScale(stops: readonly string[], position: (value: number) => number, gradient: ColorGradient): ColorScale {
+function continuousScale(
+  stops: readonly string[],
+  position: (value: number) => number,
+  gradient: ColorGradient,
+): ColorScale {
   return {
     entries: [],
     fillOf: ({ value }) => (value === null ? undefined : rampColor(stops, position(value))),
@@ -184,7 +194,9 @@ function sequentialScale(
   const logLow = low > 0 ? low : values.reduce((least, value) => (value > 0 ? Math.min(least, value) : least), high);
   const position = config.log
     ? (value: number) =>
-        value <= 0 || high <= logLow ? 0 : clamp01((Math.log(value) - Math.log(logLow)) / (Math.log(high) - Math.log(logLow)))
+        value <= 0 || high <= logLow
+          ? 0
+          : clamp01((Math.log(value) - Math.log(logLow)) / (Math.log(high) - Math.log(logLow)))
     : (value: number) => (high === low ? 1 : clamp01((value - low) / (high - low)));
 
   return continuousScale(stops, position, {
@@ -222,7 +234,9 @@ function divergingScale(
 
 function categoricalScale(categories: readonly ChartColorCategory[], accent?: string): ColorScale {
   const colors = resolveSeriesColors(categories, { accent });
-  const byId = new Map(categories.map((category, index) => [category.id, { color: colors[index], label: category.label }]));
+  const byId = new Map(
+    categories.map((category, index) => [category.id, { color: colors[index], label: category.label }]),
+  );
 
   return {
     entries: categories.map((category, index) => ({ color: colors[index], key: category.id, label: category.label })),

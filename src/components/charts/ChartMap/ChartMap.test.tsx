@@ -88,7 +88,9 @@ describe('ChartMap', () => {
     render(map());
 
     const image = screen.getByRole('img', { name: 'Vendas por região' });
-    expect(image).toHaveAccessibleDescription(/Mapa de 5 regiões\. Maior valor: Alfa, 100\. Menor: Ômega, 10\. 1 sem dado\./);
+    expect(image).toHaveAccessibleDescription(
+      /Mapa de 5 regiões\. Maior valor: Alfa, 100\. Menor: Ômega, 10\. 1 sem dado\./,
+    );
     expect(regionPaths().map((path) => path.getAttribute('aria-label'))).toEqual([
       'Alfa, 100, 1º de 4',
       'Beta, 45, 3º de 4',
@@ -302,10 +304,11 @@ describe('ChartMap', () => {
   it('enquadra o recorte com teto de aproximacao e deixa o resto como contexto, sem interacao', () => {
     const { rerender } = render(map({ focus: ['AA', 'BB'], onMarkClick: () => undefined }));
 
-    expect(within(screen.getByRole('group')).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
-      'Alfa, 100, 1º de 2',
-      'Beta, 45, 2º de 2',
-    ]);
+    expect(
+      within(screen.getByRole('group'))
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['Alfa, 100, 1º de 2', 'Beta, 45, 2º de 2']);
     expect(document.querySelectorAll(`.${styles.context}`)).toHaveLength(3);
 
     // Sem o teto, o quadrado de 0,4 grau ocuparia a largura inteira.
@@ -380,7 +383,9 @@ describe('ChartMap', () => {
   });
 
   describe('subdivisions', () => {
-    const divisas = { features: [polygon('a', 'Alfa Norte', box(0, 0, 5, 10)), polygon('b', 'Alfa Sul', box(5, 0, 5, 10))] };
+    const divisas = {
+      features: [polygon('a', 'Alfa Norte', box(0, 0, 5, 10)), polygon('b', 'Alfa Sul', box(5, 0, 5, 10))],
+    };
     const outline = () => document.querySelector<SVGPathElement>(`path.${styles.subdivision}`);
 
     it('desenha a malha como linha, sem interacao, fora da arvore de acessibilidade, da tabela e da legenda', () => {
@@ -428,7 +433,10 @@ describe('ChartMap', () => {
     fireEvent.click(toggle);
 
     const table = screen.getAllByRole('table')[0];
-    const names = () => within(table).getAllByRole('rowheader').map((cell) => cell.textContent);
+    const names = () =>
+      within(table)
+        .getAllByRole('rowheader')
+        .map((cell) => cell.textContent);
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByRole('img')).toBeNull();
     expect(names()).toEqual(['Alfa', 'Eco', 'Beta', 'Ômega', 'Delta']);
@@ -503,7 +511,10 @@ describe('ChartMap', () => {
   });
 
   it('desenha igual a feicao no sentido da RFC 7946 e descarta o anel com menos de quatro posicoes', () => {
-    const reversed = { ...geometry.features[0], geometry: { coordinates: [[...box(0, 0, 10)].reverse()], type: 'Polygon' } };
+    const reversed = {
+      ...geometry.features[0],
+      geometry: { coordinates: [[...box(0, 0, 10)].reverse()], type: 'Polygon' },
+    };
     const broken = polygon('XX', 'Quebrada', [
       [0, 0],
       [1, 1],
@@ -520,7 +531,10 @@ describe('ChartMap', () => {
 
   it('le identificador, nome e rotulo pelos caminhos informados', () => {
     const features = [
-      { geometry: { coordinates: [box(0, 0, 10)], type: 'Polygon' }, properties: { codigo: 31, nome: 'Minas', sigla: 'MG' } },
+      {
+        geometry: { coordinates: [box(0, 0, 10)], type: 'Polygon' },
+        properties: { codigo: 31, nome: 'Minas', sigla: 'MG' },
+      },
     ];
     render(
       <ChartMap
@@ -752,8 +766,7 @@ describe('ChartMap', () => {
           pointerId: 1,
           pointerType: 'mouse',
         });
-      const release = () =>
-        fireEvent.pointerUp(regionNamed('Alfa'), { pointerId: 1, pointerType: 'mouse' });
+      const release = () => fireEvent.pointerUp(regionNamed('Alfa'), { pointerId: 1, pointerType: 'mouse' });
 
       function setup() {
         const onMarkClick = vi.fn();
@@ -793,7 +806,13 @@ describe('ChartMap', () => {
         const { onViewChange } = setup();
 
         press(regionNamed('Alfa'), 100, 100);
-        fireEvent.pointerMove(regionNamed('Alfa'), { buttons: 0, clientX: 160, clientY: 100, pointerId: 1, pointerType: 'mouse' });
+        fireEvent.pointerMove(regionNamed('Alfa'), {
+          buttons: 0,
+          clientX: 160,
+          clientY: 100,
+          pointerId: 1,
+          pointerType: 'mouse',
+        });
 
         expect(onViewChange).not.toHaveBeenCalled();
       });

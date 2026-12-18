@@ -77,7 +77,11 @@ describe('useChartMetrics', () => {
     function MedidoDepois({ montado }: { montado: boolean }) {
       const { ref, width } = useChartMetrics();
 
-      return montado ? <div data-testid="caixa" ref={ref}>{width}</div> : null;
+      return montado ? (
+        <div data-testid="caixa" ref={ref}>
+          {width}
+        </div>
+      ) : null;
     }
 
     fixarLargura(500);

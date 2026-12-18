@@ -40,14 +40,22 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${valores.label.trim()}", vindo de label.` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'label é obrigatório: vai ao aria-label do progressbar.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'label é obrigatório: vai ao aria-label do progressbar.',
+          },
     ];
 
     if (valores.indeterminado) {
       verificacoes.push({ nivel: 'ok', titulo: 'Indeterminado', detalhe: 'Sem value, o aria-valuenow fica de fora.' });
 
       if (valores.showValue) {
-        verificacoes.push({ nivel: 'atencao', titulo: 'showValue sem efeito', detalhe: 'Sem value não há percentual a mostrar.' });
+        verificacoes.push({
+          nivel: 'atencao',
+          titulo: 'showValue sem efeito',
+          detalhe: 'Sem value não há percentual a mostrar.',
+        });
       }
     } else if (valores.value > valores.max || valores.value < 0) {
       verificacoes.push({
@@ -77,7 +85,9 @@ function Envio() {
     <div className="stack" style={{ width: '100%' }}>
       <Progress label="Envio do arquivo" showValue value={enviado ?? 0} />
       <div>
-        <Button onClick={() => setEnviado(0)} size="sm" variant="secondary">Enviar arquivo</Button>
+        <Button onClick={() => setEnviado(0)} size="sm" variant="secondary">
+          Enviar arquivo
+        </Button>
       </div>
     </div>
   );
@@ -117,12 +127,16 @@ function Modos() {
     <dl className="modes">
       <dt>Determinado</dt>
       <dd>
-        Com <code>value</code>, anuncia <code>aria-valuenow</code>, <code>aria-valuemin</code> e <code>aria-valuemax</code>.
-        O valor é limitado à faixa de 0 a <code>max</code>.
+        Com <code>value</code>, anuncia <code>aria-valuenow</code>, <code>aria-valuemin</code> e{' '}
+        <code>aria-valuemax</code>. O valor é limitado à faixa de 0 a <code>max</code>.
       </dd>
       <dt>Indeterminado</dt>
-      <dd>Sem <code>value</code>, a barra anda sem fim e o valor atual fica fora da semântica.</dd>
-      <dt><code>showValue</code></dt>
+      <dd>
+        Sem <code>value</code>, a barra anda sem fim e o valor atual fica fora da semântica.
+      </dd>
+      <dt>
+        <code>showValue</code>
+      </dt>
       <dd>Mostra o percentual arredondado ao lado da trilha; só no modo determinado.</dd>
     </dl>
   );
@@ -177,11 +191,32 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Semântica de progresso',
-      como: <><code>role=&quot;progressbar&quot;</code> com <code>aria-valuenow</code>, <code>aria-valuemin</code> e <code>aria-valuemax</code>.</>,
+      como: (
+        <>
+          <code>role=&quot;progressbar&quot;</code> com <code>aria-valuenow</code>, <code>aria-valuemin</code> e{' '}
+          <code>aria-valuemax</code>.
+        </>
+      ),
       teste: 'Progress.test.tsx',
     },
-    { garantia: 'Nome acessível', como: <><code>label</code> obrigatório, levado ao <code>aria-label</code>.</>, teste: 'Progress.test.tsx' },
-    { garantia: 'Indeterminado', como: <>Sem <code>value</code>, o <code>aria-valuenow</code> é omitido.</>, teste: 'Progress.test.tsx' },
+    {
+      garantia: 'Nome acessível',
+      como: (
+        <>
+          <code>label</code> obrigatório, levado ao <code>aria-label</code>.
+        </>
+      ),
+      teste: 'Progress.test.tsx',
+    },
+    {
+      garantia: 'Indeterminado',
+      como: (
+        <>
+          Sem <code>value</code>, o <code>aria-valuenow</code> é omitido.
+        </>
+      ),
+      teste: 'Progress.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <div> e o ref, levados ao próprio progressbar.',
   api: [

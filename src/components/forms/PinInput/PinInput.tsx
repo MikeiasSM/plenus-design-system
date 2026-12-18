@@ -14,11 +14,10 @@ export type PinInputSize = 'sm' | 'md' | 'lg';
 
 export type PinInputType = 'numeric' | 'alphanumeric';
 
-export interface PinInputProps
-  extends Omit<
-    ComponentPropsWithRef<'input'>,
-    'children' | 'defaultValue' | 'maxLength' | 'minLength' | 'onChange' | 'size' | 'type' | 'value'
-  > {
+export interface PinInputProps extends Omit<
+  ComponentPropsWithRef<'input'>,
+  'children' | 'defaultValue' | 'maxLength' | 'minLength' | 'onChange' | 'size' | 'type' | 'value'
+> {
   /** Valor inicial do campo nao controlado. Passa pelo mesmo filtro do que se digita. */
   defaultValue?: string;
   error?: string;
@@ -203,7 +202,9 @@ export function PinInput({
             // Sem rotulo, o campo nao fica sem nome: o padrao diz o tamanho e o tipo do codigo.
             aria-label={
               props['aria-label'] ??
-              (label || props['aria-labelledby'] ? undefined : `Código de ${length} ${type === 'numeric' ? 'dígitos' : 'caracteres'}`)
+              (label || props['aria-labelledby']
+                ? undefined
+                : `Código de ${length} ${type === 'numeric' ? 'dígitos' : 'caracteres'}`)
             }
             autoCapitalize={type === 'alphanumeric' ? 'characters' : 'off'}
             autoComplete={autoComplete ?? (type === 'numeric' ? 'one-time-code' : 'off')}

@@ -54,15 +54,17 @@ export function endOfPeriod(date: CalendarDate, granularity: CalendarGranularity
  * Fora da faixa so fica o periodo que nao toca nela: o mes de `min` vale mesmo com `min` no meio dele.
  * O predicado recebe o primeiro dia do periodo, que e o valor.
  */
-export function isUnavailable(
-  date: CalendarDate,
-  limits: CalendarLimits,
-  granularity: CalendarGranularity = 'day',
-) {
-  return isOutOfRange(date, limits, granularity) || (limits.isDateUnavailable?.(startOfPeriod(date, granularity)) ?? false);
+export function isUnavailable(date: CalendarDate, limits: CalendarLimits, granularity: CalendarGranularity = 'day') {
+  return (
+    isOutOfRange(date, limits, granularity) || (limits.isDateUnavailable?.(startOfPeriod(date, granularity)) ?? false)
+  );
 }
 
-export function isOutOfRange(date: CalendarDate, { max, min }: CalendarLimits, granularity: CalendarGranularity = 'day') {
+export function isOutOfRange(
+  date: CalendarDate,
+  { max, min }: CalendarLimits,
+  granularity: CalendarGranularity = 'day',
+) {
   if (min && endOfPeriod(date, granularity).compare(min) < 0) {
     return true;
   }
@@ -136,7 +138,11 @@ export function moveFocus(date: CalendarDate, key: string, shift: boolean, limit
 export const yearPageStart = (year: number) => Math.floor(year / 10) * 10;
 
 /** Primeiro dia da pagina de periodos que contem a data: o 1o de janeiro do ano, ou do primeiro ano da pagina. */
-export function startOfPage(date: CalendarDate, granularity: Exclude<CalendarGranularity, 'day'>, current?: CalendarDate) {
+export function startOfPage(
+  date: CalendarDate,
+  granularity: Exclude<CalendarGranularity, 'day'>,
+  current?: CalendarDate,
+) {
   if (granularity === 'month') {
     return date.set({ month: 1, day: 1 });
   }

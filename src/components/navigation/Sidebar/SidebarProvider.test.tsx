@@ -51,10 +51,18 @@ function StateReader() {
   return (
     <div>
       <output data-testid="estado">{`${open}|${openMobile}|${isMobile}`}</output>
-      <button onClick={() => setOpen(true)} type="button">abrir</button>
-      <button onClick={() => setOpen(false)} type="button">fechar</button>
-      <button onClick={() => setOpenMobile(true)} type="button">abrir gaveta</button>
-      <button onClick={toggleSidebar} type="button">alternar</button>
+      <button onClick={() => setOpen(true)} type="button">
+        abrir
+      </button>
+      <button onClick={() => setOpen(false)} type="button">
+        fechar
+      </button>
+      <button onClick={() => setOpenMobile(true)} type="button">
+        abrir gaveta
+      </button>
+      <button onClick={toggleSidebar} type="button">
+        alternar
+      </button>
     </div>
   );
 }
@@ -180,7 +188,9 @@ describe('SidebarProvider', () => {
             <StateReader />
             <Navigation />
             <Sidebar.Trigger />
-            <button onClick={() => (accepts.current = true)} type="button">liberar</button>
+            <button onClick={() => (accepts.current = true)} type="button">
+              liberar
+            </button>
           </SidebarProvider>
         );
       }

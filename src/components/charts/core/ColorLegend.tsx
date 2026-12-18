@@ -72,13 +72,21 @@ export function ColorLegend({
             {valueLabel}
             {gradient.log && ' · escala logarítmica'}
           </span>
-          <div aria-hidden="true" className={styles.gradientBar} style={{ background: `linear-gradient(to right, ${gradient.stops.join(', ')})` }}>
-            {indicator !== undefined && <span className={styles.gradientIndicator} style={{ left: `${indicator * 100}%` }} />}
+          <div
+            aria-hidden="true"
+            className={styles.gradientBar}
+            style={{ background: `linear-gradient(to right, ${gradient.stops.join(', ')})` }}
+          >
+            {indicator !== undefined && (
+              <span className={styles.gradientIndicator} style={{ left: `${indicator * 100}%` }} />
+            )}
           </div>
           <div className={styles.gradientTicks}>
             {gradient.ticks.map((tick) => (
               <span
-                className={tick.position === 0 ? styles.tickStart : tick.position === 1 ? styles.tickEnd : styles.tickMiddle}
+                className={
+                  tick.position === 0 ? styles.tickStart : tick.position === 1 ? styles.tickEnd : styles.tickMiddle
+                }
                 key={tick.position}
                 style={{ left: `${tick.position * 100}%` }}
               >

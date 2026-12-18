@@ -161,7 +161,9 @@ export function placeColumns<Column extends DataGridColumnSizing>(
   /* A coluna que bate no máximo para, e a sobra dela volta às outras flexíveis. */
   while (spare > 0 && growing.length > 0) {
     const weights = growing.reduce((sum, index) => sum + (display[index].flex ?? 1), 0);
-    const capped = growing.filter((index) => bases[index] + (spare * (display[index].flex ?? 1)) / weights >= maxOf(display[index], index));
+    const capped = growing.filter(
+      (index) => bases[index] + (spare * (display[index].flex ?? 1)) / weights >= maxOf(display[index], index),
+    );
 
     if (capped.length === 0) {
       growing.forEach((index) => {
@@ -273,7 +275,9 @@ export function toggleGroupCollapsed(state: DataGridColumnState, groupId: string
   const collapsed = state.collapsedGroups.includes(groupId);
   return {
     ...state,
-    collapsedGroups: collapsed ? state.collapsedGroups.filter((id) => id !== groupId) : [...state.collapsedGroups, groupId],
+    collapsedGroups: collapsed
+      ? state.collapsedGroups.filter((id) => id !== groupId)
+      : [...state.collapsedGroups, groupId],
   };
 }
 
@@ -294,9 +298,11 @@ export function effectiveHidden<Column extends DataGridColumnSizing>(
   /* O grupo recolhido mantém a primeira coluna da tela: sem ela, sumiriam a seta e o caminho de volta. */
   const position = new Map(state.order.map((id, index) => [id, index]));
   state.collapsedGroups.forEach((groupId) => {
-    const shown = [...columns].sort((a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0)).filter(
-      (column) => !userHidden.has(column.id) && (groupsOf.get(column.id) ?? []).some((group) => group.id === groupId),
-    );
+    const shown = [...columns]
+      .sort((a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0))
+      .filter(
+        (column) => !userHidden.has(column.id) && (groupsOf.get(column.id) ?? []).some((group) => group.id === groupId),
+      );
     if (shown.length > 0 && shown.every((column) => byCollapse.has(column.id))) {
       byCollapse.delete(shown[0].id);
     }
@@ -401,7 +407,17 @@ export function headerSegments<Column extends DataGridColumnSizing>(
         return;
       }
 
-      current = { first: index, group, key, level, offset: item.offset, pin: item.pin, rowSpan: 1, span: 1, width: item.width };
+      current = {
+        first: index,
+        group,
+        key,
+        level,
+        offset: item.offset,
+        pin: item.pin,
+        rowSpan: 1,
+        span: 1,
+        width: item.width,
+      };
       row.push(current);
     });
 

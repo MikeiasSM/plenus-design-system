@@ -68,7 +68,13 @@ export function InputPassword({
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRefs(inputRef, ref);
   const displayedError = error ?? validationMessage;
-  const inputClasses = [styles.input, styles[size], showToggle && styles.withToggle, displayedError && styles.error, className]
+  const inputClasses = [
+    styles.input,
+    styles[size],
+    showToggle && styles.withToggle,
+    displayedError && styles.error,
+    className,
+  ]
     .filter(Boolean)
     .join(' ');
 

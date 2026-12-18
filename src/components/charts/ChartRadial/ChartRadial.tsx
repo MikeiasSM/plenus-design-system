@@ -188,10 +188,16 @@ export function ChartRadial({
     }
 
     const meta = anel.max ?? maiorValor;
-    const linhas = [{ color: cores[emFoco], label: 'Valor', values: [anel.value] }, { label: 'Meta', values: [meta] }];
+    const linhas = [
+      { color: cores[emFoco], label: 'Valor', values: [anel.value] },
+      { label: 'Meta', values: [meta] },
+    ];
 
     return meta > 0
-      ? [...linhas, { format: (fracao: number) => formatPercent(fracao), label: 'Atingido', values: [anel.value / meta] }]
+      ? [
+          ...linhas,
+          { format: (fracao: number) => formatPercent(fracao), label: 'Atingido', values: [anel.value / meta] },
+        ]
       : linhas;
   }
 
@@ -230,7 +236,10 @@ export function ChartRadial({
       : Math.max(PISO_DO_RAIO, Math.min(centerTextRadius(valorDoCentro, font), raioExterno / 2));
   // Com muitos aneis, espessura e folga cedem na mesma proporcao ate caber; so a espessura cedia, e os ultimos
   // aneis passavam do centro.
-  const cabe = Math.min(1, Math.max(raioExterno - piso, 0) / (Math.max(tracks.length, 1) * (thickness + ESPACO_ENTRE_ANEIS)));
+  const cabe = Math.min(
+    1,
+    Math.max(raioExterno - piso, 0) / (Math.max(tracks.length, 1) * (thickness + ESPACO_ENTRE_ANEIS)),
+  );
   const espessuraCabivel = Math.max(thickness * cabe, 1);
   const folga = ESPACO_ENTRE_ANEIS * cabe;
   const raioDe = (indice: number) => raioExterno - indice * (espessuraCabivel + folga);
@@ -265,7 +274,9 @@ export function ChartRadial({
             const meta = anel.max ?? maiorValor;
 
             return {
-              cells: valido(anel) ? [formatValue(anel.value), formatValue(meta), meta > 0 ? formatPercent(anel.value / meta) : ''] : ['', '', ''],
+              cells: valido(anel)
+                ? [formatValue(anel.value), formatValue(meta), meta > 0 ? formatPercent(anel.value / meta) : '']
+                : ['', '', ''],
               header: anel.label,
               key: `${indice}:${anel.label}`,
             };

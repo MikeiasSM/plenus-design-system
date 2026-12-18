@@ -118,14 +118,28 @@ describe('sortRows', () => {
   });
 
   it('keeps ordering when a value is not a number or a date', () => {
-    const rows = [{ id: '1', d: '2024-03-01' }, { id: '2', d: 'xx' }, { id: '3', d: '2024-01-01' }];
+    const rows = [
+      { id: '1', d: '2024-03-01' },
+      { id: '2', d: 'xx' },
+      { id: '3', d: '2024-01-01' },
+    ];
     const byDate: DataGridColumnModel<(typeof rows)[number]>[] = [{ id: 'd', header: 'Data', type: 'date' }];
 
-    expect(sortRows(rows, byDate, [{ columnId: 'd', direction: 'ascending' }]).map((row) => row.id)).toEqual(['3', '1', '2']);
+    expect(sortRows(rows, byDate, [{ columnId: 'd', direction: 'ascending' }]).map((row) => row.id)).toEqual([
+      '3',
+      '1',
+      '2',
+    ]);
   });
 
   it('orders dates chronologically', () => {
-    expect(ids(sortRows(orders, columns, [{ columnId: 'issuedAt', direction: 'ascending' }]))).toEqual(['2', '3', '4', '1', '5']);
+    expect(ids(sortRows(orders, columns, [{ columnId: 'issuedAt', direction: 'ascending' }]))).toEqual([
+      '2',
+      '3',
+      '4',
+      '1',
+      '5',
+    ]);
   });
 
   it('ignores criteria for unknown or unsortable columns', () => {
@@ -173,7 +187,12 @@ describe('old sort direction names', () => {
   it('turns asc and desc into ascending and descending and leaves the new names alone', () => {
     const current: DataGridSortItem[] = [{ columnId: 'total', direction: 'ascending' }];
 
-    expect(normalizeSort([{ columnId: 'total', direction: 'asc' }, { columnId: 'id', direction: 'desc' }])).toEqual([
+    expect(
+      normalizeSort([
+        { columnId: 'total', direction: 'asc' },
+        { columnId: 'id', direction: 'desc' },
+      ]),
+    ).toEqual([
       { columnId: 'total', direction: 'ascending' },
       { columnId: 'id', direction: 'descending' },
     ]);
@@ -205,7 +224,17 @@ describe('snapshots', () => {
       pageSize: 50,
     };
 
-    expect(restoreSnapshot(JSON.parse(JSON.stringify(snapshotOf(state, { collapsedGroups: [], hidden: [], order: [], pinned: {}, widths: {} }, 'normal'))), columns, fallback)).toEqual(state);
+    expect(
+      restoreSnapshot(
+        JSON.parse(
+          JSON.stringify(
+            snapshotOf(state, { collapsedGroups: [], hidden: [], order: [], pinned: {}, widths: {} }, 'normal'),
+          ),
+        ),
+        columns,
+        fallback,
+      ),
+    ).toEqual(state);
   });
 
   it('falls back on an unknown version or shape', () => {
@@ -254,16 +283,30 @@ describe('filters', () => {
   const where = (...conditions: DataGridFilter['conditions']): DataGridFilter => ({ logic: 'and', conditions });
 
   it('compares text as shown, without accent or case', () => {
-    expect(ids(filterRows(orders, columns, where({ columnId: 'customer', operator: 'startsWith', value: 'oleos' })))).toEqual(['1']);
-    expect(ids(filterRows(orders, columns, where({ columnId: 'customer', operator: 'equals', value: 'ATACADO SUL' })))).toEqual(['2']);
-    expect(ids(filterRows(orders, columns, where({ columnId: 'customer', operator: 'endsWith', value: 'norte' })))).toEqual(['3']);
+    expect(
+      ids(filterRows(orders, columns, where({ columnId: 'customer', operator: 'startsWith', value: 'oleos' }))),
+    ).toEqual(['1']);
+    expect(
+      ids(filterRows(orders, columns, where({ columnId: 'customer', operator: 'equals', value: 'ATACADO SUL' }))),
+    ).toEqual(['2']);
+    expect(
+      ids(filterRows(orders, columns, where({ columnId: 'customer', operator: 'endsWith', value: 'norte' }))),
+    ).toEqual(['3']);
   });
 
   it('compares numbers and dates by value, and leaves empty cells out of comparisons', () => {
-    expect(ids(filterRows(orders, columns, where({ columnId: 'total', operator: 'lessThan', value: 500 })))).toEqual(['3', '4', '5']);
-    expect(ids(filterRows(orders, columns, where({ columnId: 'total', operator: 'between', value: [80, 300] })))).toEqual(['3', '4', '5']);
+    expect(ids(filterRows(orders, columns, where({ columnId: 'total', operator: 'lessThan', value: 500 })))).toEqual([
+      '3',
+      '4',
+      '5',
+    ]);
+    expect(
+      ids(filterRows(orders, columns, where({ columnId: 'total', operator: 'between', value: [80, 300] }))),
+    ).toEqual(['3', '4', '5']);
     expect(ids(filterRows(orders, columns, where({ columnId: 'total', operator: 'empty' })))).toEqual(['2']);
-    expect(ids(filterRows(orders, columns, where({ columnId: 'issuedAt', operator: 'before', value: '2026-02-20' })))).toEqual(['2']);
+    expect(
+      ids(filterRows(orders, columns, where({ columnId: 'issuedAt', operator: 'before', value: '2026-02-20' }))),
+    ).toEqual(['2']);
     expect(ids(filterRows(orders, columns, where({ columnId: 'urgent', operator: 'true' })))).toEqual(['1', '4']);
   });
 
@@ -286,14 +329,19 @@ describe('filters', () => {
   });
 
   it('reads 1 and 0 as the yes and no the cell shows, and equal numbers within float noise', () => {
-    const rows = [{ id: 'a', flag: 1, total: 10.1 + 20.2 }, { id: 'b', flag: 0, total: 5 }];
+    const rows = [
+      { id: 'a', flag: 1, total: 10.1 + 20.2 },
+      { id: 'b', flag: 0, total: 5 },
+    ];
     const cols: DataGridColumnModel<(typeof rows)[number]>[] = [
       { id: 'flag', header: 'Ativo', type: 'boolean' },
       { id: 'total', header: 'Total', type: 'currency' },
     ];
 
     expect(filterRows(rows, cols, where({ columnId: 'flag', operator: 'true' })).map((row) => row.id)).toEqual(['a']);
-    expect(filterRows(rows, cols, where({ columnId: 'total', operator: 'equals', value: 30.3 })).map((row) => row.id)).toEqual(['a']);
+    expect(
+      filterRows(rows, cols, where({ columnId: 'total', operator: 'equals', value: 30.3 })).map((row) => row.id),
+    ).toEqual(['a']);
   });
 
   it('leaves out of an or group a condition still being written', () => {
@@ -309,20 +357,24 @@ describe('filters', () => {
   });
 
   it('ignores a condition still being written', () => {
-    expect(filterRows(orders, columns, where({ columnId: 'customer', operator: 'contains', value: '' }))).toHaveLength(5);
-    expect(ids(filterRows(orders, columns, where({ columnId: 'total', operator: 'between', value: [80, ''] })))).toHaveLength(5);
-    expect(filterRows(orders, columns, where({ columnId: 'total', operator: 'lessThan', value: Number.NaN }))).toHaveLength(5);
+    expect(filterRows(orders, columns, where({ columnId: 'customer', operator: 'contains', value: '' }))).toHaveLength(
+      5,
+    );
+    expect(
+      ids(filterRows(orders, columns, where({ columnId: 'total', operator: 'between', value: [80, ''] }))),
+    ).toHaveLength(5);
+    expect(
+      filterRows(orders, columns, where({ columnId: 'total', operator: 'lessThan', value: Number.NaN })),
+    ).toHaveLength(5);
   });
 
   it('filters a set by the shown text, with the empty value last', () => {
     const set = { ...columns[2], filter: 'set' as const };
 
     expect(distinctTexts(orders, set)).toEqual(['R$\u00a080,00', 'R$\u00a0300,00', 'R$\u00a01.250,00', '']);
-    expect(ids(filterRows(orders, [set], where({ columnId: 'total', operator: 'in', value: ['R$\u00a0300,00', ''] })))).toEqual([
-      '2',
-      '3',
-      '4',
-    ]);
+    expect(
+      ids(filterRows(orders, [set], where({ columnId: 'total', operator: 'in', value: ['R$\u00a0300,00', ''] }))),
+    ).toEqual(['2', '3', '4']);
   });
 });
 
@@ -345,7 +397,9 @@ describe('summaries', () => {
 
   it('reads numbers in text as numbers for the minimum and the maximum', () => {
     const rows = [{ v: '5' }, { v: '10' }, { v: '100' }];
-    const max: DataGridColumnModel<(typeof rows)[number]>[] = [{ id: 'v', header: 'Valor', type: 'number', summary: 'max' }];
+    const max: DataGridColumnModel<(typeof rows)[number]>[] = [
+      { id: 'v', header: 'Valor', type: 'number', summary: 'max' },
+    ];
 
     expect(summarize(rows, max).v).toBe('100');
   });
@@ -448,40 +502,103 @@ describe('time and datetime columns', () => {
   });
 
   it('orders by the time, not by the text', () => {
-    const loose = [{ id: 'a', at: '9:30' }, { id: 'b', at: '10:00' }, { id: 'c', at: '08:15' }];
+    const loose = [
+      { id: 'a', at: '9:30' },
+      { id: 'b', at: '10:00' },
+      { id: 'c', at: '08:15' },
+    ];
     const timeColumn: DataGridColumnModel<(typeof loose)[number]>[] = [{ id: 'at', header: 'Hora', type: 'time' }];
 
-    expect(sortRows(loose, timeColumn, [{ columnId: 'at', direction: 'ascending' }]).map((row) => row.id)).toEqual(['c', 'a', 'b']);
-    expect(visitIds(sortRows(visits, cols, [{ columnId: 'at', direction: 'ascending' }]))).toEqual(['2', '1', '4', '3']);
+    expect(sortRows(loose, timeColumn, [{ columnId: 'at', direction: 'ascending' }]).map((row) => row.id)).toEqual([
+      'c',
+      'a',
+      'b',
+    ]);
+    expect(visitIds(sortRows(visits, cols, [{ columnId: 'at', direction: 'ascending' }]))).toEqual([
+      '2',
+      '1',
+      '4',
+      '3',
+    ]);
   });
 
   it('orders by the date and the time', () => {
-    expect(visitIds(sortRows(visits, cols, [{ columnId: 'when', direction: 'ascending' }]))).toEqual(['4', '2', '1', '3']);
+    expect(visitIds(sortRows(visits, cols, [{ columnId: 'when', direction: 'ascending' }]))).toEqual([
+      '4',
+      '2',
+      '1',
+      '3',
+    ]);
   });
 
   it('filters a time with is, before, after and between', () => {
-    expect(visitIds(filterRows(visits, cols, where({ columnId: 'at', operator: 'equals', value: '14:30' })))).toEqual(['1']);
-    expect(visitIds(filterRows(visits, cols, where({ columnId: 'at', operator: 'before', value: '14:30' })))).toEqual(['2']);
-    expect(visitIds(filterRows(visits, cols, where({ columnId: 'at', operator: 'after', value: '14:30' })))).toEqual(['4']);
-    expect(visitIds(filterRows(visits, cols, where({ columnId: 'at', operator: 'between', value: ['09:05', '14:30'] })))).toEqual(['1', '2']);
+    expect(visitIds(filterRows(visits, cols, where({ columnId: 'at', operator: 'equals', value: '14:30' })))).toEqual([
+      '1',
+    ]);
+    expect(visitIds(filterRows(visits, cols, where({ columnId: 'at', operator: 'before', value: '14:30' })))).toEqual([
+      '2',
+    ]);
+    expect(visitIds(filterRows(visits, cols, where({ columnId: 'at', operator: 'after', value: '14:30' })))).toEqual([
+      '4',
+    ]);
+    expect(
+      visitIds(filterRows(visits, cols, where({ columnId: 'at', operator: 'between', value: ['09:05', '14:30'] }))),
+    ).toEqual(['1', '2']);
     expect(visitIds(filterRows(visits, cols, where({ columnId: 'at', operator: 'empty' })))).toEqual(['3']);
   });
 
   it('filters a date and time with is, before, after and between', () => {
-    expect(visitIds(filterRows(visits, cols, where({ columnId: 'when', operator: 'equals', value: '2026-05-21T14:30' })))).toEqual(['1']);
-    expect(visitIds(filterRows(visits, cols, where({ columnId: 'when', operator: 'before', value: '2026-05-21T10:00' })))).toEqual(['2', '4']);
-    expect(visitIds(filterRows(visits, cols, where({ columnId: 'when', operator: 'after', value: '2026-05-21T10:00' })))).toEqual(['1']);
     expect(
-      visitIds(filterRows(visits, cols, where({ columnId: 'when', operator: 'between', value: ['2026-05-21T09:05', '2026-05-21T14:30'] }))),
+      visitIds(filterRows(visits, cols, where({ columnId: 'when', operator: 'equals', value: '2026-05-21T14:30' }))),
+    ).toEqual(['1']);
+    expect(
+      visitIds(filterRows(visits, cols, where({ columnId: 'when', operator: 'before', value: '2026-05-21T10:00' }))),
+    ).toEqual(['2', '4']);
+    expect(
+      visitIds(filterRows(visits, cols, where({ columnId: 'when', operator: 'after', value: '2026-05-21T10:00' }))),
+    ).toEqual(['1']);
+    expect(
+      visitIds(
+        filterRows(
+          visits,
+          cols,
+          where({ columnId: 'when', operator: 'between', value: ['2026-05-21T09:05', '2026-05-21T14:30'] }),
+        ),
+      ),
     ).toEqual(['1', '2']);
-    expect(visitIds(filterRows(visits, cols, where({ columnId: 'when', operator: 'notEmpty' })))).toEqual(['1', '2', '4']);
+    expect(visitIds(filterRows(visits, cols, where({ columnId: 'when', operator: 'notEmpty' })))).toEqual([
+      '1',
+      '2',
+      '4',
+    ]);
   });
 
   it('gives each type its own filter kind and operators', () => {
     expect(filterKindOf(cols[0])).toBe('time');
     expect(filterKindOf(cols[1])).toBe('datetime');
-    expect(operatorsOf(cols[0]).map((operator) => operator.label)).toEqual(['Às', 'Antes de', 'Depois de', 'Entre', 'Vazio', 'Preenchido']);
-    expect(operatorsOf(cols[1]).map((operator) => operator.label)).toEqual(['Em', 'Antes de', 'Depois de', 'Entre', 'Vazio', 'Preenchido']);
-    expect(operatorsOf(cols[1]).map((operator) => operator.id)).toEqual(['equals', 'before', 'after', 'between', 'empty', 'notEmpty']);
+    expect(operatorsOf(cols[0]).map((operator) => operator.label)).toEqual([
+      'Às',
+      'Antes de',
+      'Depois de',
+      'Entre',
+      'Vazio',
+      'Preenchido',
+    ]);
+    expect(operatorsOf(cols[1]).map((operator) => operator.label)).toEqual([
+      'Em',
+      'Antes de',
+      'Depois de',
+      'Entre',
+      'Vazio',
+      'Preenchido',
+    ]);
+    expect(operatorsOf(cols[1]).map((operator) => operator.id)).toEqual([
+      'equals',
+      'before',
+      'after',
+      'between',
+      'empty',
+      'notEmpty',
+    ]);
   });
 });

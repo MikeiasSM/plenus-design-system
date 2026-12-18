@@ -1,10 +1,37 @@
 import { useRef, useState } from 'react';
-import { Alert, Button, Card, EmptyState, IconCheckCircle, InputText, Radio, RadioGroup, Stack, Steps, Text } from '@plenustech/design-system';
+import {
+  Alert,
+  Button,
+  Card,
+  EmptyState,
+  IconCheckCircle,
+  InputText,
+  Radio,
+  RadioGroup,
+  Stack,
+  Steps,
+  Text,
+} from '@plenustech/design-system';
 
 const ETAPAS = [
-  { key: 'dados', label: 'Dados', titulo: 'Dê um nome ao projeto', explicacao: 'É assim que ele aparece na lista de projetos.' },
-  { key: 'acesso', label: 'Acesso', titulo: 'Quem pode ver o projeto', explicacao: 'Dá para mudar depois, nos ajustes do projeto.' },
-  { key: 'revisao', label: 'Revisão', titulo: 'Revise e conclua', explicacao: 'Confira o resumo antes de criar o projeto.' },
+  {
+    key: 'dados',
+    label: 'Dados',
+    titulo: 'Dê um nome ao projeto',
+    explicacao: 'É assim que ele aparece na lista de projetos.',
+  },
+  {
+    key: 'acesso',
+    label: 'Acesso',
+    titulo: 'Quem pode ver o projeto',
+    explicacao: 'Dá para mudar depois, nos ajustes do projeto.',
+  },
+  {
+    key: 'revisao',
+    label: 'Revisão',
+    titulo: 'Revise e conclua',
+    explicacao: 'Confira o resumo antes de criar o projeto.',
+  },
 ];
 
 const ACESSOS = { equipe: 'Toda a equipe', convidados: 'Só convidados' };
@@ -81,10 +108,22 @@ export function Assistente() {
       <Card.Header description={atual.explicacao} headingLevel={2} title={atual.titulo} />
       <Card.Body>
         {etapa === 'dados' && (
-          <InputText autoFocus={retomado} hint="Pelo menos uma letra." label="Nome do projeto" onValueChange={setNome} required value={nome} />
+          <InputText
+            autoFocus={retomado}
+            hint="Pelo menos uma letra."
+            label="Nome do projeto"
+            onValueChange={setNome}
+            required
+            value={nome}
+          />
         )}
         {etapa === 'acesso' && (
-          <RadioGroup label="Acesso" onValueChange={(valor) => setAcesso(valor as keyof typeof ACESSOS)} orientation="horizontal" value={acesso}>
+          <RadioGroup
+            label="Acesso"
+            onValueChange={(valor) => setAcesso(valor as keyof typeof ACESSOS)}
+            orientation="horizontal"
+            value={acesso}
+          >
             <Radio label={ACESSOS.equipe} value="equipe" />
             <Radio label={ACESSOS.convidados} value="convidados" />
           </RadioGroup>
@@ -99,7 +138,13 @@ export function Assistente() {
         )}
       </Card.Body>
       {/* A saída fica à esquerda; voltar e avançar, à direita, sempre no mesmo lugar. */}
-      <Card.Footer start={<Button onClick={() => setRascunhoSalvo(true)} variant="ghost">Salvar e sair</Button>}>
+      <Card.Footer
+        start={
+          <Button onClick={() => setRascunhoSalvo(true)} variant="ghost">
+            Salvar e sair
+          </Button>
+        }
+      >
         <Button
           disabled={indice === 0}
           onClick={() => {

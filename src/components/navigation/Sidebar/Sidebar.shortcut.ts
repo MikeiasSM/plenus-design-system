@@ -9,7 +9,10 @@ export function isEditableTarget(target: EventTarget | null) {
 }
 
 export function matchesShortcut(event: KeyboardEvent, shortcut: string) {
-  const parts = shortcut.toLowerCase().split('+').map((part) => part.trim());
+  const parts = shortcut
+    .toLowerCase()
+    .split('+')
+    .map((part) => part.trim());
   const key = parts.pop();
   const wanted = new Set(parts);
   const mac = isMac();

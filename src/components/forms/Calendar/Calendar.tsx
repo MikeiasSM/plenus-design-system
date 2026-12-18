@@ -7,8 +7,10 @@ import type { DateRange } from '../DatePickerRange';
 import styles from './Calendar.module.css';
 
 /** As propriedades nativas vao ao grupo que envolve o calendario; o `className` soma ao do sistema. */
-interface CalendarBaseProps
-  extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'defaultValue' | 'onChange' | 'role'> {
+interface CalendarBaseProps extends Omit<
+  ComponentPropsWithRef<'div'>,
+  'children' | 'defaultValue' | 'onChange' | 'role'
+> {
   /** Nome do calendario, como "Data da entrega". Sem ele, passe `aria-labelledby`. */
   'aria-label'?: string;
   /** Leva o foco ao dia escolhido, ou a hoje, ao montar. */

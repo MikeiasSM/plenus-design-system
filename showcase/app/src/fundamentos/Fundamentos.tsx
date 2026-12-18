@@ -14,21 +14,37 @@ interface Secao {
 const porNumero = (a: Token, b: Token) => a.nome.localeCompare(b.nome, undefined, { numeric: true });
 
 const CORES_SEMANTICAS = [
-  { titulo: 'Fundo, superfícies, borda e texto', padrao: /^--pl-color-(background|surface|border|text|ink|on-ink|scrim)/ },
+  {
+    titulo: 'Fundo, superfícies, borda e texto',
+    padrao: /^--pl-color-(background|surface|border|text|ink|on-ink|scrim)/,
+  },
   { titulo: 'Primária', padrao: /^--pl-color-(primary|on-primary)/ },
-  { titulo: 'Sucesso, atenção, perigo e informação', padrao: /^--pl-color-(success|warning|danger|info|on-(success|warning|danger|info))/ },
+  {
+    titulo: 'Sucesso, atenção, perigo e informação',
+    padrao: /^--pl-color-(success|warning|danger|info|on-(success|warning|danger|info))/,
+  },
 ];
 
-const PAPEIS_TIPOGRAFICOS = tokensDe(/^--pl-type-[\w-]+-size$/).map(({ nome }) => nome.replace(/^--pl-type-|-size$/g, ''));
+const PAPEIS_TIPOGRAFICOS = tokensDe(/^--pl-type-[\w-]+-size$/).map(({ nome }) =>
+  nome.replace(/^--pl-type-|-size$/g, ''),
+);
 
 const usaFonteDeTitulo = (papel: string) => /^(display|headline|title)/.test(papel);
 
-const camadas = tokensDe(/^--pl-z-/).sort((a, b) => Number(a.declarado) - Number(b.declarado) || a.nome.localeCompare(b.nome));
+const camadas = tokensDe(/^--pl-z-/).sort(
+  (a, b) => Number(a.declarado) - Number(b.declarado) || a.nome.localeCompare(b.nome),
+);
 
 const ESTRATEGIA = [
   ['Tokens', 'Fonte dos valores visuais: primitivos e semânticos, em src/tokens, reunidos por src/styles/tokens.css.'],
-  ['CSS global', 'Reset, normalização e regras do documento, em src/styles/reset.css e base.css. Nada específico de componente.'],
-  ['Componentes', 'Um par Componente.tsx e Componente.module.css por componente, que consome tokens e não define cor, fonte, espaço ou raio próprios.'],
+  [
+    'CSS global',
+    'Reset, normalização e regras do documento, em src/styles/reset.css e base.css. Nada específico de componente.',
+  ],
+  [
+    'Componentes',
+    'Um par Componente.tsx e Componente.module.css por componente, que consome tokens e não define cor, fonte, espaço ou raio próprios.',
+  ],
   ['CSS Modules', 'O escopo isola cada componente; alterar um não afeta outro implicitamente.'],
   ['Produtos', 'A composição de páginas fica nas aplicações que consomem o pacote, nunca no CSS global.'],
 ] as const;
@@ -70,7 +86,9 @@ function Tipografia() {
           {tokensDe(/^--pl-font-(heading|body|mono)$/).map(({ declarado, nome }) => (
             <li key={nome}>
               <code>{nome}</code>
-              <span style={{ fontFamily: `var(${nome})`, fontSize: 'var(--pl-type-title-size)' }}>Pedido #48211 entregue em 7 de novembro</span>
+              <span style={{ fontFamily: `var(${nome})`, fontSize: 'var(--pl-type-title-size)' }}>
+                Pedido #48211 entregue em 7 de novembro
+              </span>
               <small>{declarado}</small>
             </li>
           ))}
@@ -80,7 +98,8 @@ function Tipografia() {
         <h3>Escala</h3>
         <ul className="fundamentos-escala">
           {PAPEIS_TIPOGRAFICOS.map((papel) => {
-            const valor = (campo: string) => tokens.find(({ nome }) => nome === `--pl-type-${papel}-${campo}`)?.declarado;
+            const valor = (campo: string) =>
+              tokens.find(({ nome }) => nome === `--pl-type-${papel}-${campo}`)?.declarado;
 
             return (
               <li key={papel}>
@@ -92,7 +111,12 @@ function Tipografia() {
                 </span>
                 <span
                   style={{
-                    fontFamily: papel === 'code' ? 'var(--pl-font-mono)' : usaFonteDeTitulo(papel) ? 'var(--pl-font-heading)' : 'var(--pl-font-body)',
+                    fontFamily:
+                      papel === 'code'
+                        ? 'var(--pl-font-mono)'
+                        : usaFonteDeTitulo(papel)
+                          ? 'var(--pl-font-heading)'
+                          : 'var(--pl-font-body)',
                     fontSize: `var(--pl-type-${papel}-size)`,
                     fontWeight: `var(--pl-type-${papel}-weight)`,
                     lineHeight: `var(--pl-type-${papel}-line-height)`,
@@ -137,26 +161,38 @@ function RaiosESombras() {
           </figcaption>
         </figure>
       ))}
-      {tokensDe(/^--pl-sh-\d$/).sort(porNumero).map(({ nome }) => (
-        <figure key={nome}>
-          <span className="fundamentos-forma" style={{ boxShadow: `var(${nome})` }} />
-          <figcaption>
-            <code>{nome}</code>
-          </figcaption>
-        </figure>
-      ))}
+      {tokensDe(/^--pl-sh-\d$/)
+        .sort(porNumero)
+        .map(({ nome }) => (
+          <figure key={nome}>
+            <span className="fundamentos-forma" style={{ boxShadow: `var(${nome})` }} />
+            <figcaption>
+              <code>{nome}</code>
+            </figcaption>
+          </figure>
+        ))}
     </div>
   );
 }
 
-function TabelaDeTokens({ coluna, label, tokens: linhas }: { coluna: string; label: string; tokens: readonly Token[] }) {
+function TabelaDeTokens({
+  coluna,
+  label,
+  tokens: linhas,
+}: {
+  coluna: string;
+  label: string;
+  tokens: readonly Token[];
+}) {
   return (
     <Card>
       <Card.Body flush>
         <Table label={label}>
           <Table.Header>
             <Table.Column id="token">Token</Table.Column>
-            <Table.Column id="valor" width="240px">{coluna}</Table.Column>
+            <Table.Column id="valor" width="240px">
+              {coluna}
+            </Table.Column>
           </Table.Header>
           <Table.Body items={linhas.map(({ declarado, nome }) => ({ id: nome, declarado }))}>
             {(linha) => (
@@ -175,14 +211,26 @@ function TabelaDeTokens({ coluna, label, tokens: linhas }: { coluna: string; lab
 }
 
 const FOLHAS = [
-  { id: 'styles.css', folha: '@plenustech/design-system/styles.css', traz: 'A folha inteira: tokens, temas e todos os componentes, cerca de 25 KB com gzip.' },
-  { id: 'base.css', folha: '@plenustech/design-system/styles/base.css', traz: 'Os tokens, os temas e a base de página que os componentes pressupõem. Vem sempre, e uma vez.' },
+  {
+    id: 'styles.css',
+    folha: '@plenustech/design-system/styles.css',
+    traz: 'A folha inteira: tokens, temas e todos os componentes, cerca de 25 KB com gzip.',
+  },
+  {
+    id: 'base.css',
+    folha: '@plenustech/design-system/styles/base.css',
+    traz: 'Os tokens, os temas e a base de página que os componentes pressupõem. Vem sempre, e uma vez.',
+  },
   {
     id: 'componente.css',
     folha: '@plenustech/design-system/styles/<Componente>.css',
     traz: 'O CSS de um componente, pelo nome do módulo, já com as folhas de que ele depende: Select.css traz as de List, Field e Label.',
   },
-  { id: 'reset.css', folha: '@plenustech/design-system/reset.css', traz: 'Opcional: tipografia do corpo, títulos, links, controles nativos e barra de rolagem.' },
+  {
+    id: 'reset.css',
+    folha: '@plenustech/design-system/reset.css',
+    traz: 'Opcional: tipografia do corpo, títulos, links, controles nativos e barra de rolagem.',
+  },
 ];
 
 const IMPORTACAO_POR_COMPONENTE = `import '@plenustech/design-system/styles/base.css';
@@ -204,8 +252,8 @@ function EstrategiaDeCss() {
       <div className="fundamentos-grupo">
         <h3>Folhas do pacote</h3>
         <p className="section-sub">
-          A aplicação importa a folha inteira ou, para carregar só o que a tela usa, a base e uma folha por componente. As duas formas
-          não se misturam: <code>styles.css</code> já contém tudo.
+          A aplicação importa a folha inteira ou, para carregar só o que a tela usa, a base e uma folha por componente.
+          As duas formas não se misturam: <code>styles.css</code> já contém tudo.
         </p>
         <Card>
           <Card.Body flush>
@@ -229,9 +277,10 @@ function EstrategiaDeCss() {
         </Card>
         <CodeBlock code={IMPORTACAO_POR_COMPONENTE} syntax="typescript" />
         <p className="section-sub">
-          Um componente que recebe outros como filhos, como o <code>Dialog</code> com um <code>Button</code> dentro, não traz o CSS deles:
-          importe a folha de cada um que a tela usa. Numa tela com <code>Button</code>, <code>InputText</code>, <code>Select</code>,{' '}
-          <code>Dialog</code> e <code>Table</code>, a base e as folhas somam cerca de 8 KB com gzip.
+          Um componente que recebe outros como filhos, como o <code>Dialog</code> com um <code>Button</code> dentro, não
+          traz o CSS deles: importe a folha de cada um que a tela usa. Numa tela com <code>Button</code>,{' '}
+          <code>InputText</code>, <code>Select</code>, <code>Dialog</code> e <code>Table</code>, a base e as folhas
+          somam cerca de 8 KB com gzip.
         </p>
       </div>
     </>
@@ -244,8 +293,8 @@ const SECOES: readonly Secao[] = [
     titulo: 'Cores',
     subtitulo: (
       <>
-        Cada quadrado usa o próprio token; o valor é o que o tema atual resolve. Troque o tema no topo para ver os dois. Escalas e regras de
-        uso: <code>TOKENS-REFERENCE-COLORS.md</code>.
+        Cada quadrado usa o próprio token; o valor é o que o tema atual resolve. Troque o tema no topo para ver os dois.
+        Escalas e regras de uso: <code>TOKENS-REFERENCE-COLORS.md</code>.
       </>
     ),
     conteudo: <Cores />,
@@ -266,8 +315,8 @@ const SECOES: readonly Secao[] = [
     titulo: 'Espaçamento',
     subtitulo: (
       <>
-        Escala de base 4px. O <code>--pl-shell-gap</code> é a única medida fora dela: separa as folhas do <code>AppShell</code>. Regra em{' '}
-        <code>TOKENS.md</code> §5.
+        Escala de base 4px. O <code>--pl-shell-gap</code> é a única medida fora dela: separa as folhas do{' '}
+        <code>AppShell</code>. Regra em <code>TOKENS.md</code> §5.
       </>
     ),
     conteudo: <Espacamento />,
@@ -287,11 +336,16 @@ const SECOES: readonly Secao[] = [
     titulo: 'Movimento e leiaute',
     subtitulo: (
       <>
-        Durações e curva das transições, os pontos de quebra e a largura máxima do conteúdo. Regras em <code>TOKENS.md</code> §8 e §9.
+        Durações e curva das transições, os pontos de quebra e a largura máxima do conteúdo. Regras em{' '}
+        <code>TOKENS.md</code> §8 e §9.
       </>
     ),
     conteudo: (
-      <TabelaDeTokens coluna="Valor" label="Movimento e leiaute" tokens={tokensDe(/^--pl-(speed-\d|ease|bp-\w+|container)$/)} />
+      <TabelaDeTokens
+        coluna="Valor"
+        label="Movimento e leiaute"
+        tokens={tokensDe(/^--pl-(speed-\d|ease|bp-\w+|container)$/)}
+      />
     ),
   },
   {
@@ -299,8 +353,9 @@ const SECOES: readonly Secao[] = [
     titulo: 'Camadas',
     subtitulo: (
       <>
-        A ordem das camadas fixas é token: um produto com escala própria redefine estes valores no <code>:root</code> para encaixar a
-        biblioteca. Os painéis posicionados pelo React Aria não dependem dele. Regra em <code>TOKENS.md</code> §7.
+        A ordem das camadas fixas é token: um produto com escala própria redefine estes valores no <code>:root</code>{' '}
+        para encaixar a biblioteca. Os painéis posicionados pelo React Aria não dependem dele. Regra em{' '}
+        <code>TOKENS.md</code> §7.
       </>
     ),
     conteudo: <TabelaDeTokens coluna="z-index" label="Camadas fixas da biblioteca" tokens={camadas} />,
@@ -310,8 +365,8 @@ const SECOES: readonly Secao[] = [
     titulo: 'Estratégia de CSS',
     subtitulo: (
       <>
-        Cada camada tem uma responsabilidade e só enxerga as de cima, e o pacote entrega a folha inteira ou uma por componente. A decisão
-        está em <code>ARCHITECTURE.md</code> §4.
+        Cada camada tem uma responsabilidade e só enxerga as de cima, e o pacote entrega a folha inteira ou uma por
+        componente. A decisão está em <code>ARCHITECTURE.md</code> §4.
       </>
     ),
     conteudo: <EstrategiaDeCss />,
@@ -327,9 +382,9 @@ export function Fundamentos() {
           <h1>Fundamentos</h1>
         </div>
         <p className="page-lead">
-          A base do sistema visual, desenhada a partir dos tokens do pacote: os nomes e os valores são lidos de <code>src/tokens</code> e de{' '}
-          <code>src/styles/tokens.css</code>. O conteúdo normativo continua em <code>TOKENS.md</code> e nos dois documentos de referência; esta
-          página os ilustra e aponta para eles.
+          A base do sistema visual, desenhada a partir dos tokens do pacote: os nomes e os valores são lidos de{' '}
+          <code>src/tokens</code> e de <code>src/styles/tokens.css</code>. O conteúdo normativo continua em{' '}
+          <code>TOKENS.md</code> e nos dois documentos de referência; esta página os ilustra e aponta para eles.
         </p>
         {SECOES.map((secao) => (
           <section aria-labelledby={`secao-${secao.id}`} className="section" id={secao.id} key={secao.id}>

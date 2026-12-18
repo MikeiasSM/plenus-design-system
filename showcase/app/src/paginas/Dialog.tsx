@@ -18,7 +18,8 @@ import { RESULTADOS_DO_ACERVO } from '../dadosDeExemplo';
 
 const TAMANHOS = ['sm', 'md', 'lg', 'xl'] as const;
 const LARGURAS: Record<DialogSize, string> = { sm: '400px', md: '560px', lg: '760px', xl: '1040px' };
-const RODAPE = '<>\n  <Button variant="secondary" onClick={fechar}>Cancelar</Button>\n  <Button onClick={confirmar}>Confirmar</Button>\n</>';
+const RODAPE =
+  '<>\n  <Button variant="secondary" onClick={fechar}>Cancelar</Button>\n  <Button onClick={confirmar}>Confirmar</Button>\n</>';
 
 function DialogDoPlayground({ valores, registrar }: { valores: Valores; registrar: (evento: string) => void }) {
   const [aberto, setAberto] = useState(false);
@@ -27,14 +28,18 @@ function DialogDoPlayground({ valores, registrar }: { valores: Valores; registra
 
   return (
     <>
-      <Button disabled={semSaida} onClick={() => setAberto(true)}>Abrir diálogo</Button>
+      <Button disabled={semSaida} onClick={() => setAberto(true)}>
+        Abrir diálogo
+      </Button>
       <Dialog
         description={String(valores.description) || undefined}
         dismissable={Boolean(valores.dismissable)}
         footer={
           valores.rodape && (
             <>
-              <Button onClick={() => setAberto(false)} variant="secondary">Cancelar</Button>
+              <Button onClick={() => setAberto(false)} variant="secondary">
+                Cancelar
+              </Button>
               <Button onClick={() => setAberto(false)}>Confirmar</Button>
             </>
           )
@@ -105,14 +110,26 @@ const playground = definirPlayground({
     ];
 
     if (valores.description.trim()) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Descrição acessível', detalhe: 'Ligada por aria-describedby, ouvida depois do nome.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Descrição acessível',
+        detalhe: 'Ligada por aria-describedby, ouvida depois do nome.',
+      });
     }
 
     if (!valores.dismissable) {
       verificacoes.push(
         valores.rodape
-          ? { nivel: 'atencao', titulo: 'Não dispensável', detalhe: 'Sem Escape, clique fora nem botão de fechar: a saída é o rodapé.' }
-          : { nivel: 'falha', titulo: 'Sem saída', detalhe: 'Não dispensável e sem rodapé, nada fecha o diálogo. A prévia não abre.' },
+          ? {
+              nivel: 'atencao',
+              titulo: 'Não dispensável',
+              detalhe: 'Sem Escape, clique fora nem botão de fechar: a saída é o rodapé.',
+            }
+          : {
+              nivel: 'falha',
+              titulo: 'Sem saída',
+              detalhe: 'Não dispensável e sem rodapé, nada fecha o diálogo. A prévia não abre.',
+            },
       );
     }
 
@@ -133,13 +150,19 @@ function ConfirmacaoDeExclusao() {
 
   return (
     <>
-      <Button onClick={() => setAberto(true)} variant="danger">Excluir módulo</Button>
+      <Button onClick={() => setAberto(true)} variant="danger">
+        Excluir módulo
+      </Button>
       <Dialog
         description="O módulo e todos os seus registros serão removidos."
         footer={
           <>
-            <Button onClick={() => setAberto(false)} variant="secondary">Cancelar</Button>
-            <Button onClick={() => setAberto(false)} variant="danger">Excluir</Button>
+            <Button onClick={() => setAberto(false)} variant="secondary">
+              Cancelar
+            </Button>
+            <Button onClick={() => setAberto(false)} variant="danger">
+              Excluir
+            </Button>
           </>
         }
         icon={<IconExclamationTriangle />}
@@ -160,12 +183,16 @@ function NovaSecao() {
 
   return (
     <>
-      <Button onClick={() => setAberto(true)} variant="secondary">Nova seção</Button>
+      <Button onClick={() => setAberto(true)} variant="secondary">
+        Nova seção
+      </Button>
       <Dialog
         description="A seção agrupa documentos dentro da coleção."
         footer={
           <>
-            <Button onClick={() => setAberto(false)} variant="secondary">Cancelar</Button>
+            <Button onClick={() => setAberto(false)} variant="secondary">
+              Cancelar
+            </Button>
             <Button onClick={() => setAberto(false)}>Criar seção</Button>
           </>
         }
@@ -217,8 +244,12 @@ function AlteracoesNaoSalvas() {
       <Dialog
         footer={
           <>
-            <Button onClick={() => responderPergunta(false)} variant="secondary">Continuar editando</Button>
-            <Button onClick={() => responderPergunta(true)} variant="danger">Descartar</Button>
+            <Button onClick={() => responderPergunta(false)} variant="secondary">
+              Continuar editando
+            </Button>
+            <Button onClick={() => responderPergunta(true)} variant="danger">
+              Descartar
+            </Button>
           </>
         }
         onOpenChange={() => responderPergunta(false)}
@@ -236,7 +267,9 @@ function SessaoExpirada() {
 
   return (
     <>
-      <Button onClick={() => setAberto(true)} variant="secondary">Simular sessão expirada</Button>
+      <Button onClick={() => setAberto(true)} variant="secondary">
+        Simular sessão expirada
+      </Button>
       <Dialog
         description="Por segurança, entre de novo para continuar."
         dismissable={false}
@@ -256,7 +289,9 @@ function PaletaDeBusca() {
 
   return (
     <>
-      <Button onClick={() => setAberta(true)} variant="secondary">Buscar (Ctrl K)</Button>
+      <Button onClick={() => setAberta(true)} variant="secondary">
+        Buscar (Ctrl K)
+      </Button>
       <Dialog aria-label="Buscar no acervo" onOpenChange={setAberta} open={aberta} placement="top">
         <ComboBox aria-label="Termo da busca" options={resultados} placeholder="Buscar documentos e coleções" />
       </Dialog>
@@ -270,19 +305,35 @@ function TituloComAjuda() {
 
   return (
     <>
-      <Button onClick={() => setAberto(true)} variant="secondary">Anexos do processo</Button>
+      <Button onClick={() => setAberto(true)} variant="secondary">
+        Anexos do processo
+      </Button>
       <Dialog
-        description={<>Os arquivos ficam com o processo <strong>2041</strong> até o arquivamento.</>}
+        description={
+          <>
+            Os arquivos ficam com o processo <strong>2041</strong> até o arquivamento.
+          </>
+        }
         flush
         footer={<Button onClick={() => setAberto(false)}>Concluir</Button>}
         help="Só aparecem os arquivos já conferidos."
         onOpenChange={setAberto}
         open={aberto}
-        title={<>Anexos do processo <em>2041</em></>}
+        title={
+          <>
+            Anexos do processo <em>2041</em>
+          </>
+        }
       >
         <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
           {arquivos.map((arquivo) => (
-            <li key={arquivo} style={{ padding: 'var(--pl-space-3) var(--pl-space-5)', borderBottom: '1px solid var(--pl-color-border)' }}>
+            <li
+              key={arquivo}
+              style={{
+                padding: 'var(--pl-space-3) var(--pl-space-5)',
+                borderBottom: '1px solid var(--pl-color-border)',
+              }}
+            >
               {arquivo}
             </li>
           ))}
@@ -297,7 +348,9 @@ function EdicaoLongaEmDialog() {
 
   return (
     <>
-      <Button onClick={() => setAberto(true)} variant="secondary">Editar usuário</Button>
+      <Button onClick={() => setAberto(true)} variant="secondary">
+        Editar usuário
+      </Button>
       <Dialog onOpenChange={setAberto} open={aberto} size="lg" title="Editar usuário">
         <div className="stack">
           <InputText defaultValue="Ana Prado" label="Nome" />
@@ -347,21 +400,31 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>open</code>, <code>defaultOpen</code> e <code>onOpenChange</code></dt>
+      <dt>
+        <code>open</code>, <code>defaultOpen</code> e <code>onOpenChange</code>
+      </dt>
       <dd>
-        Com <code>open</code>, controlado: Escape, clique fora e o botão de fechar chamam <code>onOpenChange(false)</code>, e quem abriu decide fechar. Com <code>defaultOpen</code>, abre no início e fecha sozinho.
-        Fechado, não renderiza nada.
+        Com <code>open</code>, controlado: Escape, clique fora e o botão de fechar chamam{' '}
+        <code>onOpenChange(false)</code>, e quem abriu decide fechar. Com <code>defaultOpen</code>, abre no início e
+        fecha sozinho. Fechado, não renderiza nada.
       </dd>
-      <dt><code>dismissable=&#123;false&#125;</code></dt>
+      <dt>
+        <code>dismissable=&#123;false&#125;</code>
+      </dt>
       <dd>Tira o botão de fechar e ignora Escape e clique fora. A saída precisa estar no rodapé.</dd>
-      <dt><code>role=&quot;alertdialog&quot;</code></dt>
+      <dt>
+        <code>role=&quot;alertdialog&quot;</code>
+      </dt>
       <dd>Para a confirmação que interrompe e exige resposta, como a de uma ação destrutiva.</dd>
       <dt>Sem título</dt>
       <dd>
-        Sem <code>title</code>, o <code>aria-label</code> passa a ser obrigatório e dá o nome; sem cabeçalho, não há botão
-        de fechar, e a saída é o Esc ou o clique fora. Serve à paleta de busca, em que o campo é o próprio conteúdo.
+        Sem <code>title</code>, o <code>aria-label</code> passa a ser obrigatório e dá o nome; sem cabeçalho, não há
+        botão de fechar, e a saída é o Esc ou o clique fora. Serve à paleta de busca, em que o campo é o próprio
+        conteúdo.
       </dd>
-      <dt><code>icon</code></dt>
+      <dt>
+        <code>icon</code>
+      </dt>
       <dd>Opcional, ao lado do título e fora da leitura: quem fala é o título.</dd>
       <dt>Sem corpo</dt>
       <dd>Só cabeçalho e rodapé. A linha sob o cabeçalho aparece apenas quando há corpo embaixo dele.</dd>
@@ -394,7 +457,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Alterações não salvas',
-      descricao: 'onBeforeClose é consultado por Escape, clique fora e botão Fechar. Com o nome alterado, a resposta vem de uma confirmação; sem alteração, fecha direto.',
+      descricao:
+        'onBeforeClose é consultado por Escape, clique fora e botão Fechar. Com o nome alterado, a resposta vem de uma confirmação; sem alteração, fecha direto.',
       Previa: AlteracoesNaoSalvas,
       codigo:
         '<Dialog\n  open={aberto}\n  onOpenChange={setAberto}\n  size="xl"\n  title="Editar cadastro"\n  onBeforeClose={() =>\n    alterado ? confirmarDescarte() : true // Promise<boolean>\n  }\n/>',
@@ -408,14 +472,16 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Paleta de busca, sem título',
-      descricao: 'Sem title, o nome vem do aria-label e o diálogo não tem cabeçalho. Esc fecha. placement="top" prende o cartão perto do topo: a lista de resultados cresce para baixo, sem o cartão pular.',
+      descricao:
+        'Sem title, o nome vem do aria-label e o diálogo não tem cabeçalho. Esc fecha. placement="top" prende o cartão perto do topo: a lista de resultados cresce para baixo, sem o cartão pular.',
       Previa: PaletaDeBusca,
       codigo:
         '<Dialog aria-label="Buscar no acervo" open={aberta} onOpenChange={setAberta} placement="top">\n  <ComboBox\n    aria-label="Termo da busca"\n    placeholder="Buscar documentos e coleções"\n    options={resultados}\n  />\n</Dialog>',
     },
     {
       titulo: 'Título em nó, ajuda e corpo sem respiro',
-      descricao: 'title e description aceitam ênfase. help põe o ícone de ajuda ao lado do título, fora do nome do diálogo; o foco inicial continua no Fechar. flush tira o respiro do corpo, para a lista que desenha a própria margem.',
+      descricao:
+        'title e description aceitam ênfase. help põe o ícone de ajuda ao lado do título, fora do nome do diálogo; o foco inicial continua no Fechar. flush tira o respiro do corpo, para a lista que desenha a própria margem.',
       Previa: TituloComAjuda,
       codigo:
         '<Dialog\n  open={aberto}\n  onOpenChange={setAberto}\n  title={<>Anexos do processo <em>2041</em></>}\n  description={<>Os arquivos ficam com o processo <strong>2041</strong> até o arquivamento.</>}\n  help="Só aparecem os arquivos já conferidos."\n  flush\n  footer={<Button onClick={fechar}>Concluir</Button>}\n>\n  <ListaDeArquivos />\n</Dialog>',
@@ -466,48 +532,135 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Nome e descrição',
-      como: <>O título por <code>aria-labelledby</code> e a descrição por <code>aria-describedby</code>.</>,
+      como: (
+        <>
+          O título por <code>aria-labelledby</code> e a descrição por <code>aria-describedby</code>.
+        </>
+      ),
       teste: 'Dialog.test.tsx',
     },
     {
       garantia: 'Modal de verdade',
-      como: <><code>aria-modal</code>, e o restante da página escondido da tecnologia assistiva.</>,
+      como: (
+        <>
+          <code>aria-modal</code>, e o restante da página escondido da tecnologia assistiva.
+        </>
+      ),
       teste: 'Dialog.test.tsx',
     },
     { garantia: 'Foco devolvido', como: 'Ao fechar pelo Escape, o foco volta ao gatilho.', teste: 'Dialog.test.tsx' },
     { garantia: 'Não dispensável', como: 'Sem botão de fechar, e o Escape é ignorado.', teste: 'Dialog.test.tsx' },
-    { garantia: 'Papel de alerta', como: <><code>role=&quot;alertdialog&quot;</code> na confirmação que exige resposta.</>, teste: 'Dialog.test.tsx' },
-    { garantia: 'Sem título, com nome', como: <>Sem <code>title</code>, o tipo exige <code>aria-label</code>, e o Esc fecha.</>, teste: 'Dialog.test.tsx' },
-    { garantia: 'Ícone fora da leitura', como: <>O ícone fica sob <code>aria-hidden</code>; o nome continua o título.</>, teste: 'Dialog.test.tsx' },
+    {
+      garantia: 'Papel de alerta',
+      como: (
+        <>
+          <code>role=&quot;alertdialog&quot;</code> na confirmação que exige resposta.
+        </>
+      ),
+      teste: 'Dialog.test.tsx',
+    },
+    {
+      garantia: 'Sem título, com nome',
+      como: (
+        <>
+          Sem <code>title</code>, o tipo exige <code>aria-label</code>, e o Esc fecha.
+        </>
+      ),
+      teste: 'Dialog.test.tsx',
+    },
+    {
+      garantia: 'Ícone fora da leitura',
+      como: (
+        <>
+          O ícone fica sob <code>aria-hidden</code>; o nome continua o título.
+        </>
+      ),
+      teste: 'Dialog.test.tsx',
+    },
     {
       garantia: 'Overlays dentro dele',
       como: 'Menu, Popover, Tooltip e as listas dos campos continuam visíveis ao leitor de tela.',
       teste: 'aninhados.test.tsx',
     },
-    { garantia: 'Altura da janela', como: <>A altura máxima usa <code>dvh</code>: acompanha a barra do navegador e o teclado virtual.</>, teste: 'mobile.test.ts' },
+    {
+      garantia: 'Altura da janela',
+      como: (
+        <>
+          A altura máxima usa <code>dvh</code>: acompanha a barra do navegador e o teclado virtual.
+        </>
+      ),
+      teste: 'mobile.test.ts',
+    },
     { garantia: 'Servidor', como: 'Renderiza sem document; o portal nasce na hidratação.', teste: 'servidor.test.tsx' },
   ],
-  notaDaApi: 'Além destas, as propriedades nativas de <div> e o ref vão ao elemento do diálogo; o className soma ao do sistema.',
+  notaDaApi:
+    'Além destas, as propriedades nativas de <div> e o ref vão ao elemento do diálogo; o className soma ao do sistema.',
   api: [
-    { nome: 'portalContainer', tipo: 'HTMLElement | null', descricao: 'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.' },
+    {
+      nome: 'portalContainer',
+      tipo: 'HTMLElement | null',
+      descricao:
+        'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.',
+    },
     { nome: 'open', tipo: 'boolean', descricao: 'Aberto, no modo controlado.' },
     { nome: 'defaultOpen', tipo: 'boolean', padrao: 'false', descricao: 'Aberto no início, no modo não controlado.' },
-    { nome: 'onOpenChange', tipo: '(open: boolean) => void', descricao: 'Recebe false no pedido de fechar: Escape, clique fora ou botão de fechar.' },
-    { nome: 'title', tipo: 'ReactNode', descricao: 'Título visível e nome acessível, com ênfase se preciso e nada interativo. Sem ele, não há cabeçalho.' },
-    { nome: 'aria-label', tipo: 'string', descricao: 'Obrigatória sem title, e recusada com ele: o nome do diálogo sem cabeçalho.' },
-    { nome: 'description', tipo: 'ReactNode', descricao: 'Texto sob o título, num parágrafo, ligado como descrição acessível.' },
-    { nome: 'help', tipo: 'string', descricao: 'Dica num ícone de ajuda ao lado do título, fora do h2 e do nome do diálogo.' },
-    { nome: 'flush', tipo: 'boolean', padrao: 'false', descricao: 'Corpo sem o respiro interno, para o conteúdo que desenha a própria margem.' },
-    { nome: 'placement', tipo: "'center' | 'top'", padrao: "'center'", descricao: 'top prende o cartão a 12% do topo da janela, para o diálogo cuja altura muda com o conteúdo.' },
+    {
+      nome: 'onOpenChange',
+      tipo: '(open: boolean) => void',
+      descricao: 'Recebe false no pedido de fechar: Escape, clique fora ou botão de fechar.',
+    },
+    {
+      nome: 'title',
+      tipo: 'ReactNode',
+      descricao: 'Título visível e nome acessível, com ênfase se preciso e nada interativo. Sem ele, não há cabeçalho.',
+    },
+    {
+      nome: 'aria-label',
+      tipo: 'string',
+      descricao: 'Obrigatória sem title, e recusada com ele: o nome do diálogo sem cabeçalho.',
+    },
+    {
+      nome: 'description',
+      tipo: 'ReactNode',
+      descricao: 'Texto sob o título, num parágrafo, ligado como descrição acessível.',
+    },
+    {
+      nome: 'help',
+      tipo: 'string',
+      descricao: 'Dica num ícone de ajuda ao lado do título, fora do h2 e do nome do diálogo.',
+    },
+    {
+      nome: 'flush',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Corpo sem o respiro interno, para o conteúdo que desenha a própria margem.',
+    },
+    {
+      nome: 'placement',
+      tipo: "'center' | 'top'",
+      padrao: "'center'",
+      descricao: 'top prende o cartão a 12% do topo da janela, para o diálogo cuja altura muda com o conteúdo.',
+    },
     { nome: 'children', tipo: 'ReactNode', descricao: 'Corpo, que rola quando passa da altura.' },
     { nome: 'footer', tipo: 'ReactNode', descricao: 'Rodapé fixo, com as ações.' },
     { nome: 'icon', tipo: 'ReactNode', descricao: 'Ícone ao lado do título, fora da leitura.' },
-    { nome: 'role', tipo: "'dialog' | 'alertdialog'", padrao: "'dialog'", descricao: 'alertdialog para a confirmação que exige resposta.' },
-    { nome: 'size', tipo: "'sm' | 'md' | 'lg' | 'xl'", padrao: "'md'", descricao: 'Largura máxima de 400, 560, 760 ou 1040px.' },
+    {
+      nome: 'role',
+      tipo: "'dialog' | 'alertdialog'",
+      padrao: "'dialog'",
+      descricao: 'alertdialog para a confirmação que exige resposta.',
+    },
+    {
+      nome: 'size',
+      tipo: "'sm' | 'md' | 'lg' | 'xl'",
+      padrao: "'md'",
+      descricao: 'Largura máxima de 400, 560, 760 ou 1040px.',
+    },
     {
       nome: 'onBeforeClose',
       tipo: '() => boolean | Promise<boolean>',
-      descricao: 'Consultado antes de fechar por Escape, clique fora ou botão de fechar. false, ou uma promessa que resolve false, mantém aberto. Não vale quando o produto muda open.',
+      descricao:
+        'Consultado antes de fechar por Escape, clique fora ou botão de fechar. false, ou uma promessa que resolve false, mantém aberto. Não vale quando o produto muda open.',
     },
     { nome: 'dismissable', tipo: 'boolean', padrao: 'true', descricao: 'Botão de fechar, Escape e clique fora.' },
   ],

@@ -89,7 +89,11 @@ const playground = definirPlayground({
   verificar: () =>
     [
       { nivel: 'ok', titulo: 'Página', detalhe: 'O AppShell.Page é o <main>; só o AppShell.PageBody rola.' },
-      { nivel: 'ok', titulo: 'Barra da página', detalhe: 'Com o submenu recolhido, a barra traz o botão de abrir, e o foco troca de botão com o recolher.' },
+      {
+        nivel: 'ok',
+        titulo: 'Barra da página',
+        detalhe: 'Com o submenu recolhido, a barra traz o botão de abrir, e o foco troca de botão com o recolher.',
+      },
     ] satisfies Verificacao[],
 });
 
@@ -120,8 +124,12 @@ function MolduraComRodape() {
     <Moldura
       rodape={
         <AppShell.PageFooter status={situacao}>
-          <Button size="sm" variant="secondary">Cancelar</Button>
-          <Button onClick={alterar} size="sm">Salvar cliente</Button>
+          <Button size="sm" variant="secondary">
+            Cancelar
+          </Button>
+          <Button onClick={alterar} size="sm">
+            Salvar cliente
+          </Button>
         </AppShell.PageFooter>
       }
     />
@@ -157,29 +165,39 @@ function MolduraControlada() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>open</code>, <code>defaultOpen</code> e <code>onOpenChange</code></dt>
+      <dt>
+        <code>open</code>, <code>defaultOpen</code> e <code>onOpenChange</code>
+      </dt>
       <dd>
-        O submenu da <code>Sidebar</code>. O <code>AppShell</code> monta por dentro o <code>SidebarProvider</code>, que guarda o estado. Aberto empurra a
-        página; recolhido devolve a largura e o botão de abrir aparece na barra da página. Com um <code>SidebarProvider</code> por fora, o{' '}
-        <code>AppShell</code> usa o dele e ignora estas propriedades.
+        O submenu da <code>Sidebar</code>. O <code>AppShell</code> monta por dentro o <code>SidebarProvider</code>, que
+        guarda o estado. Aberto empurra a página; recolhido devolve a largura e o botão de abrir aparece na barra da
+        página. Com um <code>SidebarProvider</code> por fora, o <code>AppShell</code> usa o dele e ignora estas
+        propriedades.
       </dd>
-      <dt><code>AppShell.PageBar</code></dt>
+      <dt>
+        <code>AppShell.PageBar</code>
+      </dt>
       <dd>
-        Barra de 46px no topo da página. Traz o botão de abrir o submenu recolhido e, abaixo de 900px, o botão que abre a gaveta; o que o produto puser
-        nela fica ao lado.
+        Barra de 46px no topo da página. Traz o botão de abrir o submenu recolhido e, abaixo de 900px, o botão que abre
+        a gaveta; o que o produto puser nela fica ao lado.
       </dd>
-      <dt><code>AppShell.PageBody</code></dt>
+      <dt>
+        <code>AppShell.PageBody</code>
+      </dt>
       <dd>A única área da página que rola. Mede a largura da folha para as regras de container do produto.</dd>
-      <dt><code>AppShell.PageFooter</code></dt>
+      <dt>
+        <code>AppShell.PageFooter</code>
+      </dt>
       <dd>
-        Rodapé fixo, sempre à vista, fora da área que rola: a situação à esquerda (<code>status</code>, anunciada ao leitor de tela) e as ações à direita.
-        A fronteira com a <code>SaveBar</code> é o momento: a <code>SaveBar</code> aparece quando há alteração por salvar; o rodapé fica sempre lá.
+        Rodapé fixo, sempre à vista, fora da área que rola: a situação à esquerda (<code>status</code>, anunciada ao
+        leitor de tela) e as ações à direita. A fronteira com a <code>SaveBar</code> é o momento: a <code>SaveBar</code>{' '}
+        aparece quando há alteração por salvar; o rodapé fica sempre lá.
       </dd>
       <dt>Nomes antigos</dt>
       <dd>
-        A navegação passou à <code>Sidebar</code>. <code>AppShell.Navigation</code>, <code>.Rail</code>, <code>.RailItem</code>,{' '}
-        <code>.RailAccount</code>, <code>.Panel</code>, <code>.PanelGroup</code>, <code>.PanelItem</code> e <code>.Account</code> continuam aceitos como
-        aliases obsoletos até a 0.8.0.
+        A navegação passou à <code>Sidebar</code>. <code>AppShell.Navigation</code>, <code>.Rail</code>,{' '}
+        <code>.RailItem</code>, <code>.RailAccount</code>, <code>.Panel</code>, <code>.PanelGroup</code>,{' '}
+        <code>.PanelItem</code> e <code>.Account</code> continuam aceitos como aliases obsoletos até a 0.8.0.
       </dd>
     </dl>
   );
@@ -198,7 +216,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Rodapé fixo',
-      descricao: 'A situação do rascunho à esquerda e as ações à direita. Clique em Salvar cliente para ver a situação mudar.',
+      descricao:
+        'A situação do rascunho à esquerda e as ações à direita. Clique em Salvar cliente para ver a situação mudar.',
       largo: true,
       Previa: MolduraComRodape,
       codigo:
@@ -209,7 +228,8 @@ export const pagina: Pagina = {
       descricao: 'open e onOpenChange: o produto decide quando o submenu abre ou recolhe.',
       largo: true,
       Previa: MolduraControlada,
-      codigo: 'const [aberto, setAberto] = useState(true);\n\n<AppShell open={aberto} onOpenChange={setAberto}>…</AppShell>',
+      codigo:
+        'const [aberto, setAberto] = useState(true);\n\n<AppShell open={aberto} onOpenChange={setAberto}>…</AppShell>',
     },
   ],
   faca: {
@@ -236,8 +256,9 @@ export const pagina: Pagina = {
     Previa: MolduraSemAlturaDaCaixa,
     texto: (
       <>
-        Embutir a moldura numa caixa de altura fixa sem redefinir <code>--pl-shell-height</code>. A moldura mede a janela, e não a caixa, e transborda
-        dela. Na caixa, ou num ancestral, redefina <code>--pl-shell-height</code>, por exemplo para <code>100%</code>.
+        Embutir a moldura numa caixa de altura fixa sem redefinir <code>--pl-shell-height</code>. A moldura mede a
+        janela, e não a caixa, e transborda dela. Na caixa, ou num ancestral, redefina <code>--pl-shell-height</code>,
+        por exemplo para <code>100%</code>.
       </>
     ),
     codigo: `<div style={{ height: 360 }}>
@@ -255,7 +276,10 @@ export const pagina: Pagina = {
   },
   Modos,
   teclado: [
-    { teclas: ['Tab', 'Shift+Tab'], acao: 'Percorre a navegação e a página; a barra da página traz o botão de abrir o submenu recolhido.' },
+    {
+      teclas: ['Tab', 'Shift+Tab'],
+      acao: 'Percorre a navegação e a página; a barra da página traz o botão de abrir o submenu recolhido.',
+    },
     { teclas: ['Enter', 'Espaço'], acao: 'Aciona o botão de abrir o submenu ou a gaveta.' },
   ],
   garantias: [
@@ -264,31 +288,104 @@ export const pagina: Pagina = {
       como: 'Abrir e recolher o submenu trocam o foco entre o botão da barra e o do submenu; no celular, a barra traz o botão do menu.',
       teste: 'AppShell.test.tsx',
     },
-    { garantia: 'Estado controlado', como: 'Com open, clicar pede a mudança e o estado segue o valor recebido.', teste: 'AppShell.test.tsx' },
-    { garantia: 'Estrutura da página', como: <>O <code>AppShell.Page</code> é o <code>main</code>, com a barra e o corpo.</>, teste: 'AppShell.test.tsx' },
-    { garantia: 'Nomes antigos', como: 'As peças da navegação seguem aceitas como aliases obsoletos da Sidebar.', teste: 'AppShell.test.tsx' },
-    { garantia: 'Safe area', como: <>Soma <code>env(safe-area-inset-*)</code> ao respiro da borda, com <code>viewport-fit=cover</code>; sem ele, nada muda.</>, teste: 'mobile.test.ts' },
-    { garantia: 'Barra que cresce', como: 'A barra da página tem 46px de altura mínima, e uma trilha em duas linhas a faz crescer.', teste: 'AppShell.test.tsx' },
     {
-      garantia: 'Impressão',
-      como: <>No <code>@media print</code>, a página sai no fluxo do documento, sem a navegação, o <code>SidePanel</code> e o botão de abrir, com a barra só com a trilha; a tela não muda. Use a impressão do navegador nesta página para ver.</>,
+      garantia: 'Estado controlado',
+      como: 'Com open, clicar pede a mudança e o estado segue o valor recebido.',
       teste: 'AppShell.test.tsx',
     },
-    { garantia: 'Ganchos de folha e de casca', como: <>A folha lê <code>--pl-sheet-border</code>, <code>--pl-sheet-radius</code> e <code>--pl-sheet-shadow</code>, e as linhas da casca, <code>--pl-shell-border</code>, com o valor de sempre como padrão.</>, teste: 'ganchos.test.ts' },
+    {
+      garantia: 'Estrutura da página',
+      como: (
+        <>
+          O <code>AppShell.Page</code> é o <code>main</code>, com a barra e o corpo.
+        </>
+      ),
+      teste: 'AppShell.test.tsx',
+    },
+    {
+      garantia: 'Nomes antigos',
+      como: 'As peças da navegação seguem aceitas como aliases obsoletos da Sidebar.',
+      teste: 'AppShell.test.tsx',
+    },
+    {
+      garantia: 'Safe area',
+      como: (
+        <>
+          Soma <code>env(safe-area-inset-*)</code> ao respiro da borda, com <code>viewport-fit=cover</code>; sem ele,
+          nada muda.
+        </>
+      ),
+      teste: 'mobile.test.ts',
+    },
+    {
+      garantia: 'Barra que cresce',
+      como: 'A barra da página tem 46px de altura mínima, e uma trilha em duas linhas a faz crescer.',
+      teste: 'AppShell.test.tsx',
+    },
+    {
+      garantia: 'Impressão',
+      como: (
+        <>
+          No <code>@media print</code>, a página sai no fluxo do documento, sem a navegação, o <code>SidePanel</code> e
+          o botão de abrir, com a barra só com a trilha; a tela não muda. Use a impressão do navegador nesta página para
+          ver.
+        </>
+      ),
+      teste: 'AppShell.test.tsx',
+    },
+    {
+      garantia: 'Ganchos de folha e de casca',
+      como: (
+        <>
+          A folha lê <code>--pl-sheet-border</code>, <code>--pl-sheet-radius</code> e <code>--pl-sheet-shadow</code>, e
+          as linhas da casca, <code>--pl-shell-border</code>, com o valor de sempre como padrão.
+        </>
+      ),
+      teste: 'ganchos.test.ts',
+    },
   ],
   notaDaApi: (
     <>
-      Peças da moldura: <code>AppShell</code>, <code>.Page</code>, <code>.PageBar</code>, <code>.PageBody</code> e <code>.PageFooter</code>. A navegação é a{' '}
-      <code>Sidebar</code>; os nomes antigos dela no <code>AppShell</code> são aliases obsoletos. O ref e as propriedades nativas vão ao elemento raiz de
-      cada peça.
+      Peças da moldura: <code>AppShell</code>, <code>.Page</code>, <code>.PageBar</code>, <code>.PageBody</code> e{' '}
+      <code>.PageFooter</code>. A navegação é a <code>Sidebar</code>; os nomes antigos dela no <code>AppShell</code> são
+      aliases obsoletos. O ref e as propriedades nativas vão ao elemento raiz de cada peça.
     </>
   ),
   api: [
-    { nome: 'AppShell · open / defaultOpen / onOpenChange', tipo: 'boolean · boolean · (open: boolean) => void', padrao: 'defaultOpen: true', descricao: 'Submenu aberto, controlado ou não, repassado ao SidebarProvider que o AppShell monta. Ignorado quando já há um SidebarProvider por fora.' },
-    { nome: 'AppShell · labels / icons / side / narrowBelow / tooltipDelay / shortcut / menuOpen / accountOpen', tipo: 'as props do SidebarProvider', descricao: 'A personalização da Sidebar, repassada ao SidebarProvider que o AppShell monta e descrita na página da Sidebar. Ignorada quando já há um SidebarProvider por fora.' },
-    { nome: 'AppShell.Page', tipo: "ComponentPropsWithRef<'main'>", descricao: 'Folha da página: ocupa o que sobra ao lado da navegação.' },
-    { nome: 'AppShell.PageBar', tipo: "ComponentPropsWithRef<'div'>", descricao: 'Barra de 46px no mínimo, que cresce com o conteúdo, com o botão de abrir o submenu ou a gaveta e o que o produto puser.' },
-    { nome: 'AppShell.PageBody', tipo: "ComponentPropsWithRef<'div'>", descricao: 'Corpo da página, a única área que rola.' },
-    { nome: 'AppShell.PageFooter · status', tipo: 'ReactNode', descricao: 'Situação da página, à esquerda, anunciada ao leitor de tela, como a do rascunho salvo sozinho. Os filhos são as ações, à direita.' },
+    {
+      nome: 'AppShell · open / defaultOpen / onOpenChange',
+      tipo: 'boolean · boolean · (open: boolean) => void',
+      padrao: 'defaultOpen: true',
+      descricao:
+        'Submenu aberto, controlado ou não, repassado ao SidebarProvider que o AppShell monta. Ignorado quando já há um SidebarProvider por fora.',
+    },
+    {
+      nome: 'AppShell · labels / icons / side / narrowBelow / tooltipDelay / shortcut / menuOpen / accountOpen',
+      tipo: 'as props do SidebarProvider',
+      descricao:
+        'A personalização da Sidebar, repassada ao SidebarProvider que o AppShell monta e descrita na página da Sidebar. Ignorada quando já há um SidebarProvider por fora.',
+    },
+    {
+      nome: 'AppShell.Page',
+      tipo: "ComponentPropsWithRef<'main'>",
+      descricao: 'Folha da página: ocupa o que sobra ao lado da navegação.',
+    },
+    {
+      nome: 'AppShell.PageBar',
+      tipo: "ComponentPropsWithRef<'div'>",
+      descricao:
+        'Barra de 46px no mínimo, que cresce com o conteúdo, com o botão de abrir o submenu ou a gaveta e o que o produto puser.',
+    },
+    {
+      nome: 'AppShell.PageBody',
+      tipo: "ComponentPropsWithRef<'div'>",
+      descricao: 'Corpo da página, a única área que rola.',
+    },
+    {
+      nome: 'AppShell.PageFooter · status',
+      tipo: 'ReactNode',
+      descricao:
+        'Situação da página, à esquerda, anunciada ao leitor de tela, como a do rascunho salvo sozinho. Os filhos são as ações, à direita.',
+    },
   ],
 };

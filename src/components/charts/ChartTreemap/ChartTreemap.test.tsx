@@ -47,8 +47,7 @@ describe('ChartTreemap', () => {
 
   it('dimensiona a area pelo valor da folha', () => {
     render(<ChartTreemap nodes={produtos} title="Produtos" />);
-    const area = (no: Element) =>
-      Number(no.getAttribute('width')) * Number(no.getAttribute('height'));
+    const area = (no: Element) => Number(no.getAttribute('width')) * Number(no.getAttribute('height'));
 
     const [maior, meio, menor] = retangulos();
 
@@ -174,7 +173,14 @@ describe('ChartTreemap: valor do no intermediario', () => {
   function medir(valorDoPai: number | undefined) {
     const onHover = vi.fn();
     const nodes: ChartTreemapNode[] = [
-      { label: 'Pai', value: valorDoPai, children: [{ label: 'A', value: 30 }, { label: 'B', value: 30 }] },
+      {
+        label: 'Pai',
+        value: valorDoPai,
+        children: [
+          { label: 'A', value: 30 },
+          { label: 'B', value: 30 },
+        ],
+      },
       { label: 'Outro', value: 60 },
     ];
     render(<ChartTreemap gap={0} nodes={nodes} onHover={onHover} title="Teste" />);

@@ -145,7 +145,17 @@ describe('SegmentedControl', () => {
 
   describe('rolagem', () => {
     function caixa(left: number, width: number) {
-      return { bottom: 0, height: 0, left, right: left + width, top: 0, width, x: left, y: 0, toJSON: () => ({}) } as DOMRect;
+      return {
+        bottom: 0,
+        height: 0,
+        left,
+        right: left + width,
+        top: 0,
+        width,
+        x: left,
+        y: 0,
+        toJSON: () => ({}),
+      } as DOMRect;
     }
 
     it('traz o escolhido a vista ao montar e ao mudar, rolando so o proprio controle', () => {
@@ -167,7 +177,11 @@ describe('SegmentedControl', () => {
       try {
         const { rerender } = render(
           <div data-testid="ancestral">
-            <SegmentedControl items={periodos.map((item) => ({ ...item, disabled: false }))} label="Periodo" value="semana" />
+            <SegmentedControl
+              items={periodos.map((item) => ({ ...item, disabled: false }))}
+              label="Periodo"
+              value="semana"
+            />
           </div>,
         );
         const controle = screen.getByRole('radiogroup');
@@ -177,7 +191,11 @@ describe('SegmentedControl', () => {
 
         rerender(
           <div data-testid="ancestral">
-            <SegmentedControl items={periodos.map((item) => ({ ...item, disabled: false }))} label="Periodo" value="mes" />
+            <SegmentedControl
+              items={periodos.map((item) => ({ ...item, disabled: false }))}
+              label="Periodo"
+              value="mes"
+            />
           </div>,
         );
         expect(controle.scrollLeft).toBe(260);
@@ -190,4 +208,3 @@ describe('SegmentedControl', () => {
     });
   });
 });
-

@@ -108,11 +108,7 @@ function calha(ocupada: boolean, labels: readonly string[], font: LabelFont) {
  * podem se tocar. Girados, o que precisa caber e a distancia perpendicular
  * entre duas linhas de base vizinhas, que vale o passo vezes o seno do angulo.
  */
-export function bottomLabelRotation(
-  labels: readonly string[],
-  font: LabelFont,
-  step: number,
-): AxisLabelRotation {
+export function bottomLabelRotation(labels: readonly string[], font: LabelFont, step: number): AxisLabelRotation {
   if (labels.length === 0 || step <= 0) {
     return 0;
   }
@@ -125,12 +121,7 @@ export function bottomLabelRotation(
 }
 
 /** Altura que os rotulos de baixo ocupam, que e a caixa do texto ja girado. */
-function alturaDosRotulos(
-  labels: readonly string[],
-  font: LabelFont,
-  rotation: AxisLabelRotation,
-  ocupada: boolean,
-) {
+function alturaDosRotulos(labels: readonly string[], font: LabelFont, rotation: AxisLabelRotation, ocupada: boolean) {
   if (!ocupada) {
     return 0;
   }
@@ -149,7 +140,13 @@ function alturaDosRotulos(
  * O que a metade do rotulo mais largo passa da meia faixa da banda nas pontas. A faixa sai da largura util, que
  * encolhe com a propria folga: a conta se repete ate assentar, o que leva poucas voltas.
  */
-function excedenteDaBanda(meioRotulo: number, larguraUtil: number, categorias: number, esquerda: number, direita: number) {
+function excedenteDaBanda(
+  meioRotulo: number,
+  larguraUtil: number,
+  categorias: number,
+  esquerda: number,
+  direita: number,
+) {
   if (categorias === 0 || meioRotulo === 0) {
     return 0;
   }
@@ -207,7 +204,9 @@ export function cartesianLayout({
   // Sem rotacao o rotulo das pontas transborda meia largura para cada lado; a
   // folga so precisa cobrir o que a calha lateral ainda nao cobre. Na banda, o
   // rotulo ja fica a meia faixa da borda, e a folga e so o excedente.
-  const bordaDaPonta = bottomBand ? excedenteDaBanda(meioRotulo, plotWidth, bottomLabels.length, left, right) : meioRotulo;
+  const bordaDaPonta = bottomBand
+    ? excedenteDaBanda(meioRotulo, plotWidth, bottomLabels.length, left, right)
+    : meioRotulo;
   const bordaLateral = rotation === 0 ? bordaDaPonta : 0;
   const rotulos = alturaDosRotulos(bottomLabels, font, rotation, embaixo);
   const emCima = xAxisPosition === 'top';

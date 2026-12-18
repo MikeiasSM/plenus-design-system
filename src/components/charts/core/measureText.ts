@@ -143,4 +143,3 @@ export function truncateToWidth(text: string, font: LabelFont, maxWidth: number,
 
   return corte > 0 ? `${text.slice(0, corte)}…` : '';
 }
-

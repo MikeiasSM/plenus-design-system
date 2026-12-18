@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, ButtonIcon, Card, EmptyState, IconPlus, IconTrash, IconUpload, NumberedList, Table, VisuallyHidden } from '@plenustech/design-system';
+import {
+  Button,
+  ButtonIcon,
+  Card,
+  EmptyState,
+  IconPlus,
+  IconTrash,
+  IconUpload,
+  NumberedList,
+  Table,
+  VisuallyHidden,
+} from '@plenustech/design-system';
 import { IconPeople } from '@plenustech/design-system/icons';
 
 const IMPORTADOS = [
@@ -39,8 +50,14 @@ export function VazioDaPrimeiraVez() {
             <EmptyState
               actions={
                 <>
-                  <Button onClick={() => setClientes(IMPORTADOS)} variant="secondary"><IconUpload />Importar de uma planilha</Button>
-                  <Button onClick={() => setClientes(IMPORTADOS.slice(0, 1))} ref={primeiraAcao}><IconPlus />Cadastrar o primeiro cliente</Button>
+                  <Button onClick={() => setClientes(IMPORTADOS)} variant="secondary">
+                    <IconUpload />
+                    Importar de uma planilha
+                  </Button>
+                  <Button onClick={() => setClientes(IMPORTADOS.slice(0, 1))} ref={primeiraAcao}>
+                    <IconPlus />
+                    Cadastrar o primeiro cliente
+                  </Button>
                 </>
               }
               description="Com clientes cadastrados, você cria pedidos e acompanha o crédito de cada um."
@@ -52,7 +69,10 @@ export function VazioDaPrimeiraVez() {
             <NumberedList aria-label="Como começar" layout="grid">
               <NumberedList.Item description="Nome, documento e endereço." title="Cadastre o cliente" />
               <NumberedList.Item description="Limite e prazo de pagamento." title="Defina o crédito" />
-              <NumberedList.Item description="O cliente já aparece na tela de pedidos." title="Crie o primeiro pedido" />
+              <NumberedList.Item
+                description="O cliente já aparece na tela de pedidos."
+                title="Crie o primeiro pedido"
+              />
             </NumberedList>
           </Card.Body>
         </>
@@ -61,8 +81,12 @@ export function VazioDaPrimeiraVez() {
           <Table label="Clientes">
             <Table.Header>
               <Table.Column id="nome">Cliente</Table.Column>
-              <Table.Column hideBelow="sm" id="cidade">Cidade</Table.Column>
-              <Table.Column align="end" id="remover" width="72px"><VisuallyHidden>Remover</VisuallyHidden></Table.Column>
+              <Table.Column hideBelow="sm" id="cidade">
+                Cidade
+              </Table.Column>
+              <Table.Column align="end" id="remover" width="72px">
+                <VisuallyHidden>Remover</VisuallyHidden>
+              </Table.Column>
             </Table.Header>
             <Table.Body items={clientes}>
               {(cliente) => (

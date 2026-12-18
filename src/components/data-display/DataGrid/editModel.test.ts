@@ -14,7 +14,9 @@ describe('editModel', () => {
   it('resolves editability per column and per row', () => {
     expect(isEditable(name, item)).toBe(true);
     expect(isEditable({ id: 'x', header: 'X' }, item)).toBe(false);
-    expect(isEditable({ ...name, editable: (row: Item) => row.price !== null }, { name: 'a', price: null })).toBe(false);
+    expect(isEditable({ ...name, editable: (row: Item) => row.price !== null }, { name: 'a', price: null })).toBe(
+      false,
+    );
   });
 
   it('opens the default field with the raw value, using the decimal comma for numbers', () => {

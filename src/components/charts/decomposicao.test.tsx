@@ -27,7 +27,14 @@ const series = [
 function partesDoBar(largura: number) {
   fixarTamanho(largura);
   const { unmount } = render(
-    <ChartBar categories={categorias} legend="right" series={series} title="Receita" xAxisTitle="Mês" yAxisTitle="Valor" />,
+    <ChartBar
+      categories={categorias}
+      legend="right"
+      series={series}
+      title="Receita"
+      xAxisTitle="Mês"
+      yAxisTitle="Valor"
+    />,
   );
   const partes = {
     legenda: screen.queryByRole('button', { name: /Receita/ }) !== null,
@@ -44,7 +51,12 @@ function partesDoBar(largura: number) {
 
 describe('decomposição por encaixe', () => {
   it('com espaço, o gráfico traz todas as partes', () => {
-    expect(partesDoBar(640).partes).toEqual({ eixoDeCategorias: true, legenda: true, rotulosDeValor: true, titulos: true });
+    expect(partesDoBar(640).partes).toEqual({
+      eixoDeCategorias: true,
+      legenda: true,
+      rotulosDeValor: true,
+      titulos: true,
+    });
   });
 
   it('sem espaço, as partes saem na ordem da família e nunca fora dela', () => {
@@ -72,19 +84,40 @@ describe('decomposição por encaixe', () => {
 
   it('a pizza perde a legenda e guarda a forma', () => {
     fixarTamanho(640);
-    const { unmount } = render(<ChartPie legend="right" slices={[{ label: 'Alfa', value: 1 }, { label: 'Beta', value: 2 }]} title="Receita" />);
+    const { unmount } = render(
+      <ChartPie
+        legend="right"
+        slices={[
+          { label: 'Alfa', value: 1 },
+          { label: 'Beta', value: 2 },
+        ]}
+        title="Receita"
+      />,
+    );
     expect(screen.getByRole('button', { name: /Alfa/ })).toBeInTheDocument();
     unmount();
 
     fixarTamanho(100);
-    render(<ChartPie legend="right" slices={[{ label: 'Alfa', value: 1 }, { label: 'Beta', value: 2 }]} title="Receita" />);
+    render(
+      <ChartPie
+        legend="right"
+        slices={[
+          { label: 'Alfa', value: 1 },
+          { label: 'Beta', value: 2 },
+        ]}
+        title="Receita"
+      />,
+    );
 
     expect(screen.queryByRole('button', { name: /Alfa/ })).not.toBeInTheDocument();
     expect(screen.getByLabelText(/^Alfa:/)).toBeInTheDocument();
   });
 
   it('o anel perde o texto do centro quando o furo não o comporta, depois da legenda', () => {
-    const fatias = [{ label: 'Alfa', value: 1234567 }, { label: 'Beta', value: 2 }];
+    const fatias = [
+      { label: 'Alfa', value: 1234567 },
+      { label: 'Beta', value: 2 },
+    ];
     fixarTamanho(640);
     const { unmount } = render(<ChartDonut legend="right" slices={fatias} title="Receita" />);
     expect(textos()).toContain('1.234.569');

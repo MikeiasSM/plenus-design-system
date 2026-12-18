@@ -22,7 +22,10 @@ export function treeRows<Row>(branches: readonly DataGridTreeBranch<Row>[]): Row
 }
 
 /** Fica o ramo que atende, inteiro, e os ancestrais de quem atende, com o caminho até ele. */
-export function pruneTree<Row>(branches: readonly DataGridTreeBranch<Row>[], kept: ReadonlySet<Row>): DataGridTreeBranch<Row>[] {
+export function pruneTree<Row>(
+  branches: readonly DataGridTreeBranch<Row>[],
+  kept: ReadonlySet<Row>,
+): DataGridTreeBranch<Row>[] {
   return branches.flatMap((branch) => {
     if (kept.has(branch.row)) {
       return [branch];

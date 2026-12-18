@@ -8,7 +8,16 @@ const MOEDAS = ['BRL', 'USD', 'EUR'] as const;
 const TAMANHOS = ['sm', 'md'] as const;
 
 const playground = definirPlayground({
-  inicial: { label: 'Valor', currency: 'BRL', decimalScale: 2, hint: '', error: '', size: 'md', required: false, disabled: false },
+  inicial: {
+    label: 'Valor',
+    currency: 'BRL',
+    decimalScale: 2,
+    hint: '',
+    error: '',
+    size: 'md',
+    required: false,
+    disabled: false,
+  },
   controles: [
     { tipo: 'texto', nome: 'label' },
     { tipo: 'opcoes', nome: 'currency', opcoes: MOEDAS },
@@ -53,7 +62,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${valores.label.trim()}", ligado ao campo pelo rótulo.` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'Sem label, nomeie o campo por aria-label ou aria-labelledby.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'Sem label, nomeie o campo por aria-label ou aria-labelledby.',
+          },
       { nivel: 'ok', titulo: 'Teclado decimal', detalhe: 'inputmode="decimal" no celular.' },
       {
         nivel: 'ok',
@@ -92,23 +105,30 @@ function Modos() {
     <div className="stack">
       <dl className="modes">
         <dt>No foco</dt>
-        <dd>A máscara sai e fica o valor bruto, como <code>165789,50</code>, para editar sem tropeçar no símbolo.</dd>
+        <dd>
+          A máscara sai e fica o valor bruto, como <code>165789,50</code>, para editar sem tropeçar no símbolo.
+        </dd>
         <dt>Ao sair</dt>
         <dd>
-          Aplica o símbolo, o ponto de milhar e completa as casas: <code>165789,5</code> vira <code>R$ 165.789,50</code>.
+          Aplica o símbolo, o ponto de milhar e completa as casas: <code>165789,5</code> vira <code>R$ 165.789,50</code>
+          .
         </dd>
         <dt>O ponto digitado</dt>
         <dd>
-          Com três dígitos depois, é milhar: <code>1.234,56</code>. Com menos, vale como decimal: <code>12.50</code> vira{' '}
-          <code>R$ 12,50</code>.
+          Com três dígitos depois, é milhar: <code>1.234,56</code>. Com menos, vale como decimal: <code>12.50</code>{' '}
+          vira <code>R$ 12,50</code>.
         </dd>
         <dt>Valor de fora</dt>
         <dd>
           Número ou <code>null</code> (vazio), arredondado nas casas pedidas: <code>1234.5</code> aparece como{' '}
           <code>R$ 1.234,50</code>. Uma mudança externa aparece mesmo com o campo em foco.
         </dd>
-        <dt>Sem <code>onChange</code></dt>
-        <dd>O valor sai só por <code>onValueChange</code>, já número: o evento cru divergia do valor exibido.</dd>
+        <dt>
+          Sem <code>onChange</code>
+        </dt>
+        <dd>
+          O valor sai só por <code>onValueChange</code>, já número: o evento cru divergia do valor exibido.
+        </dd>
         <dt>Texto sem número</dt>
         <dd>
           <code>-</code> ou <code>,</code> ainda não formam número: <code>onValueChange</code> recebe <code>null</code>.
@@ -160,7 +180,7 @@ export const pagina: Pagina = {
       descricao: 'A máscara fica no campo; o produto recebe número, ou null quando vazio.',
       Previa: ValorParaOProduto,
       codigo:
-        "const [limite, setLimite] = useState<number | null>(1500);\n\n<InputCurrency\n  label=\"Limite de crédito\"\n  value={limite}\n  onValueChange={setLimite}\n/>",
+        'const [limite, setLimite] = useState<number | null>(1500);\n\n<InputCurrency\n  label="Limite de crédito"\n  value={limite}\n  onValueChange={setLimite}\n/>',
     },
     {
       titulo: 'Outra moeda',
@@ -175,23 +195,58 @@ export const pagina: Pagina = {
   ],
   Modos,
   garantias: [
-    { garantia: 'Edição sem máscara', como: 'No foco o campo mostra o valor bruto; a máscara volta ao sair.', teste: 'InputCurrency.test.tsx' },
-    { garantia: 'Valor coerente', como: 'O valor emitido é o normalizado, sem símbolo nem milhar.', teste: 'InputCurrency.test.tsx' },
-    { garantia: 'Mudança externa', como: 'Um valor controlado novo aparece mesmo durante o foco.', teste: 'InputCurrency.test.tsx' },
-    { garantia: 'Rótulo, ajuda e erro', como: 'Os do InputText, com a mesma fiação acessível.', teste: 'InputText.test.tsx' },
+    {
+      garantia: 'Edição sem máscara',
+      como: 'No foco o campo mostra o valor bruto; a máscara volta ao sair.',
+      teste: 'InputCurrency.test.tsx',
+    },
+    {
+      garantia: 'Valor coerente',
+      como: 'O valor emitido é o normalizado, sem símbolo nem milhar.',
+      teste: 'InputCurrency.test.tsx',
+    },
+    {
+      garantia: 'Mudança externa',
+      como: 'Um valor controlado novo aparece mesmo durante o foco.',
+      teste: 'InputCurrency.test.tsx',
+    },
+    {
+      garantia: 'Rótulo, ajuda e erro',
+      como: 'Os do InputText, com a mesma fiação acessível.',
+      teste: 'InputText.test.tsx',
+    },
   ],
-  notaDaApi: 'Além destas, as do InputText, exceto type, onChange e showCharacterCount, e as nativas de <input> e o ref.',
+  notaDaApi:
+    'Além destas, as do InputText, exceto type, onChange e showCharacterCount, e as nativas de <input> e o ref.',
   api: [
-    { nome: 'currency', tipo: 'string', padrao: "'BRL'", descricao: 'Código ISO da moeda, que dá o símbolo da máscara.' },
+    {
+      nome: 'currency',
+      tipo: 'string',
+      padrao: "'BRL'",
+      descricao: 'Código ISO da moeda, que dá o símbolo da máscara.',
+    },
     { nome: 'decimalScale', tipo: 'number', padrao: '2', descricao: 'Casas decimais, completadas ao sair.' },
     { nome: 'value', tipo: 'number | null', descricao: 'Valor controlado; null é vazio.' },
-    { nome: 'defaultValue', tipo: 'number | null', padrao: 'null', descricao: 'Valor inicial, não controlado; o reset do formulário volta a ele.' },
+    {
+      nome: 'defaultValue',
+      tipo: 'number | null',
+      padrao: 'null',
+      descricao: 'Valor inicial, não controlado; o reset do formulário volta a ele.',
+    },
     {
       nome: 'onValueChange',
       tipo: '(value: number | null) => void',
-      descricao: <>O valor como número, <code>1234.5</code>; <code>null</code> para vazio ou texto sem número.</>,
+      descricao: (
+        <>
+          O valor como número, <code>1234.5</code>; <code>null</code> para vazio ou texto sem número.
+        </>
+      ),
     },
-    { nome: 'name', tipo: 'string', descricao: 'Envia o número com ponto decimal no formulário, não o texto com máscara.' },
+    {
+      nome: 'name',
+      tipo: 'string',
+      descricao: 'Envia o número com ponto decimal no formulário, não o texto com máscara.',
+    },
     { nome: 'label', tipo: 'string', descricao: 'Rótulo do campo.' },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do campo.' },
     { nome: 'error', tipo: 'string', descricao: 'Mensagem de erro.' },

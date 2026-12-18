@@ -58,7 +58,9 @@ function TabelaDoTeclado({ teclas }: { teclas: readonly Tecla[] }) {
       <Card.Body flush>
         <Table label="Teclado">
           <Table.Header>
-            <Table.Column id="tecla" width="200px">Tecla</Table.Column>
+            <Table.Column id="tecla" width="200px">
+              Tecla
+            </Table.Column>
             <Table.Column id="acao">Ação</Table.Column>
           </Table.Header>
           <Table.Body items={linhas}>
@@ -66,7 +68,9 @@ function TabelaDoTeclado({ teclas }: { teclas: readonly Tecla[] }) {
               <Table.Row id={linha.id}>
                 <Table.Cell>
                   {linha.teclas.map((tecla) => (
-                    <kbd className="key" key={tecla}>{tecla}</kbd>
+                    <kbd className="key" key={tecla}>
+                      {tecla}
+                    </kbd>
                   ))}
                 </Table.Cell>
                 <Table.Cell>{linha.acao}</Table.Cell>
@@ -87,9 +91,13 @@ function TabelaDeGarantias({ garantias }: { garantias: readonly Garantia[] }) {
       <Card.Body flush>
         <Table label="Garantias de acessibilidade">
           <Table.Header>
-            <Table.Column id="garantia" width="200px">Garantia</Table.Column>
+            <Table.Column id="garantia" width="200px">
+              Garantia
+            </Table.Column>
             <Table.Column id="como">Como</Table.Column>
-            <Table.Column hideBelow="sm" id="teste" width="200px">Teste</Table.Column>
+            <Table.Column hideBelow="sm" id="teste" width="200px">
+              Teste
+            </Table.Column>
           </Table.Header>
           <Table.Body items={linhas}>
             {(linha) => (
@@ -118,7 +126,9 @@ function TabelaDaApi({ linhas }: { linhas: readonly LinhaDaApi[] }) {
           <Table.Header>
             <Table.Column id="nome">Propriedade</Table.Column>
             <Table.Column id="tipo">Tipo</Table.Column>
-            <Table.Column hideBelow="sm" id="padrao">Padrão</Table.Column>
+            <Table.Column hideBelow="sm" id="padrao">
+              Padrão
+            </Table.Column>
             <Table.Column id="descricao">Descrição</Table.Column>
           </Table.Header>
           <Table.Body items={itens}>
@@ -149,7 +159,8 @@ function secoesDa(pagina: Pagina, nome: string): Secao[] {
     secoes.push({
       conteudo: <Playground componente={nome} definicao={pagina.playground} />,
       id: 'playground',
-      subtitulo: 'Mude as propriedades e use o componente de verdade: o código, os eventos e as verificações acompanham.',
+      subtitulo:
+        'Mude as propriedades e use o componente de verdade: o código, os eventos e as verificações acompanham.',
       titulo: 'Playground',
     });
   }
@@ -247,7 +258,11 @@ export function PaginaDoComponente({ componente, familia }: { componente: Compon
 
         {secoes.length === 0 && (
           <EmptyState
-            description={componente.previsto ? 'Previsto no catálogo, ainda não implementado.' : 'Esta página ainda não foi escrita.'}
+            description={
+              componente.previsto
+                ? 'Previsto no catálogo, ainda não implementado.'
+                : 'Esta página ainda não foi escrita.'
+            }
             size="sm"
             title="Sem demonstração"
           />

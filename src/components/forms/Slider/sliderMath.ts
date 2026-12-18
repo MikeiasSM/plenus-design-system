@@ -35,7 +35,14 @@ export function fractionOf(value: number, min: number, max: number) {
  * Prende o polegar entre os extremos e o vizinho, sem cruzar. O primeiro fica até o segundo menos a distância mínima,
  * e o segundo, a partir do primeiro mais ela.
  */
-export function constrainThumb(values: readonly number[], index: number, value: number, min: number, max: number, minDistance: number) {
+export function constrainThumb(
+  values: readonly number[],
+  index: number,
+  value: number,
+  min: number,
+  max: number,
+  minDistance: number,
+) {
   let next = clamp(value, min, max);
 
   if (values.length > 1) {

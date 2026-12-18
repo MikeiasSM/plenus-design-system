@@ -35,14 +35,23 @@ export function DataGridDetailLayout({
   /* O conteúdo fica sempre no mesmo lugar da árvore: abrir o lateral não remonta a grade que está nele. */
   return (
     <div className={[styles.detailLayout, asidePlacement === 'start' && styles.asideFirst].filter(Boolean).join(' ')}>
-      <div className={styles.detailMain} style={{ flexBasis: inline ? `calc(${100 - asideSize}% - var(--pl-space-3))` : '100%' }}>
+      <div
+        className={styles.detailMain}
+        style={{ flexBasis: inline ? `calc(${100 - asideSize}% - var(--pl-space-3))` : '100%' }}
+      >
         {children}
       </div>
       {inline && (
         <section aria-label={asideTitle} className={styles.aside} style={{ flexBasis: `${asideSize}%` }}>
           <div className={styles.asideHead}>
             <span>{asideTitle}</span>
-            <ButtonIcon icon={<IconClose size={14} />} label="Fechar" size="sm" variant="ghost" onClick={onAsideClose} />
+            <ButtonIcon
+              icon={<IconClose size={14} />}
+              label="Fechar"
+              size="sm"
+              variant="ghost"
+              onClick={onAsideClose}
+            />
           </div>
           {aside}
         </section>

@@ -63,13 +63,14 @@ function spreadsheetConverts(text: string) {
   const trimmed = text.trim();
 
   return (
-    (/^0\d/.test(trimmed) && !TIME_SHAPE.test(trimmed)) ||
-    /^\d{12,}$/.test(trimmed) ||
-    /^[+-]\s*\d/.test(trimmed) ||
-    /^\d+(?:[.,]\d+)?e[+-]?\d+$/i.test(trimmed) ||
-    (/^\d+(?:[.,]\d+)*$/.test(trimmed) && trimmed.includes('.')) ||
-    /^\d{1,4}([/-])\d{1,2}(?:\1\d{1,4})?$/.test(trimmed)
-  ) && NUMBER_LIKE.test(trimmed);
+    ((/^0\d/.test(trimmed) && !TIME_SHAPE.test(trimmed)) ||
+      /^\d{12,}$/.test(trimmed) ||
+      /^[+-]\s*\d/.test(trimmed) ||
+      /^\d+(?:[.,]\d+)?e[+-]?\d+$/i.test(trimmed) ||
+      (/^\d+(?:[.,]\d+)*$/.test(trimmed) && trimmed.includes('.')) ||
+      /^\d{1,4}([/-])\d{1,2}(?:\1\d{1,4})?$/.test(trimmed)) &&
+    NUMBER_LIKE.test(trimmed)
+  );
 }
 
 /**
@@ -79,7 +80,11 @@ function spreadsheetConverts(text: string) {
  * colunas de data e hora e da forma de hora, que a planilha lê sem perder nada.
  */
 function csvText(column: DataGridExportColumn, cell: DataGridExportCell) {
-  if ((column.type === 'number' || column.type === 'currency') && typeof cell.value === 'number' && Number.isFinite(cell.value)) {
+  if (
+    (column.type === 'number' || column.type === 'currency') &&
+    typeof cell.value === 'number' &&
+    Number.isFinite(cell.value)
+  ) {
     return plainNumber.format(cell.value);
   }
   if (FORMULA_START.test(cell.text.replace(/^ +/, '')) && !NUMBER_LIKE.test(cell.text)) {

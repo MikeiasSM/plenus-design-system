@@ -21,7 +21,10 @@ describe('API em texto ISO', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /calend/i }));
-    expect(screen.getByRole('button', { name: '10 de março de 2026, indisponível' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: '10 de março de 2026, indisponível' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
 
     fireEvent.click(screen.getByRole('button', { name: '12 de março de 2026' }));
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
@@ -34,9 +37,7 @@ describe('API em texto ISO', () => {
 
 describe('valor controlado vazio', () => {
   it('limpa a data quando o produto devolve null', () => {
-    const { rerender } = render(
-      <DatePicker label="Vencimento" value={'2026-08-15'} />,
-    );
+    const { rerender } = render(<DatePicker label="Vencimento" value={'2026-08-15'} />);
 
     expect(screen.getByLabelText('Vencimento')).toHaveValue('15/08/2026');
 
@@ -108,7 +109,9 @@ describe('calendario', () => {
 
   it('leva a grade ao mes de hoje pelo Hoje, mesmo com o rascunho ja em hoje', () => {
     const hoje = today(getLocalTimeZone());
-    const mesDeHoje = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(hoje.toDate(getLocalTimeZone()));
+    const mesDeHoje = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(
+      hoje.toDate(getLocalTimeZone()),
+    );
 
     render(<DatePicker label="Vencimento" value={hoje.toString()} />);
 
@@ -478,7 +481,11 @@ describe('o separador digitado fecha o grupo', () => {
 
     it('durante a digitacao, so grava com a data e a hora completas', async () => {
       const mudou = vi.fn();
-      const { user } = await escrever(<DateTimePicker label="Agenda" onValueChange={mudou} />, 'Agenda', '1/3/2026 8:3');
+      const { user } = await escrever(
+        <DateTimePicker label="Agenda" onValueChange={mudou} />,
+        'Agenda',
+        '1/3/2026 8:3',
+      );
 
       expect(mudou).not.toHaveBeenCalled();
       await user.keyboard('0');
@@ -496,7 +503,11 @@ describe('o separador digitado fecha o grupo', () => {
 
     it('digitado, 1/3/2026 8:3 grava 01/03/2026 08:30 ao sair', async () => {
       const mudou = vi.fn();
-      const { campo, user } = await escrever(<DateTimePicker label="Agenda" onValueChange={mudou} />, 'Agenda', '1/3/2026 8:3');
+      const { campo, user } = await escrever(
+        <DateTimePicker label="Agenda" onValueChange={mudou} />,
+        'Agenda',
+        '1/3/2026 8:3',
+      );
 
       await user.tab();
       expect(campo).toHaveValue('01/03/2026 08:30');
@@ -505,7 +516,11 @@ describe('o separador digitado fecha o grupo', () => {
 
     it('colado, 1/3/2026 8:3 grava 01/03/2026 08:30 ao sair', async () => {
       const mudou = vi.fn();
-      const { campo, user } = await colar(<DateTimePicker label="Agenda" onValueChange={mudou} />, 'Agenda', '1/3/2026 8:3');
+      const { campo, user } = await colar(
+        <DateTimePicker label="Agenda" onValueChange={mudou} />,
+        'Agenda',
+        '1/3/2026 8:3',
+      );
 
       expect(campo).toHaveValue('01/03/2026 08:3');
       await user.tab();

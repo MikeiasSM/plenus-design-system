@@ -1,10 +1,26 @@
 import { useState } from 'react';
-import { Button, Card, EmptyState, IconPlus, IconUpload, NumberedList, PageHeader, Stack, Table } from '@plenustech/design-system';
+import {
+  Button,
+  Card,
+  EmptyState,
+  IconPlus,
+  IconUpload,
+  NumberedList,
+  PageHeader,
+  Stack,
+  Table,
+} from '@plenustech/design-system';
 import { IconBank } from '@plenustech/design-system/icons';
 import { CONTA_ATIVA } from '../dados';
 import { Coluna, Pagina, SeloDaSituacao } from '../Pagina';
 
-const PRIMEIRA_CONTA = { id: 'horizonte', apelido: 'Conta principal', banco: 'Banco Horizonte', agencia: '1020', conta: '40213-7' };
+const PRIMEIRA_CONTA = {
+  id: 'horizonte',
+  apelido: 'Conta principal',
+  banco: 'Banco Horizonte',
+  agencia: '1020',
+  conta: '40213-7',
+};
 
 export function Contas() {
   const [contas, setContas] = useState<(typeof PRIMEIRA_CONTA)[]>([]);
@@ -16,7 +32,10 @@ export function Contas() {
         <PageHeader.Description>Contas usadas na conciliação e nos recebimentos.</PageHeader.Description>
         {contas.length > 0 && (
           <PageHeader.Actions>
-            <Button><IconPlus />Nova conta</Button>
+            <Button>
+              <IconPlus />
+              Nova conta
+            </Button>
           </PageHeader.Actions>
         )}
       </PageHeader>
@@ -29,7 +48,10 @@ export function Contas() {
                   <EmptyState
                     actions={
                       <>
-                        <Button variant="secondary"><IconUpload />Importar de uma planilha</Button>
+                        <Button variant="secondary">
+                          <IconUpload />
+                          Importar de uma planilha
+                        </Button>
                         <Button onClick={() => setContas([PRIMEIRA_CONTA])}>Registrar a primeira conta</Button>
                       </>
                     }
@@ -52,7 +74,9 @@ export function Contas() {
                   <Table.Header>
                     <Table.Column id="apelido">Conta</Table.Column>
                     <Table.Column id="banco">Banco</Table.Column>
-                    <Table.Column hideBelow="sm" id="numero">Agência / conta</Table.Column>
+                    <Table.Column hideBelow="sm" id="numero">
+                      Agência / conta
+                    </Table.Column>
                     <Table.Column id="situacao">Situação</Table.Column>
                   </Table.Header>
                   <Table.Body items={contas}>
@@ -60,8 +84,12 @@ export function Contas() {
                       <Table.Row id={conta.id}>
                         <Table.Cell>{conta.apelido}</Table.Cell>
                         <Table.Cell>{conta.banco}</Table.Cell>
-                        <Table.Cell>{conta.agencia} / {conta.conta}</Table.Cell>
-                        <Table.Cell><SeloDaSituacao situacao={CONTA_ATIVA} /></Table.Cell>
+                        <Table.Cell>
+                          {conta.agencia} / {conta.conta}
+                        </Table.Cell>
+                        <Table.Cell>
+                          <SeloDaSituacao situacao={CONTA_ATIVA} />
+                        </Table.Cell>
                       </Table.Row>
                     )}
                   </Table.Body>

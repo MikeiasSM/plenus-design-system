@@ -97,7 +97,9 @@ export function CheckboxGroup({
   }
 
   return (
-    <CheckboxGroupContext.Provider value={{ disabled, invalid: Boolean(error), name, required, toggle, values, variant }}>
+    <CheckboxGroupContext.Provider
+      value={{ disabled, invalid: Boolean(error), name, required, toggle, values, variant }}
+    >
       <fieldset
         {...props}
         ref={mergedRef}
@@ -106,14 +108,20 @@ export function CheckboxGroup({
         aria-labelledby={nomeadoPeloTexto ? labelId : ariaLabelledby}
         aria-describedby={describedBy}
       >
-        {label && (
-          <GroupLegend addon={labelAddon} label={label} labelId={labelId} required={required} />
-        )}
-        <div className={[styles.options, styles[orientation], variant === 'card' && radioGroupStyles.cardOptions].filter(Boolean).join(' ')}>
+        {label && <GroupLegend addon={labelAddon} label={label} labelId={labelId} required={required} />}
+        <div
+          className={[styles.options, styles[orientation], variant === 'card' && radioGroupStyles.cardOptions]
+            .filter(Boolean)
+            .join(' ')}
+        >
           {children}
         </div>
         {(error || hint) && (
-          <span className={error ? fieldStyles.errorMessage : fieldStyles.hint} id={messageId} role={error ? 'alert' : undefined}>
+          <span
+            className={error ? fieldStyles.errorMessage : fieldStyles.hint}
+            id={messageId}
+            role={error ? 'alert' : undefined}
+          >
             {error || hint}
           </span>
         )}

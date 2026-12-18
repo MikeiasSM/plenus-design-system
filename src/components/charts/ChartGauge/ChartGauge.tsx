@@ -226,11 +226,22 @@ export function ChartGauge({
         .filter((band) => band.label)
         .map((band) => ({ angle: angleOf((band.from + band.to) / 2), kind: 'segment' as const, text: band.label! })),
       ...(shownTarget && !hidden
-        ? [{ angle: angleOf(shownTarget.value), kind: 'target' as const, text: `${shownTarget.label || 'Meta'} ${formatValue(shownTarget.value)}` }]
+        ? [
+            {
+              angle: angleOf(shownTarget.value),
+              kind: 'target' as const,
+              text: `${shownTarget.label || 'Meta'} ${formatValue(shownTarget.value)}`,
+            },
+          ]
         : []),
     ];
 
-    return { outsideLabels, scaleMode: hidden ? 'hidden' : scaleLabels, segmentLabels, tickMode: hidden ? 'hidden' : ticks } as const;
+    return {
+      outsideLabels,
+      scaleMode: hidden ? 'hidden' : scaleLabels,
+      segmentLabels,
+      tickMode: hidden ? 'hidden' : ticks,
+    } as const;
   };
 
   const center = gaugeCenter({
@@ -263,7 +274,16 @@ export function ChartGauge({
 
     if (hovered === 'value') {
       const tipColor = colorBySegment && current ? current.color : arcColor;
-      return valueTooltip({ color: tipColor, delta, domain, reading, segment: current, target, title, value: measured });
+      return valueTooltip({
+        color: tipColor,
+        delta,
+        domain,
+        reading,
+        segment: current,
+        target,
+        title,
+        value: measured,
+      });
     }
 
     return segmentTooltip({ current, reading, segment: bands[hovered], target, value: measured });
@@ -297,7 +317,8 @@ export function ChartGauge({
     });
   }
 
-  const stripped = !compact && width > 0 && drawingHeight > 0 && layoutFor(scaleParts(false)).radius < CHART_MIN_RING / 2;
+  const stripped =
+    !compact && width > 0 && drawingHeight > 0 && layoutFor(scaleParts(false)).radius < CHART_MIN_RING / 2;
   const { outsideLabels, scaleMode, segmentLabels, tickMode } = scaleParts(stripped);
 
   function drawing() {
@@ -358,7 +379,11 @@ export function ChartGauge({
                   />
                 ))}
                 {bands.slice(1).map((band, index) => (
-                  <path className={styles.separator} d={radialPath(angleOf(band.from), innerRadius, radius)} key={index} />
+                  <path
+                    className={styles.separator}
+                    d={radialPath(angleOf(band.from), innerRadius, radius)}
+                    key={index}
+                  />
                 ))}
               </g>
             )}
@@ -388,17 +413,27 @@ export function ChartGauge({
           {tickMode !== 'hidden' && (
             <g>
               {tickMode === 'majorAndMinor' &&
-                majors.slice(1).flatMap((major, index) =>
-                  [1, 2, 3, 4].map((step) => (
-                    <path
-                      className={styles.tickMinor}
-                      d={radialPath(angleOf(majors[index] + (step * (major - majors[index])) / 5), innerRadius - 3, innerRadius - 6)}
-                      key={`${index}-${step}`}
-                    />
-                  )),
-                )}
+                majors
+                  .slice(1)
+                  .flatMap((major, index) =>
+                    [1, 2, 3, 4].map((step) => (
+                      <path
+                        className={styles.tickMinor}
+                        d={radialPath(
+                          angleOf(majors[index] + (step * (major - majors[index])) / 5),
+                          innerRadius - 3,
+                          innerRadius - 6,
+                        )}
+                        key={`${index}-${step}`}
+                      />
+                    )),
+                  )}
               {majors.map((major, index) => (
-                <path className={styles.tickMajor} d={radialPath(angleOf(major), innerRadius - 3, innerRadius - 9)} key={index} />
+                <path
+                  className={styles.tickMajor}
+                  d={radialPath(angleOf(major), innerRadius - 3, innerRadius - 9)}
+                  key={index}
+                />
               ))}
             </g>
           )}
@@ -436,8 +471,14 @@ export function ChartGauge({
 
           {shownTarget && (
             <g>
-              <path className={styles.targetOutline} d={radialPath(angleOf(shownTarget.value), innerRadius - 3, radius + outerBand)} />
-              <path className={styles.targetLine} d={radialPath(angleOf(shownTarget.value), innerRadius - 3, radius + outerBand)} />
+              <path
+                className={styles.targetOutline}
+                d={radialPath(angleOf(shownTarget.value), innerRadius - 3, radius + outerBand)}
+              />
+              <path
+                className={styles.targetLine}
+                d={radialPath(angleOf(shownTarget.value), innerRadius - 3, radius + outerBand)}
+              />
             </g>
           )}
 
@@ -474,21 +515,21 @@ export function ChartGauge({
 
           {status === 'value' && (
             <g className={styles.hits} onMouseLeave={() => setHovered(null)}>
-              {bands.length > 0
-                ? bands.map((band, index) => (
-                    <path
-                      d={ring(angleOf(band.from), angleOf(band.to), hitInner, hitOuter)}
-                      key={index}
-                      onMouseEnter={() => setHovered(index)}
-                    >
-                      {describe(`${segmentName(band)}: ${rangeText(reading, band)}`)}
-                    </path>
-                  ))
-                : (
-                    <path d={ring(startRadians, endRadians, hitInner, hitOuter)} onMouseEnter={() => setHovered('value')}>
-                      {describe(valueText ?? '')}
-                    </path>
-                  )}
+              {bands.length > 0 ? (
+                bands.map((band, index) => (
+                  <path
+                    d={ring(angleOf(band.from), angleOf(band.to), hitInner, hitOuter)}
+                    key={index}
+                    onMouseEnter={() => setHovered(index)}
+                  >
+                    {describe(`${segmentName(band)}: ${rangeText(reading, band)}`)}
+                  </path>
+                ))
+              ) : (
+                <path d={ring(startRadians, endRadians, hitInner, hitOuter)} onMouseEnter={() => setHovered('value')}>
+                  {describe(valueText ?? '')}
+                </path>
+              )}
               <circle onMouseEnter={() => setHovered('value')} r={Math.max(hitInner * 0.85, 8)}>
                 {describe(valueText ?? '')}
               </circle>
@@ -508,7 +549,9 @@ export function ChartGauge({
   );
   const tip = tooltip();
   const { figureProps, titleClassName } = chartRoot(root, {
-    figure: fillHeight ? `${styles.figure} ${chartStyles.figure} ${chartStyles.figureFill}` : `${styles.figure} ${chartStyles.figure}`,
+    figure: fillHeight
+      ? `${styles.figure} ${chartStyles.figure} ${chartStyles.figureFill}`
+      : `${styles.figure} ${chartStyles.figure}`,
     title: chartStyles.title,
   });
 

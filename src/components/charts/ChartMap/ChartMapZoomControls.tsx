@@ -12,11 +12,32 @@ interface ChartMapZoomControlsProps {
 }
 
 /** Aproximar, afastar e voltar ao enquadramento, no canto da area de desenho. */
-export function ChartMapZoomControls({ canReset, canZoomIn, canZoomOut, onReset, onZoomIn, onZoomOut }: ChartMapZoomControlsProps) {
+export function ChartMapZoomControls({
+  canReset,
+  canZoomIn,
+  canZoomOut,
+  onReset,
+  onZoomIn,
+  onZoomOut,
+}: ChartMapZoomControlsProps) {
   return (
     <div className={styles.zoomControls}>
-      <ButtonIcon disabled={!canZoomIn} icon={<IconZoomIn size={14} />} label="Aproximar" onClick={onZoomIn} size="sm" tooltipPlacement="left" />
-      <ButtonIcon disabled={!canZoomOut} icon={<IconZoomOut size={14} />} label="Afastar" onClick={onZoomOut} size="sm" tooltipPlacement="left" />
+      <ButtonIcon
+        disabled={!canZoomIn}
+        icon={<IconZoomIn size={14} />}
+        label="Aproximar"
+        onClick={onZoomIn}
+        size="sm"
+        tooltipPlacement="left"
+      />
+      <ButtonIcon
+        disabled={!canZoomOut}
+        icon={<IconZoomOut size={14} />}
+        label="Afastar"
+        onClick={onZoomOut}
+        size="sm"
+        tooltipPlacement="left"
+      />
       <ButtonIcon
         disabled={!canReset}
         icon={<IconFullscreen size={14} />}

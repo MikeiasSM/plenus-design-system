@@ -2,14 +2,29 @@ import { describe, expect, it } from 'vitest';
 import { corrigir, verificar } from './index.mjs';
 
 const regras = {
-  tokens: ['--pl-color-border', '--pl-color-text', '--pl-color-text-secondary', '--pl-color-surface', '--pl-shell-gap', '--pl-space-4', '--pl-radius-md', '--pl-sh-1', '--pl-sh-2', '--pl-type-body-size'],
+  tokens: [
+    '--pl-color-border',
+    '--pl-color-text',
+    '--pl-color-text-secondary',
+    '--pl-color-surface',
+    '--pl-shell-gap',
+    '--pl-space-4',
+    '--pl-radius-md',
+    '--pl-sh-1',
+    '--pl-sh-2',
+    '--pl-type-body-size',
+  ],
   aliases: { '--pl-text-2': '--pl-color-text-secondary' },
   cores: [
     { nome: '--pl-color-border', valor: '#e9e9e9' },
     { nome: '--pl-color-text', valor: '#26282a' },
     { nome: '--pl-color-surface', valor: '#ffffff' },
   ],
-  medidas: { espaco: { '16px': '--pl-space-4' }, raio: { '8px': '--pl-radius-md' }, fonte: [{ nome: '--pl-type-body-size', valor: '14px' }] },
+  medidas: {
+    espaco: { '16px': '--pl-space-4' },
+    raio: { '8px': '--pl-radius-md' },
+    fonte: [{ nome: '--pl-type-body-size', valor: '14px' }],
+  },
   sombras: ['--pl-sh-1', '--pl-sh-2'],
   pecas: ['Button', 'Checkbox', 'DatePicker', 'DatePickerRange', 'InputText', 'Table'],
   html: { button: 'Button', table: 'Table' },
@@ -27,8 +42,13 @@ function rodar(arquivos) {
 
 describe('pl-verificar', () => {
   it('acusa o token que não existe, também como chave de estilo, e sugere o vizinho', () => {
-    const { achados } = rodar({ 'src/App.tsx': `${ESTILOS}const s = { ['--pl-shell-height' as string]: '100%', color: 'var(--pl-color-txt)' };` });
-    expect(achados.map((a) => [a.regra, a.linha])).toEqual([['token-inexistente', 3], ['token-inexistente', 3]]);
+    const { achados } = rodar({
+      'src/App.tsx': `${ESTILOS}const s = { ['--pl-shell-height' as string]: '100%', color: 'var(--pl-color-txt)' };`,
+    });
+    expect(achados.map((a) => [a.regra, a.linha])).toEqual([
+      ['token-inexistente', 3],
+      ['token-inexistente', 3],
+    ]);
     expect(achados[0].mensagem).toContain('`--pl-shell-gap`');
     expect(achados[1].mensagem).toContain('Token de nome próximo: `--pl-color-text`');
   });
@@ -47,7 +67,8 @@ describe('pl-verificar', () => {
     const doProduto = ['--pl-sheet-border', '--pl-shell-border', '--pl-shell-height'];
     const comGanchos = { ...regras, tokens: [...regras.tokens, ...doProduto], definidasPeloProduto: doProduto };
     const arquivos = {
-      'a.css': '.casca { --pl-shell-height: 100%; --pl-sheet-border: none; border-color: var(--pl-shell-border, var(--pl-color-border)); }',
+      'a.css':
+        '.casca { --pl-shell-height: 100%; --pl-sheet-border: none; border-color: var(--pl-shell-border, var(--pl-color-border)); }',
     };
 
     expect(verificar(Object.keys(arquivos), comGanchos, (a) => arquivos[a]).map((a) => a.regra)).toEqual([]);
@@ -60,7 +81,9 @@ describe('pl-verificar', () => {
   });
 
   it('acusa cor fixa e troca a que tem token igual', () => {
-    const { achados, corrigido } = rodar({ 'a.css': '.x { border: 1px solid #E9E9E9; background: #fafafa; color: white; }' });
+    const { achados, corrigido } = rodar({
+      'a.css': '.x { border: 1px solid #E9E9E9; background: #fafafa; color: white; }',
+    });
     expect(achados.map((a) => a.regra)).toEqual(['cor-fixa', 'cor-fixa', 'cor-fixa']);
     expect(achados[1].mensagem).toContain('Token mais próximo: `--pl-color-surface`');
     expect(corrigido.get('a.css')).toContain('1px solid var(--pl-color-border)');
@@ -81,19 +104,34 @@ describe('pl-verificar', () => {
   });
 
   it('acusa cor em estilo inline e em bloco de CSS numa template string', () => {
-    const { regras: r } = rodar({ 'src/App.tsx': `${ESTILOS}const a = <div style={{ color: '#26282a' }} />;\nconst b = \`\n  color: #111;\n  padding: 16px;\n\`;` });
+    const { regras: r } = rodar({
+      'src/App.tsx': `${ESTILOS}const a = <div style={{ color: '#26282a' }} />;\nconst b = \`\n  color: #111;\n  padding: 16px;\n\`;`,
+    });
     expect(r).toEqual(['cor-fixa', 'cor-fixa', 'medida-fixa']);
   });
 
   it('tira a reserva depois de um token que existe, sem acusar o que há nela', () => {
     const { achados, corrigido } = rodar({
-      'a.css': '.x { border-bottom: 1px solid var(--pl-color-border, #e2e2e2); padding: var(--pl-space-4 , 16px); box-shadow: var(--pl-sh-1, 0 1px 2px rgba(0,0,0,.1)); color: var(--pl-color-txt, #111); }',
+      'a.css':
+        '.x { border-bottom: 1px solid var(--pl-color-border, #e2e2e2); padding: var(--pl-space-4 , 16px); box-shadow: var(--pl-sh-1, 0 1px 2px rgba(0,0,0,.1)); color: var(--pl-color-txt, #111); }',
     });
-    expect(achados.map((a) => a.regra)).toEqual(['reserva-desnecessaria', 'reserva-desnecessaria', 'reserva-desnecessaria', 'token-inexistente', 'cor-fixa']);
-    expect(achados[0].mensagem).toBe('Reserva dispensável `#e2e2e2` em `var(--pl-color-border, …)`: o token está sempre definido com os estilos da biblioteca; a cor fixa da reserva também não acompanha o tema escuro. Forma equivalente: `var(--pl-color-border)`.');
-    expect(corrigido.get('a.css')).toBe('.x { border-bottom: 1px solid var(--pl-color-border); padding: var(--pl-space-4); box-shadow: var(--pl-sh-1); color: var(--pl-color-txt, #111); }');
+    expect(achados.map((a) => a.regra)).toEqual([
+      'reserva-desnecessaria',
+      'reserva-desnecessaria',
+      'reserva-desnecessaria',
+      'token-inexistente',
+      'cor-fixa',
+    ]);
+    expect(achados[0].mensagem).toBe(
+      'Reserva dispensável `#e2e2e2` em `var(--pl-color-border, …)`: o token está sempre definido com os estilos da biblioteca; a cor fixa da reserva também não acompanha o tema escuro. Forma equivalente: `var(--pl-color-border)`.',
+    );
+    expect(corrigido.get('a.css')).toBe(
+      '.x { border-bottom: 1px solid var(--pl-color-border); padding: var(--pl-space-4); box-shadow: var(--pl-sh-1); color: var(--pl-color-txt, #111); }',
+    );
 
-    const inline = rodar({ 'src/App.tsx': `${ESTILOS}const a = <div style={{ borderBottom: '1px solid var(--pl-color-border, #e2e2e2)' }} />;` });
+    const inline = rodar({
+      'src/App.tsx': `${ESTILOS}const a = <div style={{ borderBottom: '1px solid var(--pl-color-border, #e2e2e2)' }} />;`,
+    });
     expect(inline.regras).toEqual(['reserva-desnecessaria']);
     expect(inline.corrigido.get('src/App.tsx')).toContain("borderBottom: '1px solid var(--pl-color-border)'");
   });
@@ -101,11 +139,16 @@ describe('pl-verificar', () => {
   it('troca a medida que tem token igual e deixa a que não tem', () => {
     const { regras: r, corrigido } = rodar({ 'a.css': '.x { padding: 16px 13px; width: 16px; border-radius: 8px; }' });
     expect(r).toEqual(['medida-fixa', 'medida-fixa']);
-    expect(corrigido.get('a.css')).toBe('.x { padding: var(--pl-space-4) 13px; width: 16px; border-radius: var(--pl-radius-md); }');
+    expect(corrigido.get('a.css')).toBe(
+      '.x { padding: var(--pl-space-4) 13px; width: 16px; border-radius: var(--pl-radius-md); }',
+    );
   });
 
   it('acusa sombra fixa e aceita a do token', () => {
-    const { regras: r } = rodar({ 'a.css': '.x { box-shadow: 0 1px 2px rgba(0,0,0,.1); } .y { box-shadow: var(--pl-sh-1); } .z { box-shadow: none; }' });
+    const { regras: r } = rodar({
+      'a.css':
+        '.x { box-shadow: 0 1px 2px rgba(0,0,0,.1); } .y { box-shadow: var(--pl-sh-1); } .z { box-shadow: none; }',
+    });
     expect(r).toEqual(['sombra-fixa']);
   });
 
@@ -113,7 +156,11 @@ describe('pl-verificar', () => {
     const { achados } = rodar({
       'src/App.tsx': `${ESTILOS}export const A = () => (<form><button onClick={() => x > 1}>Ok</button><input type="checkbox" /><input type="hidden" /><table /></form>);`,
     });
-    expect(achados.map((a) => a.mensagem.match(/equivalente da biblioteca: `(\w+)`/)[1])).toEqual(['Button', 'Checkbox', 'Table']);
+    expect(achados.map((a) => a.mensagem.match(/equivalente da biblioteca: `(\w+)`/)[1])).toEqual([
+      'Button',
+      'Checkbox',
+      'Table',
+    ]);
   });
 
   it('acusa data em campo de texto e período com dois DatePicker', () => {
@@ -129,17 +176,25 @@ describe('pl-verificar', () => {
   });
 
   it('pede os estilos da biblioteca e acrescenta o reset que falta', () => {
-    expect(rodar({ 'src/App.tsx': "import { Button } from '@plenustech/design-system';" }).regras).toEqual(['estilos-ausentes']);
+    expect(rodar({ 'src/App.tsx': "import { Button } from '@plenustech/design-system';" }).regras).toEqual([
+      'estilos-ausentes',
+    ]);
 
-    const { regras: r, corrigido } = rodar({ 'src/main.tsx': "import '@plenustech/design-system/styles.css';\nimport { Button } from '@plenustech/design-system';" });
+    const { regras: r, corrigido } = rodar({
+      'src/main.tsx':
+        "import '@plenustech/design-system/styles.css';\nimport { Button } from '@plenustech/design-system';",
+    });
     expect(r).toEqual(['reset-ausente']);
-    expect(corrigido.get('src/main.tsx')).toBe("import '@plenustech/design-system/styles.css';\nimport '@plenustech/design-system/reset.css';\nimport { Button } from '@plenustech/design-system';");
+    expect(corrigido.get('src/main.tsx')).toBe(
+      "import '@plenustech/design-system/styles.css';\nimport '@plenustech/design-system/reset.css';\nimport { Button } from '@plenustech/design-system';",
+    );
   });
 
   it('não acusa o que está certo', () => {
     const { regras: r } = rodar({
       'src/main.tsx': ESTILOS,
-      'src/App.tsx': "import { Button } from '@plenustech/design-system';\nexport const A = () => <Button style={{ padding: 'var(--pl-space-4)', color: 'var(--pl-color-text)' }}>Ok</Button>;",
+      'src/App.tsx':
+        "import { Button } from '@plenustech/design-system';\nexport const A = () => <Button style={{ padding: 'var(--pl-space-4)', color: 'var(--pl-color-text)' }}>Ok</Button>;",
       'src/a.css': '.x { gap: var(--pl-space-4); color: currentColor; background: transparent; }',
     });
     expect(r).toEqual([]);

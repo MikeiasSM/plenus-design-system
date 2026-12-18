@@ -25,10 +25,26 @@ describe('rotulos repetidos', () => {
 
     render(<ChartLine categories={['jan', 'jan']} series={repetidas} title="Linha" />);
     render(<ChartBar categories={['jan', 'jan']} series={repetidas} title="Barra" />);
-    render(<ChartPie slices={[{ label: 'A', value: 1 }, { label: 'A', value: 2 }]} title="Pizza" />);
+    render(
+      <ChartPie
+        slices={[
+          { label: 'A', value: 1 },
+          { label: 'A', value: 2 },
+        ]}
+        title="Pizza"
+      />,
+    );
     render(
       <ChartSunburst
-        nodes={[{ label: 'Grupo', children: [{ label: 'A', value: 1 }, { label: 'A', value: 2 }] }]}
+        nodes={[
+          {
+            label: 'Grupo',
+            children: [
+              { label: 'A', value: 1 },
+              { label: 'A', value: 2 },
+            ],
+          },
+        ]}
         title="Explosao"
       />,
     );

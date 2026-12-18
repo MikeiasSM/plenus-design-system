@@ -66,9 +66,7 @@ describe('InputNumber', () => {
 
     expect(screen.getByRole('textbox', { name: 'Controlado' })).toHaveValue('165789');
 
-    rerender(
-      <InputNumber label="Controlado" decimalScale={2} value={165789.5} onValueChange={() => undefined} />,
-    );
+    rerender(<InputNumber label="Controlado" decimalScale={2} value={165789.5} onValueChange={() => undefined} />);
 
     expect(screen.getByRole('textbox', { name: 'Controlado' })).toHaveValue('165789,5');
   });

@@ -46,7 +46,11 @@ export function ColunaDeAcaoDeLinha() {
             {(membro) => (
               <Table.Row id={membro.id}>
                 <Table.Cell>
-                  <AvatarItem avatar={<Avatar name={membro.nome} size="sm" />} description={membro.papel} title={membro.nome} />
+                  <AvatarItem
+                    avatar={<Avatar name={membro.nome} size="sm" />}
+                    description={membro.papel}
+                    title={membro.nome}
+                  />
                 </Table.Cell>
                 <Table.Cell>
                   {/* O nome é único por linha: "Remover" repetido não diz o quê. A dica abre para o lado, sem cobrir a linha de cima. */}

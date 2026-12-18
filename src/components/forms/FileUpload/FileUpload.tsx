@@ -1,4 +1,12 @@
-import { useId, useRef, useState, type ChangeEvent, type ClipboardEvent, type ComponentPropsWithRef, type DragEvent } from 'react';
+import {
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ClipboardEvent,
+  type ComponentPropsWithRef,
+  type DragEvent,
+} from 'react';
 import { VisuallyHidden } from '../../accessibility/VisuallyHidden';
 import { Button } from '../../actions/Button';
 import { useFocusNeighborOnRemove } from '../../../hooks/useFocusNeighborOnRemove';
@@ -166,7 +174,9 @@ export function FileUpload({
     setRejectionMessage(
       recusas.length === 0
         ? undefined
-        : recusas.map((recusa) => motivoDaRecusa(recusa, files.length === 1 ? 'O arquivo' : recusa.file.name)).join(' '),
+        : recusas
+            .map((recusa) => motivoDaRecusa(recusa, files.length === 1 ? 'O arquivo' : recusa.file.name))
+            .join(' '),
     );
 
     if (aceitos.length > 0) onFilesSelected(aceitos);
@@ -234,7 +244,12 @@ export function FileUpload({
               </VisuallyHidden>
             )}
             <div
-              className={[styles.zone, dragging && styles.dragging, invalid && styles.invalid, disabled && styles.disabled]
+              className={[
+                styles.zone,
+                dragging && styles.dragging,
+                invalid && styles.invalid,
+                disabled && styles.disabled,
+              ]
                 .filter(Boolean)
                 .join(' ')}
               onDragEnter={handleDragOver}
@@ -253,7 +268,9 @@ export function FileUpload({
                   </p>
                 )}
                 {/* Fora da vista, as restricoes seguem descrevendo o seletor. */}
-                {restricoes && !showRestrictions && <VisuallyHidden id={restrictionsId}>{textoDasRestricoes}</VisuallyHidden>}
+                {restricoes && !showRestrictions && (
+                  <VisuallyHidden id={restrictionsId}>{textoDasRestricoes}</VisuallyHidden>
+                )}
               </div>
               {/* Fora da tabulacao e da arvore: o controle acessivel e o seletor nativo, que recebe o foco. */}
               <Button aria-hidden disabled={disabled} onClick={choose} size="sm" tabIndex={-1} variant="secondary">
@@ -335,19 +352,40 @@ function FileUploadRow({ focusField, item, onCancel, onRemove, onRetry }: FileUp
             {status === 'error' && (item.error ?? 'Falha no envio.')}
           </span>
         </span>
-        {status === 'uploading' && <Progress label={`${statusLabel ?? 'Enviando'} ${name}`} showValue size="sm" value={progress} />}
+        {status === 'uploading' && (
+          <Progress label={`${statusLabel ?? 'Enviando'} ${name}`} showValue size="sm" value={progress} />
+        )}
       </div>
       <div className={styles.actions}>
         {status === 'error' && onRetry && (
-          <Button aria-label={`Tentar de novo: ${name}`} onClick={(event) => !isRepeatedClick(event) && onRetry(id)} size="sm" variant="ghost">
+          <Button
+            aria-label={`Tentar de novo: ${name}`}
+            onClick={(event) => !isRepeatedClick(event) && onRetry(id)}
+            size="sm"
+            variant="ghost"
+          >
             Tentar de novo
           </Button>
         )}
         {status === 'uploading' && onCancel && (
-          <ButtonIcon data-removes="" icon={<IconClose />} label={`Cancelar envio de ${name}`} onClick={(event) => !isRepeatedClick(event) && onCancel(id)} size="sm" variant="ghost" />
+          <ButtonIcon
+            data-removes=""
+            icon={<IconClose />}
+            label={`Cancelar envio de ${name}`}
+            onClick={(event) => !isRepeatedClick(event) && onCancel(id)}
+            size="sm"
+            variant="ghost"
+          />
         )}
         {status !== 'uploading' && onRemove && (
-          <ButtonIcon data-removes="" icon={<IconTrash />} label={`Remover ${name}`} onClick={(event) => !isRepeatedClick(event) && onRemove(id)} size="sm" variant="ghost" />
+          <ButtonIcon
+            data-removes=""
+            icon={<IconTrash />}
+            label={`Remover ${name}`}
+            onClick={(event) => !isRepeatedClick(event) && onRemove(id)}
+            size="sm"
+            variant="ghost"
+          />
         )}
       </div>
     </li>

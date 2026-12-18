@@ -1,5 +1,14 @@
 import { useRef, useState, type ComponentPropsWithoutRef, type MouseEvent } from 'react';
-import { Button, IconLightning, IconLink, IconPlus, IconStructure, Tabs, TabsNav, type TabsNavItem } from '@plenustech/design-system';
+import {
+  Button,
+  IconLightning,
+  IconLink,
+  IconPlus,
+  IconStructure,
+  Tabs,
+  TabsNav,
+  type TabsNavItem,
+} from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 
@@ -22,7 +31,9 @@ const playground = definirPlayground({
     { tipo: 'texto', nome: 'label' },
     { tipo: 'booleano', nome: 'fitted' },
   ],
-  renderizar: (valores, registrar) => <SistemaNavegavel fitted={valores.fitted} label={valores.label} registrar={registrar} />,
+  renderizar: (valores, registrar) => (
+    <SistemaNavegavel fitted={valores.fitted} label={valores.label} registrar={registrar} />
+  ),
   codigo: (valores) =>
     gerarJsx('TabsNav', [
       ['as', expr('Link')],
@@ -35,9 +46,17 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Navegação nomeada', detalhe: `<nav aria-label="${valores.label.trim()}">.` }
-        : { nivel: 'falha', titulo: 'Navegação sem nome', detalhe: 'Com label vazio, a região não se distingue das outras <nav>.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Navegação sem nome',
+            detalhe: 'Com label vazio, a região não se distingue das outras <nav>.',
+          },
       { nivel: 'ok', titulo: 'Página atual', detalhe: 'A aba do endereço atual leva aria-current="page".' },
-      { nivel: 'ok', titulo: 'Links, não abas', detalhe: 'Sem role="tab": cada aba é um link, e o Tab percorre todas.' },
+      {
+        nivel: 'ok',
+        titulo: 'Links, não abas',
+        detalhe: 'Sem role="tab": cada aba é um link, e o Tab percorre todas.',
+      },
     ];
 
     return verificacoes;
@@ -117,7 +136,10 @@ function SecoesDaPagina() {
       <TabsNav
         defaultCurrent="geral"
         followScroll
-        items={SECOES.map((secao) => ({ ...secao, linkProps: { onClick: (evento: MouseEvent) => irPara(evento, secao.href ?? '') } }))}
+        items={SECOES.map((secao) => ({
+          ...secao,
+          linkProps: { onClick: (evento: MouseEvent) => irPara(evento, secao.href ?? '') },
+        }))}
         label="Seções das configurações"
       />
       {SECOES.map((secao, indice) => (
@@ -134,34 +156,48 @@ function SecoesDaPagina() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>current</code></dt>
+      <dt>
+        <code>current</code>
+      </dt>
       <dd>
-        A chave da aba do endereço atual. Quem a calcula é a aplicação, a partir da rota. Só com <code>followScroll</code> e
-        sem <code>current</code> o componente guarda a aba sozinho.
+        A chave da aba do endereço atual. Quem a calcula é a aplicação, a partir da rota. Só com{' '}
+        <code>followScroll</code> e sem <code>current</code> o componente guarda a aba sozinho.
       </dd>
-      <dt><code>as</code> e <code>linkProps</code></dt>
+      <dt>
+        <code>as</code> e <code>linkProps</code>
+      </dt>
       <dd>
-        O link da aplicação: <code>as</code> fica na raiz e vale para todas as abas. Para o roteador que pede <code>to</code>, ele vai em{' '}
-        <code>linkProps</code>.
+        O link da aplicação: <code>as</code> fica na raiz e vale para todas as abas. Para o roteador que pede{' '}
+        <code>to</code>, ele vai em <code>linkProps</code>.
       </dd>
-      <dt><code>fitted</code></dt>
+      <dt>
+        <code>fitted</code>
+      </dt>
       <dd>As abas dividem a largura em partes iguais.</dd>
-      <dt><code>appearance</code></dt>
+      <dt>
+        <code>appearance</code>
+      </dt>
       <dd>
         <code>segmented</code> desenha o trilho do <code>SegmentedControl</code>; continua navegação, com{' '}
         <code>aria-current=&quot;page&quot;</code> na aba atual.
       </dd>
-      <dt><code>actions</code></dt>
+      <dt>
+        <code>actions</code>
+      </dt>
       <dd>Ficam ao lado das abas, fora da lista de links, com a linha da faixa correndo sob elas.</dd>
-      <dt><code>followScroll</code></dt>
+      <dt>
+        <code>followScroll</code>
+      </dt>
       <dd>
-        As abas são seções da mesma página (<code>href=&quot;#id&quot;</code>). A barra fica presa ao topo da área que rola e
-        a seção atual é a que chegou à borda de baixo dela; no fim da rolagem, a última. Sem <code>current</code>, a barra
-        guarda a seção sozinha, a partir de <code>defaultCurrent</code>; com <code>current</code>, atualize-o em{' '}
-        <code>onCurrentChange</code>.
+        As abas são seções da mesma página (<code>href=&quot;#id&quot;</code>). A barra fica presa ao topo da área que
+        rola e a seção atual é a que chegou à borda de baixo dela; no fim da rolagem, a última. Sem <code>current</code>
+        , a barra guarda a seção sozinha, a partir de <code>defaultCurrent</code>; com <code>current</code>, atualize-o
+        em <code>onCurrentChange</code>.
       </dd>
       <dt>Muitas abas</dt>
-      <dd>A faixa rola de lado, como a das <code>Tabs</code>.</dd>
+      <dd>
+        A faixa rola de lado, como a das <code>Tabs</code>.
+      </dd>
     </dl>
   );
 }
@@ -182,7 +218,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Com ícone, contagem e ações',
-      descricao: 'O ícone é decorativo; a contagem entra no nome do link, como "Usuários, 48". A ação fica fora da lista.',
+      descricao:
+        'O ícone é decorativo; a contagem entra no nome do link, como "Usuários, 48". A ação fica fora da lista.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <TabsNav
@@ -233,10 +270,17 @@ export const pagina: Pagina = {
       descricao: 'O desenho do SegmentedControl, com a semântica de navegação: a aba atual leva aria-current="page".',
       Previa: () => (
         <div style={{ width: '100%' }}>
-          <TabsNav appearance="segmented" as={LinkDaDemonstracao} current="papeis" items={SISTEMA.slice(0, 3)} label="Sistema" />
+          <TabsNav
+            appearance="segmented"
+            as={LinkDaDemonstracao}
+            current="papeis"
+            items={SISTEMA.slice(0, 3)}
+            label="Sistema"
+          />
         </div>
       ),
-      codigo: '<TabsNav\n  appearance="segmented"\n  as={Link}\n  label="Sistema"\n  current="papeis"\n  items={abas}\n/>',
+      codigo:
+        '<TabsNav\n  appearance="segmented"\n  as={Link}\n  label="Sistema"\n  current="papeis"\n  items={abas}\n/>',
     },
   ],
   faca: {
@@ -261,7 +305,11 @@ export const pagina: Pagina = {
     Previa: () => (
       <div style={{ width: '100%' }}>
         <Tabs
-          items={SISTEMA.slice(0, 3).map((aba) => ({ key: aba.key, label: aba.label, content: `Tela de ${aba.label}` }))}
+          items={SISTEMA.slice(0, 3).map((aba) => ({
+            key: aba.key,
+            label: aba.label,
+            content: `Tela de ${aba.label}`,
+          }))}
           label="Sistema"
         />
       </div>
@@ -282,27 +330,130 @@ export const pagina: Pagina = {
     { teclas: ['Enter'], acao: 'Segue o link.' },
   ],
   garantias: [
-    { garantia: 'Região nomeada', como: <><code>&lt;nav&gt;</code> com <code>aria-label</code> e os links numa lista.</>, teste: 'TabsNav.test.tsx' },
-    { garantia: 'Página atual', como: <>Só a aba atual leva <code>aria-current=&quot;page&quot;</code>.</>, teste: 'TabsNav.test.tsx' },
-    { garantia: 'Links, não abas', como: <>Sem <code>role=&quot;tab&quot;</code>, que prometeria setas e painel.</>, teste: 'TabsNav.test.tsx' },
-    { garantia: 'Seção atual', como: <>Com <code>followScroll</code>, a aba da seção visível leva <code>aria-current=&quot;location&quot;</code>, medida pela borda da barra.</>, teste: 'TabsNav.test.tsx' },
-    { garantia: 'Link da aplicação', como: <><code>as</code> e <code>linkProps</code> chegam ao link, sem roteador embutido.</>, teste: 'TabsNav.test.tsx' },
+    {
+      garantia: 'Região nomeada',
+      como: (
+        <>
+          <code>&lt;nav&gt;</code> com <code>aria-label</code> e os links numa lista.
+        </>
+      ),
+      teste: 'TabsNav.test.tsx',
+    },
+    {
+      garantia: 'Página atual',
+      como: (
+        <>
+          Só a aba atual leva <code>aria-current=&quot;page&quot;</code>.
+        </>
+      ),
+      teste: 'TabsNav.test.tsx',
+    },
+    {
+      garantia: 'Links, não abas',
+      como: (
+        <>
+          Sem <code>role=&quot;tab&quot;</code>, que prometeria setas e painel.
+        </>
+      ),
+      teste: 'TabsNav.test.tsx',
+    },
+    {
+      garantia: 'Seção atual',
+      como: (
+        <>
+          Com <code>followScroll</code>, a aba da seção visível leva <code>aria-current=&quot;location&quot;</code>,
+          medida pela borda da barra.
+        </>
+      ),
+      teste: 'TabsNav.test.tsx',
+    },
+    {
+      garantia: 'Link da aplicação',
+      como: (
+        <>
+          <code>as</code> e <code>linkProps</code> chegam ao link, sem roteador embutido.
+        </>
+      ),
+      teste: 'TabsNav.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <nav> e o ref.',
   api: [
-    { nome: 'items', tipo: 'readonly TabsNavItem[]', descricao: <>Cada aba: <code>key</code>, <code>label</code>, <code>href</code> e <code>linkProps</code>.</> },
-    { nome: 'current', tipo: 'string', descricao: 'Chave da aba do endereço atual. Com followScroll, controla a seção atual: atualize-a em onCurrentChange.' },
-    { nome: 'defaultCurrent', tipo: 'string', descricao: 'Sem current, a aba atual no início. Por padrão, a primeira.' },
-    { nome: 'followScroll', tipo: 'boolean', padrao: 'false', descricao: <>Abas que são seções da página (<code>#id</code>): a barra fica presa e acompanha a rolagem.</> },
-    { nome: 'onCurrentChange', tipo: '(key: string) => void', descricao: 'Com followScroll, avisa a seção que virou a atual.' },
-    { nome: 'stickyOffset', tipo: 'number', padrao: '0', descricao: <>Altura do que fica preso acima da barra na área que rola; vira o <code>top</code>, e um <code>top</code> em <code>style</code> vence.</> },
+    {
+      nome: 'items',
+      tipo: 'readonly TabsNavItem[]',
+      descricao: (
+        <>
+          Cada aba: <code>key</code>, <code>label</code>, <code>href</code> e <code>linkProps</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'current',
+      tipo: 'string',
+      descricao:
+        'Chave da aba do endereço atual. Com followScroll, controla a seção atual: atualize-a em onCurrentChange.',
+    },
+    {
+      nome: 'defaultCurrent',
+      tipo: 'string',
+      descricao: 'Sem current, a aba atual no início. Por padrão, a primeira.',
+    },
+    {
+      nome: 'followScroll',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: (
+        <>
+          Abas que são seções da página (<code>#id</code>): a barra fica presa e acompanha a rolagem.
+        </>
+      ),
+    },
+    {
+      nome: 'onCurrentChange',
+      tipo: '(key: string) => void',
+      descricao: 'Com followScroll, avisa a seção que virou a atual.',
+    },
+    {
+      nome: 'stickyOffset',
+      tipo: 'number',
+      padrao: '0',
+      descricao: (
+        <>
+          Altura do que fica preso acima da barra na área que rola; vira o <code>top</code>, e um <code>top</code> em{' '}
+          <code>style</code> vence.
+        </>
+      ),
+    },
     { nome: 'label', tipo: 'string', descricao: 'Obrigatória. Nome da região de navegação.' },
     { nome: 'as', tipo: 'ElementType', padrao: "'a'", descricao: 'Componente de link da aplicação.' },
     { nome: 'fitted', tipo: 'boolean', padrao: 'false', descricao: 'Abas em partes iguais da largura.' },
-    { nome: 'appearance', tipo: "'underline' | 'segmented'", padrao: "'underline'", descricao: 'Faixa com traço sob a atual, ou trilho segmentado.' },
+    {
+      nome: 'appearance',
+      tipo: "'underline' | 'segmented'",
+      padrao: "'underline'",
+      descricao: 'Faixa com traço sob a atual, ou trilho segmentado.',
+    },
     { nome: 'actions', tipo: 'ReactNode', descricao: 'Ações ao lado das abas, fora da lista de links.' },
-    { nome: 'items[].icon', tipo: 'ReactNode', descricao: <>Ícone antes do rótulo, com <code>aria-hidden</code>.</> },
+    {
+      nome: 'items[].icon',
+      tipo: 'ReactNode',
+      descricao: (
+        <>
+          Ícone antes do rótulo, com <code>aria-hidden</code>.
+        </>
+      ),
+    },
     { nome: 'items[].count', tipo: 'number', descricao: 'Selo depois do rótulo; entra no nome como "Rótulo, N".' },
-    { nome: 'items[].linkProps', tipo: 'Record<string, unknown>', descricao: <>Entregues ao link, como <code>to</code>. A <code>className</code> soma às da aba, e o <code>aria-current</code> não apaga o da aba atual.</> },
+    {
+      nome: 'items[].linkProps',
+      tipo: 'Record<string, unknown>',
+      descricao: (
+        <>
+          Entregues ao link, como <code>to</code>. A <code>className</code> soma às da aba, e o{' '}
+          <code>aria-current</code> não apaga o da aba atual.
+        </>
+      ),
+    },
   ],
 };

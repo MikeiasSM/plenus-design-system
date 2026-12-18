@@ -41,7 +41,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       { nivel: 'ok', titulo: 'Fora da leitura', detalhe: 'O Skeleton sai sempre com aria-hidden.' },
       valores.ariaBusy
-        ? { nivel: 'ok', titulo: 'Carregamento anunciado', detalhe: 'O contêiner marca aria-busy enquanto o conteúdo não chega.' }
+        ? {
+            nivel: 'ok',
+            titulo: 'Carregamento anunciado',
+            detalhe: 'O contêiner marca aria-busy enquanto o conteúdo não chega.',
+          }
         : {
             nivel: 'falha',
             titulo: 'Carregamento mudo',
@@ -88,7 +92,9 @@ function Cartao() {
                 <span>ana@plenustech.com</span>
               </div>
             </div>
-            <p style={{ margin: 0 }}>Administradora desde março, responsável pelos módulos de faturamento e cobrança.</p>
+            <p style={{ margin: 0 }}>
+              Administradora desde março, responsável pelos módulos de faturamento e cobrança.
+            </p>
           </>
         )}
       </div>
@@ -126,14 +132,20 @@ function Modos() {
     <dl className="modes">
       <dt>Medida padrão</dt>
       <dd>
-        Sem <code>width</code> e <code>height</code>, cada forma tem a sua: a linha ocupa a largura na altura de um texto,
-        o círculo tem o tamanho de um avatar, o bloco a altura de uma área de conteúdo.
+        Sem <code>width</code> e <code>height</code>, cada forma tem a sua: a linha ocupa a largura na altura de um
+        texto, o círculo tem o tamanho de um avatar, o bloco a altura de uma área de conteúdo.
       </dd>
       <dt>Medida</dt>
-      <dd>Número vira pixel; texto passa como medida CSS, como <code>60%</code> ou <code>2.5rem</code>.</dd>
+      <dd>
+        Número vira pixel; texto passa como medida CSS, como <code>60%</code> ou <code>2.5rem</code>.
+      </dd>
       <dt>Movimento reduzido</dt>
-      <dd>Com <code>prefers-reduced-motion</code>, o brilho para.</dd>
-      <dt>Na <code>Table</code></dt>
+      <dd>
+        Com <code>prefers-reduced-motion</code>, o brilho para.
+      </dd>
+      <dt>
+        Na <code>Table</code>
+      </dt>
       <dd>É a mesma barra que a tabela mostra enquanto carrega, com a mensagem de status só para o leitor de tela.</dd>
     </dl>
   );
@@ -167,14 +179,31 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Decorativo',
-      como: <>Sempre com <code>aria-hidden</code>; quem envolve anuncia o carregamento.</>,
+      como: (
+        <>
+          Sempre com <code>aria-hidden</code>; quem envolve anuncia o carregamento.
+        </>
+      ),
       teste: 'Skeleton.test.tsx',
     },
-    { garantia: 'Forma e medida', como: <><code>shape</code>, <code>width</code> e <code>height</code> chegam ao elemento.</>, teste: 'Skeleton.test.tsx' },
+    {
+      garantia: 'Forma e medida',
+      como: (
+        <>
+          <code>shape</code>, <code>width</code> e <code>height</code> chegam ao elemento.
+        </>
+      ),
+      teste: 'Skeleton.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, todas as propriedades nativas de <span>; o style informado vence width e height.',
   api: [
-    { nome: 'shape', tipo: "'line' | 'circle' | 'block'", padrao: "'line'", descricao: 'Linha de texto, avatar ou bloco.' },
+    {
+      nome: 'shape',
+      tipo: "'line' | 'circle' | 'block'",
+      padrao: "'line'",
+      descricao: 'Linha de texto, avatar ou bloco.',
+    },
     { nome: 'width', tipo: 'number | string', descricao: 'Número em pixels ou medida CSS.' },
     { nome: 'height', tipo: 'number | string', descricao: 'Sem ela, a altura da forma.' },
   ],

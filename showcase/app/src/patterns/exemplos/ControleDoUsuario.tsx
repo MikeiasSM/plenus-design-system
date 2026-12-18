@@ -14,7 +14,10 @@ export function ControleDoUsuario() {
   if (!sessaoAtiva) {
     return (
       <Text as="p">
-        Sessão encerrada. <Button onClick={() => setSessaoAtiva(true)} size="sm" variant="secondary">Entrar de novo</Button>
+        Sessão encerrada.{' '}
+        <Button onClick={() => setSessaoAtiva(true)} size="sm" variant="secondary">
+          Entrar de novo
+        </Button>
       </Text>
     );
   }
@@ -50,7 +53,8 @@ export function ControleDoUsuario() {
         <AppShell.PageBody>
           <div style={{ padding: 'var(--pl-space-5)' }}>
             <Text as="p">
-              Olá, {USUARIO.nome}. Abra a conta no pé do submenu; com o submenu recolhido, o avatar no trilho faz o mesmo.
+              Olá, {USUARIO.nome}. Abra a conta no pé do submenu; com o submenu recolhido, o avatar no trilho faz o
+              mesmo.
             </Text>
           </div>
         </AppShell.PageBody>

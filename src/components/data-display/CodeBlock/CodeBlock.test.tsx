@@ -36,7 +36,9 @@ describe('CodeBlock', () => {
   });
 
   it('anuncia a falha e seleciona o código quando o navegador recusa a cópia', async () => {
-    vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new DOMException('negado', 'NotAllowedError')) } });
+    vi.stubGlobal('navigator', {
+      clipboard: { writeText: vi.fn().mockRejectedValue(new DOMException('negado', 'NotAllowedError')) },
+    });
     const { container } = render(<CodeBlock code={trecho} />);
 
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copiar' })));

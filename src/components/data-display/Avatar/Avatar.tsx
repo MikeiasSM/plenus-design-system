@@ -20,7 +20,13 @@ export interface AvatarProps extends HTMLAttributes<HTMLElement> {
 
 function getInitials(name: string) {
   const names = name.trim().split(/\s+/).filter(Boolean);
-  return names.slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '?';
+  return (
+    names
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase() || '?'
+  );
 }
 
 export function Avatar({

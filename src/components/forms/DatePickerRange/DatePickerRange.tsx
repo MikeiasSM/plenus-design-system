@@ -49,8 +49,10 @@ interface Selection {
 }
 
 /** As propriedades nativas vao ao gatilho, que e o controle; o `className` soma ao do sistema. */
-export interface DatePickerRangeProps
-  extends Omit<ComponentPropsWithRef<'button'>, 'children' | 'defaultValue' | 'name' | 'onChange' | 'type' | 'value'> {
+export interface DatePickerRangeProps extends Omit<
+  ComponentPropsWithRef<'button'>,
+  'children' | 'defaultValue' | 'name' | 'onChange' | 'type' | 'value'
+> {
   defaultOpen?: boolean;
   defaultValue?: DateRange;
   /** Nome do campo do fim no formulário. Com ele, um input oculto carrega o valor para o `FormData`. */
@@ -101,7 +103,9 @@ function periodFormat(locale: string, granularity: CalendarGranularity) {
     return new Intl.DateTimeFormat(locale, { month: '2-digit', year: 'numeric' });
   }
 
-  return granularity === 'year' ? new Intl.DateTimeFormat(locale, { year: 'numeric' }) : new Intl.DateTimeFormat(locale);
+  return granularity === 'year'
+    ? new Intl.DateTimeFormat(locale, { year: 'numeric' })
+    : new Intl.DateTimeFormat(locale);
 }
 
 export function DatePickerRange({
@@ -156,7 +160,8 @@ export function DatePickerRange({
   const refused = (date: CalendarDate) => isUnavailable(date, limits, granularity);
   const dayFormat = periodFormat(locale, granularity);
   const formatDay = (day: CalendarDate) => dayFormat.format(day.toDate(getLocalTimeZone()));
-  const formatRange = ({ start, end }: Selection) => (start && end ? `${formatDay(start)} – ${formatDay(end)}` : undefined);
+  const formatRange = ({ start, end }: Selection) =>
+    start && end ? `${formatDay(start)} – ${formatDay(end)}` : undefined;
 
   useEffect(() => {
     if (!open) {
@@ -255,7 +260,14 @@ export function DatePickerRange({
   });
 
   return (
-    <Field aria-describedby={ariaDescribedBy} error={error} hint={hint} id={providedId} label={label} required={required}>
+    <Field
+      aria-describedby={ariaDescribedBy}
+      error={error}
+      hint={hint}
+      id={providedId}
+      label={label}
+      required={required}
+    >
       {({ id, describedBy, invalid }) => (
         <>
           <FormValue
@@ -322,7 +334,9 @@ export function DatePickerRange({
                         const start = readPeriod(range.start, granularity);
                         const end = readPeriod(range.end, granularity);
                         const unavailable = !start || !end || refused(start) || refused(end);
-                        const active = Boolean(start && end && shown.start?.compare(start) === 0 && shown.end?.compare(end) === 0);
+                        const active = Boolean(
+                          start && end && shown.start?.compare(start) === 0 && shown.end?.compare(end) === 0,
+                        );
 
                         return (
                           <Button

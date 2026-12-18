@@ -24,7 +24,10 @@ const PESO_DO_DIA = [1.15, 1, 0.95, 1, 1.2, 0.45];
 
 const ATENDIMENTOS: ChartHeatmapCell[] = HORARIOS.flatMap((y, linha) =>
   DIAS.map((x, coluna) => ({
-    value: x === 'Sáb' && linha > 3 ? null : Math.round(PICO_POR_HORARIO[linha] * PESO_DO_DIA[coluna] + ((linha * 7 + coluna * 5) % 9)),
+    value:
+      x === 'Sáb' && linha > 3
+        ? null
+        : Math.round(PICO_POR_HORARIO[linha] * PESO_DO_DIA[coluna] + ((linha * 7 + coluna * 5) % 9)),
     x,
     y,
   })),
@@ -56,7 +59,12 @@ const COORTES = ['Mai/26', 'Jun/26', 'Jul/26', 'Ago/26', 'Set/26', 'Out/26'];
 const MESES_DA_COORTE = ['Mês 0', 'Mês 1', 'Mês 2', 'Mês 3', 'Mês 4', 'Mês 5'];
 const RETENCAO: ChartHeatmapCell[] = COORTES.flatMap((y, linha) =>
   MESES_DA_COORTE.slice(0, COORTES.length - linha).map((x, coluna) => ({
-    value: y === 'Ago/26' && coluna === 1 ? null : coluna === 0 ? 1 : Math.round(100 * Math.exp(-0.45 * coluna ** 0.8) - linha) / 100,
+    value:
+      y === 'Ago/26' && coluna === 1
+        ? null
+        : coluna === 0
+          ? 1
+          : Math.round(100 * Math.exp(-0.45 * coluna ** 0.8) - linha) / 100,
     x,
     y,
   })),
@@ -131,7 +139,15 @@ const playground = definirPlayground({
     return gerarJsx('ChartHeatmap', [
       ['title', valores.title],
       ['cells', expr(divergente ? 'variacao' : 'atendimentos')],
-      ['colorScale', escala && expr(JSON.stringify(escala).replace(/"(\w+)":/g, '$1: ').replace(/"/g, "'"))],
+      [
+        'colorScale',
+        escala &&
+          expr(
+            JSON.stringify(escala)
+              .replace(/"(\w+)":/g, '$1: ')
+              .replace(/"/g, "'"),
+          ),
+      ],
       ['valueLabel', divergente ? 'Variação' : 'Atendimentos'],
       ['formatValue', divergente ? expr("(valor) => `${valor > 0 ? '+' : ''}${formatPercent(valor)}`") : undefined],
       ['showValues', valores.showValues, 'visible'],
@@ -150,14 +166,19 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.title.trim()
         ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `O desenho é nomeado por "${valores.title.trim()}".` }
-        : { nivel: 'falha', titulo: 'Sem título', detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, o desenho fica sem nome.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem título',
+            detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, o desenho fica sem nome.',
+          },
     ];
 
     if (valores.clicavel) {
       verificacoes.push({
         nivel: 'ok',
         titulo: 'Células navegáveis',
-        detalhe: 'Com onMarkClick, as células são botões numa parada só de Tab, percorridos pelas setas, e o balão abre no foco.',
+        detalhe:
+          'Com onMarkClick, as células são botões numa parada só de Tab, percorridos pelas setas, e o balão abre no foco.',
       });
     }
 
@@ -165,16 +186,25 @@ const playground = definirPlayground({
       verificacoes.push({
         nivel: 'atencao',
         titulo: 'Sem dado em cinza liso',
-        detalhe: 'O cinza liso fica perto do tom mais claro da escala. A hachura separa a ausência do menor valor sem depender da cor.',
+        detalhe:
+          'O cinza liso fica perto do tom mais claro da escala. A hachura separa a ausência do menor valor sem depender da cor.',
       });
     }
 
     if (valores.legend === 'none') {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Sem legenda', detalhe: 'Sem a legenda, a cor não tem escala de leitura; o valor fica só no balão e na célula.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Sem legenda',
+        detalhe: 'Sem a legenda, a cor não tem escala de leitura; o valor fica só no balão e na célula.',
+      });
     }
 
     if (valores.showValues === 'hidden' && valores.legend === 'none') {
-      verificacoes.push({ nivel: 'falha', titulo: 'Leitura só pelo ponteiro', detalhe: 'Sem valores e sem legenda, a medida só aparece no balão.' });
+      verificacoes.push({
+        nivel: 'falha',
+        titulo: 'Leitura só pelo ponteiro',
+        detalhe: 'Sem valores e sem legenda, a medida só aparece no balão.',
+      });
     }
 
     return verificacoes;
@@ -185,16 +215,38 @@ function Modos() {
   return (
     <div className="stack">
       <dl className="modes">
-        <dt><code>sequential</code></dt>
-        <dd>Do mais claro ao mais escuro, que é o maior, nos dois temas. Com valores não negativos e sem <code>domain</code>, parte do zero, para a intensidade acompanhar o valor. A legenda é a barra contínua, com o valor sob o ponteiro marcado.</dd>
-        <dt><code>diverging</code></dt>
-        <dd>Para medidas com sentido, como variação: o centro em cinza, o negativo em vermelho e o positivo em verde, à mesma distância do centro.</dd>
-        <dt><code>classes</code></dt>
-        <dd>Faixas por quantil, intervalo igual ou limites declarados. A legenda liga e desliga as células de cada faixa.</dd>
+        <dt>
+          <code>sequential</code>
+        </dt>
+        <dd>
+          Do mais claro ao mais escuro, que é o maior, nos dois temas. Com valores não negativos e sem{' '}
+          <code>domain</code>, parte do zero, para a intensidade acompanhar o valor. A legenda é a barra contínua, com o
+          valor sob o ponteiro marcado.
+        </dd>
+        <dt>
+          <code>diverging</code>
+        </dt>
+        <dd>
+          Para medidas com sentido, como variação: o centro em cinza, o negativo em vermelho e o positivo em verde, à
+          mesma distância do centro.
+        </dd>
+        <dt>
+          <code>classes</code>
+        </dt>
+        <dd>
+          Faixas por quantil, intervalo igual ou limites declarados. A legenda liga e desliga as células de cada faixa.
+        </dd>
         <dt>Valor na célula</dt>
-        <dd>Aparece quando cabe. Nas faixas da rampa padrão, em branco nos tons escuros e em preto nos claros, medidos nos dois temas. Na escala contínua e na cor própria nenhuma cor fixa passa em todos os tons, e o texto leva a cor do tema com halo da superfície.</dd>
+        <dd>
+          Aparece quando cabe. Nas faixas da rampa padrão, em branco nos tons escuros e em preto nos claros, medidos nos
+          dois temas. Na escala contínua e na cor própria nenhuma cor fixa passa em todos os tons, e o texto leva a cor
+          do tema com halo da superfície.
+        </dd>
         <dt>Sem dado e em branco</dt>
-        <dd>A célula com <code>value: null</code> é hachurada e contada na legenda. O cruzamento que não está em <code>cells</code> fica em branco, como os meses que a coorte ainda não viveu.</dd>
+        <dd>
+          A célula com <code>value: null</code> é hachurada e contada na legenda. O cruzamento que não está em{' '}
+          <code>cells</code> fica em branco, como os meses que a coorte ainda não viveu.
+        </dd>
       </dl>
       <div className="subsection">
         <h3>Sem dados</h3>
@@ -211,7 +263,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'Decomposição por encaixe',
-      descricao: 'Arraste o canto da caixa. Sem espaço, o gráfico retira a legenda da escala, os rótulos dos eixos (espaçados e depois retirados) e os valores das células, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
+      descricao:
+        'Arraste o canto da caixa. Sem espaço, o gráfico retira a legenda da escala, os rótulos dos eixos (espaçados e depois retirados) e os valores das células, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
       largo: true,
       Previa: DecomposicaoDoHeatmap,
       codigo: `<div style={{ height: 240, overflow: 'hidden', resize: 'both' }}>
@@ -262,7 +315,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Matriz de correlação',
-      descricao: 'Divergente de -1 a 1, células quadradas e colunas em cima, como uma tabela; o contorno marca a linha e a coluna da célula sob o ponteiro.',
+      descricao:
+        'Divergente de -1 a 1, células quadradas e colunas em cima, como uma tabela; o contorno marca a linha e a coluna da célula sob o ponteiro.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <ChartHeatmap
@@ -292,7 +346,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Retenção por coorte',
-      descricao: 'Os meses que a coorte ainda não viveu não vêm nos dados e ficam em branco; a célula nula de Ago/26 é sem dado de verdade.',
+      descricao:
+        'Os meses que a coorte ainda não viveu não vêm nos dados e ficam em branco; a célula nula de Ago/26 é sem dado de verdade.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <ChartHeatmap
@@ -342,47 +397,187 @@ export const pagina: Pagina = {
   ],
   Modos,
   teclado: [
-    { teclas: ['Tab'], acao: 'Com onMarkClick, entra na grade numa parada só, na última célula visitada. Sem ele, o desenho não recebe foco.' },
-    { teclas: ['Setas'], acao: 'Move entre as células, saltando os cruzamentos em branco e presas às bordas da grade.' },
+    {
+      teclas: ['Tab'],
+      acao: 'Com onMarkClick, entra na grade numa parada só, na última célula visitada. Sem ele, o desenho não recebe foco.',
+    },
+    {
+      teclas: ['Setas'],
+      acao: 'Move entre as células, saltando os cruzamentos em branco e presas às bordas da grade.',
+    },
     { teclas: ['Home', 'End'], acao: 'Vai à primeira ou à última célula da linha.' },
     { teclas: ['Ctrl+Home', 'Ctrl+End'], acao: 'Vai à primeira ou à última célula da grade.' },
     { teclas: ['Enter', 'Espaço'], acao: 'Aciona a célula focada, como o clique.' },
   ],
   garantias: [
-    { garantia: 'Toque', como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.', teste: 'toque.test.tsx' },
-    { garantia: 'Decomposição por encaixe', como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.', teste: 'decomposicao.test.tsx' },
-    { garantia: 'Nome acessível', como: <>O desenho é nomeado pelo <code>title</code>: <code>img</code>, ou <code>group</code> com células clicáveis.</>, teste: 'ChartHeatmap.test.tsx' },
-    { garantia: 'Descrição da célula', como: <><code>aria-label</code> com as duas categorias e o valor, ou o texto de sem dado.</>, teste: 'ChartHeatmap.test.tsx' },
-    { garantia: 'Uma parada de Tab', como: 'Com onMarkClick, só uma célula tem tabindex 0; as setas levam o foco.', teste: 'ChartHeatmap.test.tsx' },
-    { garantia: 'Texto legível', como: 'Nas faixas, o token medido contra cada tom nos dois temas; na escala contínua e na cor própria, a cor do tema com halo.', teste: 'colorScale.test.ts' },
-    { garantia: 'Leitura sem o ponteiro', como: 'Ver como tabela troca o desenho por uma tabela de linhas por colunas; com onMarkClick, o balão abre no foco.', teste: 'ChartHeatmap.test.tsx' },
-    { garantia: 'Ausência anunciada', como: 'Sem células, um EmptyState no lugar do desenho.', teste: 'ChartHeatmap.test.tsx' },
+    {
+      garantia: 'Toque',
+      como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.',
+      teste: 'toque.test.tsx',
+    },
+    {
+      garantia: 'Decomposição por encaixe',
+      como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.',
+      teste: 'decomposicao.test.tsx',
+    },
+    {
+      garantia: 'Nome acessível',
+      como: (
+        <>
+          O desenho é nomeado pelo <code>title</code>: <code>img</code>, ou <code>group</code> com células clicáveis.
+        </>
+      ),
+      teste: 'ChartHeatmap.test.tsx',
+    },
+    {
+      garantia: 'Descrição da célula',
+      como: (
+        <>
+          <code>aria-label</code> com as duas categorias e o valor, ou o texto de sem dado.
+        </>
+      ),
+      teste: 'ChartHeatmap.test.tsx',
+    },
+    {
+      garantia: 'Uma parada de Tab',
+      como: 'Com onMarkClick, só uma célula tem tabindex 0; as setas levam o foco.',
+      teste: 'ChartHeatmap.test.tsx',
+    },
+    {
+      garantia: 'Texto legível',
+      como: 'Nas faixas, o token medido contra cada tom nos dois temas; na escala contínua e na cor própria, a cor do tema com halo.',
+      teste: 'colorScale.test.ts',
+    },
+    {
+      garantia: 'Leitura sem o ponteiro',
+      como: 'Ver como tabela troca o desenho por uma tabela de linhas por colunas; com onMarkClick, o balão abre no foco.',
+      teste: 'ChartHeatmap.test.tsx',
+    },
+    {
+      garantia: 'Ausência anunciada',
+      como: 'Sem células, um EmptyState no lugar do desenho.',
+      teste: 'ChartHeatmap.test.tsx',
+    },
   ],
   api: [
-    { nome: 'showTableToggle', tipo: 'boolean', padrao: 'true', descricao: 'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Com a tabela aberta, a legenda sai. Desligado, fica só o desenho.' },
+    {
+      nome: 'showTableToggle',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao:
+        'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Com a tabela aberta, a legenda sai. Desligado, fica só o desenho.',
+    },
     { nome: 'title', tipo: 'string', descricao: 'Título visível e nome acessível do gráfico.' },
-    { nome: 'cells', tipo: 'readonly ChartHeatmapCell[]', descricao: <><code>{'{ x, y, value }'}</code>, uma por cruzamento; <code>value: null</code> é sem dado e o cruzamento sem célula fica em branco.</> },
-    { nome: 'xCategories', tipo: 'readonly string[]', descricao: 'Ordem das colunas. Sem ela, a ordem em que aparecem nas células.' },
+    {
+      nome: 'cells',
+      tipo: 'readonly ChartHeatmapCell[]',
+      descricao: (
+        <>
+          <code>{'{ x, y, value }'}</code>, uma por cruzamento; <code>value: null</code> é sem dado e o cruzamento sem
+          célula fica em branco.
+        </>
+      ),
+    },
+    {
+      nome: 'xCategories',
+      tipo: 'readonly string[]',
+      descricao: 'Ordem das colunas. Sem ela, a ordem em que aparecem nas células.',
+    },
     { nome: 'yCategories', tipo: 'readonly string[]', descricao: 'Ordem das linhas, de cima para baixo.' },
-    { nome: 'colorScale', tipo: 'ChartHeatmapColorScale', padrao: "{ type: 'sequential' }", descricao: <><code>sequential</code>, <code>diverging</code> ou <code>classes</code>, como no <code>ChartMap</code>.</> },
+    {
+      nome: 'colorScale',
+      tipo: 'ChartHeatmapColorScale',
+      padrao: "{ type: 'sequential' }",
+      descricao: (
+        <>
+          <code>sequential</code>, <code>diverging</code> ou <code>classes</code>, como no <code>ChartMap</code>.
+        </>
+      ),
+    },
     { nome: 'valueLabel', tipo: 'string', padrao: "'Valor'", descricao: 'Nome da medida, na legenda e no balão.' },
-    { nome: 'formatValue', tipo: '(value: number) => string', padrao: 'formatNumber', descricao: 'Formato da célula, da legenda e das descrições.' },
-    { nome: 'formatTooltipValue', tipo: '(value: number) => string', descricao: 'Formato do balão. Sem ele, vale o formatValue.' },
-    { nome: 'showValues', tipo: "'visible' | 'onHover' | 'hidden'", padrao: "'visible'", descricao: 'Valor escrito na célula, quando cabe nela.' },
-    { nome: 'onMarkClick', tipo: '(cell: ChartHeatmapCell) => void', descricao: 'Torna as células botões, percorridos pelas setas.' },
-    { nome: 'onHover', tipo: '(cell: ChartHeatmapCell | null) => void', descricao: 'Célula sob o ponteiro ou o foco, ou null ao sair.' },
+    {
+      nome: 'formatValue',
+      tipo: '(value: number) => string',
+      padrao: 'formatNumber',
+      descricao: 'Formato da célula, da legenda e das descrições.',
+    },
+    {
+      nome: 'formatTooltipValue',
+      tipo: '(value: number) => string',
+      descricao: 'Formato do balão. Sem ele, vale o formatValue.',
+    },
+    {
+      nome: 'showValues',
+      tipo: "'visible' | 'onHover' | 'hidden'",
+      padrao: "'visible'",
+      descricao: 'Valor escrito na célula, quando cabe nela.',
+    },
+    {
+      nome: 'onMarkClick',
+      tipo: '(cell: ChartHeatmapCell) => void',
+      descricao: 'Torna as células botões, percorridos pelas setas.',
+    },
+    {
+      nome: 'onHover',
+      tipo: '(cell: ChartHeatmapCell | null) => void',
+      descricao: 'Célula sob o ponteiro ou o foco, ou null ao sair.',
+    },
     { nome: 'showTooltip', tipo: 'boolean', padrao: 'true', descricao: 'Balão com as duas categorias e o valor.' },
-    { nome: 'noDataLabel', tipo: 'string', padrao: "'Sem dado'", descricao: 'Texto da célula sem valor, na legenda e na descrição.' },
-    { nome: 'noDataStyle', tipo: "'hatch' | 'neutral'", padrao: "'hatch'", descricao: 'Hachura ou cinza liso na célula sem valor, como no ChartMap.' },
-    { nome: 'highlight', tipo: "'cell' | 'rowColumn'", padrao: "'cell'", descricao: 'Sob o ponteiro ou o foco, a célula, ou também o contorno da linha e da coluna dela.' },
-    { nome: 'squareCells', tipo: 'boolean', padrao: 'false', descricao: 'Células quadradas, como na matriz de correlação.' },
+    {
+      nome: 'noDataLabel',
+      tipo: 'string',
+      padrao: "'Sem dado'",
+      descricao: 'Texto da célula sem valor, na legenda e na descrição.',
+    },
+    {
+      nome: 'noDataStyle',
+      tipo: "'hatch' | 'neutral'",
+      padrao: "'hatch'",
+      descricao: 'Hachura ou cinza liso na célula sem valor, como no ChartMap.',
+    },
+    {
+      nome: 'highlight',
+      tipo: "'cell' | 'rowColumn'",
+      padrao: "'cell'",
+      descricao: 'Sob o ponteiro ou o foco, a célula, ou também o contorno da linha e da coluna dela.',
+    },
+    {
+      nome: 'squareCells',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Células quadradas, como na matriz de correlação.',
+    },
     { nome: 'xAxis', tipo: "'visible' | 'onHover' | 'hidden'", padrao: "'visible'", descricao: 'Rótulos das colunas.' },
-    { nome: 'xAxisPosition', tipo: "'bottom' | 'top'", padrao: "'bottom'", descricao: 'Rótulos das colunas embaixo, como no gráfico, ou em cima, como na tabela.' },
+    {
+      nome: 'xAxisPosition',
+      tipo: "'bottom' | 'top'",
+      padrao: "'bottom'",
+      descricao: 'Rótulos das colunas embaixo, como no gráfico, ou em cima, como na tabela.',
+    },
     { nome: 'yAxis', tipo: "'visible' | 'onHover' | 'hidden'", padrao: "'visible'", descricao: 'Rótulos das linhas.' },
-    { nome: 'legend', tipo: "'top' | 'bottom' | 'right' | 'none'", padrao: "'bottom'", descricao: 'Posição da legenda da escala.' },
-    { nome: 'legendAlign', tipo: "'left' | 'center' | 'right'", padrao: "'center'", descricao: 'Apoio da legenda horizontal.' },
-    { nome: 'height', tipo: "number | 'fill'", padrao: '320', descricao: 'Altura do desenho; fill a toma do contêiner.' },
-    { nome: 'hideTitle', tipo: 'boolean', descricao: 'Título só para o leitor de tela, quando o contêiner já o mostra.' },
+    {
+      nome: 'legend',
+      tipo: "'top' | 'bottom' | 'right' | 'none'",
+      padrao: "'bottom'",
+      descricao: 'Posição da legenda da escala.',
+    },
+    {
+      nome: 'legendAlign',
+      tipo: "'left' | 'center' | 'right'",
+      padrao: "'center'",
+      descricao: 'Apoio da legenda horizontal.',
+    },
+    {
+      nome: 'height',
+      tipo: "number | 'fill'",
+      padrao: '320',
+      descricao: 'Altura do desenho; fill a toma do contêiner.',
+    },
+    {
+      nome: 'hideTitle',
+      tipo: 'boolean',
+      descricao: 'Título só para o leitor de tela, quando o contêiner já o mostra.',
+    },
     { nome: 'emptyMessage', tipo: 'string', padrao: "'Sem dados no período'", descricao: 'Texto do estado vazio.' },
   ],
 };

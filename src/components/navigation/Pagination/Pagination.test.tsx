@@ -8,7 +8,10 @@ import { Pagination, montarFaixa } from './Pagination';
 import { formatPaginationRange } from '.';
 
 describe('Pagination: estilo', () => {
-  const css = readFileSync(resolve(process.cwd(), 'src/components/navigation/Pagination/Pagination.module.css'), 'utf8');
+  const css = readFileSync(
+    resolve(process.cwd(), 'src/components/navigation/Pagination/Pagination.module.css'),
+    'utf8',
+  );
   const bloco = (seletor: string) => {
     const inicio = css.indexOf(`${seletor} {`);
 
@@ -380,7 +383,9 @@ describe('Pagination: largura', () => {
   });
 
   it('formatCompact troca o texto do modo compacto', () => {
-    render(<Pagination compact formatCompact={(pagina, total) => `Page ${pagina} of ${total}`} page={3} pageCount={12} />);
+    render(
+      <Pagination compact formatCompact={(pagina, total) => `Page ${pagina} of ${total}`} page={3} pageCount={12} />,
+    );
 
     expect(screen.getByText('Page 3 of 12')).toHaveAttribute('aria-current', 'page');
   });
@@ -498,7 +503,9 @@ describe('Pagination: hideOnSinglePage', () => {
 
   it('com false, mostra o intervalo e as setas com aria-disabled, sem numeros', () => {
     const onPageChange = vi.fn();
-    render(<Pagination hideOnSinglePage={false} onPageChange={onPageChange} pageSize={10} showFirstLast totalItems={4} />);
+    render(
+      <Pagination hideOnSinglePage={false} onPageChange={onPageChange} pageSize={10} showFirstLast totalItems={4} />,
+    );
 
     expect(screen.getByRole('navigation', { name: 'Paginação' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Itens 1 a 4 de 4');
@@ -532,4 +539,3 @@ describe('formatPaginationRange', () => {
     expect(formatPaginationRange({ start: 1201, end: 1250, total: 4380 })).toBe('1.201–1.250 de 4.380');
   });
 });
-

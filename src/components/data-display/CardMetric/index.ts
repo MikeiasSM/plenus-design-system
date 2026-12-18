@@ -7,9 +7,4 @@ export type { CardMetricTrendProps } from './CardMetricTrend';
 export type { CardMetricTrendLayout } from './CardMetricTrendParts';
 export type { CardMetricTrendPart } from './trendMask';
 export type { CardMetricValueProps } from './CardMetricValue';
-export type {
-  CardMetricComparison,
-  CardMetricDirection,
-  CardMetricPolarity,
-  CardMetricTone,
-} from './comparisonTone';
+export type { CardMetricComparison, CardMetricDirection, CardMetricPolarity, CardMetricTone } from './comparisonTone';

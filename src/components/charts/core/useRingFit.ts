@@ -29,7 +29,10 @@ export function useRingFit({ center, fillHeight, font, height, legend, legendPos
     (parts, legendWasShown) => {
       const area = plotRoom({ height, width }, room, legendWasShown, !parts.has('legend'));
       const diameter = ringDiameter(area.width, area.height);
-      const textFits = !center || parts.has('centerText') || centerTextRadius(center.value, font) <= (diameter / 2) * center.innerShare;
+      const textFits =
+        !center ||
+        parts.has('centerText') ||
+        centerTextRadius(center.value, font) <= (diameter / 2) * center.innerShare;
 
       // O texto que nao cabe zera a altura: tirar o texto e o que devolve a area, sem mexer no diametro.
       return { height: textFits ? diameter : 0, width: diameter };

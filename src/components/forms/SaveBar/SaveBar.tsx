@@ -82,7 +82,9 @@ export function SaveBar({
       {...props}
       onFocus={handleFocus}
       ref={mergedRef}
-      className={[styles.bar, placement === 'bottom' && styles.bottom, open && styles.open, className].filter(Boolean).join(' ')}
+      className={[styles.bar, placement === 'bottom' && styles.bottom, open && styles.open, className]
+        .filter(Boolean)
+        .join(' ')}
       data-placement={placement}
     >
       <div aria-live="polite" className={styles.announcement} role="status">

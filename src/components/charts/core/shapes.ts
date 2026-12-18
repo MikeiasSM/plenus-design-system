@@ -52,13 +52,7 @@ export type CornerRadii = [number, number, number, number];
  * empilhada isso separa os segmentos: a pilha precisa das duas pontas
  * arredondadas e do meio reto, para parecer uma barra so.
  */
-export function roundedBarPath(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radii: CornerRadii,
-) {
+export function roundedBarPath(x: number, y: number, width: number, height: number, radii: CornerRadii) {
   const limite = Math.max(Math.min(width, height) / 2, 0);
   const [se, sd, id, ie] = radii.map((raio) => Math.max(Math.min(raio, limite), 0));
   const direita = x + width;

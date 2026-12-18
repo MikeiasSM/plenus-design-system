@@ -57,7 +57,8 @@ const ENTRADAS = {
     mask: formatDateInput,
     parse: parseDateInput,
     placeholder: 'dd/mm/aaaa',
-    text: (date: CalendarDate) => [String(date.day).padStart(2, '0'), String(date.month).padStart(2, '0'), date.year].join('/'),
+    text: (date: CalendarDate) =>
+      [String(date.day).padStart(2, '0'), String(date.month).padStart(2, '0'), date.year].join('/'),
   },
   month: {
     close: closeMonthInput,
@@ -85,11 +86,10 @@ const HOJE = { day: 'Hoje', month: 'Este mês', year: 'Este ano' } satisfies Rec
  * As propriedades nativas vao ao campo de texto, que e o controle; o `className` soma a caixa do campo, que e o que
  * se posiciona e dimensiona.
  */
-export interface DatePickerProps
-  extends Omit<
-    ComponentPropsWithRef<'input'>,
-    'defaultValue' | 'max' | 'min' | 'name' | 'onChange' | 'size' | 'type' | 'value'
-  > {
+export interface DatePickerProps extends Omit<
+  ComponentPropsWithRef<'input'>,
+  'defaultValue' | 'max' | 'min' | 'name' | 'onChange' | 'size' | 'type' | 'value'
+> {
   /** Data em ISO, `2026-03-09`, como no `FormData`: a API nao expoe tipo de biblioteca de terceiros. */
   defaultValue?: string;
   disabled?: boolean;
@@ -238,7 +238,9 @@ export function DatePicker({
         return { message: 'Data inválida.', reason: 'invalid' };
       }
 
-      return recusada(parsed) ? { message: 'Data fora do intervalo permitido.', reason: 'outOfRange' } : { value: parsed };
+      return recusada(parsed)
+        ? { message: 'Data fora do intervalo permitido.', reason: 'outOfRange' }
+        : { value: parsed };
     },
     filter: entrada.filter,
     format: textOf,
@@ -295,7 +297,14 @@ export function DatePicker({
   });
 
   return (
-    <Field aria-describedby={ariaDescribedBy} error={entry.error} hint={hint} id={providedId} label={label} required={required}>
+    <Field
+      aria-describedby={ariaDescribedBy}
+      error={entry.error}
+      hint={hint}
+      id={providedId}
+      label={label}
+      required={required}
+    >
       {({ id, describedBy, invalid }) => (
         <>
           <FormValue

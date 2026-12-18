@@ -36,7 +36,9 @@ describe('FieldRow', () => {
           {({ describedBy, id }) => <InputNumber aria-describedby={describedBy} id={id} />}
         </FieldRow>
         <FieldRow description="Quando o resumo chega." label="Frequencia">
-          {({ describedBy, id }) => <Select aria-describedby={describedBy} id={id} options={[{ label: 'Semanal', value: 's' }]} />}
+          {({ describedBy, id }) => (
+            <Select aria-describedby={describedBy} id={id} options={[{ label: 'Semanal', value: 's' }]} />
+          )}
         </FieldRow>
       </>,
     );
@@ -79,7 +81,9 @@ describe('FieldRow', () => {
 
   it('ja sai do servidor sem apontar para um controle que nao existe', () => {
     const html = renderToString(
-      <FieldRow label="Pedidos na fila">{({ describedBy }) => <Button aria-describedby={describedBy}>Desligar</Button>}</FieldRow>,
+      <FieldRow label="Pedidos na fila">
+        {({ describedBy }) => <Button aria-describedby={describedBy}>Desligar</Button>}
+      </FieldRow>,
     );
 
     expect(html).not.toContain('for=');
@@ -99,7 +103,9 @@ describe('FieldRow', () => {
   });
 
   it('nao aponta para uma explicacao que nao existe', () => {
-    render(<FieldRow label="Nome">{({ describedBy, id }) => <input aria-describedby={describedBy} id={id} />}</FieldRow>);
+    render(
+      <FieldRow label="Nome">{({ describedBy, id }) => <input aria-describedby={describedBy} id={id} />}</FieldRow>,
+    );
 
     expect(screen.getByRole('textbox', { name: 'Nome' })).not.toHaveAttribute('aria-describedby');
   });

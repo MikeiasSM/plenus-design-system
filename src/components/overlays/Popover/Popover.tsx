@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useRef, useState, type ComponentPropsWithRef, type ReactNode, type RefObject } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { FocusScope } from '@react-aria/focus';
 import { useOverlay, useOverlayPosition } from '@react-aria/overlays';
@@ -10,14 +19,7 @@ import styles from './Popover.module.css';
 import { thinScrollbar } from '../../../utils/scrollbar/scrollbar';
 
 export type PopoverPlacement =
-  | 'top'
-  | 'top start'
-  | 'top end'
-  | 'bottom'
-  | 'bottom start'
-  | 'bottom end'
-  | 'left'
-  | 'right';
+  'top' | 'top start' | 'top end' | 'bottom' | 'bottom start' | 'bottom end' | 'left' | 'right';
 
 /** As propriedades nativas vao ao elemento do painel; o `className` soma ao do sistema. */
 export interface PopoverProps extends Omit<ComponentPropsWithRef<'div'>, 'children'> {

@@ -7,19 +7,19 @@ export { pointLabelPlacement } from './pointLabels';
 export type { PointLabelPlacement } from './pointLabels';
 export type { PointBandsProps } from './PointBands';
 export { categoryTooltip, pathTooltip, sliceTooltip } from './tooltips';
-export type { CategoryTooltipOptions, CategoryTooltipSeries, ChartFrameTooltip, PathTooltipOptions, SliceTooltipOptions } from './tooltips';
+export type {
+  CategoryTooltipOptions,
+  CategoryTooltipSeries,
+  ChartFrameTooltip,
+  PathTooltipOptions,
+  SliceTooltipOptions,
+} from './tooltips';
 export { assignNodeValues } from './nodeValues';
 export { hoverPath } from './hoverPath';
 export type { ChartHoveredNode } from './hoverPath';
 export { Grid } from './Grid';
 export type { GridOrientation, GridProps } from './Grid';
-export {
-  bottomLabelRotation,
-  cartesianLayout,
-  chartHeight,
-  markShown,
-  valueLabelsFor,
-} from './cartesianLayout';
+export { bottomLabelRotation, cartesianLayout, chartHeight, markShown, valueLabelsFor } from './cartesianLayout';
 export type {
   AxisLabelAngle,
   AxisLabelRotation,
@@ -67,12 +67,7 @@ export { categoryTable } from './categoryTable';
 export { shareTable, treeTable } from './shareTable';
 export { ChartTable } from './ChartTable';
 export { ChartLegend } from './ChartLegend';
-export type {
-  ChartLegendAlign,
-  ChartLegendEntry,
-  ChartLegendPosition,
-  ChartLegendSwatch,
-} from './ChartLegend';
+export type { ChartLegendAlign, ChartLegendEntry, ChartLegendPosition, ChartLegendSwatch } from './ChartLegend';
 export { labelFontOf, measureLabel, truncateToWidth, widestLabel } from './measureText';
 export {
   CHART_BAR_GAP,
@@ -92,7 +87,15 @@ export type { ChartSlice, GroupSmallSlicesOptions } from './slices';
 export type { ChartBand, ChartCurve, ChartPoint, CornerRadii } from './shapes';
 export { useCartesianLayout } from './useCartesianLayout';
 export type { AxisReveal } from './useCartesianLayout';
-export { CHART_MIN_PLOT, CHART_MIN_RING, TABLE_TOGGLE_MIN_WIDTH, colorLegendRoom, legendRoom, plotRoom, useFit } from './decomposition';
+export {
+  CHART_MIN_PLOT,
+  CHART_MIN_RING,
+  TABLE_TOGGLE_MIN_WIDTH,
+  colorLegendRoom,
+  legendRoom,
+  plotRoom,
+  useFit,
+} from './decomposition';
 export { useChartMetrics } from './useChartMetrics';
 export type { ChartMetrics } from './useChartMetrics';
 export { useHoveredBand } from './useHoveredBand';
@@ -112,6 +115,12 @@ export { NO_DATA_FILL, NO_DATA_HATCH, NoDataHatch } from './NoDataHatch';
 export type { NoDataStyle } from './NoDataHatch';
 export { isDevelopment } from '../../../utils/isDevelopment';
 export { useMarkNavigation } from './useMarkNavigation';
-export type { ChartAnchorPoint, ChartHoverDetails, ChartMarkClick, MarkNavigationOptions, MarkPosition } from './useMarkNavigation';
+export type {
+  ChartAnchorPoint,
+  ChartHoverDetails,
+  ChartMarkClick,
+  MarkNavigationOptions,
+  MarkPosition,
+} from './useMarkNavigation';
 export { useRingFit } from './useRingFit';
 export { useTouchPin } from './useTouchPin';

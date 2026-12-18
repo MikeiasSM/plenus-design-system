@@ -1,7 +1,16 @@
 import type { CSSProperties } from 'react';
 import { isDevelopment } from '../isDevelopment';
 import { NEUTRAL_CHROMA, contrast, isHexColor, luminance, normalizeHex, oklchToHex, toOklch } from './color';
-import { BLACK, CONTROL_MINIMUM, DARK_SURFACE, FILL_MINIMUM, GRAPHITE, LIGHT_SURFACE, TEXT_MINIMUM, WHITE } from './constants';
+import {
+  BLACK,
+  CONTROL_MINIMUM,
+  DARK_SURFACE,
+  FILL_MINIMUM,
+  GRAPHITE,
+  LIGHT_SURFACE,
+  TEXT_MINIMUM,
+  WHITE,
+} from './constants';
 
 export interface CreatePaletteOptions {
   /**
@@ -39,7 +48,9 @@ function rampOf(color: string) {
 }
 
 const legibleOn = (background: string, candidates: readonly string[]) =>
-  candidates.reduce((best, candidate) => (contrast(candidate, background) > contrast(best, background) ? candidate : best));
+  candidates.reduce((best, candidate) =>
+    contrast(candidate, background) > contrast(best, background) ? candidate : best,
+  );
 
 /** Branco ou grafite, o que medir mais; abaixo de 4,5:1, o que medir mais entre branco, grafite e preto. */
 function textOn(solid: string) {

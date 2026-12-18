@@ -187,11 +187,25 @@ function useAvisosDoRating(props: RatingProps, max: number) {
     }
 
     if (valueLabels && valueLabels.length !== max) {
-      console.warn(`Rating: \`valueLabels\` tem ${valueLabels.length} nomes para ${max} notas; os nomes são ignorados.`);
+      console.warn(
+        `Rating: \`valueLabels\` tem ${valueLabels.length} nomes para ${max} notas; os nomes são ignorados.`,
+      );
     }
 
     const doOutroModo = readOnly
-      ? ['clearable', 'defaultValue', 'error', 'hint', 'label', 'name', 'onHover', 'onValueChange', 'required', 'step', 'valueLabels']
+      ? [
+          'clearable',
+          'defaultValue',
+          'error',
+          'hint',
+          'label',
+          'name',
+          'onHover',
+          'onValueChange',
+          'required',
+          'step',
+          'valueLabels',
+        ]
       : ['compact', 'count'];
     const usadas = doOutroModo.filter((chave) => record[chave] !== undefined);
 
@@ -375,7 +389,9 @@ function RatingInput({
       aria-label={ariaLabelledby ? undefined : ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-required={required || undefined}
-      className={[styles.rating, styles.entry, styles[size], error && styles.invalid, className].filter(Boolean).join(' ')}
+      className={[styles.rating, styles.entry, styles[size], error && styles.invalid, className]
+        .filter(Boolean)
+        .join(' ')}
       data-disabled={disabled || undefined}
       ref={mergedRef}
       role="radiogroup"
@@ -402,7 +418,10 @@ function RatingInput({
           })}
         </span>
         {showValue && (
-          <span className={[styles.value, hovered !== null && styles.preview].filter(Boolean).join(' ')} aria-hidden="true">
+          <span
+            className={[styles.value, hovered !== null && styles.preview].filter(Boolean).join(' ')}
+            aria-hidden="true"
+          >
             {valueText}
           </span>
         )}
@@ -413,7 +432,11 @@ function RatingInput({
         )}
       </div>
       {(error || hint) && (
-        <span className={error ? fieldStyles.errorMessage : fieldStyles.hint} id={messageId} role={error ? 'alert' : undefined}>
+        <span
+          className={error ? fieldStyles.errorMessage : fieldStyles.hint}
+          id={messageId}
+          role={error ? 'alert' : undefined}
+        >
           {error || hint}
         </span>
       )}

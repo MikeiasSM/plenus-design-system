@@ -127,7 +127,12 @@ describe('ChartTooltip', () => {
   });
 
   it('dispensa a coluna calculada quando a linha nao tem valor algum', () => {
-    montar({ rows: [{ label: 'Servicos', values: [] }, { label: 'Produtos', values: [] }] });
+    montar({
+      rows: [
+        { label: 'Servicos', values: [] },
+        { label: 'Produtos', values: [] },
+      ],
+    });
     abrir();
 
     expect(celulas()).toContain('Servicos');
@@ -297,7 +302,9 @@ describe('ChartTooltip', () => {
   });
 
   it('mantem o lado em que abriu enquanto couber, em vez de trocar a cada posicao', () => {
-    const medida = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ height: 80, width: 200 } as DOMRect);
+    const medida = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ height: 80, width: 200 } as DOMRect);
     const linhas = [{ label: 'Receita', values: [10] }];
     const { rerender } = render(
       <ChartTooltip anchor={{ x: 900, y: 100 }} rows={linhas}>

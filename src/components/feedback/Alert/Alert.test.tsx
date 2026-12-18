@@ -6,7 +6,11 @@ import styles from './Alert.module.css';
 
 describe('Alert', () => {
   it('announces urgent tones assertively', () => {
-    render(<Alert tone="danger" title="Falha no envio">Tente novamente.</Alert>);
+    render(
+      <Alert tone="danger" title="Falha no envio">
+        Tente novamente.
+      </Alert>,
+    );
 
     const alerta = screen.getByRole('alert');
     expect(alerta).toHaveTextContent('Falha no envio');
@@ -29,7 +33,11 @@ describe('Alert', () => {
   });
 
   it('o tom neutro nao entra como regiao viva', () => {
-    const { container } = render(<Alert tone="neutral" title="Sobre os prazos">Contam em dias uteis.</Alert>);
+    const { container } = render(
+      <Alert tone="neutral" title="Sobre os prazos">
+        Contam em dias uteis.
+      </Alert>,
+    );
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -60,7 +68,15 @@ describe('Alert', () => {
   it('mostra a acao junto do texto, dentro da mesma mensagem', () => {
     const onClick = vi.fn();
     render(
-      <Alert action={<button onClick={onClick} type="button">Tentar de novo</button>} title="Falha no envio" tone="danger">
+      <Alert
+        action={
+          <button onClick={onClick} type="button">
+            Tentar de novo
+          </button>
+        }
+        title="Falha no envio"
+        tone="danger"
+      >
         O arquivo nao chegou.
       </Alert>,
     );
@@ -76,7 +92,14 @@ describe('Alert', () => {
 
   it('aceita titulo rico', () => {
     render(
-      <Alert title={<>Pedido <code>P-12</code> salvo</>} tone="success">
+      <Alert
+        title={
+          <>
+            Pedido <code>P-12</code> salvo
+          </>
+        }
+        tone="success"
+      >
         Pronto.
       </Alert>,
     );

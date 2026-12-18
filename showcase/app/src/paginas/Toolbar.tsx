@@ -152,7 +152,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       nome
         ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${nome}", no aria-label da barra.` }
-        : { nivel: 'falha', titulo: 'Barra sem nome', detalhe: 'label é obrigatório: o leitor de tela anuncia a barra por ele.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Barra sem nome',
+            detalhe: 'label é obrigatório: o leitor de tela anuncia a barra por ele.',
+          },
       {
         nivel: 'ok',
         titulo: 'Uma parada de Tab',
@@ -218,7 +222,15 @@ function EditorComBarraAncorada() {
 
 function BarraDeAcoesFixa() {
   return (
-    <div style={{ width: '100%', maxHeight: 180, overflowY: 'auto', border: '1px solid var(--pl-color-border)', borderRadius: 8 }}>
+    <div
+      style={{
+        width: '100%',
+        maxHeight: 180,
+        overflowY: 'auto',
+        border: '1px solid var(--pl-color-border)',
+        borderRadius: 8,
+      }}
+    >
       <Toolbar appearance="flat" label="Ações dos pedidos" sticky style={{ display: 'flex', padding: 8 }}>
         <Toolbar.Group>
           <Button size="sm">
@@ -236,7 +248,9 @@ function BarraDeAcoesFixa() {
       </Toolbar>
       <ul style={{ margin: 0, padding: '8px 24px' }}>
         {Array.from({ length: 12 }, (_, indice) => (
-          <li key={indice} style={{ padding: '6px 0' }}>Pedido {4810 + indice}</li>
+          <li key={indice} style={{ padding: '6px 0' }}>
+            Pedido {4810 + indice}
+          </li>
         ))}
       </ul>
     </div>
@@ -273,7 +287,11 @@ function Variantes() {
             <code>{aparencia}</code>
             {ORIENTACOES.map((orientacao) => (
               <span key={orientacao}>
-                <Toolbar appearance={aparencia} label={`Alinhamento, ${aparencia}, ${orientacao}`} orientation={orientacao}>
+                <Toolbar
+                  appearance={aparencia}
+                  label={`Alinhamento, ${aparencia}, ${orientacao}`}
+                  orientation={orientacao}
+                >
                   <Toolbar.Group>
                     <ButtonIcon icon={NEGRITO} label="Negrito" size="sm" variant="ghost" />
                     <ButtonIcon icon={ITALICO} label="Itálico" size="sm" variant="ghost" />
@@ -299,27 +317,33 @@ function Modos() {
       <dt>Foco itinerante</dt>
       <dd>
         A barra é uma só parada de Tab. Ela descobre os itens focáveis dentro dela, desabilitados de fora, e marca o
-        <code> tabindex</code>: o item ativo fica em 0, os demais em -1. Voltar à barra devolve o foco ao último item usado.
+        <code> tabindex</code>: o item ativo fica em 0, os demais em -1. Voltar à barra devolve o foco ao último item
+        usado.
       </dd>
       <dt>Setas que já têm dono</dt>
       <dd>
-        Um item que trata a seta, com <code>preventDefault</code>, fica com ela. Campos de texto e listas nativas também: neles
-        a seta move o cursor, e não a barra.
+        Um item que trata a seta, com <code>preventDefault</code>, fica com ela. Campos de texto e listas nativas
+        também: neles a seta move o cursor, e não a barra.
       </dd>
-      <dt><code>anchorRef</code> e <code>placement</code></dt>
+      <dt>
+        <code>anchorRef</code> e <code>placement</code>
+      </dt>
       <dd>
-        A barra flutua num portal, ancorada ao elemento, como camada de cima. Não puxa o foco ao aparecer: o cursor segue no
-        texto. Para o clique também não tirá-lo, o produto passa <code>onMouseDown</code> com <code>preventDefault</code>.
-        Para o teclado, o produto foca a própria barra, por <code>ref</code>, e o foco vai ao item ativo. A posição se refaz
-        quando rola a janela ou um contêiner da âncora com rolagem própria, e quando a âncora muda de tamanho, como o bloco
-        que cresce enquanto se digita. Trocar o elemento em <code>anchorRef.current</code> e renderizar de novo passa a
-        acompanhar a nova âncora.
+        A barra flutua num portal, ancorada ao elemento, como camada de cima. Não puxa o foco ao aparecer: o cursor
+        segue no texto. Para o clique também não tirá-lo, o produto passa <code>onMouseDown</code> com{' '}
+        <code>preventDefault</code>. Para o teclado, o produto foca a própria barra, por <code>ref</code>, e o foco vai
+        ao item ativo. A posição se refaz quando rola a janela ou um contêiner da âncora com rolagem própria, e quando a
+        âncora muda de tamanho, como o bloco que cresce enquanto se digita. Trocar o elemento em{' '}
+        <code>anchorRef.current</code> e renderizar de novo passa a acompanhar a nova âncora.
       </dd>
-      <dt><code>sticky</code></dt>
+      <dt>
+        <code>sticky</code>
+      </dt>
       <dd>Sem âncora, a barra fica no fluxo e pode grudar no topo da área que rola.</dd>
       <dt>Botão que alterna</dt>
       <dd>
-        Com <code>aria-pressed</code>, o botão mostra o estado ligado dentro da barra, como o negrito ou o alinhamento atual.
+        Com <code>aria-pressed</code>, o botão mostra o estado ligado dentro da barra, como o negrito ou o alinhamento
+        atual.
       </dd>
     </dl>
   );
@@ -379,9 +403,15 @@ export const pagina: Pagina = {
   evite: {
     Previa: () => (
       <Toolbar appearance="flat" label="Navegação">
-        <Button size="sm" variant="ghost">Início</Button>
-        <Button size="sm" variant="ghost">Pedidos</Button>
-        <Button size="sm" variant="ghost">Relatórios</Button>
+        <Button size="sm" variant="ghost">
+          Início
+        </Button>
+        <Button size="sm" variant="ghost">
+          Pedidos
+        </Button>
+        <Button size="sm" variant="ghost">
+          Relatórios
+        </Button>
       </Toolbar>
     ),
     texto: 'Usar a barra para navegar entre páginas. Navegação é Tabs ou links num nav; a barra é para ações.',
@@ -401,27 +431,82 @@ export const pagina: Pagina = {
     { teclas: ['Enter', 'Espaço'], acao: 'Aciona o item focado.' },
   ],
   garantias: [
-    { garantia: 'Nome acessível', como: <><code>role=&quot;toolbar&quot;</code> com o <code>label</code> obrigatório.</>, teste: 'Toolbar.test.tsx' },
-    { garantia: 'Foco itinerante', como: 'Uma parada de Tab; setas, Home e End movem o foco, pulando desabilitados.', teste: 'Toolbar.test.tsx' },
-    { garantia: 'Parada sempre alcançável', como: 'O item ativo que se desabilita passa a parada ao seguinte.', teste: 'Toolbar.test.tsx' },
-    { garantia: 'Setas com dono', como: 'Campos de texto e itens que tratam a seta ficam com ela.', teste: 'Toolbar.test.tsx' },
-    { garantia: 'Foco preservado', como: 'A barra ancorada aparece sem tirar o foco de quem o tem.', teste: 'Toolbar.test.tsx' },
+    {
+      garantia: 'Nome acessível',
+      como: (
+        <>
+          <code>role=&quot;toolbar&quot;</code> com o <code>label</code> obrigatório.
+        </>
+      ),
+      teste: 'Toolbar.test.tsx',
+    },
+    {
+      garantia: 'Foco itinerante',
+      como: 'Uma parada de Tab; setas, Home e End movem o foco, pulando desabilitados.',
+      teste: 'Toolbar.test.tsx',
+    },
+    {
+      garantia: 'Parada sempre alcançável',
+      como: 'O item ativo que se desabilita passa a parada ao seguinte.',
+      teste: 'Toolbar.test.tsx',
+    },
+    {
+      garantia: 'Setas com dono',
+      como: 'Campos de texto e itens que tratam a seta ficam com ela.',
+      teste: 'Toolbar.test.tsx',
+    },
+    {
+      garantia: 'Foco preservado',
+      como: 'A barra ancorada aparece sem tirar o foco de quem o tem.',
+      teste: 'Toolbar.test.tsx',
+    },
     {
       garantia: 'Acompanha a âncora',
       como: 'A posição se refaz na rolagem de um contêiner da âncora e na mudança de tamanho dela, também da âncora trocada.',
       teste: 'Toolbar.test.tsx',
     },
-    { garantia: 'Camada de cima', como: <>Ancorada, vive no <code>body</code> com <code>data-react-aria-top-layer</code>.</>, teste: 'Toolbar.test.tsx' },
+    {
+      garantia: 'Camada de cima',
+      como: (
+        <>
+          Ancorada, vive no <code>body</code> com <code>data-react-aria-top-layer</code>.
+        </>
+      ),
+      teste: 'Toolbar.test.tsx',
+    },
   ],
   notaDaApi:
     'Além destas, as propriedades nativas de <div> e o ref, exceto role e aria-label. Toolbar.Group recebe label?, que nomeia o grupo, e as propriedades nativas de <div>.',
   api: [
-    { nome: 'portalContainer', tipo: 'HTMLElement | null', descricao: 'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.' },
+    {
+      nome: 'portalContainer',
+      tipo: 'HTMLElement | null',
+      descricao:
+        'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.',
+    },
     { nome: 'label', tipo: 'string', descricao: 'Obrigatória. Nome da barra, no aria-label.' },
-    { nome: 'children', tipo: 'ReactNode', descricao: 'Obrigatória. Toolbar.Group, Button, ButtonIcon ou qualquer elemento focável.' },
-    { nome: 'orientation', tipo: "'horizontal' | 'vertical'", padrao: "'horizontal'", descricao: 'Direção da barra e das setas que a percorrem.' },
-    { nome: 'appearance', tipo: "'floating' | 'flat'", padrao: "'floating'", descricao: 'Cartão com sombra, ou sem moldura.' },
-    { nome: 'anchorRef', tipo: 'RefObject<HTMLElement | null>', descricao: 'Ancora a barra flutuante ao elemento, sem tirar o foco dele, e acompanha a rolagem e o tamanho dele.' },
+    {
+      nome: 'children',
+      tipo: 'ReactNode',
+      descricao: 'Obrigatória. Toolbar.Group, Button, ButtonIcon ou qualquer elemento focável.',
+    },
+    {
+      nome: 'orientation',
+      tipo: "'horizontal' | 'vertical'",
+      padrao: "'horizontal'",
+      descricao: 'Direção da barra e das setas que a percorrem.',
+    },
+    {
+      nome: 'appearance',
+      tipo: "'floating' | 'flat'",
+      padrao: "'floating'",
+      descricao: 'Cartão com sombra, ou sem moldura.',
+    },
+    {
+      nome: 'anchorRef',
+      tipo: 'RefObject<HTMLElement | null>',
+      descricao: 'Ancora a barra flutuante ao elemento, sem tirar o foco dele, e acompanha a rolagem e o tamanho dele.',
+    },
     {
       nome: 'placement',
       tipo: "'top' | 'top start' | 'top end' | 'bottom' | 'bottom start' | 'bottom end' | 'left' | 'right'",

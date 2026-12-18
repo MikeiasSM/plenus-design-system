@@ -7,15 +7,7 @@
 export type CodeSyntax = 'java' | 'javascript' | 'jsx' | 'typescript' | 'tsx' | 'sql' | 'json' | 'shell' | 'delphi';
 
 export type CodeTokenKind =
-  | 'annotation'
-  | 'attribute'
-  | 'comment'
-  | 'function'
-  | 'keyword'
-  | 'number'
-  | 'property'
-  | 'string'
-  | 'tag';
+  'annotation' | 'attribute' | 'comment' | 'function' | 'keyword' | 'number' | 'property' | 'string' | 'tag';
 
 export interface CodeToken {
   kind?: CodeTokenKind;

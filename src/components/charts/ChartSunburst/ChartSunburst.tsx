@@ -94,11 +94,7 @@ const COMPRIMENTO_DO_CONECTOR = 14;
  * anel exige saber os rotulos antes, e o nivel mais profundo declarado e o
  * mesmo que o anel externo tera.
  */
-function rotulosPorNivel(
-  nodes: readonly ChartSunburstNode[],
-  nivel = 1,
-  por = new Map<number, string[]>(),
-) {
+function rotulosPorNivel(nodes: readonly ChartSunburstNode[], nivel = 1, por = new Map<number, string[]>()) {
   nodes.forEach((no) => {
     por.set(nivel, [...(por.get(nivel) ?? []), no.label]);
 
@@ -162,13 +158,13 @@ export function ChartSunburst({
   // repintar os demais.
   const coresDeNivelZero = useMemo(() => resolveSeriesColors(nodes, { accent, palette }), [accent, palette, nodes]);
 
-  const visiveis = useMemo(
-    () => nodes.filter((grupo) => !isHidden(grupo.label)),
-    [isHidden, nodes],
-  );
+  const visiveis = useMemo(() => nodes.filter((grupo) => !isHidden(grupo.label)), [isHidden, nodes]);
 
   const arvoreCompleta = useMemo(
-    () => assignNodeValues(hierarchy<ChartSunburstNode>({ children: nodes, label: '' }), (no) => Math.max(no.value ?? 0, 0)),
+    () =>
+      assignNodeValues(hierarchy<ChartSunburstNode>({ children: nodes, label: '' }), (no) =>
+        Math.max(no.value ?? 0, 0),
+      ),
     [nodes],
   );
 
@@ -192,7 +188,7 @@ export function ChartSunburst({
   const medido = width > 0 && alturaDoDesenho > 0;
   const espacoDaLegenda = legendRoom(entradasDaLegenda, legend, font, width, fillHeight);
   const removed = useFit(
-    medido ? ['legend', 'labels'] as const : [],
+    medido ? (['legend', 'labels'] as const) : [],
     (partes, legendaEstava) => {
       const area = plotRoom({ height: alturaDoDesenho, width }, espacoDaLegenda, legendaEstava, !partes.has('legend'));
       const banda = showLabels && !partes.has('labels') ? bandaDosRotulos : 0;
@@ -213,9 +209,8 @@ export function ChartSunburst({
       return [];
     }
 
-    const arvore = assignNodeValues(
-      hierarchy<ChartSunburstNode>({ children: visiveis, label: '' }),
-      (no) => Math.max(no.value ?? 0, 0),
+    const arvore = assignNodeValues(hierarchy<ChartSunburstNode>({ children: visiveis, label: '' }), (no) =>
+      Math.max(no.value ?? 0, 0),
     ).sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
 
     const repartir = partition<ChartSunburstNode>().size([VOLTA, raio]);
@@ -226,9 +221,7 @@ export function ChartSunburst({
   }, [raio, visiveis]);
 
   const profundidadeMaxima = arcos.reduce((maior, arco) => Math.max(maior, arco.depth), 0);
-  const total = arcos
-    .filter((arco) => arco.depth === 1)
-    .reduce((soma, arco) => soma + (arco.value ?? 0), 0);
+  const total = arcos.filter((arco) => arco.depth === 1).reduce((soma, arco) => soma + (arco.value ?? 0), 0);
 
   // O arco guardado deixa de existir quando a arvore e remontada, num
   // redimensionamento por exemplo. Sem conferir, o foco perdido apagaria tudo.
@@ -299,8 +292,7 @@ export function ChartSunburst({
 
   function corDe(arco: Arco) {
     const raizDoRamo = arco.ancestors().find((ancestral) => ancestral.depth === 1)?.data;
-    const base =
-      raizDoRamo?.color ?? coresDeNivelZero[nodes.findIndex((no) => no.label === raizDoRamo?.label)];
+    const base = raizDoRamo?.color ?? coresDeNivelZero[nodes.findIndex((no) => no.label === raizDoRamo?.label)];
 
     return tomDoNivel(base ?? 'var(--pl-chart-neutral)', arco.depth);
   }
@@ -327,9 +319,7 @@ export function ChartSunburst({
       onToggleSeries={alternarGrupo}
       root={root}
       showTableToggle={showTableToggle}
-      table={
-        <ChartTable {...treeTable(arvoreCompleta, formatValue, formatPercent)} title={title} />
-      }
+      table={<ChartTable {...treeTable(arvoreCompleta, formatValue, formatPercent)} title={title} />}
       swatch="dot"
       title={title}
       tooltip={
@@ -370,9 +360,7 @@ export function ChartSunburst({
 
       {comRotulos &&
         arcos
-          .filter(
-            (arco) => arco.depth === profundidadeMaxima && arco.x1 - arco.x0 >= ANGULO_MINIMO_DO_ROTULO,
-          )
+          .filter((arco) => arco.depth === profundidadeMaxima && arco.x1 - arco.x0 >= ANGULO_MINIMO_DO_ROTULO)
           .map((arco, indice) => {
             const angulos = { endAngle: arco.x1, startAngle: arco.x0 };
             const [xBorda, yBorda] = arcAnchor(angulos, arco.y1);

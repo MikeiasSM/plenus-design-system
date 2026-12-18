@@ -44,8 +44,10 @@ export interface ComboBoxOption {
 }
 
 /** As propriedades nativas vao ao campo de texto, que e o controle; o `className` soma ao do sistema. */
-interface ComboBoxBaseProps
-  extends Omit<ComponentPropsWithRef<'input'>, 'defaultValue' | 'name' | 'onChange' | 'size' | 'type' | 'value'> {
+interface ComboBoxBaseProps extends Omit<
+  ComponentPropsWithRef<'input'>,
+  'defaultValue' | 'name' | 'onChange' | 'size' | 'type' | 'value'
+> {
   /** Ao lado do campo, na mesma linha, como o botão que o completa. Fica fora da descrição do campo. */
   aside?: ReactNode;
   /** Abertura da lista de início, sem controle. */
@@ -119,8 +121,7 @@ export interface ComboBoxMultipleActions {
 }
 
 export interface ComboBoxSingleProps
-  extends ComboBoxBaseProps,
-    Partial<Record<Exclude<keyof ComboBoxMultipleActions, 'labels'>, never>> {
+  extends ComboBoxBaseProps, Partial<Record<Exclude<keyof ComboBoxMultipleActions, 'labels'>, never>> {
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   selectionMode?: 'single';
@@ -220,7 +221,9 @@ export function ComboBox(allProps: ComboBoxProps) {
   const [filtering, setFiltering] = useState(false);
   // Só com `confirmSelection`: o que se marca no painel é rascunho, e o valor do campo continua o aplicado.
   const [draft, setDraft] = useState<readonly ListingItem[] | null>(null);
-  const [appliedInternally, setAppliedInternally] = useState<readonly ListingItem[]>(() => comoItens(defaultValue) ?? []);
+  const [appliedInternally, setAppliedInternally] = useState<readonly ListingItem[]>(
+    () => comoItens(defaultValue) ?? [],
+  );
   const applied = comoItens(value) ?? appliedInternally;
   const resetRef = useFormReset<HTMLInputElement>(() => {
     listing.reset();
@@ -245,7 +248,7 @@ export function ComboBox(allProps: ComboBoxProps) {
     : listing.selected;
   const [chosen] = escolhidos;
   // Na escolha multipla o campo so guarda a busca: quem mostra o que esta escolhido sao as etiquetas.
-  const texto = multiple || filtering ? listing.term : chosen?.label ?? '';
+  const texto = multiple || filtering ? listing.term : (chosen?.label ?? '');
   const ancoraRef = multiple ? controlRef : inputRef;
   const activeIndex = listing.visible.findIndex((option) => option.value === listing.focusedKey);
   const anuncio = useAnnouncement();
@@ -471,14 +474,21 @@ export function ComboBox(allProps: ComboBoxProps) {
           <input
             {...props}
             ref={mergedRef}
-            className={[multiple ? styles.search : styles.input, !multiple && styles[size], !multiple && error && styles.error, className]
+            className={[
+              multiple ? styles.search : styles.input,
+              !multiple && styles[size],
+              !multiple && error && styles.error,
+              className,
+            ]
               .filter(Boolean)
               .join(' ')}
             id={id}
             type="text"
             role="combobox"
             autoComplete="off"
-            aria-describedby={[describedBy, multiple && escolhidos.length > 0 && resumoId].filter(Boolean).join(' ') || undefined}
+            aria-describedby={
+              [describedBy, multiple && escolhidos.length > 0 && resumoId].filter(Boolean).join(' ') || undefined
+            }
             aria-invalid={invalid || undefined}
             aria-expanded={open}
             aria-autocomplete="list"
@@ -574,7 +584,12 @@ export function ComboBox(allProps: ComboBoxProps) {
                   onBlur={handlePanelBlur}
                   onKeyDown={hasFooter ? handlePanelKeyDown : undefined}
                   onMouseDown={(event) => event.preventDefault()}
-                  style={{ ...positionProps.style, width: largura, maxHeight: alturaMaxima, zIndex: 'var(--pl-z-popover)' }}
+                  style={{
+                    ...positionProps.style,
+                    width: largura,
+                    maxHeight: alturaMaxima,
+                    zIndex: 'var(--pl-z-popover)',
+                  }}
                 >
                   <ListingOptions
                     baseId={baseId}

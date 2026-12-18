@@ -79,7 +79,11 @@ const playground = definirPlayground({
     ]),
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
-      { nivel: 'ok', titulo: 'Botões nomeados', detalhe: '"Página N", "Página anterior" e "Próxima página"; a atual com aria-current.' },
+      {
+        nivel: 'ok',
+        titulo: 'Botões nomeados',
+        detalhe: '"Página N", "Página anterior" e "Próxima página"; a atual com aria-current.',
+      },
     ];
 
     if (valores.totalItems > 0) {
@@ -91,7 +95,11 @@ const playground = definirPlayground({
     }
 
     if (paginasDo(valores) <= 1) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Nada a paginar', detalhe: 'Com uma página ou menos, o componente não renderiza nada.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Nada a paginar',
+        detalhe: 'Com uma página ou menos, o componente não renderiza nada.',
+      });
     }
 
     if (valores.disabled) {
@@ -144,12 +152,14 @@ function Variantes() {
             <code>siblings={vizinhos}</code>
           </h3>
           <Pagination onPageChange={() => undefined} page={10} pageCount={20} siblings={vizinhos} />
-          <VerCodigo codigo={`<Pagination page={10} pageCount={20} siblings={${vizinhos}} onPageChange={setPagina} />`} />
+          <VerCodigo
+            codigo={`<Pagination page={10} pageCount={20} siblings={${vizinhos}} onPageChange={setPagina} />`}
+          />
         </div>
       ))}
       <p className="note">
-        Primeira e última página ficam sempre visíveis. A faixa tem sempre as mesmas vagas: perto da ponta a janela encosta
-        nela em vez de encolher, e a reticência nunca esconde uma página só.
+        Primeira e última página ficam sempre visíveis. A faixa tem sempre as mesmas vagas: perto da ponta a janela
+        encosta nela em vez de encolher, e a reticência nunca esconde uma página só.
       </p>
     </div>
   );
@@ -166,8 +176,9 @@ function Modos() {
       <dt>Largura</dt>
       <dd>
         Os passos ficam numa linha só. Sem largura para os números, o componente tira as vizinhas da atual, até{' '}
-        <code>siblings=0</code>, e, se ainda não couber, vira o modo compacto: anterior, <code>3 de 12</code> e próxima; sem largura nem para o texto, ficam só as setas, e o <code>3 de 12</code> fica só para o leitor de tela.
-        O texto leva <code>aria-current=&quot;page&quot;</code>, e <code>formatCompact</code> o traduz. <code>compact</code>{' '}
+        <code>siblings=0</code>, e, se ainda não couber, vira o modo compacto: anterior, <code>3 de 12</code> e próxima;
+        sem largura nem para o texto, ficam só as setas, e o <code>3 de 12</code> fica só para o leitor de tela. O texto
+        leva <code>aria-current=&quot;page&quot;</code>, e <code>formatCompact</code> o traduz. <code>compact</code>{' '}
         força o modo compacto.
       </dd>
       <dt>Uma página</dt>
@@ -175,31 +186,48 @@ function Modos() {
         Com <code>pageCount</code> até 1, não renderiza nada. Com <code>hideOnSinglePage={'{false}'}</code>, mostra o
         intervalo e as setas, com <code>aria-disabled</code>, para o rodapé não mudar de altura.
       </dd>
-      <dt><code>formatPaginationRange</code></dt>
-      <dd>O texto padrão do intervalo, como <code>1.201–1.250 de 4.380</code>, exportado para quem o mostra fora da paginação.</dd>
+      <dt>
+        <code>formatPaginationRange</code>
+      </dt>
+      <dd>
+        O texto padrão do intervalo, como <code>1.201–1.250 de 4.380</code>, exportado para quem o mostra fora da
+        paginação.
+      </dd>
       <dt>Bordas</dt>
       <dd>
         Na primeira e na última página, o passo correspondente leva <code>aria-disabled</code> e ignora o clique, mas
         continua focável: o foco de quem acabou de usá-lo não se perde.
       </dd>
-      <dt><code>disabled</code></dt>
+      <dt>
+        <code>disabled</code>
+      </dt>
       <dd>Suspende a troca de página, como enquanto a pedida carrega. Os botões continuam focáveis.</dd>
-      <dt><code>totalItems</code> e <code>pageSize</code></dt>
+      <dt>
+        <code>totalItems</code> e <code>pageSize</code>
+      </dt>
       <dd>
         Juntos, mostram à esquerda o intervalo da página atual, como <code>1.201–1.250 de 4.380</code>. O texto é região
         viva: a troca de página o anuncia uma vez, numa forma falada sem o travessão. <code>formatRange</code> troca o
         texto, e o que ele devolver é também o que se anuncia.
       </dd>
-      <dt><code>pageSizeOptions</code></dt>
+      <dt>
+        <code>pageSizeOptions</code>
+      </dt>
       <dd>
         Mostra o seletor de itens por página. Ao trocar o tamanho, a página passa à que contém o primeiro item da atual,
-        e o componente chama <code>onPageSizeChange</code> e, se a página mudou, <code>onPageChange</code>. Com o seletor,
-        o componente fica na tela mesmo com uma página só, para a pessoa voltar a um tamanho menor. O{' '}
+        e o componente chama <code>onPageSizeChange</code> e, se a página mudou, <code>onPageChange</code>. Com o
+        seletor, o componente fica na tela mesmo com uma página só, para a pessoa voltar a um tamanho menor. O{' '}
         <code>disabled</code> não suspende o seletor.
       </dd>
-      <dt><code>pageCount</code> ausente</dt>
-      <dd>Sai de <code>totalItems</code> e do tamanho da página.</dd>
-      <dt><code>page</code> fora da faixa</dt>
+      <dt>
+        <code>pageCount</code> ausente
+      </dt>
+      <dd>
+        Sai de <code>totalItems</code> e do tamanho da página.
+      </dd>
+      <dt>
+        <code>page</code> fora da faixa
+      </dt>
       <dd>É limitada entre 1 e o total de páginas.</dd>
     </dl>
   );
@@ -246,7 +274,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Uma página só, sem sumir',
-      descricao: 'Com hideOnSinglePage={false}, o intervalo e as setas ficam, desabilitadas, e o rodapé mantém a altura.',
+      descricao:
+        'Com hideOnSinglePage={false}, o intervalo e as setas ficam, desabilitadas, e o rodapé mantém a altura.',
       Previa: () => <Pagination hideOnSinglePage={false} pageSize={25} totalItems={8} />,
       codigo: '<Pagination\n  hideOnSinglePage={false}\n  totalItems={8}\n  pageSize={25}\n/>',
     },
@@ -258,10 +287,22 @@ export const pagina: Pagina = {
     { teclas: ['Enter', 'Espaço'], acao: 'Vai à página ou dá o passo, exceto na borda ou em disabled.' },
   ],
   garantias: [
-    { garantia: 'Pressão', como: <>A página e os passos mostram <code>:active</code> em qualquer ponteiro, e o hover só onde o ponteiro paira.</>, teste: 'mobile.test.ts' },
+    {
+      garantia: 'Pressão',
+      como: (
+        <>
+          A página e os passos mostram <code>:active</code> em qualquer ponteiro, e o hover só onde o ponteiro paira.
+        </>
+      ),
+      teste: 'mobile.test.ts',
+    },
     {
       garantia: 'Página atual',
-      como: <>Botão da atual com <code>aria-current=&quot;page&quot;</code>.</>,
+      como: (
+        <>
+          Botão da atual com <code>aria-current=&quot;page&quot;</code>.
+        </>
+      ),
       teste: 'Pagination.test.tsx',
     },
     {
@@ -271,12 +312,20 @@ export const pagina: Pagina = {
     },
     {
       garantia: 'Foco preservado',
-      como: <>Borda e <code>disabled</code> usam <code>aria-disabled</code>; o botão não sai da tabulação.</>,
+      como: (
+        <>
+          Borda e <code>disabled</code> usam <code>aria-disabled</code>; o botão não sai da tabulação.
+        </>
+      ),
       teste: 'Pagination.test.tsx',
     },
     {
       garantia: 'Intervalo anunciado',
-      como: <>Uma só região <code>role=&quot;status&quot;</code>, com a forma falada “Itens 26 a 50 de 52”.</>,
+      como: (
+        <>
+          Uma só região <code>role=&quot;status&quot;</code>, com a forma falada “Itens 26 a 50 de 52”.
+        </>
+      ),
       teste: 'Pagination.test.tsx',
     },
   ],
@@ -287,17 +336,32 @@ export const pagina: Pagina = {
     { nome: 'pageCount', tipo: 'number', descricao: 'Total de páginas. Sem ela, sai de totalItems e pageSize.' },
     { nome: 'onPageChange', tipo: '(page: number) => void', descricao: 'Recebe a página escolhida.' },
     { nome: 'siblings', tipo: 'number', padrao: '1', descricao: 'Páginas mostradas de cada lado da atual.' },
-    { nome: 'compact', tipo: 'boolean', padrao: 'false', descricao: 'Força o modo compacto: anterior, "3 de 12" e próxima. Sem ele, o modo vem sozinho quando a largura não comporta os números.' },
+    {
+      nome: 'compact',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao:
+        'Força o modo compacto: anterior, "3 de 12" e próxima. Sem ele, o modo vem sozinho quando a largura não comporta os números.',
+    },
     {
       nome: 'formatCompact',
       tipo: '(page: number, pageCount: number) => string',
       padrao: "'3 de 12'",
       descricao: 'Troca o texto do modo compacto; o devolvido é também o anunciado.',
     },
-    { nome: 'disabled', tipo: 'boolean', padrao: 'false', descricao: 'Suspende a troca; os botões continuam focáveis.' },
+    {
+      nome: 'disabled',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Suspende a troca; os botões continuam focáveis.',
+    },
     { nome: 'label', tipo: 'string', padrao: "'Paginação'", descricao: 'Nome da região de navegação.' },
     { nome: 'totalItems', tipo: 'number', descricao: 'Total de itens. Com pageSize, mostra o intervalo da página.' },
-    { nome: 'pageSize', tipo: 'number', descricao: 'Itens por página, no modo controlado. Com totalItems, mostra o intervalo.' },
+    {
+      nome: 'pageSize',
+      tipo: 'number',
+      descricao: 'Itens por página, no modo controlado. Com totalItems, mostra o intervalo.',
+    },
     {
       nome: 'defaultPageSize',
       tipo: 'number',
@@ -310,7 +374,12 @@ export const pagina: Pagina = {
       tipo: '(pageSize: number) => void',
       descricao: 'Recebe o tamanho escolhido; a página muda junto pelo onPageChange.',
     },
-    { nome: 'showFirstLast', tipo: 'boolean', padrao: 'false', descricao: 'Mostra os passos para a primeira e a última página.' },
+    {
+      nome: 'showFirstLast',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Mostra os passos para a primeira e a última página.',
+    },
     {
       nome: 'hideOnSinglePage',
       tipo: 'boolean',

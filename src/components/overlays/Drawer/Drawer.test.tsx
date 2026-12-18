@@ -93,11 +93,19 @@ describe('Drawer', () => {
   });
 
   it('com flush, o corpo perde o respiro interno', () => {
-    const { rerender } = render(<Drawer open title="Acesso">Corpo</Drawer>);
+    const { rerender } = render(
+      <Drawer open title="Acesso">
+        Corpo
+      </Drawer>,
+    );
     expect(screen.getByText('Corpo').className).toContain('body');
     expect(screen.getByText('Corpo').className).not.toContain('bodyFlush');
 
-    rerender(<Drawer flush open title="Acesso">Corpo</Drawer>);
+    rerender(
+      <Drawer flush open title="Acesso">
+        Corpo
+      </Drawer>,
+    );
     expect(screen.getByText('Corpo').className).toContain('bodyFlush');
   });
 
@@ -139,7 +147,21 @@ describe('Drawer', () => {
   });
 
   it('aceita titulo e descricao como no, sem perder o nome nem a descricao', () => {
-    render(<Drawer description={<>Ajuste <strong>quem</strong> ve.</>} open title={<>Acesso de <em>Ana</em></>} />);
+    render(
+      <Drawer
+        description={
+          <>
+            Ajuste <strong>quem</strong> ve.
+          </>
+        }
+        open
+        title={
+          <>
+            Acesso de <em>Ana</em>
+          </>
+        }
+      />,
+    );
 
     expect(screen.getByRole('dialog', { name: 'Acesso de Ana' })).toHaveAccessibleDescription('Ajuste quem ve.');
   });
@@ -166,7 +188,11 @@ describe('Drawer', () => {
     render(
       <Drawer
         aria-label="Detalhe do Produto A"
-        footer={<button type="button" onClick={() => onOpenChange(false)}>Fechar detalhe</button>}
+        footer={
+          <button type="button" onClick={() => onOpenChange(false)}>
+            Fechar detalhe
+          </button>
+        }
         onOpenChange={onOpenChange}
         open
         side="bottom"

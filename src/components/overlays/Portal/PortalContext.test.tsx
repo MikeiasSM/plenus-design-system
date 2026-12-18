@@ -12,7 +12,9 @@ function PopoverOpen({ portalContainer }: { portalContainer?: HTMLElement | null
 
   return (
     <>
-      <button ref={gatilho} type="button">Gatilho</button>
+      <button ref={gatilho} type="button">
+        Gatilho
+      </button>
       <Popover aria-label="Painel" defaultOpen portalContainer={portalContainer} triggerRef={gatilho}>
         Conteudo
       </Popover>
@@ -44,7 +46,9 @@ describe('destino do portal', () => {
     const destino = criarDestino();
     render(
       <PortalProvider container={destino}>
-        <Dialog aria-label="Modal" defaultOpen>Corpo</Dialog>
+        <Dialog aria-label="Modal" defaultOpen>
+          Corpo
+        </Dialog>
         <PopoverOpen />
       </PortalProvider>,
     );

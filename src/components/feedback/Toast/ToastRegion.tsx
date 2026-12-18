@@ -1,8 +1,22 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ComponentPropsWithRef, type FocusEvent, type RefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentPropsWithRef,
+  type FocusEvent,
+  type RefObject,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '../../actions/Button';
 import { useFocusNeighborOnRemove } from '../../../hooks/useFocusNeighborOnRemove';
-import { IconCheckCircle, IconClose, IconExclamationCircle, IconExclamationTriangle, IconInfoCircle } from '../../icons';
+import {
+  IconCheckCircle,
+  IconClose,
+  IconExclamationCircle,
+  IconExclamationTriangle,
+  IconInfoCircle,
+} from '../../icons';
 import { Spinner } from '../Spinner';
 import { useChosenPortalContainer } from '../../overlays/Portal/PortalContext';
 import { useToastStore } from './ToastProvider';
@@ -55,11 +69,25 @@ export function ToastRegion({ className, onFocus, portalContainer, ...props }: T
   return container ? createPortal(region, container) : region;
 }
 
-function Toast({ returnTo, store, toast }: { returnTo: RefObject<HTMLElement | null>; store: ToastStore; toast: ToastEntry }) {
+function Toast({
+  returnTo,
+  store,
+  toast,
+}: {
+  returnTo: RefObject<HTMLElement | null>;
+  store: ToastStore;
+  toast: ToastEntry;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const { description, id, loading = false, title, tone = 'info' } = toast;
   const actions = loading ? [] : (toast.actions ?? (toast.action ? [toast.action] : [])).slice(0, MAX_TOAST_ACTIONS);
-  const duration = loading ? null : toast.duration === undefined ? (tone === 'danger' ? null : DEFAULT_DURATION) : toast.duration;
+  const duration = loading
+    ? null
+    : toast.duration === undefined
+      ? tone === 'danger'
+        ? null
+        : DEFAULT_DURATION
+      : toast.duration;
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const ToneIcon = TONE_ICONS[tone];
@@ -69,7 +97,9 @@ function Toast({ returnTo, store, toast }: { returnTo: RefObject<HTMLElement | n
     () => {
       const target = returnTo.current;
 
-      return target?.isConnected && !target.matches(':disabled') && !ref.current?.parentElement?.contains(target) ? target : null;
+      return target?.isConnected && !target.matches(':disabled') && !ref.current?.parentElement?.contains(target)
+        ? target
+        : null;
     },
     false,
   );
@@ -104,7 +134,11 @@ function Toast({ returnTo, store, toast }: { returnTo: RefObject<HTMLElement | n
         A regiao viva fica por dentro, sem o botao de fechar: na troca do carregando para o resultado, ela entra de novo
         ja com o texto final, e e isso que se anuncia. O carregando nao se anuncia, e o foco no fechar nao se perde.
       */}
-      <div className={styles.live} key={loading ? 'loading' : 'done'} role={loading ? undefined : tone === 'danger' || tone === 'warning' ? 'alert' : 'status'}>
+      <div
+        className={styles.live}
+        key={loading ? 'loading' : 'done'}
+        role={loading ? undefined : tone === 'danger' || tone === 'warning' ? 'alert' : 'status'}
+      >
         {loading ? <Spinner className={styles.icon} size="md" /> : <ToneIcon className={styles.icon} />}
         <div className={styles.content}>
           <strong className={styles.title}>{title}</strong>
@@ -132,7 +166,14 @@ function Toast({ returnTo, store, toast }: { returnTo: RefObject<HTMLElement | n
           )}
         </div>
       </div>
-      <button aria-label="Fechar aviso" data-removes="" className={styles.close} onClick={(event) => !isRepeatedClick(event) && store.dismiss(id)} onKeyDown={blockRepeatedPress} type="button">
+      <button
+        aria-label="Fechar aviso"
+        data-removes=""
+        className={styles.close}
+        onClick={(event) => !isRepeatedClick(event) && store.dismiss(id)}
+        onKeyDown={blockRepeatedPress}
+        type="button"
+      >
         <IconClose />
       </button>
     </div>

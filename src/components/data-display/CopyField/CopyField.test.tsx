@@ -183,7 +183,14 @@ describe('CopyField', () => {
   });
 
   it('troca os textos por labels', () => {
-    render(<CopyField label="Token" labels={{ copy: 'Copy', hiddenValue: 'Hidden value', show: 'Show' }} masked value="chave_exemplo_123" />);
+    render(
+      <CopyField
+        label="Token"
+        labels={{ copy: 'Copy', hiddenValue: 'Hidden value', show: 'Show' }}
+        masked
+        value="chave_exemplo_123"
+      />,
+    );
 
     expect(screen.getByRole('button', { name: 'Copy Token' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show' })).toBeInTheDocument();

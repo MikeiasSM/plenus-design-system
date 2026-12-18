@@ -47,15 +47,7 @@ describe('InputText', () => {
   });
 
   it('counts characters and describes the limit accessibly', () => {
-    render(
-      <InputText
-        id="description"
-        label="Descrição"
-        defaultValue="Inicial"
-        maxLength={20}
-        showCharacterCount
-      />,
-    );
+    render(<InputText id="description" label="Descrição" defaultValue="Inicial" maxLength={20} showCharacterCount />);
 
     const input = screen.getByRole('textbox', { name: 'Descrição' });
     const count = screen.getByText('7/20');
@@ -66,13 +58,27 @@ describe('InputText', () => {
 
   it('updates the character count for controlled values', () => {
     const { rerender } = render(
-      <InputText id="controlled" label="Controlado" value="abc" onChange={() => undefined} maxLength={10} showCharacterCount />,
+      <InputText
+        id="controlled"
+        label="Controlado"
+        value="abc"
+        onChange={() => undefined}
+        maxLength={10}
+        showCharacterCount
+      />,
     );
 
     expect(screen.getByText('3/10')).toBeInTheDocument();
 
     rerender(
-      <InputText id="controlled" label="Controlado" value="abcdef" onChange={() => undefined} maxLength={10} showCharacterCount />,
+      <InputText
+        id="controlled"
+        label="Controlado"
+        value="abcdef"
+        onChange={() => undefined}
+        maxLength={10}
+        showCharacterCount
+      />,
     );
 
     expect(screen.getByText('6/10')).toBeInTheDocument();
@@ -96,9 +102,7 @@ describe('InputText', () => {
   });
 
   it('conta na mesma medida do limite do navegador', () => {
-    render(
-      <InputText id="emoji" label="Apelido" defaultValue="oi 😀" maxLength={10} showCharacterCount />,
-    );
+    render(<InputText id="emoji" label="Apelido" defaultValue="oi 😀" maxLength={10} showCharacterCount />);
 
     // 'oi ' e o emoji, que ocupa duas unidades UTF-16, exatamente como maxLength conta.
     expect(screen.getByText('5/10')).toBeInTheDocument();
@@ -265,7 +269,9 @@ describe('InputText com fenda ao fim', () => {
   });
 
   it('mantem o icone decorativo no involucro com fenda', () => {
-    const { container } = render(<InputText end={<span>fim</span>} icon={<IconSearch />} label="Buscar" type="search" />);
+    const { container } = render(
+      <InputText end={<span>fim</span>} icon={<IconSearch />} label="Buscar" type="search" />,
+    );
 
     expect(screen.getByRole('searchbox', { name: 'Buscar' })).toHaveClass(styles.withIcon!);
     expect(container.querySelector('svg')!.closest('[aria-hidden="true"]')).not.toBeNull();

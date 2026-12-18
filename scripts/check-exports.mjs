@@ -20,9 +20,17 @@ const ENTRADAS = [
 ];
 
 const MODOS = {
-  bundler: { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, arquivo: 'consumidor.ts' },
+  bundler: {
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    arquivo: 'consumidor.ts',
+  },
   node16: { module: ts.ModuleKind.Node16, moduleResolution: ts.ModuleResolutionKind.Node16, arquivo: 'consumidor.mts' },
-  node10: { module: ts.ModuleKind.CommonJS, moduleResolution: ts.ModuleResolutionKind.Node10, arquivo: 'consumidor.ts' },
+  node10: {
+    module: ts.ModuleKind.CommonJS,
+    moduleResolution: ts.ModuleResolutionKind.Node10,
+    arquivo: 'consumidor.ts',
+  },
 };
 
 /** Erros de resolucao dentro dos `.d.ts` do pacote: o especificador sem extensao, por exemplo, so quebra no node16. */
@@ -52,13 +60,23 @@ function descompactar() {
   writeFileSync(resolve(pasta, 'package.json'), '{"name":"consumidor-check-exports","private":true}');
   mkdirSync(destino, { recursive: true });
   // Caminho relativo e cwd no destino: o tar do Git Bash toma `C:` por maquina remota.
-  execFileSync('tar', ['-xzf', relative(destino, tarball).replaceAll('\\', '/'), '--strip-components=1'], { cwd: destino, stdio: 'pipe' });
+  execFileSync('tar', ['-xzf', relative(destino, tarball).replaceAll('\\', '/'), '--strip-components=1'], {
+    cwd: destino,
+    stdio: 'pipe',
+  });
 }
 
 function nomesDaEntrada(especificador, modo) {
   const { arquivo, ...opcoes } = MODOS[modo];
   const contexto = resolve(pasta, arquivo);
-  const compilador = { ...opcoes, noEmit: true, strict: true, jsx: ts.JsxEmit.ReactJSX, types: [], lib: ['lib.esnext.d.ts', 'lib.dom.d.ts'] };
+  const compilador = {
+    ...opcoes,
+    noEmit: true,
+    strict: true,
+    jsx: ts.JsxEmit.ReactJSX,
+    types: [],
+    lib: ['lib.esnext.d.ts', 'lib.dom.d.ts'],
+  };
   const resolvido = ts.resolveModuleName(especificador, contexto, compilador, ts.sys).resolvedModule;
 
   if (!resolvido || !/\.d\.[cm]?ts$/.test(resolvido.resolvedFileName)) {
@@ -83,7 +101,10 @@ function nomesDaEntrada(especificador, modo) {
     .filter((arquivoFonte) => arquivoFonte.fileName.includes('/@plenustech/design-system/'))
     .flatMap((arquivoFonte) => programa.getSemanticDiagnostics(arquivoFonte))
     .filter((diagnostico) => CODIGOS_DE_RESOLUCAO.has(diagnostico.code))
-    .map((diagnostico) => `${diagnostico.file.fileName.split('/@plenustech/design-system/')[1]}: ${ts.flattenDiagnosticMessageText(diagnostico.messageText, ' ')}`);
+    .map(
+      (diagnostico) =>
+        `${diagnostico.file.fileName.split('/@plenustech/design-system/')[1]}: ${ts.flattenDiagnosticMessageText(diagnostico.messageText, ' ')}`,
+    );
 
   return { valores: valores.sort(), tipos: tipos.sort(), erros };
 }
@@ -110,7 +131,12 @@ function montarSnapshot() {
         problemas.push(`${entrada} (${modo}): ${erro}`);
       }
 
-      linhas.push(`### execucao (${resultado.valores.length})`, ...resultado.valores, `### tipo (${resultado.tipos.length})`, ...resultado.tipos);
+      linhas.push(
+        `### execucao (${resultado.valores.length})`,
+        ...resultado.valores,
+        `### tipo (${resultado.tipos.length})`,
+        ...resultado.tipos,
+      );
     }
   }
 
@@ -143,7 +169,9 @@ try {
   const { texto, problemas } = montarSnapshot();
 
   if (problemas.length > 0) {
-    console.error('Tipos publicados com resolucao quebrada:\n' + problemas.map((problema) => `  - ${problema}`).join('\n'));
+    console.error(
+      'Tipos publicados com resolucao quebrada:\n' + problemas.map((problema) => `  - ${problema}`).join('\n'),
+    );
     codigo = 1;
   }
 
@@ -157,7 +185,9 @@ try {
     const salvo = readFileSync(arquivoSnapshot, 'utf8').replaceAll('\r\n', '\n');
 
     if (salvo !== texto) {
-      console.error('A API publicada difere do snapshot (scripts/exports.snapshot.txt):\n' + resumoDoDiff(salvo, texto).join('\n'));
+      console.error(
+        'A API publicada difere do snapshot (scripts/exports.snapshot.txt):\n' + resumoDoDiff(salvo, texto).join('\n'),
+      );
       console.error('Se a mudanca e intencional, rode `node scripts/check-exports.mjs --atualizar` e revise o diff.');
       codigo = 1;
     } else {

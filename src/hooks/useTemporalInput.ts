@@ -180,7 +180,8 @@ export function useTemporalInput<T extends { toString: () => string }>({
       event.preventDefault();
 
       const { selectionEnd, selectionStart, value: current } = event.currentTarget;
-      const closed = selectionStart === current.length && selectionEnd === current.length ? closeAt(current, key) : undefined;
+      const closed =
+        selectionStart === current.length && selectionEnd === current.length ? closeAt(current, key) : undefined;
 
       if (closed !== undefined) {
         cursorRef.current = closed.length;
@@ -189,7 +190,10 @@ export function useTemporalInput<T extends { toString: () => string }>({
     }
   }
 
-  function handlePaste(event: ClipboardEvent<HTMLInputElement>, onPaste?: (event: ClipboardEvent<HTMLInputElement>) => void) {
+  function handlePaste(
+    event: ClipboardEvent<HTMLInputElement>,
+    onPaste?: (event: ClipboardEvent<HTMLInputElement>) => void,
+  ) {
     onPaste?.(event);
 
     if (event.defaultPrevented || event.currentTarget.readOnly) {

@@ -11,7 +11,15 @@ export interface ProgressProps extends Omit<ComponentPropsWithRef<'div'>, 'child
   value?: number;
 }
 
-export function Progress({ className, label, max = 100, showValue = false, size = 'md', value, ...props }: ProgressProps) {
+export function Progress({
+  className,
+  label,
+  max = 100,
+  showValue = false,
+  size = 'md',
+  value,
+  ...props
+}: ProgressProps) {
   const indeterminate = value === undefined;
   const limitado = indeterminate ? 0 : Math.min(Math.max(value, 0), max);
   const percentual = max > 0 ? (limitado / max) * 100 : 0;
@@ -33,9 +41,7 @@ export function Progress({ className, label, max = 100, showValue = false, size 
           style={indeterminate ? undefined : { width: `${percentual}%` }}
         />
       </div>
-      {showValue && !indeterminate && (
-        <span className={styles.value}>{Math.round(percentual)}%</span>
-      )}
+      {showValue && !indeterminate && <span className={styles.value}>{Math.round(percentual)}%</span>}
     </div>
   );
 }

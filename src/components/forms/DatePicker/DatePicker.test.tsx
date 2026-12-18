@@ -194,7 +194,18 @@ describe('DatePicker', () => {
       fireEvent.click(gatilho());
       fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
 
-      expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false], [true], [false], [true], [false], [true], [false]]);
+      expect(onOpenChange.mock.calls).toEqual([
+        [true],
+        [false],
+        [true],
+        [false],
+        [true],
+        [false],
+        [true],
+        [false],
+        [true],
+        [false],
+      ]);
     });
 
     it('abre e fecha por open e devolve o foco ao botão', () => {
@@ -546,7 +557,9 @@ describe('DatePicker com granularidade', () => {
 
   it('marca o mes atual e o leva ao rascunho por Este mês', () => {
     const atual = today(getLocalTimeZone());
-    const nome = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(atual.toDate(getLocalTimeZone()));
+    const nome = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(
+      atual.toDate(getLocalTimeZone()),
+    );
     const mudou = vi.fn();
     montar({ granularity: 'month', onValueChange: mudou, value: atual.subtract({ years: 3 }).toString() });
 
@@ -562,7 +575,13 @@ describe('DatePicker com granularidade', () => {
 
   it('min e max limitam os meses: o mes de min continua disponivel', () => {
     const mudou = vi.fn();
-    const campo = montar({ granularity: 'month', max: '2026-09-10', min: '2026-03-15', onValueChange: mudou, value: '2026-06-01' });
+    const campo = montar({
+      granularity: 'month',
+      max: '2026-09-10',
+      min: '2026-03-15',
+      onValueChange: mudou,
+      value: '2026-06-01',
+    });
 
     fireEvent.click(screen.getByRole('button', { name: 'Abrir calendário' }));
 
@@ -656,7 +675,10 @@ describe('DatePicker com granularidade', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Abrir calendário' }));
 
-    expect(screen.getByRole('button', { name: '10 de março de 2026, indisponível' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: '10 de março de 2026, indisponível' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     expect(screen.getByRole('button', { name: '4 de março de 2026' })).toHaveAttribute('aria-disabled', 'true');
   });
 });

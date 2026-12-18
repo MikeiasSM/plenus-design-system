@@ -175,7 +175,8 @@ describe('Toolbar', () => {
 
     function bloco(medida: { top: number; height: number }) {
       const elemento = document.createElement('div');
-      elemento.getBoundingClientRect = () => DOMRect.fromRect({ x: 40, y: medida.top, width: 300, height: medida.height });
+      elemento.getBoundingClientRect = () =>
+        DOMRect.fromRect({ x: 40, y: medida.top, width: 300, height: medida.height });
       return elemento;
     }
 

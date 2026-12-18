@@ -38,8 +38,16 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       texto
         ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${texto}", vindo do rótulo associado.` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'O rótulo é obrigatório: é ele que diz o que liga e desliga.' },
-      { nivel: 'ok', titulo: 'Papel de switch', detalhe: 'Anunciado como ligado ou desligado, sobre um checkbox nativo.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'O rótulo é obrigatório: é ele que diz o que liga e desliga.',
+          },
+      {
+        nivel: 'ok',
+        titulo: 'Papel de switch',
+        detalhe: 'Anunciado como ligado ou desligado, sobre um checkbox nativo.',
+      },
     ];
 
     if (/^(ativar|ligar|desligar|ativo|on|off)$/i.test(texto)) {
@@ -51,7 +59,11 @@ const playground = definirPlayground({
     }
 
     if (valores.error && valores.hint) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Ajuda escondida pelo erro', detalhe: 'Só uma mensagem aparece: com erro, a ajuda sai.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Ajuda escondida pelo erro',
+        detalhe: 'Só uma mensagem aparece: com erro, a ajuda sai.',
+      });
     }
 
     return verificacoes;
@@ -63,8 +75,14 @@ function Densidade() {
 
   return (
     <div className="stack">
-      <Switch checked={compacto} label="Modo compacto" onChange={(evento) => setCompacto(evento.currentTarget.checked)} />
-      <p className="note">{compacto ? 'A listagem passa a mostrar mais linhas por tela.' : 'A listagem usa o espaçamento padrão.'}</p>
+      <Switch
+        checked={compacto}
+        label="Modo compacto"
+        onChange={(evento) => setCompacto(evento.currentTarget.checked)}
+      />
+      <p className="note">
+        {compacto ? 'A listagem passa a mostrar mais linhas por tela.' : 'A listagem usa o espaçamento padrão.'}
+      </p>
     </div>
   );
 }
@@ -95,17 +113,23 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>checked</code> ou <code>defaultChecked</code></dt>
+      <dt>
+        <code>checked</code> ou <code>defaultChecked</code>
+      </dt>
       <dd>
         Por baixo é um checkbox nativo com <code>role="switch"</code>: controlado com <code>checked</code> e{' '}
         <code>onChange</code>, não controlado com <code>defaultChecked</code>, e enviado pelo <code>name</code>.
       </dd>
-      <dt><code>error</code> e <code>hint</code></dt>
+      <dt>
+        <code>error</code> e <code>hint</code>
+      </dt>
       <dd>
         Uma mensagem por vez, ligada por <code>aria-describedby</code>. O erro liga <code>aria-invalid</code> e é
         anunciado ao aparecer.
       </dd>
-      <dt><code>disabled</code></dt>
+      <dt>
+        <code>disabled</code>
+      </dt>
       <dd>Repassado ao controle nativo: sai da tabulação e não muda de estado.</dd>
     </dl>
   );
@@ -137,7 +161,9 @@ export const pagina: Pagina = {
           <Switch
             defaultChecked
             label="Sincronização automática"
-            labelAddon={<ButtonIcon icon={<IconInfoCircle />} label="Sobre a sincronização" size="sm" variant="ghost" />}
+            labelAddon={
+              <ButtonIcon icon={<IconInfoCircle />} label="Sobre a sincronização" size="sm" variant="ghost" />
+            }
           />
         </div>
       ),
@@ -159,23 +185,74 @@ export const pagina: Pagina = {
     { teclas: ['Espaço'], acao: 'Liga ou desliga.' },
   ],
   garantias: [
-    { garantia: 'Toque', como: 'Com o dedo como ponteiro principal, a área de toque tem 44px, sem mudar o desenho.', teste: 'mobile.test.ts' },
+    {
+      garantia: 'Toque',
+      como: 'Com o dedo como ponteiro principal, a área de toque tem 44px, sem mudar o desenho.',
+      teste: 'mobile.test.ts',
+    },
     {
       garantia: 'Semântica de switch',
-      como: <><code>role="switch"</code> sobre um <code>&lt;input type="checkbox"&gt;</code> nativo.</>,
+      como: (
+        <>
+          <code>role="switch"</code> sobre um <code>&lt;input type="checkbox"&gt;</code> nativo.
+        </>
+      ),
       teste: 'Switch.test.tsx',
     },
     { garantia: 'Nome acessível', como: 'O rótulo, obrigatório, associado ao controle.', teste: 'Switch.test.tsx' },
-    { garantia: 'Ajuda', como: <><code>aria-describedby</code> aponta para a mensagem.</>, teste: 'Switch.test.tsx' },
-    { garantia: 'Inválido', como: <>Mantém o <code>aria-invalid</code> que o consumidor declarar.</>, teste: 'Switch.test.tsx' },
+    {
+      garantia: 'Ajuda',
+      como: (
+        <>
+          <code>aria-describedby</code> aponta para a mensagem.
+        </>
+      ),
+      teste: 'Switch.test.tsx',
+    },
+    {
+      garantia: 'Inválido',
+      como: (
+        <>
+          Mantém o <code>aria-invalid</code> que o consumidor declarar.
+        </>
+      ),
+      teste: 'Switch.test.tsx',
+    },
   ],
-  notaDaApi: 'Além destas, todas as propriedades nativas de <input>, como checked, defaultChecked, onChange e name, e o ref.',
+  notaDaApi:
+    'Além destas, todas as propriedades nativas de <input>, como checked, defaultChecked, onChange e name, e o ref.',
   api: [
-    { nome: 'label', tipo: 'string', descricao: <>O que é alternado. Pode faltar quando outro elemento nomeia a chave, como o <code>FieldRow</code>, ou o <code>aria-label</code>.</> },
-    { nome: 'description', tipo: 'ReactNode', descricao: 'Texto secundário abaixo do rótulo, que descreve a chave pelo aria-describedby. Com label, fica na área clicável: só texto.' },
-    { nome: 'labelAddon', tipo: 'ReactNode', descricao: 'Conteúdo ao lado do rótulo, fora do <label> e do nome, como um botão de ajuda. Só aparece com label.' },
+    {
+      nome: 'label',
+      tipo: 'string',
+      descricao: (
+        <>
+          O que é alternado. Pode faltar quando outro elemento nomeia a chave, como o <code>FieldRow</code>, ou o{' '}
+          <code>aria-label</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'description',
+      tipo: 'ReactNode',
+      descricao:
+        'Texto secundário abaixo do rótulo, que descreve a chave pelo aria-describedby. Com label, fica na área clicável: só texto.',
+    },
+    {
+      nome: 'labelAddon',
+      tipo: 'ReactNode',
+      descricao: 'Conteúdo ao lado do rótulo, fora do <label> e do nome, como um botão de ajuda. Só aparece com label.',
+    },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do controle.' },
-    { nome: 'error', tipo: 'string', descricao: 'Mensagem de erro; substitui a ajuda e marca o controle como inválido.' },
-    { nome: 'onCheckedChange', tipo: '(checked: boolean) => void', descricao: 'A marcação a cada mudança, ao lado do onChange nativo.' },
+    {
+      nome: 'error',
+      tipo: 'string',
+      descricao: 'Mensagem de erro; substitui a ajuda e marca o controle como inválido.',
+    },
+    {
+      nome: 'onCheckedChange',
+      tipo: '(checked: boolean) => void',
+      descricao: 'A marcação a cada mudança, ao lado do onChange nativo.',
+    },
   ],
 };

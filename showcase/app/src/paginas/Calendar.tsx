@@ -38,7 +38,11 @@ const playground = definirPlayground({
     };
 
     return valores.selectionMode === 'range' ? (
-      <Calendar {...comuns} onChange={(valor) => registrar('onChange: ' + JSON.stringify(valor))} selectionMode="range" />
+      <Calendar
+        {...comuns}
+        onChange={(valor) => registrar('onChange: ' + JSON.stringify(valor))}
+        selectionMode="range"
+      />
     ) : (
       <Calendar {...comuns} onChange={(valor) => registrar('onChange: ' + JSON.stringify(valor))} />
     );
@@ -56,13 +60,28 @@ const playground = definirPlayground({
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
       valores['aria-label'].trim()
-        ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${valores['aria-label'].trim()}", no grupo do calendário.` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'Sem aria-label, passe aria-labelledby: o grupo fica sem nome.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome acessível',
+            detalhe: `"${valores['aria-label'].trim()}", no grupo do calendário.`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'Sem aria-label, passe aria-labelledby: o grupo fica sem nome.',
+          },
     ];
 
-    for (const [nome, valor] of [['minValue', valores.minValue], ['maxValue', valores.maxValue]] as const) {
+    for (const [nome, valor] of [
+      ['minValue', valores.minValue],
+      ['maxValue', valores.maxValue],
+    ] as const) {
       if (valor && !DATA_ISO.test(valor)) {
-        verificacoes.push({ nivel: 'falha', titulo: `${nome} fora do formato`, detalhe: `"${valor}" não é texto ISO, como 2026-03-09, e é ignorado.` });
+        verificacoes.push({
+          nivel: 'falha',
+          titulo: `${nome} fora do formato`,
+          detalhe: `"${valor}" não é texto ISO, como 2026-03-09, e é ignorado.`,
+        });
       }
     }
 
@@ -117,23 +136,27 @@ function NaMoldura() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>selectionMode</code></dt>
+      <dt>
+        <code>selectionMode</code>
+      </dt>
       <dd>
         <code>"single"</code>, o padrão, escolhe uma data, e <code>onChange</code> recebe o texto ISO,{' '}
         <code>2026-03-09</code>. Com <code>"range"</code>, o primeiro clique marca o início e o segundo, o fim; se vier
         antes, as pontas se invertem, e os dias entre eles ganham o realce. Só o intervalo inteiro chega a{' '}
         <code>onChange</code>, como <code>{'{ start, end }'}</code>, o mesmo formato do <code>DatePickerRange</code>.
       </dd>
-      <dt><code>value</code> ou <code>defaultValue</code></dt>
+      <dt>
+        <code>value</code> ou <code>defaultValue</code>
+      </dt>
       <dd>
         Controlado com <code>value</code> e <code>onChange</code>; <code>null</code> é controlado e vazio. A escolha é
         imediata: não há rascunho nem <strong>Aplicar</strong>, como no painel dos seletores.
       </dd>
       <dt>Indisponível e fora da faixa</dt>
       <dd>
-        O dia recusado por <code>isDateUnavailable</code> fica apagado e riscado, com &quot;, indisponível&quot; no nome,
-        e não se escolhe: a cor não é o único sinal. Antes de <code>minValue</code> e depois de <code>maxValue</code>, o
-        dia só se apaga. Os dois continuam focáveis, para o teclado passar por eles.
+        O dia recusado por <code>isDateUnavailable</code> fica apagado e riscado, com &quot;, indisponível&quot; no
+        nome, e não se escolhe: a cor não é o único sinal. Antes de <code>minValue</code> e depois de{' '}
+        <code>maxValue</code>, o dia só se apaga. Os dois continuam focáveis, para o teclado passar por eles.
       </dd>
       <dt>Sem moldura</dt>
       <dd>
@@ -152,14 +175,14 @@ export const pagina: Pagina = {
       descricao: 'A partir de hoje e sem fins de semana, que ficam riscados. A escolha vale na hora.',
       Previa: Entrega,
       codigo:
-        "const [data, setData] = useState<string | null>(null);\n\n<Calendar\n  aria-label=\"Data da entrega\"\n  minValue={hoje}\n  isDateUnavailable={ehFimDeSemana}\n  value={data}\n  onChange={setData}\n/>",
+        'const [data, setData] = useState<string | null>(null);\n\n<Calendar\n  aria-label="Data da entrega"\n  minValue={hoje}\n  isDateUnavailable={ehFimDeSemana}\n  value={data}\n  onChange={setData}\n/>',
     },
     {
       titulo: 'Intervalo',
       descricao: 'Com selectionMode="range", dois cliques marcam o início e o fim.',
       Previa: Periodo,
       codigo:
-        "const [periodo, setPeriodo] = useState<DateRange | null>(null);\n\n<Calendar\n  selectionMode=\"range\"\n  aria-label=\"Período\"\n  value={periodo}\n  onChange={setPeriodo}\n/>",
+        'const [periodo, setPeriodo] = useState<DateRange | null>(null);\n\n<Calendar\n  selectionMode="range"\n  aria-label="Período"\n  value={periodo}\n  onChange={setPeriodo}\n/>',
     },
     {
       titulo: 'Numa moldura',
@@ -181,17 +204,31 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Grupo nomeado',
-      como: <>O calendário é um <code>role="group"</code> com o <code>aria-label</code> do produto, e a grade, um <code>role="grid"</code> com o nome do mês.</>,
+      como: (
+        <>
+          O calendário é um <code>role="group"</code> com o <code>aria-label</code> do produto, e a grade, um{' '}
+          <code>role="grid"</code> com o nome do mês.
+        </>
+      ),
       teste: 'Calendar.test.tsx',
     },
     {
       garantia: 'Dia por extenso',
-      como: <>Cada dia se anuncia como "26 de novembro de 2026", com <code>aria-pressed</code> no escolhido e nas pontas do intervalo, e <code>aria-current="date"</code> em hoje.</>,
+      como: (
+        <>
+          Cada dia se anuncia como "26 de novembro de 2026", com <code>aria-pressed</code> no escolhido e nas pontas do
+          intervalo, e <code>aria-current="date"</code> em hoje.
+        </>
+      ),
       teste: 'Calendar.test.tsx',
     },
     {
       garantia: 'Indisponível além da cor',
-      como: <>O dia recusado tem <code>aria-disabled</code>, fica riscado e ganha ", indisponível" no nome.</>,
+      como: (
+        <>
+          O dia recusado tem <code>aria-disabled</code>, fica riscado e ganha ", indisponível" no nome.
+        </>
+      ),
       teste: 'Calendar.test.tsx',
     },
   ],
@@ -202,15 +239,44 @@ export const pagina: Pagina = {
     </>
   ),
   api: [
-    { nome: 'aria-label', tipo: 'string', descricao: 'Nome do calendário, como "Data da entrega". Sem ele, passe aria-labelledby.' },
+    {
+      nome: 'aria-label',
+      tipo: 'string',
+      descricao: 'Nome do calendário, como "Data da entrega". Sem ele, passe aria-labelledby.',
+    },
     { nome: 'selectionMode', tipo: "'single' | 'range'", padrao: "'single'", descricao: 'Uma data ou um intervalo.' },
-    { nome: 'value', tipo: 'string | DateRange | null', descricao: 'Data em ISO, ou { start, end } no intervalo, no modo controlado. null é controlado e vazio.' },
+    {
+      nome: 'value',
+      tipo: 'string | DateRange | null',
+      descricao: 'Data em ISO, ou { start, end } no intervalo, no modo controlado. null é controlado e vazio.',
+    },
     { nome: 'defaultValue', tipo: 'string | DateRange | null', descricao: 'Valor inicial, no modo não controlado.' },
-    { nome: 'onChange', tipo: '(value: string) => void | (value: DateRange) => void', descricao: 'Chamado a cada data escolhida, ou quando o segundo clique fecha o intervalo.' },
-    { nome: 'minValue', tipo: 'string', descricao: 'Primeira data que se escolhe, em ISO. Antes dela, os dias só se apagam.' },
-    { nome: 'maxValue', tipo: 'string', descricao: 'Última data que se escolhe, em ISO. Depois dela, os dias só se apagam.' },
-    { nome: 'isDateUnavailable', tipo: '(date: string) => boolean', descricao: 'Recusa datas avulsas, recebidas em ISO: ficam riscadas e anunciadas como indisponíveis.' },
-    { nome: 'autoFocus', tipo: 'boolean', padrao: 'false', descricao: 'Leva o foco ao dia escolhido, ou a hoje, ao montar.' },
+    {
+      nome: 'onChange',
+      tipo: '(value: string) => void | (value: DateRange) => void',
+      descricao: 'Chamado a cada data escolhida, ou quando o segundo clique fecha o intervalo.',
+    },
+    {
+      nome: 'minValue',
+      tipo: 'string',
+      descricao: 'Primeira data que se escolhe, em ISO. Antes dela, os dias só se apagam.',
+    },
+    {
+      nome: 'maxValue',
+      tipo: 'string',
+      descricao: 'Última data que se escolhe, em ISO. Depois dela, os dias só se apagam.',
+    },
+    {
+      nome: 'isDateUnavailable',
+      tipo: '(date: string) => boolean',
+      descricao: 'Recusa datas avulsas, recebidas em ISO: ficam riscadas e anunciadas como indisponíveis.',
+    },
+    {
+      nome: 'autoFocus',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Leva o foco ao dia escolhido, ou a hoje, ao montar.',
+    },
     { nome: 'locale', tipo: 'string', padrao: "'pt-BR'", descricao: 'Idioma dos nomes de mês e dia.' },
   ],
 };

@@ -89,7 +89,10 @@ function AnchoredToolbar({
   ref: refDoConsumidor,
   style,
   ...props
-}: Omit<ToolbarProps, 'anchorRef' | 'placement'> & { anchorRef: RefObject<HTMLElement | null>; placement: ToolbarPlacement }) {
+}: Omit<ToolbarProps, 'anchorRef' | 'placement'> & {
+  anchorRef: RefObject<HTMLElement | null>;
+  placement: ToolbarPlacement;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const mergedRef = useMergedRefs(ref, refDoConsumidor);
   const { overlayProps, updatePosition } = useOverlayPosition({
@@ -115,7 +118,8 @@ function AnchoredToolbar({
       }
     }
 
-    const resizeObserver = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => updatePosition());
+    const resizeObserver =
+      typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => updatePosition());
     resizeObserver?.observe(anchor);
     window.addEventListener('scroll', followScroll, { capture: true, passive: true });
 
@@ -235,7 +239,9 @@ export interface ToolbarGroupProps extends Omit<ComponentPropsWithRef<'div'>, 'a
 }
 
 function ToolbarGroup({ className, label, ...props }: ToolbarGroupProps) {
-  return <div {...props} aria-label={label} className={[styles.group, className].filter(Boolean).join(' ')} role="group" />;
+  return (
+    <div {...props} aria-label={label} className={[styles.group, className].filter(Boolean).join(' ')} role="group" />
+  );
 }
 
 Toolbar.Group = ToolbarGroup;

@@ -47,15 +47,19 @@ describe('Container', () => {
     expect(coluna['padding-inline']).toBe('var(--pl-space-5)');
 
     const respiro = 20;
-    const bordaDoPageHeader = (largura: number, maximo: number) => respiro + (largura - 2 * respiro - Math.min(maximo, largura - 2 * respiro)) / 2;
-    const bordaDoContainer = (largura: number, maximo: number) => (largura - Math.min(largura, maximo + 2 * respiro)) / 2 + respiro;
+    const bordaDoPageHeader = (largura: number, maximo: number) =>
+      respiro + (largura - 2 * respiro - Math.min(maximo, largura - 2 * respiro)) / 2;
+    const bordaDoContainer = (largura: number, maximo: number) =>
+      (largura - Math.min(largura, maximo + 2 * respiro)) / 2 + respiro;
 
     [
       [1440, 760],
       [800, 760],
       [790, 760],
       [375, 760],
-    ].forEach(([largura, maximo]) => expect(bordaDoContainer(largura, maximo)).toBe(bordaDoPageHeader(largura, maximo)));
+    ].forEach(([largura, maximo]) =>
+      expect(bordaDoContainer(largura, maximo)).toBe(bordaDoPageHeader(largura, maximo)),
+    );
   });
 
   it('entrega propriedades nativas, className, style e ref a raiz', () => {

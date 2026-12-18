@@ -31,7 +31,9 @@ function SidebarRoot({ children, className, menuLabel, ...props }: SidebarProps)
       return;
     }
 
-    const accountOption = accountOpen ? document.getElementById(accountId)?.querySelector<HTMLElement>('a, button') : null;
+    const accountOption = accountOpen
+      ? document.getElementById(accountId)?.querySelector<HTMLElement>('a, button')
+      : null;
     const currents = [...(menuRef.current?.querySelectorAll<HTMLElement>('[aria-current="page"]') ?? [])];
     (accountOption ?? currents.reverse().find((current) => !current.closest('[inert], [hidden]')))?.focus();
   }, [menuOpen]);
@@ -62,7 +64,9 @@ function SidebarRoot({ children, className, menuLabel, ...props }: SidebarProps)
       open={menuOpen}
       side={side}
     >
-      <div className={styles.menu} data-side={side} ref={menuRef}>{children}</div>
+      <div className={styles.menu} data-side={side} ref={menuRef}>
+        {children}
+      </div>
     </Drawer>
   );
 }

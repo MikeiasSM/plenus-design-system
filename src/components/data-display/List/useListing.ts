@@ -115,7 +115,10 @@ export function useListing({
   }, [selected, selectionMode, term, visible]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (selectionMode === 'none' || (event.target instanceof HTMLInputElement && TECLAS_DE_EDICAO.includes(event.key))) {
+    if (
+      selectionMode === 'none' ||
+      (event.target instanceof HTMLInputElement && TECLAS_DE_EDICAO.includes(event.key))
+    ) {
       return;
     }
 

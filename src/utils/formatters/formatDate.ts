@@ -49,7 +49,8 @@ export function formatDate(value: Date | string, { format = 'numeric', locale = 
 }
 
 export function formatTime(value: Date | string, { locale = 'pt-BR', seconds = false }: FormatTimeOptions = {}) {
-  const date = typeof value === 'string' && /^\d{2}:\d{2}/.test(value) ? new Date(`1970-01-01T${value}`) : toDate(value);
+  const date =
+    typeof value === 'string' && /^\d{2}:\d{2}/.test(value) ? new Date(`1970-01-01T${value}`) : toDate(value);
 
   if (Number.isNaN(date.getTime())) {
     return '';

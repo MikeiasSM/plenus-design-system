@@ -134,7 +134,8 @@ export function ChartFrame({
   const [ponteiroNaLegenda, setPonteiroNaLegenda] = useState<ChartAnchorPoint | null>(null);
   // O botao divide a linha com o titulo: vale a largura do corpo, que a legenda ao lado nao estreita como a do desenho.
   const corpo = useChartMetrics();
-  const alternavel = table !== undefined && showTableToggle && !empty && (corpo.width === 0 || corpo.width >= TABLE_TOGGLE_MIN_WIDTH);
+  const alternavel =
+    table !== undefined && showTableToggle && !empty && (corpo.width === 0 || corpo.width >= TABLE_TOGGLE_MIN_WIDTH);
   const { exportable = false, subtitle, ...raiz } = root;
   const { figureProps, titleClassName } = chartRoot(raiz, {
     figure: fillHeight ? `${styles.figure} ${styles.figureFill}` : styles.figure,
@@ -144,17 +145,21 @@ export function ChartFrame({
   const plotDaForma = centerOrigin && lateral;
   const mostraTabela = alternavel && emTabela;
   // A tabela mostra o dado inteiro: a legenda, que filtra so o desenho, sai com ele.
-  const legenda = !mostraTabela && legendPosition !== 'none' && (legendContent ?? (legend !== undefined && legend.length >= minLegendEntries && (
-    <ChartLegend
-      align={legendAlign}
-      entries={legend}
-      onHighlight={onHighlightSeries}
-      onPointerAt={onHighlightSeries && setPonteiroNaLegenda}
-      onToggle={onToggleSeries}
-      position={legendPosition}
-      swatch={swatch}
-    />
-  )));
+  const legenda =
+    !mostraTabela &&
+    legendPosition !== 'none' &&
+    (legendContent ??
+      (legend !== undefined && legend.length >= minLegendEntries && (
+        <ChartLegend
+          align={legendAlign}
+          entries={legend}
+          onHighlight={onHighlightSeries}
+          onPointerAt={onHighlightSeries && setPonteiroNaLegenda}
+          onToggle={onToggleSeries}
+          position={legendPosition}
+          swatch={swatch}
+        />
+      )));
 
   const desenho = (
     <svg
@@ -250,7 +255,9 @@ export function ChartFrame({
         {(legendPosition === 'top' || legendPosition === 'left') && legenda}
 
         <div
-          className={[styles.plot, fillHeight && styles.plotFill, plotDaForma && styles.plotShape].filter(Boolean).join(' ')}
+          className={[styles.plot, fillHeight && styles.plotFill, plotDaForma && styles.plotShape]
+            .filter(Boolean)
+            .join(' ')}
           {...toque.props}
           onPointerEnter={onPointerEnter}
           onPointerLeave={onPointerLeave}
@@ -267,7 +274,9 @@ export function ChartFrame({
           ) : mostraTabela ? (
             table
           ) : width === 0 || height === 0 ? null : tooltip ? (
-            <ChartTooltip anchor={ponteiroNaLegenda ?? tooltipAnchor} {...tooltip}>{desenho}</ChartTooltip>
+            <ChartTooltip anchor={ponteiroNaLegenda ?? tooltipAnchor} {...tooltip}>
+              {desenho}
+            </ChartTooltip>
           ) : (
             desenho
           )}

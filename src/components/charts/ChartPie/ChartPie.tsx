@@ -115,7 +115,14 @@ export function ChartPie({
     label: fatia.label,
     value: showLegendValues ? formatPercent(anel.ratioOf(indice)) : undefined,
   }));
-  const removed = useRingFit({ fillHeight, font, height: alturaDoDesenho, legend: entradasDaLegenda, legendPosition: legend, width });
+  const removed = useRingFit({
+    fillHeight,
+    font,
+    height: alturaDoDesenho,
+    legend: entradasDaLegenda,
+    legendPosition: legend,
+    width,
+  });
 
   const raio = ringDiameter(width, alturaDoDesenho) / 2;
   const canto = sliceRadius ?? raioDoCanto;
@@ -139,9 +146,7 @@ export function ChartPie({
       onToggleSeries={anel.toggle}
       root={root}
       showTableToggle={showTableToggle}
-      table={
-        <ChartTable {...shareTable(anel.slices, formatValue, formatPercent)} title={title} />
-      }
+      table={<ChartTable {...shareTable(anel.slices, formatValue, formatPercent)} title={title} />}
       swatch="dot"
       title={title}
       tooltip={
@@ -160,17 +165,17 @@ export function ChartPie({
       width={width}
     >
       <g {...anel.marks.groupProps}>
-      {anel.slices.map((fatia, indice) => (
-        <path
-          {...anel.marks.markProps({ column: indice, row: 0 }, destaqueDe(indice))}
-          aria-label={`${fatia.label}: ${formatValue(Math.max(fatia.value, 0))} (${formatPercent(anel.ratioOf(indice))})`}
-          d={arcPath({ ...anel.angles[indice], cornerRadius: canto, innerRadius: 0, outerRadius: raio })}
-          fill={anel.colors[indice]}
-          key={indice}
-          onMouseEnter={() => anel.focus(indice)}
-          onMouseLeave={() => anel.release(indice)}
-        />
-      ))}
+        {anel.slices.map((fatia, indice) => (
+          <path
+            {...anel.marks.markProps({ column: indice, row: 0 }, destaqueDe(indice))}
+            aria-label={`${fatia.label}: ${formatValue(Math.max(fatia.value, 0))} (${formatPercent(anel.ratioOf(indice))})`}
+            d={arcPath({ ...anel.angles[indice], cornerRadius: canto, innerRadius: 0, outerRadius: raio })}
+            fill={anel.colors[indice]}
+            key={indice}
+            onMouseEnter={() => anel.focus(indice)}
+            onMouseLeave={() => anel.release(indice)}
+          />
+        ))}
       </g>
 
       {showDataLabels &&
@@ -182,8 +187,7 @@ export function ChartPie({
           // O rotulo so entra quando a fatia o comporta. Ate meia volta a
           // largura disponivel e a corda no centro do arco; dali em diante a
           // corda volta a encolher, e quem manda e o raio.
-          const disponivel =
-            angulo >= Math.PI ? raio : 2 * (raio / 2) * Math.sin(angulo / 2);
+          const disponivel = angulo >= Math.PI ? raio : 2 * (raio / 2) * Math.sin(angulo / 2);
 
           if (anel.isHidden(fatia.label) || measureLabel(rotulo, font) > disponivel) {
             return null;

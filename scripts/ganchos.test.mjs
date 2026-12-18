@@ -18,11 +18,19 @@ function* folhas(pasta) {
   }
 }
 
-const css = [...folhas(resolve(raiz, 'src'))].map((arquivo) => readFileSync(arquivo, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
+const css = [...folhas(resolve(raiz, 'src'))]
+  .map((arquivo) => readFileSync(arquivo, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
+  .join('\n');
 const declaradas = new Set(css.match(/--pl-[\w-]+(?=\s*:)/g));
 const lidas = new Set([...css.matchAll(/var\(\s*(--pl-[\w-]+)/g)].map(([, nome]) => nome));
 const ganchos = new Set(
-  [...(ler('docs/TOKENS.md').split(/^### Ganchos de aparência\s*$/m)[1]?.split(/^## /m)[0] ?? '').matchAll(/^\| `(--[\w-]+)` \|/gm)].map(([, nome]) => nome),
+  [
+    ...(
+      ler('docs/TOKENS.md')
+        .split(/^### Ganchos de aparência\s*$/m)[1]
+        ?.split(/^## /m)[0] ?? ''
+    ).matchAll(/^\| `(--[\w-]+)` \|/gm),
+  ].map(([, nome]) => nome),
 );
 
 describe('ganchos de aparência', () => {
@@ -34,7 +42,13 @@ describe('ganchos de aparência', () => {
   });
 
   it('inclui as variáveis do Tour, do Tag e do FieldRow', () => {
-    for (const nome of ['--pl-tour-scrim', '--pl-tag-radius', '--pl-tag-bg', '--pl-tag-shadow', '--pl-field-row-label-width']) {
+    for (const nome of [
+      '--pl-tour-scrim',
+      '--pl-tag-radius',
+      '--pl-tag-bg',
+      '--pl-tag-shadow',
+      '--pl-field-row-label-width',
+    ]) {
       expect(ganchos.has(nome)).toBe(true);
     }
   });

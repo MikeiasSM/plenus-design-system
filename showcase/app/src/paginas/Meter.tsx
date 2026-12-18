@@ -73,7 +73,11 @@ const playground = definirPlayground({
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
       valores.label.trim()
-        ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${valores.label.trim()}", vindo de label, escrito acima do trilho.` }
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome acessível',
+            detalhe: `"${valores.label.trim()}", vindo de label, escrito acima do trilho.`,
+          }
         : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'label é obrigatório: dá nome ao meter.' },
       {
         nivel: 'ok',
@@ -103,7 +107,11 @@ const playground = definirPlayground({
     }
 
     if (!valores.faixas) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Cor da marca', detalhe: 'Sem low, high nem optimum, a medida não diz se o valor é bom ou ruim.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Cor da marca',
+        detalhe: 'Sem low, high nem optimum, a medida não diz se o valor é bom ou ruim.',
+      });
     }
 
     return verificacoes;
@@ -150,10 +158,12 @@ function Modos() {
       <dd>
         Sem <code>low</code>, <code>high</code> nem <code>optimum</code>, o preenchimento fica na cor da marca.
       </dd>
-      <dt><code>valueLabel</code></dt>
+      <dt>
+        <code>valueLabel</code>
+      </dt>
       <dd>
-        O texto do valor, em string ou função do valor. Sem ele, a porcentagem do intervalo. Sai sempre abaixo do
-        trilho e no <code>aria-valuetext</code>: o tom nunca é o único sinal.
+        O texto do valor, em string ou função do valor. Sem ele, a porcentagem do intervalo. Sai sempre abaixo do trilho
+        e no <code>aria-valuetext</code>: o tom nunca é o único sinal.
       </dd>
     </dl>
   );
@@ -170,7 +180,8 @@ export const pagina: Pagina = {
           <Meter label="Armazenamento" value={7.2} max={10} low={5} high={8} optimum={0} valueLabel="7,2 de 10 GB" />
         </div>
       ),
-      codigo: '<Meter\n  label="Armazenamento"\n  value={7.2}\n  max={10}\n  low={5}\n  high={8}\n  optimum={0}\n  valueLabel="7,2 de 10 GB"\n/>',
+      codigo:
+        '<Meter\n  label="Armazenamento"\n  value={7.2}\n  max={10}\n  low={5}\n  high={8}\n  optimum={0}\n  valueLabel="7,2 de 10 GB"\n/>',
     },
     {
       titulo: 'Nota em outra escala',
@@ -224,7 +235,8 @@ export const pagina: Pagina = {
         <Progress label="Armazenamento" max={10} showValue value={7.2} />
       </div>
     ),
-    texto: 'Progress para o espaço ocupado: o leitor de tela anuncia uma operação em andamento, e nada está acontecendo.',
+    texto:
+      'Progress para o espaço ocupado: o leitor de tela anuncia uma operação em andamento, e nada está acontecendo.',
     codigo: '<Progress label="Armazenamento" value={7.2} max={10} showValue />',
   },
   Variantes,
@@ -232,13 +244,51 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Semântica de medida',
-      como: <><code>role=&quot;meter&quot;</code> com <code>aria-valuenow</code>, <code>aria-valuemin</code>, <code>aria-valuemax</code> e <code>aria-valuetext</code>.</>,
+      como: (
+        <>
+          <code>role=&quot;meter&quot;</code> com <code>aria-valuenow</code>, <code>aria-valuemin</code>,{' '}
+          <code>aria-valuemax</code> e <code>aria-valuetext</code>.
+        </>
+      ),
       teste: 'Meter.test.tsx',
     },
-    { garantia: 'Nome acessível', como: <><code>label</code> obrigatório, escrito acima do trilho e ligado por <code>aria-labelledby</code>.</>, teste: 'Meter.test.tsx' },
-    { garantia: 'Valor escrito', como: <>O texto do valor sai abaixo do trilho e no <code>aria-valuetext</code>; o tom nunca é o único sinal.</>, teste: 'Meter.test.tsx' },
-    { garantia: 'Tom pela faixa', como: <>A regra do <code>&lt;meter&gt;</code> do HTML, com <code>low</code>, <code>high</code> e <code>optimum</code>.</>, teste: 'Meter.test.tsx' },
-    { garantia: 'Contorno do trilho', como: <>A 3:1 contra a superfície, para o fim da faixa aparecer; em cores forçadas, borda e preenchimento na cor do texto.</>, teste: 'check:contraste' },
+    {
+      garantia: 'Nome acessível',
+      como: (
+        <>
+          <code>label</code> obrigatório, escrito acima do trilho e ligado por <code>aria-labelledby</code>.
+        </>
+      ),
+      teste: 'Meter.test.tsx',
+    },
+    {
+      garantia: 'Valor escrito',
+      como: (
+        <>
+          O texto do valor sai abaixo do trilho e no <code>aria-valuetext</code>; o tom nunca é o único sinal.
+        </>
+      ),
+      teste: 'Meter.test.tsx',
+    },
+    {
+      garantia: 'Tom pela faixa',
+      como: (
+        <>
+          A regra do <code>&lt;meter&gt;</code> do HTML, com <code>low</code>, <code>high</code> e <code>optimum</code>.
+        </>
+      ),
+      teste: 'Meter.test.tsx',
+    },
+    {
+      garantia: 'Contorno do trilho',
+      como: (
+        <>
+          A 3:1 contra a superfície, para o fim da faixa aparecer; em cores forçadas, borda e preenchimento na cor do
+          texto.
+        </>
+      ),
+      teste: 'check:contraste',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <div> e o ref, levados ao próprio meter.',
   api: [
@@ -249,7 +299,11 @@ export const pagina: Pagina = {
     { nome: 'low', tipo: 'number', descricao: 'Fim da faixa baixa.' },
     { nome: 'high', tipo: 'number', descricao: 'Início da faixa alta.' },
     { nome: 'optimum', tipo: 'number', descricao: 'O ponto ideal; sem ele, com low ou high, o meio da escala.' },
-    { nome: 'valueLabel', tipo: 'string | ((value: number) => string)', descricao: 'Texto do valor. Sem ele, a porcentagem do intervalo.' },
+    {
+      nome: 'valueLabel',
+      tipo: 'string | ((value: number) => string)',
+      descricao: 'Texto do valor. Sem ele, a porcentagem do intervalo.',
+    },
     { nome: 'locale', tipo: 'string', padrao: "'pt-BR'", descricao: 'Localidade da porcentagem padrão.' },
   ],
 };

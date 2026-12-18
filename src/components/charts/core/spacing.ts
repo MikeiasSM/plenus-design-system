@@ -55,9 +55,7 @@ export function barSlots(band: number, presences: readonly number[]): BarSlot[] 
   const unit = Math.max((band - CHART_BAR_GAP * Math.max(total - 1, 0)) / Math.max(total, 1), 0);
 
   return presences.map((presenca, indice) => ({
-    offset: presences
-      .slice(0, indice)
-      .reduce((soma, anterior) => soma + (unit + CHART_BAR_GAP) * anterior, 0),
+    offset: presences.slice(0, indice).reduce((soma, anterior) => soma + (unit + CHART_BAR_GAP) * anterior, 0),
     thickness: unit * presenca,
   }));
 }

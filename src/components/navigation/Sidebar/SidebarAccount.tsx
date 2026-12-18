@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { useSidebarContext } from './Sidebar.context';
 import { isEditableTarget } from './Sidebar.shortcut';
 import { SidebarLevelContext, useSidebarPanel, useSidebarStack } from './SidebarPanel.context';
@@ -99,7 +107,13 @@ export function SidebarAccount({
       onKeyDown={handleKeyDown}
     >
       <div className={styles.accountCard} inert={!accountOpen}>
-        <nav aria-label={accountLabel} className={[styles.accountNav, thinScrollbar].join(' ')} id={accountId} onClick={handleCardClick} ref={cardRef}>
+        <nav
+          aria-label={accountLabel}
+          className={[styles.accountNav, thinScrollbar].join(' ')}
+          id={accountId}
+          onClick={handleCardClick}
+          ref={cardRef}
+        >
           <ul className={styles.items} data-part="list">
             <SidebarLevelContext value={{ ancestors: [], label: accountLabel, stack }}>{children}</SidebarLevelContext>
           </ul>

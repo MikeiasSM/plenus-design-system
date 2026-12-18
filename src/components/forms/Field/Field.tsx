@@ -57,14 +57,18 @@ export function Field({
   const id = providedId ?? `field-${generatedId}`;
   const messageId = `${id}-message`;
   const characterCountId = `${id}-character-count`;
-  const describedBy = [
-    ariaDescribedBy,
-    error || hint ? messageId : undefined,
-    showCharacterCount ? characterCountId : undefined,
+  const describedBy =
+    [ariaDescribedBy, error || hint ? messageId : undefined, showCharacterCount ? characterCountId : undefined]
+      .filter(Boolean)
+      .join(' ') || undefined;
+  const controlClassName = [
+    styles.control,
+    size === 'sm' && styles.sm,
+    size === 'lg' && styles.lg,
+    error && styles.invalid,
   ]
     .filter(Boolean)
-    .join(' ') || undefined;
-  const controlClassName = [styles.control, size === 'sm' && styles.sm, size === 'lg' && styles.lg, error && styles.invalid].filter(Boolean).join(' ');
+    .join(' ');
   const control = children({ className: controlClassName, describedBy, id, invalid: Boolean(error) });
   const labelElement = label && (
     <Label htmlFor={id} required={required}>

@@ -41,7 +41,8 @@ const playground = definirPlayground({
         : {
             nivel: 'atencao',
             titulo: 'Sem rótulo visível',
-            detalhe: 'O nome passa a depender de aria-label. Prefira o rótulo visível, que também amplia a área de clique.',
+            detalhe:
+              'O nome passa a depender de aria-label. Prefira o rótulo visível, que também amplia a área de clique.',
           },
     ];
 
@@ -54,7 +55,11 @@ const playground = definirPlayground({
     }
 
     if (valores.error) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Erro anunciado', detalhe: 'aria-invalid ligado e a mensagem em role="alert".' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Erro anunciado',
+        detalhe: 'aria-invalid ligado e a mensagem em role="alert".',
+      });
     }
 
     if (valores.indeterminate) {
@@ -141,22 +146,30 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>checked</code> ou <code>defaultChecked</code></dt>
+      <dt>
+        <code>checked</code> ou <code>defaultChecked</code>
+      </dt>
       <dd>
         É o checkbox nativo: controlado com <code>checked</code> e <code>onChange</code>, não controlado com{' '}
         <code>defaultChecked</code>. O valor vai ao formulário pelo <code>name</code>, como em qualquer input.
       </dd>
-      <dt><code>indeterminate</code></dt>
+      <dt>
+        <code>indeterminate</code>
+      </dt>
       <dd>
         Estado visual de escolha parcial, aplicado à propriedade nativa do elemento. Quem decide quando ele vale é o
         produto, normalmente a partir dos itens filhos.
       </dd>
-      <dt><code>error</code> e <code>hint</code></dt>
+      <dt>
+        <code>error</code> e <code>hint</code>
+      </dt>
       <dd>
         Uma mensagem por vez abaixo do controle, ligada por <code>aria-describedby</code>. O erro liga{' '}
         <code>aria-invalid</code> e é anunciado ao aparecer.
       </dd>
-      <dt>Sem <code>label</code></dt>
+      <dt>
+        Sem <code>label</code>
+      </dt>
       <dd>
         Numa célula de tabela, por exemplo, o nome vem de <code>aria-label</code> ou <code>aria-labelledby</code>.
       </dd>
@@ -172,14 +185,14 @@ export const pagina: Pagina = {
       descricao: 'O pai fica indeterminado enquanto a escolha dos filhos é parcial.',
       Previa: MarcarTodos,
       codigo:
-        "<Checkbox\n  label=\"Todos os canais\"\n  checked={todos}\n  indeterminate={marcados.length > 0 && !todos}\n  onChange={alternarTodos}\n/>\n{canais.map((canal) => (\n  <Checkbox\n    key={canal}\n    label={canal}\n    checked={marcados.includes(canal)}\n    onChange={() => alternar(canal)}\n  />\n))}",
+        '<Checkbox\n  label="Todos os canais"\n  checked={todos}\n  indeterminate={marcados.length > 0 && !todos}\n  onChange={alternarTodos}\n/>\n{canais.map((canal) => (\n  <Checkbox\n    key={canal}\n    label={canal}\n    checked={marcados.includes(canal)}\n    onChange={() => alternar(canal)}\n  />\n))}',
     },
     {
       titulo: 'Aceite obrigatório',
       descricao: 'Clique em Continuar sem marcar: o erro aparece junto do controle e é anunciado.',
       Previa: Aceite,
       codigo:
-        "<Checkbox\n  label=\"Li e aceito os termos de uso\"\n  checked={aceito}\n  error={tentou && !aceito ? 'Aceite os termos para continuar.' : undefined}\n  onChange={(evento) => setAceito(evento.currentTarget.checked)}\n/>\n<Button onClick={continuar}>Continuar</Button>",
+        '<Checkbox\n  label="Li e aceito os termos de uso"\n  checked={aceito}\n  error={tentou && !aceito ? \'Aceite os termos para continuar.\' : undefined}\n  onChange={(evento) => setAceito(evento.currentTarget.checked)}\n/>\n<Button onClick={continuar}>Continuar</Button>',
     },
     {
       titulo: 'Com descrição',
@@ -188,7 +201,13 @@ export const pagina: Pagina = {
       Previa: () => (
         <div className="stack">
           <Checkbox defaultChecked description="Uma vez por semana, às segundas." label="Resumo semanal" />
-          <Checkbox checked description="Definido pela administração da conta." disabled label="Avisos de segurança" readOnly />
+          <Checkbox
+            checked
+            description="Definido pela administração da conta."
+            disabled
+            label="Avisos de segurança"
+            readOnly
+          />
         </div>
       ),
       codigo:
@@ -197,8 +216,11 @@ export const pagina: Pagina = {
     {
       titulo: 'Preferência com ajuda',
       descricao: 'A ajuda explica a consequência da escolha, sem alongar o rótulo.',
-      Previa: () => <Checkbox defaultChecked hint="No máximo um por semana." label="Receber resumo por e-mail" name="resumo" />,
-      codigo: '<Checkbox\n  label="Receber resumo por e-mail"\n  hint="No máximo um por semana."\n  name="resumo"\n  defaultChecked\n/>',
+      Previa: () => (
+        <Checkbox defaultChecked hint="No máximo um por semana." label="Receber resumo por e-mail" name="resumo" />
+      ),
+      codigo:
+        '<Checkbox\n  label="Receber resumo por e-mail"\n  hint="No máximo um por semana."\n  name="resumo"\n  defaultChecked\n/>',
     },
   ],
   Variantes,
@@ -208,27 +230,62 @@ export const pagina: Pagina = {
     { teclas: ['Espaço'], acao: 'Marca ou desmarca.' },
   ],
   garantias: [
-    { garantia: 'Toque', como: 'Com o dedo como ponteiro principal, a área de toque tem 44px, sem mudar o desenho.', teste: 'mobile.test.ts' },
+    {
+      garantia: 'Toque',
+      como: 'Com o dedo como ponteiro principal, a área de toque tem 44px, sem mudar o desenho.',
+      teste: 'mobile.test.ts',
+    },
     {
       garantia: 'Semântica nativa',
-      como: <>Um <code>&lt;input type="checkbox"&gt;</code> dentro do próprio <code>&lt;label&gt;</code>.</>,
+      como: (
+        <>
+          Um <code>&lt;input type="checkbox"&gt;</code> dentro do próprio <code>&lt;label&gt;</code>.
+        </>
+      ),
       teste: 'Checkbox.test.tsx',
     },
     { garantia: 'Nome acessível', como: 'O rótulo associado ou, sem ele, aria-label.', teste: 'Checkbox.test.tsx' },
-    { garantia: 'Estado misto', como: <>A propriedade <code>indeterminate</code> do elemento nativo.</>, teste: 'Checkbox.test.tsx' },
+    {
+      garantia: 'Estado misto',
+      como: (
+        <>
+          A propriedade <code>indeterminate</code> do elemento nativo.
+        </>
+      ),
+      teste: 'Checkbox.test.tsx',
+    },
     {
       garantia: 'Ajuda e erro',
-      como: <><code>aria-describedby</code> para a mensagem; com erro, <code>aria-invalid</code> e <code>role="alert"</code>.</>,
+      como: (
+        <>
+          <code>aria-describedby</code> para a mensagem; com erro, <code>aria-invalid</code> e <code>role="alert"</code>
+          .
+        </>
+      ),
       teste: 'Checkbox.test.tsx',
     },
   ],
-  notaDaApi: 'Além destas, todas as propriedades nativas de <input>, como checked, defaultChecked, onChange e name, e o ref.',
+  notaDaApi:
+    'Além destas, todas as propriedades nativas de <input>, como checked, defaultChecked, onChange e name, e o ref.',
   api: [
     { nome: 'label', tipo: 'ReactNode', descricao: 'Rótulo visível. Sem ele, use aria-label ou aria-labelledby.' },
-    { nome: 'description', tipo: 'ReactNode', descricao: 'Texto secundário abaixo do rótulo, que descreve a caixa pelo aria-describedby. Fica na área clicável: só texto.' },
+    {
+      nome: 'description',
+      tipo: 'ReactNode',
+      descricao:
+        'Texto secundário abaixo do rótulo, que descreve a caixa pelo aria-describedby. Fica na área clicável: só texto.',
+    },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do controle.' },
-    { nome: 'error', tipo: 'string', descricao: 'Mensagem de erro; substitui a ajuda e marca o controle como inválido.' },
+    {
+      nome: 'error',
+      tipo: 'string',
+      descricao: 'Mensagem de erro; substitui a ajuda e marca o controle como inválido.',
+    },
     { nome: 'indeterminate', tipo: 'boolean', padrao: 'false', descricao: 'Estado de escolha parcial.' },
-    { nome: 'onCheckedChange', tipo: '(checked: boolean) => void', descricao: 'A marcação a cada mudança, ao lado do onChange nativo.' },
+    {
+      nome: 'onCheckedChange',
+      tipo: '(checked: boolean) => void',
+      descricao: 'A marcação a cada mudança, ao lado do onChange nativo.',
+    },
   ],
 };

@@ -44,9 +44,7 @@ export function Textarea({
 }: TextareaProps) {
   const { ref: textareaRef, count, updateCount } = useCharacterCount<HTMLTextAreaElement>(value, defaultValue);
   const mergedRef = useMergedRefs(textareaRef, ref);
-  const classes = [styles.textarea, styles[size], error && styles.error, className]
-    .filter(Boolean)
-    .join(' ');
+  const classes = [styles.textarea, styles[size], error && styles.error, className].filter(Boolean).join(' ');
 
   function handleChange(event: ChangeEvent<HTMLTextAreaElement>) {
     updateCount(event.target.value);

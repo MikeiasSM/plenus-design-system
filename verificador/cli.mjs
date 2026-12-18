@@ -58,9 +58,20 @@ const sugestoes = achados.filter((a) => !a.excecao);
 const excetuados = achados.length - sugestoes.length;
 
 if (argumentos.includes('--json')) {
-  console.log(JSON.stringify(achados.map(({ correcao, ...achado }) => ({ ...achado, arquivo: relative('.', achado.arquivo), corrigivel: !!correcao })), null, 2));
+  console.log(
+    JSON.stringify(
+      achados.map(({ correcao, ...achado }) => ({
+        ...achado,
+        arquivo: relative('.', achado.arquivo),
+        corrigivel: !!correcao,
+      })),
+      null,
+      2,
+    ),
+  );
 } else {
-  for (const { arquivo, linha, coluna, regra, mensagem } of sugestoes) console.log(`${relative('.', arquivo)}:${linha}:${coluna}  ${regra}  ${mensagem}`);
+  for (const { arquivo, linha, coluna, regra, mensagem } of sugestoes)
+    console.log(`${relative('.', arquivo)}:${linha}:${coluna}  ${regra}  ${mensagem}`);
   const corrigiveis = sugestoes.filter((a) => a.correcao).length;
   const partes = [`${sugestoes.length} sugestão(ões) em ${arquivos.length} arquivo(s)`];
   if (corrigidos) partes.push(`${corrigidos} aplicada(s) com --fix`);

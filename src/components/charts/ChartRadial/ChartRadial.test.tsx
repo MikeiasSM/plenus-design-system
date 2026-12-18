@@ -12,15 +12,11 @@ function fixarTamanho(largura = 320, altura = 280) {
 }
 
 function pistas() {
-  return [...document.querySelectorAll('path')].filter((no) =>
-    no.getAttribute('class')?.includes('track'),
-  );
+  return [...document.querySelectorAll('path')].filter((no) => no.getAttribute('class')?.includes('track'));
 }
 
 function arcos() {
-  return [...document.querySelectorAll('path')].filter((no) =>
-    no.getAttribute('class')?.includes('fill'),
-  );
+  return [...document.querySelectorAll('path')].filter((no) => no.getAttribute('class')?.includes('fill'));
 }
 
 describe('ChartRadial', () => {
@@ -44,9 +40,7 @@ describe('ChartRadial', () => {
   });
 
   it('mede o arco contra a meta do anel, e nao contra o maior valor', () => {
-    const { rerender } = render(
-      <ChartRadial title="Metas" tracks={[{ label: 'Vendas', max: 100, value: 50 }]} />,
-    );
+    const { rerender } = render(<ChartRadial title="Metas" tracks={[{ label: 'Vendas', max: 100, value: 50 }]} />);
     const metade = arcos()[0].getAttribute('d');
 
     rerender(<ChartRadial title="Metas" tracks={[{ label: 'Vendas', max: 200, value: 50 }]} />);
@@ -158,7 +152,15 @@ describe('ChartRadial: legenda', () => {
 
   it('pela legenda avisa o anel com a cor desenhada e a ancora; no teclado, so o anel', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
-      bottom: 70, height: 20, left: 100, right: 160, top: 50, width: 60, x: 100, y: 50, toJSON: () => ({}),
+      bottom: 70,
+      height: 20,
+      left: 100,
+      right: 160,
+      top: 50,
+      width: 60,
+      x: 100,
+      y: 50,
+      toJSON: () => ({}),
     });
     const aoPassar = vi.fn();
     render(<ChartRadial onHover={aoPassar} onMarkClick={vi.fn()} title="Metas" tracks={metas} />);

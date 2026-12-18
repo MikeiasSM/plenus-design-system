@@ -2,8 +2,10 @@ import { useId, type ChangeEvent, type ComponentPropsWithRef, type ReactNode } f
 import { useRadioGroupContexto } from './RadioGroup';
 import styles from './RadioGroup.module.css';
 
-export interface RadioProps
-  extends Omit<ComponentPropsWithRef<'input'>, 'type' | 'size' | 'name' | 'checked' | 'defaultChecked' | 'value'> {
+export interface RadioProps extends Omit<
+  ComponentPropsWithRef<'input'>,
+  'type' | 'size' | 'name' | 'checked' | 'defaultChecked' | 'value'
+> {
   /**
    * Texto secundário abaixo do rótulo, que descreve a opção pelo `aria-describedby`. Fica dentro da área clicável:
    * só texto, nada interativo.
@@ -62,8 +64,12 @@ export function Radio({
       />
       {description ? (
         <span className={styles.content}>
-          <span className={styles.text} id={textId}>{label}</span>
-          <span className={styles.description} id={descriptionId}>{description}</span>
+          <span className={styles.text} id={textId}>
+            {label}
+          </span>
+          <span className={styles.description} id={descriptionId}>
+            {description}
+          </span>
         </span>
       ) : (
         <span className={styles.text}>{label}</span>

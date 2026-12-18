@@ -8,14 +8,28 @@ const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 function verificarLimite(nome: string, valor: string): Verificacao | undefined {
   if (valor && !DATA_ISO.test(valor)) {
-    return { nivel: 'falha', titulo: `${nome} fora do formato`, detalhe: `"${valor}" não é data ISO, como 2026-03-09, e é ignorado.` };
+    return {
+      nivel: 'falha',
+      titulo: `${nome} fora do formato`,
+      detalhe: `"${valor}" não é data ISO, como 2026-03-09, e é ignorado.`,
+    };
   }
 
   return undefined;
 }
 
 const playground = definirPlayground({
-  inicial: { label: 'Agendamento', hint: '', error: '', size: 'md', min: '', max: '', step: 30, required: false, disabled: false },
+  inicial: {
+    label: 'Agendamento',
+    hint: '',
+    error: '',
+    size: 'md',
+    min: '',
+    max: '',
+    step: 30,
+    required: false,
+    disabled: false,
+  },
   controles: [
     { tipo: 'texto', nome: 'label' },
     { tipo: 'texto', nome: 'hint' },
@@ -59,7 +73,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${valores.label.trim()}", no rótulo do campo.` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'Sem label, passe aria-label: o campo e o painel ficam sem nome.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'Sem label, passe aria-label: o campo e o painel ficam sem nome.',
+          },
     ];
     const limites = [verificarLimite('min', valores.min), verificarLimite('max', valores.max)].filter(
       (verificacao): verificacao is Verificacao => verificacao !== undefined,
@@ -68,7 +86,11 @@ const playground = definirPlayground({
     verificacoes.push(...limites);
 
     if (!limites.length && valores.min && valores.max && valores.min > valores.max) {
-      verificacoes.push({ nivel: 'falha', titulo: 'Faixa vazia', detalhe: 'min depois de max: nenhuma data pode ser escolhida.' });
+      verificacoes.push({
+        nivel: 'falha',
+        titulo: 'Faixa vazia',
+        detalhe: 'min depois de max: nenhuma data pode ser escolhida.',
+      });
     }
 
     if (valores.min || valores.max) {
@@ -80,7 +102,11 @@ const playground = definirPlayground({
     }
 
     if (!(valores.step > 0)) {
-      verificacoes.push({ nivel: 'falha', titulo: 'Passo inválido', detalhe: 'Com passo zero ou negativo, a lista de horários fica vazia.' });
+      verificacoes.push({
+        nivel: 'falha',
+        titulo: 'Passo inválido',
+        detalhe: 'Com passo zero ou negativo, a lista de horários fica vazia.',
+      });
     }
 
     return verificacoes;
@@ -165,17 +191,19 @@ function Modos() {
       <dd>
         Entra e sai como <code>2026-03-09T18:40</code>, sem segundos, o mesmo texto que vai ao <code>FormData</code>.
       </dd>
-      <dt><code>value</code> ou <code>defaultValue</code></dt>
+      <dt>
+        <code>value</code> ou <code>defaultValue</code>
+      </dt>
       <dd>
         Controlado com <code>value</code> e <code>onValueChange</code>. <code>null</code> é controlado e vazio.
       </dd>
       <dt>Digitação</dt>
       <dd>
-        Data e hora na mesma máscara, com números, barra, espaço e dois pontos. A data segue o{' '}
-        <code>DatePicker</code> e a hora, o <code>TimePicker</code>. O espaço digitado fecha a data, só com o ano de 2
-        ou 4 dígitos; antes disso, é ignorado. <code>1/3/2026 8:3</code>, digitado ou colado, vale 01/03/2026 08:30.
-        Durante a digitação, o valor só grava com a data e a hora completas; só a data vale meia-noite ao confirmar
-        ou sair do campo. Pela metade, o valor não se apaga: só esvaziar o campo por inteiro emite <code>null</code>.
+        Data e hora na mesma máscara, com números, barra, espaço e dois pontos. A data segue o <code>DatePicker</code> e
+        a hora, o <code>TimePicker</code>. O espaço digitado fecha a data, só com o ano de 2 ou 4 dígitos; antes disso,
+        é ignorado. <code>1/3/2026 8:3</code>, digitado ou colado, vale 01/03/2026 08:30. Durante a digitação, o valor
+        só grava com a data e a hora completas; só a data vale meia-noite ao confirmar ou sair do campo. Pela metade, o
+        valor não se apaga: só esvaziar o campo por inteiro emite <code>null</code>.
       </dd>
       <dt>Atalhos</dt>
       <dd>
@@ -187,8 +215,8 @@ function Modos() {
       <dt>Completar ao sair</dt>
       <dd>
         Com Enter, Tab ou clique fora, a data se completa como no <code>DatePicker</code> e a hora como no{' '}
-        <code>TimePicker</code>. A hora é a parte depois do espaço: <code>21/05/2026 8</code> vira 21/05/2026 08:00.
-        Sem espaço, o que foi digitado é só a data.
+        <code>TimePicker</code>. A hora é a parte depois do espaço: <code>21/05/2026 8</code> vira 21/05/2026 08:00. Sem
+        espaço, o que foi digitado é só a data.
       </dd>
       <dt>Valor inválido</dt>
       <dd>
@@ -205,8 +233,12 @@ function Modos() {
         Escolher a data preserva a hora, e escolher a hora preserva a data; hora sem data se apoia em hoje.{' '}
         <strong>Agora</strong> preenche data e hora correntes.
       </dd>
-      <dt><code>min</code> e <code>max</code></dt>
-      <dd>Limites de data, em <code>2026-03-09</code>. Os horários não são limitados.</dd>
+      <dt>
+        <code>min</code> e <code>max</code>
+      </dt>
+      <dd>
+        Limites de data, em <code>2026-03-09</code>. Os horários não são limitados.
+      </dd>
     </dl>
   );
 }
@@ -219,14 +251,15 @@ export const pagina: Pagina = {
       descricao: 'O valor é texto ISO; formatDate e formatTime o apresentam.',
       Previa: Agendamento,
       codigo:
-        "const [agendamento, setAgendamento] = useState<string | null>('2026-03-09T18:40');\n\n<DateTimePicker\n  label=\"Agendamento\"\n  value={agendamento}\n  onValueChange={setAgendamento}\n/>",
+        'const [agendamento, setAgendamento] = useState<string | null>(\'2026-03-09T18:40\');\n\n<DateTimePicker\n  label="Agendamento"\n  value={agendamento}\n  onValueChange={setAgendamento}\n/>',
     },
     {
       titulo: 'Abertura controlada',
-      descricao: 'O produto abre e fecha o painel por open. Botão, teclado, Escape, clique fora e escolha pedem a mudança por onOpenChange.',
+      descricao:
+        'O produto abre e fecha o painel por open. Botão, teclado, Escape, clique fora e escolha pedem a mudança por onOpenChange.',
       Previa: AberturaControlada,
       codigo:
-        "const [aberto, setAberto] = useState(false);\n\n<DateTimePicker label=\"Agendamento\" open={aberto} onOpenChange={setAberto} />",
+        'const [aberto, setAberto] = useState(false);\n\n<DateTimePicker label="Agendamento" open={aberto} onOpenChange={setAberto} />',
     },
     {
       titulo: 'No formulário',
@@ -252,7 +285,11 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Abre um diálogo',
-      como: <>O botão anuncia <code>aria-haspopup="dialog"</code>; calendário e horários ficam no mesmo diálogo.</>,
+      como: (
+        <>
+          O botão anuncia <code>aria-haspopup="dialog"</code>; calendário e horários ficam no mesmo diálogo.
+        </>
+      ),
       teste: 'DateTimePicker.test.tsx',
     },
     {
@@ -260,7 +297,11 @@ export const pagina: Pagina = {
       como: 'Cada dia da grade se anuncia pela data completa; os fora da faixa, com aria-disabled.',
       teste: 'DateTimePicker.test.tsx',
     },
-    { garantia: 'Ids únicos', como: 'Dois seletores na mesma página não dividem os ids das opções de hora.', teste: 'data-hora.test.tsx' },
+    {
+      garantia: 'Ids únicos',
+      como: 'Dois seletores na mesma página não dividem os ids das opções de hora.',
+      teste: 'data-hora.test.tsx',
+    },
     {
       garantia: 'Campo de formulário',
       como: 'Rótulo e descrição pelo Field; valor, reset, desabilitado e obrigatório no envio.',
@@ -274,17 +315,43 @@ export const pagina: Pagina = {
     </>
   ),
   api: [
-    { nome: 'portalContainer', tipo: 'HTMLElement | null', descricao: 'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.' },
-    { nome: 'value', tipo: 'string | null', descricao: 'Data e hora em ISO, no modo controlado. null é controlado e vazio.' },
+    {
+      nome: 'portalContainer',
+      tipo: 'HTMLElement | null',
+      descricao:
+        'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.',
+    },
+    {
+      nome: 'value',
+      tipo: 'string | null',
+      descricao: 'Data e hora em ISO, no modo controlado. null é controlado e vazio.',
+    },
     { nome: 'defaultValue', tipo: 'string', descricao: 'Data e hora iniciais em ISO, no modo não controlado.' },
     { nome: 'open', tipo: 'boolean', descricao: 'Abre ou fecha o painel, no modo controlado.' },
     { nome: 'defaultOpen', tipo: 'boolean', padrao: 'false', descricao: 'Aberto de início, no modo não controlado.' },
-    { nome: 'onOpenChange', tipo: '(open: boolean) => void', descricao: 'Avisa cada pedido de abrir ou fechar; no modo controlado, só muda se o produto atualizar open.' },
-    { nome: 'onValueChange', tipo: '(value: string | null) => void', descricao: 'Data e hora em ISO, ou null ao esvaziar o campo. Texto pela metade ou inválido não chama.' },
-    { nome: 'onInvalidText', tipo: "(text: string, reason: 'invalid' | 'outOfRange') => void", descricao: 'Avisa, ao confirmar ou sair do campo, o texto que não é data e hora válidas e o motivo. O dia barrado por isDateUnavailable conta como outOfRange.' },
+    {
+      nome: 'onOpenChange',
+      tipo: '(open: boolean) => void',
+      descricao: 'Avisa cada pedido de abrir ou fechar; no modo controlado, só muda se o produto atualizar open.',
+    },
+    {
+      nome: 'onValueChange',
+      tipo: '(value: string | null) => void',
+      descricao: 'Data e hora em ISO, ou null ao esvaziar o campo. Texto pela metade ou inválido não chama.',
+    },
+    {
+      nome: 'onInvalidText',
+      tipo: "(text: string, reason: 'invalid' | 'outOfRange') => void",
+      descricao:
+        'Avisa, ao confirmar ou sair do campo, o texto que não é data e hora válidas e o motivo. O dia barrado por isDateUnavailable conta como outOfRange.',
+    },
     { nome: 'min', tipo: 'string', descricao: 'Primeira data permitida, em ISO.' },
     { nome: 'max', tipo: 'string', descricao: 'Última data permitida, em ISO.' },
-    { nome: 'isDateUnavailable', tipo: '(date: string) => boolean', descricao: 'Recusa datas avulsas, recebidas em ISO.' },
+    {
+      nome: 'isDateUnavailable',
+      tipo: '(date: string) => boolean',
+      descricao: 'Recusa datas avulsas, recebidas em ISO.',
+    },
     { nome: 'step', tipo: 'number', padrao: '30', descricao: 'Minutos entre os horários da lista.' },
     { nome: 'label', tipo: 'string', descricao: 'Rótulo do campo.' },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do campo.' },

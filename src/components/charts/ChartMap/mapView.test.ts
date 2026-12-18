@@ -1,5 +1,15 @@
 import { geoMercator } from 'd3-geo';
-import { centerView, clampView, initialView, isInitialView, panView, projectionOf, viewFrame, zoomView, type ViewFrame } from './mapView';
+import {
+  centerView,
+  clampView,
+  initialView,
+  isInitialView,
+  panView,
+  projectionOf,
+  viewFrame,
+  zoomView,
+  type ViewFrame,
+} from './mapView';
 
 const WIDTH = 600;
 const HEIGHT = 400;

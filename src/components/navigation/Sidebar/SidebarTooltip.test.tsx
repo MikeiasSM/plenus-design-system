@@ -5,7 +5,17 @@ import { Sidebar } from './Sidebar';
 import { SidebarProvider } from './SidebarProvider';
 
 vi.mock('../../overlays/Tooltip', () => ({
-  Tooltip: ({ children, content, delay, placement }: { children: ReactElement; content: string; delay: number; placement: string }) => (
+  Tooltip: ({
+    children,
+    content,
+    delay,
+    placement,
+  }: {
+    children: ReactElement;
+    content: string;
+    delay: number;
+    placement: string;
+  }) => (
     <span data-content={content} data-delay={delay} data-placement={placement} data-testid="dica">
       {children}
     </span>
@@ -37,7 +47,9 @@ function renderIn(props: Parameters<typeof SidebarProvider>[0] extends infer P ?
 }
 
 function railTips() {
-  return screen.getAllByTestId('dica').filter((dica) => ['Gestor', 'Vendas', 'Conta: Suporte'].includes(dica.getAttribute('data-content') ?? ''));
+  return screen
+    .getAllByTestId('dica')
+    .filter((dica) => ['Gestor', 'Vendas', 'Conta: Suporte'].includes(dica.getAttribute('data-content') ?? ''));
 }
 
 describe('Sidebar: dicas do trilho', () => {

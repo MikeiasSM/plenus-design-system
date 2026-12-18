@@ -112,7 +112,14 @@ describe('columnLayout', () => {
         header: 'Financeiro',
         collapsible: true,
         children: [
-          { id: 'values', header: 'Valores', children: [{ id: 'gross', width: 100, hideWhenCollapsed: true }, { id: 'net', width: 100 }] },
+          {
+            id: 'values',
+            header: 'Valores',
+            children: [
+              { id: 'gross', width: 100, hideWhenCollapsed: true },
+              { id: 'net', width: 100 },
+            ],
+          },
           { id: 'items', width: 90 },
         ],
       },
@@ -122,8 +129,15 @@ describe('columnLayout', () => {
     const state = defaultColumnState(leaves);
 
     function boxes(columnState = state) {
-      const placed = placeColumns(leaves, { ...columnState, hidden: effectiveHidden(columnState, leaves, groupsOf) }, 0, 0);
-      return headerSegments(placed, groupsOf).map((s) => `${s.group?.header ?? '-'} ${s.level}/${s.rowSpan} ${s.first}+${s.span}`);
+      const placed = placeColumns(
+        leaves,
+        { ...columnState, hidden: effectiveHidden(columnState, leaves, groupsOf) },
+        0,
+        0,
+      );
+      return headerSegments(placed, groupsOf).map(
+        (s) => `${s.group?.header ?? '-'} ${s.level}/${s.rowSpan} ${s.first}+${s.span}`,
+      );
     }
 
     it('flattens the leaves in order, each with the path of its groups', () => {

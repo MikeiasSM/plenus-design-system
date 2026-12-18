@@ -43,13 +43,7 @@ export function Axis({ hideLine = false, labelRotation = 0, length, orientation,
   return (
     <g aria-hidden="true" className={styles.axis}>
       {!hideLine && (
-        <line
-          className={styles.axisLine}
-          x1={0}
-          x2={horizontal ? length : 0}
-          y1={0}
-          y2={horizontal ? 0 : length}
-        />
+        <line className={styles.axisLine} x1={0} x2={horizontal ? length : 0} y1={0} y2={horizontal ? 0 : length} />
       )}
       {ticks.map((marca, indice) => (
         <text

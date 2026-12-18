@@ -36,7 +36,9 @@ export function VisoesSalvas() {
                 <Table label={`Tarefas: ${rotulo.toLowerCase()}`}>
                   <Table.Header>
                     <Table.Column id="titulo">Tarefa</Table.Column>
-                    <Table.Column id="prazo" width="120px">Prazo</Table.Column>
+                    <Table.Column id="prazo" width="120px">
+                      Prazo
+                    </Table.Column>
                   </Table.Header>
                   <Table.Body items={tarefas}>
                     {(tarefa) => (

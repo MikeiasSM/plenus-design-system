@@ -45,11 +45,10 @@ export type DateTimePickerSize = 'sm' | 'md' | 'lg';
  * As propriedades nativas vao ao campo de texto, que e o controle; o `className` soma a caixa do campo, que e o que
  * se posiciona e dimensiona.
  */
-export interface DateTimePickerProps
-  extends Omit<
-    ComponentPropsWithRef<'input'>,
-    'defaultValue' | 'max' | 'min' | 'name' | 'onChange' | 'size' | 'type' | 'value' | 'step'
-  > {
+export interface DateTimePickerProps extends Omit<
+  ComponentPropsWithRef<'input'>,
+  'defaultValue' | 'max' | 'min' | 'name' | 'onChange' | 'size' | 'type' | 'value' | 'step'
+> {
   /** Data e hora em ISO, `2026-03-09T18:40`, como no `FormData`: a API nao expoe tipo de biblioteca de terceiros. */
   defaultValue?: string;
   disabled?: boolean;
@@ -148,7 +147,9 @@ export function DateTimePicker({
     max: readIsoDate(max),
     min: readIsoDate(min),
   };
-  const [internalValue, setInternalValue] = useState<CalendarDateTime | null>(() => readIsoDateTime(defaultValue) ?? null);
+  const [internalValue, setInternalValue] = useState<CalendarDateTime | null>(
+    () => readIsoDateTime(defaultValue) ?? null,
+  );
   const controlado = value === undefined ? undefined : (readIsoDateTime(value) ?? null);
   const escolhido = (controlado === undefined ? internalValue : controlado) ?? undefined;
   const [rascunho, setRascunho] = useState(escolhido);
@@ -282,7 +283,14 @@ export function DateTimePicker({
   });
 
   return (
-    <Field aria-describedby={ariaDescribedBy} error={entry.error} hint={hint} id={providedId} label={label} required={required}>
+    <Field
+      aria-describedby={ariaDescribedBy}
+      error={entry.error}
+      hint={hint}
+      id={providedId}
+      label={label}
+      required={required}
+    >
       {({ id, describedBy, invalid }) => (
         <>
           <FormValue
@@ -293,7 +301,14 @@ export function DateTimePicker({
             value={escolhido ? toIsoDateTime(escolhido) : ''}
           />
           <div
-            className={[datePickerStyles.field, datePickerStyles[size], entry.error && datePickerStyles.error, className].filter(Boolean).join(' ')}
+            className={[
+              datePickerStyles.field,
+              datePickerStyles[size],
+              entry.error && datePickerStyles.error,
+              className,
+            ]
+              .filter(Boolean)
+              .join(' ')}
             ref={fieldRef}
           >
             <input

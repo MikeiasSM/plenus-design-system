@@ -1,5 +1,12 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import { createToastStore, globalToastStore, promiseToast, type ToastOptions, type ToastPromiseOptions, type ToastStore } from './toastStore';
+import {
+  createToastStore,
+  globalToastStore,
+  promiseToast,
+  type ToastOptions,
+  type ToastPromiseOptions,
+  type ToastStore,
+} from './toastStore';
 
 const ToastStoreContext = createContext<ToastStore>(globalToastStore);
 
@@ -34,7 +41,8 @@ export function useToast(): UseToastResult {
   return useMemo(
     () => ({
       dismissToast: store.dismiss,
-      promiseToast: <T,>(promise: Promise<T> | (() => Promise<T>), options: ToastPromiseOptions<T>) => promiseToast(store, promise, options),
+      promiseToast: <T,>(promise: Promise<T> | (() => Promise<T>), options: ToastPromiseOptions<T>) =>
+        promiseToast(store, promise, options),
       showToast: store.show,
     }),
     [store],

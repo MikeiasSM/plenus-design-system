@@ -66,7 +66,10 @@ export function usePeriodCalendar({
     }
   }
 
-  const periods = useMemo(() => buildPeriods(page, granularity, limits), [page, granularity, max, min, isDateUnavailable]);
+  const periods = useMemo(
+    () => buildPeriods(page, granularity, limits),
+    [page, granularity, max, min, isDateUnavailable],
+  );
 
   function naPagina(date: CalendarDate) {
     const fim = page.add({ years: granularity === 'month' ? 1 : 12 });

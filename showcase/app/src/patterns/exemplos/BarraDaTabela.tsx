@@ -55,7 +55,9 @@ export function BarraDaTabela() {
 
   const termo = busca.trim().toLowerCase();
   const filtrados = CONTRATOS.filter(
-    (contrato) => (situacao === 'todas' || contrato.situacao === situacao) && (!termo || contrato.cliente.toLowerCase().includes(termo)),
+    (contrato) =>
+      (situacao === 'todas' || contrato.situacao === situacao) &&
+      (!termo || contrato.cliente.toLowerCase().includes(termo)),
   );
   const paginaAtual = Math.min(pagina, Math.max(1, Math.ceil(filtrados.length / POR_PAGINA)));
   const contratos = filtrados.slice((paginaAtual - 1) * POR_PAGINA, paginaAtual * POR_PAGINA);
@@ -100,7 +102,12 @@ export function BarraDaTabela() {
                     type="search"
                     value={busca}
                   />
-                  <Button aria-expanded={painelAberto} onClick={() => setPainelAberto(!painelAberto)} ref={gatilho} variant="secondary">
+                  <Button
+                    aria-expanded={painelAberto}
+                    onClick={() => setPainelAberto(!painelAberto)}
+                    ref={gatilho}
+                    variant="secondary"
+                  >
                     <IconFilter />
                     Filtros
                     {situacao !== 'todas' && (
@@ -124,7 +131,11 @@ export function BarraDaTabela() {
                 </Table.Toolbar>
                 {filtrados.length === 0 ? (
                   <EmptyState
-                    actions={<Button onClick={limpar} variant="secondary">Limpar busca e filtros</Button>}
+                    actions={
+                      <Button onClick={limpar} variant="secondary">
+                        Limpar busca e filtros
+                      </Button>
+                    }
                     description="Nenhum contrato com esses critérios."
                     size="sm"
                     title="Nada encontrado"
@@ -139,8 +150,12 @@ export function BarraDaTabela() {
                   >
                     <Table.Header>
                       <Table.Column id="cliente">Cliente</Table.Column>
-                      <Table.Column hideBelow="sm" id="situacao" width="120px">Situação</Table.Column>
-                      <Table.Column id="valor" numeric width="180px">Valor</Table.Column>
+                      <Table.Column hideBelow="sm" id="situacao" width="120px">
+                        Situação
+                      </Table.Column>
+                      <Table.Column id="valor" numeric width="180px">
+                        Valor
+                      </Table.Column>
                     </Table.Header>
                     <Table.Body items={contratos}>
                       {(contrato) => (
@@ -163,7 +178,12 @@ export function BarraDaTabela() {
                   </Text>
                 }
               >
-                <Pagination onPageChange={setPagina} page={paginaAtual} pageSize={POR_PAGINA} totalItems={filtrados.length} />
+                <Pagination
+                  onPageChange={setPagina}
+                  page={paginaAtual}
+                  pageSize={POR_PAGINA}
+                  totalItems={filtrados.length}
+                />
               </Card.Footer>
             </Card>
           </Container>
@@ -172,7 +192,9 @@ export function BarraDaTabela() {
       <SidePanel
         footer={
           <>
-            <Button onClick={() => filtrar('todas')} variant="secondary">Limpar</Button>
+            <Button onClick={() => filtrar('todas')} variant="secondary">
+              Limpar
+            </Button>
             <Button
               onClick={() => {
                 setPainelAberto(false);
@@ -188,12 +210,7 @@ export function BarraDaTabela() {
         open={painelAberto}
         title="Filtros"
       >
-        <Select
-          label="Situação"
-          onValueChange={filtrar}
-          options={SITUACOES}
-          value={situacao}
-        />
+        <Select label="Situação" onValueChange={filtrar} options={SITUACOES} value={situacao} />
       </SidePanel>
     </AppShell>
   );

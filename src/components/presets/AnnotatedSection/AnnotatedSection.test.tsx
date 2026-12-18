@@ -22,7 +22,11 @@ describe('AnnotatedSection', () => {
 
   it('mostra a explicacao, a acao e o conteudo', () => {
     render(
-      <AnnotatedSection action={<button type="button">Gerenciar</button>} description="Quando avisar." title="Notificacoes">
+      <AnnotatedSection
+        action={<button type="button">Gerenciar</button>}
+        description="Quando avisar."
+        title="Notificacoes"
+      >
         <p>Campos</p>
       </AnnotatedSection>,
     );

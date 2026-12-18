@@ -25,11 +25,7 @@ describe('participacao no formulario', () => {
         <ComboBox label="Cidade" name="cidade" options={opcoes} value="inativo" />
         <DatePicker label="Vencimento" name="vencimento" value={'2026-03-09'} />
         <TimePicker label="Início" name="inicio" value={'09:30'} />
-        <DateTimePicker
-          label="Agendamento"
-          name="agendamento"
-          value={'2026-03-09T18:40'}
-        />
+        <DateTimePicker label="Agendamento" name="agendamento" value={'2026-03-09T18:40'} />
       </form>,
     );
 

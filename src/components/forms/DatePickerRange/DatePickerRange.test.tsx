@@ -117,7 +117,10 @@ describe('DatePickerRange', () => {
     it('os do produto preenchem o rascunho com o dia da escolha e valem ao aplicar', () => {
       const onValueChange = vi.fn();
       fireEvent.click(
-        montar({ onValueChange, shortcuts: [{ label: 'Quinzena', range: () => ({ start: '2026-03-01', end: '2026-03-15' }) }] }),
+        montar({
+          onValueChange,
+          shortcuts: [{ label: 'Quinzena', range: () => ({ start: '2026-03-01', end: '2026-03-15' }) }],
+        }),
       );
 
       fireEvent.click(screen.getByRole('button', { name: 'Quinzena' }));
@@ -332,7 +335,11 @@ describe('DatePickerRange com granularidade', () => {
 
   it('em meses, as setas do gatilho deslocam um mes ou tres, e H marca o mes atual', () => {
     const onValueChange = vi.fn();
-    const gatilho = montar({ defaultValue: { start: '2026-11-01', end: '2026-12-01' }, granularity: 'month', onValueChange });
+    const gatilho = montar({
+      defaultValue: { start: '2026-11-01', end: '2026-12-01' },
+      granularity: 'month',
+      onValueChange,
+    });
 
     fireEvent.keyDown(gatilho, { key: 'ArrowRight' });
     expect(onValueChange).toHaveBeenLastCalledWith({ start: '2026-12-01', end: '2027-01-01' });

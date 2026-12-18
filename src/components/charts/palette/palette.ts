@@ -36,9 +36,7 @@ export function paletteWithAccent(accent: string, quantidade: number) {
   }
 
   const ocupada = POSICAO_NA_PALETA[accent.trim().toLowerCase()];
-  const restantes = seriesColors(SERIES_TOKENS).filter(
-    (_, indice) => ocupada === undefined || indice + 1 !== ocupada,
-  );
+  const restantes = seriesColors(SERIES_TOKENS).filter((_, indice) => ocupada === undefined || indice + 1 !== ocupada);
 
   return [accent, ...Array.from({ length: quantidade - 1 }, (_, i) => restantes[i % restantes.length])];
 }
@@ -76,7 +74,9 @@ export function paletteOf(palette: ChartPalette, quantidade: number) {
   }
 
   if ('base' in palette) {
-    return isHexColor(palette.base) ? tonesOf(palette.base, quantidade) : Array.from({ length: quantidade }, () => palette.base);
+    return isHexColor(palette.base)
+      ? tonesOf(palette.base, quantidade)
+      : Array.from({ length: quantidade }, () => palette.base);
   }
 
   return palette.length === 0

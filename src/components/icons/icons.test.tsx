@@ -6,8 +6,12 @@ import { IconCircleFill, IconFolder } from './suite';
 
 describe('icones', () => {
   it('traz a estrela de contorno e a preenchida com desenhos diferentes', () => {
-    const contorno = render(<IconStar />).container.querySelector('path')?.getAttribute('d');
-    const preenchida = render(<IconStarFill />).container.querySelector('path')?.getAttribute('d');
+    const contorno = render(<IconStar />)
+      .container.querySelector('path')
+      ?.getAttribute('d');
+    const preenchida = render(<IconStarFill />)
+      .container.querySelector('path')
+      ?.getAttribute('d');
 
     expect(contorno).toBeTruthy();
     expect(preenchida).toBeTruthy();

@@ -25,7 +25,14 @@ const playground = definirPlayground({
   ),
   codigo: (valores) =>
     gerarJsx('Kbd', [
-      ['keys', expr(`[${teclasDe(valores.keys).map((tecla) => `'${tecla}'`).join(', ')}]`)],
+      [
+        'keys',
+        expr(
+          `[${teclasDe(valores.keys)
+            .map((tecla) => `'${tecla}'`)
+            .join(', ')}]`,
+        ),
+      ],
       ['platform', valores.platform, 'other'],
     ]),
   verificar: (valores) => {
@@ -33,11 +40,19 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       teclas.length === 0
         ? { nivel: 'falha', titulo: 'Sem tecla', detalhe: 'Com keys vazio, nada aparece.' }
-        : { nivel: 'ok', titulo: 'Leitura', detalhe: `O + é só visual: o leitor de tela ouve ${teclas.length === 1 ? 'a tecla' : `as ${teclas.length} teclas separadas por espaço`}.` },
+        : {
+            nivel: 'ok',
+            titulo: 'Leitura',
+            detalhe: `O + é só visual: o leitor de tela ouve ${teclas.length === 1 ? 'a tecla' : `as ${teclas.length} teclas separadas por espaço`}.`,
+          },
     ];
 
     if (valores.platform === 'auto') {
-      verificacoes.push({ nivel: 'ok', titulo: 'Plataforma no navegador', detalhe: 'No servidor sai Ctrl; depois de montar, ⌘ no macOS.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Plataforma no navegador',
+        detalhe: 'No servidor sai Ctrl; depois de montar, ⌘ no macOS.',
+      });
     }
 
     return verificacoes;
@@ -71,7 +86,8 @@ export const pagina: Pagina = {
           <Button variant="secondary">Desfazer</Button>
         </Tooltip>
       ),
-      codigo: "<Tooltip content={<>Desfaz a última alteração <Kbd keys={['Mod', 'Z']} /></>}>\n  <Button variant=\"secondary\">Desfazer</Button>\n</Tooltip>",
+      codigo:
+        "<Tooltip content={<>Desfaz a última alteração <Kbd keys={['Mod', 'Z']} /></>}>\n  <Button variant=\"secondary\">Desfazer</Button>\n</Tooltip>",
     },
     {
       titulo: 'No botão',
@@ -98,10 +114,12 @@ export const pagina: Pagina = {
       descricao: 'Onde só cabe uma string, como o shortcut do Menu, formatShortcut devolve o mesmo atalho.',
       Previa: () => (
         <p>
-          <code>{formatShortcut(['Mod', 'Shift', 'D'])}</code> e <code>{formatShortcut(['Mod', 'Shift', 'D'], 'mac')}</code>
+          <code>{formatShortcut(['Mod', 'Shift', 'D'])}</code> e{' '}
+          <code>{formatShortcut(['Mod', 'Shift', 'D'], 'mac')}</code>
         </p>
       ),
-      codigo: "formatShortcut(['Mod', 'Shift', 'D']); // 'Ctrl+Shift+D'\nformatShortcut(['Mod', 'Shift', 'D'], 'mac'); // '⌘⇧D'",
+      codigo:
+        "formatShortcut(['Mod', 'Shift', 'D']); // 'Ctrl+Shift+D'\nformatShortcut(['Mod', 'Shift', 'D'], 'mac'); // '⌘⇧D'",
     },
   ],
   faca: {
@@ -123,16 +141,59 @@ export const pagina: Pagina = {
     codigo: '<Kbd>Ctrl + K</Kbd>',
   },
   garantias: [
-    { garantia: 'Sem "mais" na leitura', como: <>O <code>+</code> tem <code>aria-hidden</code>, e entre as teclas vai um espaço oculto.</>, teste: 'Kbd.test.tsx' },
-    { garantia: 'Símbolo com nome', como: <>⌘, ⇧, ⌥, ↵ e as setas ficam ocultos, com o nome falado em texto oculto.</>, teste: 'Kbd.test.tsx' },
-    { garantia: 'Servidor sem divergência', como: <><code>platform="auto"</code> sai como Ctrl no servidor e troca depois de montar.</>, teste: 'Kbd.test.tsx' },
-    { garantia: 'Alto contraste', como: <>Em <code>forced-colors</code>, a borda fica na cor do texto que o sistema escolheu.</>, teste: 'Kbd.test.tsx' },
+    {
+      garantia: 'Sem "mais" na leitura',
+      como: (
+        <>
+          O <code>+</code> tem <code>aria-hidden</code>, e entre as teclas vai um espaço oculto.
+        </>
+      ),
+      teste: 'Kbd.test.tsx',
+    },
+    {
+      garantia: 'Símbolo com nome',
+      como: <>⌘, ⇧, ⌥, ↵ e as setas ficam ocultos, com o nome falado em texto oculto.</>,
+      teste: 'Kbd.test.tsx',
+    },
+    {
+      garantia: 'Servidor sem divergência',
+      como: (
+        <>
+          <code>platform="auto"</code> sai como Ctrl no servidor e troca depois de montar.
+        </>
+      ),
+      teste: 'Kbd.test.tsx',
+    },
+    {
+      garantia: 'Alto contraste',
+      como: (
+        <>
+          Em <code>forced-colors</code>, a borda fica na cor do texto que o sistema escolheu.
+        </>
+      ),
+      teste: 'Kbd.test.tsx',
+    },
   ],
-  notaDaApi: 'Além destas, todas as propriedades nativas de <kbd>. Também sai formatShortcut(keys, platform), que devolve o atalho como texto.',
+  notaDaApi:
+    'Além destas, todas as propriedades nativas de <kbd>. Também sai formatShortcut(keys, platform), que devolve o atalho como texto.',
   api: [
-    { nome: 'keys', tipo: 'readonly string[]', descricao: 'Combinação, na ordem em que se aperta. Mod, Ctrl, Shift, Alt, Enter, Esc, Space e as setas ganham símbolo e nome falado; letras saem em maiúscula; o resto, como veio.' },
+    {
+      nome: 'keys',
+      tipo: 'readonly string[]',
+      descricao:
+        'Combinação, na ordem em que se aperta. Mod, Ctrl, Shift, Alt, Enter, Esc, Space e as setas ganham símbolo e nome falado; letras saem em maiúscula; o resto, como veio.',
+    },
     { nome: 'children', tipo: 'ReactNode', descricao: 'Uma tecla só. Texto passa pelos mesmos nomes de keys.' },
-    { nome: 'platform', tipo: "'auto' | 'mac' | 'other'", padrao: "'other'", descricao: 'other mostra Ctrl; mac mostra os símbolos, sem o +; auto descobre a plataforma no navegador.' },
-    { nome: 'labels', tipo: 'Partial<Record<KbdKeyName, string>>', descricao: 'Troca os nomes falados, em português por padrão ("Seta para cima", "Espaço").' },
+    {
+      nome: 'platform',
+      tipo: "'auto' | 'mac' | 'other'",
+      padrao: "'other'",
+      descricao: 'other mostra Ctrl; mac mostra os símbolos, sem o +; auto descobre a plataforma no navegador.',
+    },
+    {
+      nome: 'labels',
+      tipo: 'Partial<Record<KbdKeyName, string>>',
+      descricao: 'Troca os nomes falados, em português por padrão ("Seta para cima", "Espaço").',
+    },
   ],
 };

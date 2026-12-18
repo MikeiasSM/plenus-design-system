@@ -32,7 +32,10 @@ function exportsDaFonte() {
 
   for (const bloco of fonte.matchAll(/(?<!type\s)export\s*\{([^}]*)\}/g)) {
     for (const nome of bloco[1].split(',')) {
-      const limpo = nome.trim().split(/\s+as\s+/).pop();
+      const limpo = nome
+        .trim()
+        .split(/\s+as\s+/)
+        .pop();
 
       if (limpo && !limpo.startsWith('type ')) {
         nomes.add(limpo);
@@ -45,9 +48,29 @@ function exportsDaFonte() {
 
 /** Palavras-chave de `animation`, que nao sao nome de keyframe. CSS nao distingue caixa nelas. */
 const PALAVRAS_DE_ANIMACAO = new Set([
-  'alternate', 'alternate-reverse', 'backwards', 'both', 'ease', 'ease-in', 'ease-in-out', 'ease-out',
-  'forwards', 'infinite', 'inherit', 'initial', 'linear', 'none', 'normal', 'paused', 'revert',
-  'revert-layer', 'reverse', 'running', 'step-end', 'step-start', 'unset',
+  'alternate',
+  'alternate-reverse',
+  'backwards',
+  'both',
+  'ease',
+  'ease-in',
+  'ease-in-out',
+  'ease-out',
+  'forwards',
+  'infinite',
+  'inherit',
+  'initial',
+  'linear',
+  'none',
+  'normal',
+  'paused',
+  'revert',
+  'revert-layer',
+  'reverse',
+  'running',
+  'step-end',
+  'step-start',
+  'unset',
 ]);
 
 /**
@@ -147,10 +170,12 @@ if (existsSync(resolve(raiz, 'dist/types'))) {
   for (const arquivo of declaracoesDe(resolve(raiz, 'dist/types'))) {
     const conteudo = readFileSync(arquivo, 'utf8');
 
-    for (const [, , especificador] of conteudo.matchAll(/(?:from\s+|import\s+|import\(\s*)(['"])(\.{1,2}\/[^'"]*)\1/g)) {
+    for (const [, , especificador] of conteudo.matchAll(
+      /(?:from\s+|import\s+|import\(\s*)(['"])(\.{1,2}\/[^'"]*)\1/g,
+    )) {
       exigir(
         especificador.endsWith('.js'),
-        `${arquivo.slice(raiz.length + 1).replaceAll('\\', '/')}: especificador relativo sem extensao, ${especificador}`
+        `${arquivo.slice(raiz.length + 1).replaceAll('\\', '/')}: especificador relativo sem extensao, ${especificador}`,
       );
     }
   }
@@ -160,7 +185,10 @@ exigir(arquivoComConteudo('dist/reset.css', 500), 'dist/reset.css ausente ou peq
 exigir(arquivoComConteudo('dist/design-system.css', 1000), 'dist/design-system.css ausente ou pequeno demais');
 exigir(arquivoComConteudo('dist/docs/index.md', 5000), 'dist/docs/index.md ausente ou pequeno demais');
 exigir(arquivoComConteudo('dist/docs/tokens.json', 5000), 'dist/docs/tokens.json ausente ou pequeno demais');
-exigir(arquivoComConteudo('dist/docs/regras.json', 2000), 'dist/docs/regras.json, do pl-verificar, ausente ou pequeno demais');
+exigir(
+  arquivoComConteudo('dist/docs/regras.json', 2000),
+  'dist/docs/regras.json, do pl-verificar, ausente ou pequeno demais',
+);
 
 /* As variáveis que a biblioteca lê e o produto define constam do catálogo e das regras do verificador. */
 if (arquivoComConteudo('dist/docs/tokens.json', 1) && arquivoComConteudo('dist/docs/regras.json', 1)) {
@@ -169,8 +197,24 @@ if (arquivoComConteudo('dist/docs/tokens.json', 1) && arquivoComConteudo('dist/d
   const publicos = new Set(regrasDoVerificador.tokens);
   const doProduto = new Set(regrasDoVerificador.definidasPeloProduto);
 
-  for (const nome of ['--pl-sheet-border', '--pl-sheet-radius', '--pl-sheet-shadow', '--pl-shell-border', '--pl-shell-height', '--pl-avatar-group-ring', '--pl-card-media-size', '--pl-tour-scrim', '--pl-tag-bg', '--pl-field-row-label-width', '--pl-button-bg', '--sidebar-icon-color']) {
-    exigir(ganchos[nome]?.$extensions?.papel === 'definida pelo produto', `dist/docs/tokens.json: \`${nome}\` ausente do grupo produto/ganchos`);
+  for (const nome of [
+    '--pl-sheet-border',
+    '--pl-sheet-radius',
+    '--pl-sheet-shadow',
+    '--pl-shell-border',
+    '--pl-shell-height',
+    '--pl-avatar-group-ring',
+    '--pl-card-media-size',
+    '--pl-tour-scrim',
+    '--pl-tag-bg',
+    '--pl-field-row-label-width',
+    '--pl-button-bg',
+    '--sidebar-icon-color',
+  ]) {
+    exigir(
+      ganchos[nome]?.$extensions?.papel === 'definida pelo produto',
+      `dist/docs/tokens.json: \`${nome}\` ausente do grupo produto/ganchos`,
+    );
     exigir(publicos.has(nome), `dist/docs/regras.json: \`${nome}\` ausente dos nomes públicos do pl-verificar`);
     exigir(doProduto.has(nome), `dist/docs/regras.json: \`${nome}\` ausente das variáveis definidas pelo produto`);
   }
@@ -240,8 +284,14 @@ function folhasPorComponente() {
 
   const inteira = readFileSync(resolve(raiz, 'dist/design-system.css'), 'utf8');
 
-  exigir(soma.join('').length === inteira.length, 'a base mais as folhas por componente nao somam a folha inteira (design-system.css)');
-  exigir(readdirSync(pasta).length === doFonte.length + 1, 'dist/styles tem arquivo alem da base e de um por modulo de CSS do fonte');
+  exigir(
+    soma.join('').length === inteira.length,
+    'a base mais as folhas por componente nao somam a folha inteira (design-system.css)',
+  );
+  exigir(
+    readdirSync(pasta).length === doFonte.length + 1,
+    'dist/styles tem arquivo alem da base e de um por modulo de CSS do fonte',
+  );
 }
 
 folhasPorComponente();
@@ -274,9 +324,9 @@ for (const nome of naFonte) {
 
 // A suite de icones e o subcaminho `./icons`: um componente por arquivo do bootstrap-icons, nas duas entradas.
 const naSuite = new Set(
-  [...readFileSync(resolve(raiz, 'src/components/icons/suite.tsx'), 'utf8').matchAll(/^export function (Icon\w+)/gm)].map(
-    ([, nome]) => nome,
-  ),
+  [
+    ...readFileSync(resolve(raiz, 'src/components/icons/suite.tsx'), 'utf8').matchAll(/^export function (Icon\w+)/gm),
+  ].map(([, nome]) => nome),
 );
 exigir(arquivoComConteudo('dist/types/icons.d.ts', 50), 'dist/types/icons.d.ts ausente ou vazio');
 
@@ -319,7 +369,10 @@ const modulosEsm = await Promise.all(
 try {
   const amostra = [...naSuite][0];
 
-  exigir(typeof require(`../dist/icons/${amostra}.cjs`)[amostra] === 'function', `${amostra} nao e exportado pelo modulo CommonJS`);
+  exigir(
+    typeof require(`../dist/icons/${amostra}.cjs`)[amostra] === 'function',
+    `${amostra} nao e exportado pelo modulo CommonJS`,
+  );
 } catch (erro) {
   falhas.push(`o modulo CommonJS de um icone nao carregou: ${erro.message}`);
 }
@@ -358,7 +411,10 @@ try {
     exigir(caminhos.has(arquivo), `o pacote nao leva ${arquivo}`);
   }
   exigir(![...caminhos].some((caminho) => caminho.endsWith('.test.mjs')), 'o pacote leva o teste do verificador');
-  exigir(JSON.parse(readFileSync(resolve(raiz, 'package.json'), 'utf8')).bin?.['pl-verificar'] === 'verificador/cli.mjs', 'o bin pl-verificar nao aponta para verificador/cli.mjs');
+  exigir(
+    JSON.parse(readFileSync(resolve(raiz, 'package.json'), 'utf8')).bin?.['pl-verificar'] === 'verificador/cli.mjs',
+    'o bin pl-verificar nao aponta para verificador/cli.mjs',
+  );
 } catch (erro) {
   falhas.push(`nao foi possivel listar o conteudo do pacote: ${erro.message}`);
 }

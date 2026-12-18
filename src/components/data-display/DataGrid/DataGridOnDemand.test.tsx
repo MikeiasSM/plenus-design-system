@@ -1,7 +1,14 @@
 import { createRef } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { formatCurrency } from '../../../utils/formatters';
-import { DataGrid, dataGridExportMatrix, dataGridGroupKey, type DataGridApi, type DataGridColumn, type DataGridFilter } from '.';
+import {
+  DataGrid,
+  dataGridExportMatrix,
+  dataGridGroupKey,
+  type DataGridApi,
+  type DataGridColumn,
+  type DataGridFilter,
+} from '.';
 
 interface Order {
   id: string;
@@ -234,18 +241,24 @@ describe('DataGrid, cell editing', () => {
     fireEvent.keyDown(field, { key: 'Enter' });
 
     expect(field).toHaveAttribute('aria-invalid', 'true');
-    expect(document.getElementById(field.getAttribute('aria-describedby') as string)).toHaveTextContent('Informe um número.');
+    expect(document.getElementById(field.getAttribute('aria-describedby') as string)).toHaveTextContent(
+      'Informe um número.',
+    );
     expect(onCellEdit).not.toHaveBeenCalled();
 
     fireEvent.change(field, { target: { value: '1.250,5' } });
     fireEvent.keyDown(field, { key: 'Enter' });
 
-    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ columnId: 'total', value: 1250.5, previousValue: 300 }));
+    expect(onCellEdit).toHaveBeenCalledWith(
+      expect.objectContaining({ columnId: 'total', value: 1250.5, previousValue: 300 }),
+    );
   });
 
   it('keeps the edit open while the product refuses the value, and announces why', () => {
     const onCellEdit = vi.fn();
-    const validated = [{ ...editable[1], validate: (value: unknown) => (value === '' ? 'O cliente é obrigatório.' : null) }];
+    const validated = [
+      { ...editable[1], validate: (value: unknown) => (value === '' ? 'O cliente é obrigatório.' : null) },
+    ];
     renderGrid({ columns: [columns[0], validated[0], ...editable.slice(2)], onCellEdit });
     startEdit('Casa Norte');
 
@@ -332,7 +345,10 @@ describe('DataGrid, cell editing', () => {
   });
 
   it('announces the refusal when the focus leaves a refused value', () => {
-    const validated = { ...editable[1], validate: (value: unknown) => (value === '' ? 'O cliente é obrigatório.' : null) };
+    const validated = {
+      ...editable[1],
+      validate: (value: unknown) => (value === '' ? 'O cliente é obrigatório.' : null),
+    };
     renderGrid({ columns: [columns[0], validated, ...editable.slice(2)] });
     startEdit('Casa Norte');
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '' } });
@@ -377,7 +393,9 @@ describe('DataGrid, cell editing', () => {
     fireEvent.change(select, { target: { value: 'Sul' } });
     fireEvent.keyDown(select, { key: 'Enter' });
 
-    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ columnId: 'region', value: 'Sul', previousValue: 'Norte' }));
+    expect(onCellEdit).toHaveBeenCalledWith(
+      expect.objectContaining({ columnId: 'region', value: 'Sul', previousValue: 'Norte' }),
+    );
   });
 });
 
@@ -418,7 +436,9 @@ describe('DataGrid, group by column', () => {
     const south = groupRowOf('Região: Sul');
     expect(south).toHaveAttribute('aria-expanded', 'true');
 
-    const child = within(screen.getAllByRole('row').find((row) => row.textContent?.includes('Casa Norte')) as HTMLElement).getAllByRole('gridcell')[0];
+    const child = within(
+      screen.getAllByRole('row').find((row) => row.textContent?.includes('Casa Norte')) as HTMLElement,
+    ).getAllByRole('gridcell')[0];
     act(() => child.focus());
     fireEvent.keyDown(child, { key: 'ArrowLeft' });
 
@@ -572,7 +592,10 @@ describe('DataGrid, filter builder', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Valor de Nº' }), { target: { value: 'P-2' } });
     settle();
 
-    expect(lastFilter(onFilterChange)).toEqual({ logic: 'and', conditions: [{ columnId: 'id', operator: 'contains', value: 'P-2' }] });
+    expect(lastFilter(onFilterChange)).toEqual({
+      logic: 'and',
+      conditions: [{ columnId: 'id', operator: 'contains', value: 'P-2' }],
+    });
     expect(screen.getAllByRole('row')).toHaveLength(3);
     expect(screen.getByRole('button', { name: 'Filtros (1)' })).toBeInTheDocument();
   });
@@ -660,7 +683,9 @@ describe('DataGrid, column virtualization', () => {
   const row = Object.fromEntries(many.map((column) => [column.id, `v-${column.id}`]));
 
   function renderMany(props = {}) {
-    return render(<DataGrid columns={many} getRowId={() => 'r'} label="Largo" rows={[row]} virtualizeColumns {...props} />);
+    return render(
+      <DataGrid columns={many} getRowId={() => 'r'} label="Largo" rows={[row]} virtualizeColumns {...props} />,
+    );
   }
 
   function drawn() {
@@ -694,7 +719,9 @@ describe('DataGrid, column virtualization', () => {
     const [focused, far] = drawn();
     expect(focused).toBe(1);
     expect(far).toBeGreaterThan(20);
-    expect(screen.getByRole('gridcell', { name: `v-c${far - 1}` })).toHaveStyle({ marginInlineStart: `${(far - 2) * 100}px` });
+    expect(screen.getByRole('gridcell', { name: `v-c${far - 1}` })).toHaveStyle({
+      marginInlineStart: `${(far - 2) * 100}px`,
+    });
   });
 
   it('draws the column the keyboard reaches, even far from the screen', () => {
@@ -744,7 +771,12 @@ describe('DataGrid, export access', () => {
     const api = createRef<DataGridApi>();
     renderGrid({ apiRef: api });
 
-    expect(api.current!.getExportModel().columns[0]).toMatchObject({ id: 'id', type: 'text', align: 'start', width: 80 });
+    expect(api.current!.getExportModel().columns[0]).toMatchObject({
+      id: 'id',
+      type: 'text',
+      align: 'start',
+      width: 80,
+    });
     expect(api.current!.getExportModel().columns[3]).toMatchObject({ id: 'total', type: 'currency', align: 'end' });
     expect(api.current!.getExportModel().columns[3].width).toBeGreaterThan(0);
   });

@@ -7,7 +7,13 @@ const VARIANTES = ['body', 'label', 'caption', 'micro', 'title', 'code'] as cons
 const TONS = ['default', 'secondary', 'tertiary', 'danger'] as const;
 
 const playground = definirPlayground({
-  inicial: { variant: 'body', tone: 'default', truncate: false, numeric: false, texto: 'Pagamento de fornecedor, parcela 3 de 12' },
+  inicial: {
+    variant: 'body',
+    tone: 'default',
+    truncate: false,
+    numeric: false,
+    texto: 'Pagamento de fornecedor, parcela 3 de 12',
+  },
   controles: [
     { tipo: 'opcoes', nome: 'variant', opcoes: VARIANTES },
     { tipo: 'opcoes', nome: 'tone', opcoes: TONS },
@@ -57,8 +63,8 @@ function Variantes() {
         ))}
       </div>
       <p className="note">
-        Cada papel traz tamanho, entrelinha e peso dos tokens de tipografia. O tom troca só a cor: padrão, secundário, terciário e
-        o de erro, os que existem como cor de texto.
+        Cada papel traz tamanho, entrelinha e peso dos tokens de tipografia. O tom troca só a cor: padrão, secundário,
+        terciário e o de erro, os que existem como cor de texto.
       </p>
       <VerCodigo
         codigo={`<Text as="div" variant="body">body: Conciliação bancária de novembro</Text>
@@ -89,8 +95,8 @@ function Modos() {
         </Text>
       </div>
       <p className="note">
-        <code>truncate</code> corta em uma linha, com reticências, na largura que o pai der. <code>numeric</code> usa algarismos
-        tabulares: os dígitos têm a mesma largura e as colunas de valores se alinham.
+        <code>truncate</code> corta em uma linha, com reticências, na largura que o pai der. <code>numeric</code> usa
+        algarismos tabulares: os dígitos têm a mesma largura e as colunas de valores se alinham.
       </p>
       <VerCodigo
         codigo={`<Text truncate>Pagamento de fornecedor referente à parcela 3 de 12 do contrato</Text>
@@ -149,7 +155,8 @@ export const pagina: Pagina = {
   },
   evite: {
     Previa: () => <span style={{ color: '#6E7175', fontSize: 12, lineHeight: '16px' }}>Vence em 10/12</span>,
-    texto: 'Escrever à mão o tamanho e a cor do texto de apoio: o valor deixa de seguir os tokens e não acompanha o tema escuro.',
+    texto:
+      'Escrever à mão o tamanho e a cor do texto de apoio: o valor deixa de seguir os tokens e não acompanha o tema escuro.',
     codigo: `<span style={{ color: '#6E7175', fontSize: 12, lineHeight: '16px' }}>
   Vence em 10/12
 </span>`,
@@ -157,16 +164,70 @@ export const pagina: Pagina = {
   Variantes,
   Modos,
   garantias: [
-    { garantia: 'Elemento', como: <>Renderiza um <code>span</code> e troca por <code>as</code>.</>, teste: 'Text.test.tsx' },
-    { garantia: 'Papel, tom e modos', como: <><code>variant</code>, <code>tone</code>, <code>truncate</code> e <code>numeric</code> chegam ao elemento.</>, teste: 'Text.test.tsx' },
-    { garantia: 'Props nativas', como: <>Repassa ref, <code>className</code> e atributos nativos.</>, teste: 'Text.test.tsx' },
+    {
+      garantia: 'Elemento',
+      como: (
+        <>
+          Renderiza um <code>span</code> e troca por <code>as</code>.
+        </>
+      ),
+      teste: 'Text.test.tsx',
+    },
+    {
+      garantia: 'Papel, tom e modos',
+      como: (
+        <>
+          <code>variant</code>, <code>tone</code>, <code>truncate</code> e <code>numeric</code> chegam ao elemento.
+        </>
+      ),
+      teste: 'Text.test.tsx',
+    },
+    {
+      garantia: 'Props nativas',
+      como: (
+        <>
+          Repassa ref, <code>className</code> e atributos nativos.
+        </>
+      ),
+      teste: 'Text.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <span> (ou do elemento de as) e o ref.',
   api: [
-    { nome: 'variant', tipo: "'body' | 'label' | 'caption' | 'micro' | 'title' | 'code'", padrao: "'body'", descricao: 'Papel tipográfico: tamanho, entrelinha e peso dos tokens.' },
-    { nome: 'tone', tipo: "'default' | 'secondary' | 'tertiary' | 'danger'", padrao: "'default'", descricao: 'Cor do texto.' },
-    { nome: 'truncate', tipo: 'boolean', padrao: 'false', descricao: 'Uma linha só, com reticências no excesso. O pai limita a largura.' },
-    { nome: 'numeric', tipo: 'boolean', padrao: 'false', descricao: 'Algarismos tabulares, para alinhar valores em coluna.' },
-    { nome: 'as', tipo: 'ElementType', padrao: "'span'", descricao: <>Elemento ou componente renderizado. <code>span</code> é inline: use <code>p</code> ou <code>div</code> para linha própria.</> },
+    {
+      nome: 'variant',
+      tipo: "'body' | 'label' | 'caption' | 'micro' | 'title' | 'code'",
+      padrao: "'body'",
+      descricao: 'Papel tipográfico: tamanho, entrelinha e peso dos tokens.',
+    },
+    {
+      nome: 'tone',
+      tipo: "'default' | 'secondary' | 'tertiary' | 'danger'",
+      padrao: "'default'",
+      descricao: 'Cor do texto.',
+    },
+    {
+      nome: 'truncate',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Uma linha só, com reticências no excesso. O pai limita a largura.',
+    },
+    {
+      nome: 'numeric',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Algarismos tabulares, para alinhar valores em coluna.',
+    },
+    {
+      nome: 'as',
+      tipo: 'ElementType',
+      padrao: "'span'",
+      descricao: (
+        <>
+          Elemento ou componente renderizado. <code>span</code> é inline: use <code>p</code> ou <code>div</code> para
+          linha própria.
+        </>
+      ),
+    },
   ],
 };

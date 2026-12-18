@@ -1,7 +1,14 @@
 import { legendRoom, plotRoom, removedParts } from './decomposition';
 import type { LabelFont } from './measureText';
 
-const font = { centerSteps: [], family: 'sans-serif', headingFamily: 'sans-serif', labelWeight: 600, lineHeight: 16, size: 12 } as LabelFont;
+const font = {
+  centerSteps: [],
+  family: 'sans-serif',
+  headingFamily: 'sans-serif',
+  labelWeight: 600,
+  lineHeight: 16,
+  size: 12,
+} as LabelFont;
 const entries = [
   { color: 'red', label: 'Receita' },
   { color: 'blue', label: 'Custo' },

@@ -127,8 +127,16 @@ const playground = definirPlayground({
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
       valores.title.trim()
-        ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `O desenho é role="img" nomeado por "${valores.title.trim()}".` }
-        : { nivel: 'falha', titulo: 'Sem título', detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, a imagem fica sem nome.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome acessível',
+            detalhe: `O desenho é role="img" nomeado por "${valores.title.trim()}".`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Sem título',
+            detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, a imagem fica sem nome.',
+          },
     ];
 
     if (valores.flows === 'analiseDePropostas' && valores.flowColor !== 'neutral') {
@@ -148,7 +156,11 @@ const playground = definirPlayground({
     }
 
     if (!valores.showLabels) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Nós sem nome na tela', detalhe: 'O aria-label e o <title> de cada marca continuam; a leitura visual depende do ponteiro.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Nós sem nome na tela',
+        detalhe: 'O aria-label e o <title> de cada marca continuam; a leitura visual depende do ponteiro.',
+      });
     }
 
     return verificacoes;
@@ -161,25 +173,30 @@ function Modos() {
       <dl className="modes">
         <dt>Nós e ligações</dt>
         <dd>
-          A altura do nó é o volume que passa por ele, e a espessura da ligação é o valor dela. Sem <code>nodes</code>, os
-          nós saem das próprias ligações; com ele, o produto decide ordem e aparência.
+          A altura do nó é o volume que passa por ele, e a espessura da ligação é o valor dela. Sem <code>nodes</code>,
+          os nós saem das próprias ligações; com ele, o produto decide ordem e aparência.
         </dd>
         <dt>Ponteiro</dt>
         <dd>A ligação sob o ponteiro sobe um degrau de tom e as demais apagam.</dd>
         <dt>Rótulos</dt>
         <dd>
-          Sempre à direita do nó. O do nó de saída cai numa banda reservada; os demais, sobre o próprio fluxo, com um halo
-          que os separa do que passa por baixo. Sem rótulos, a banda deixa de existir e o fluxo ocupa a largura toda.
+          Sempre à direita do nó. O do nó de saída cai numa banda reservada; os demais, sobre o próprio fluxo, com um
+          halo que os separa do que passa por baixo. Sem rótulos, a banda deixa de existir e o fluxo ocupa a largura
+          toda.
         </dd>
-        <dt><code>nodeAlign</code></dt>
+        <dt>
+          <code>nodeAlign</code>
+        </dt>
         <dd>
-          Onde os nós sem saída se encostam: em <code>justify</code> vão para a borda direita, em <code>left</code> ficam
-          onde a contagem de passos os coloca.
+          Onde os nós sem saída se encostam: em <code>justify</code> vão para a borda direita, em <code>left</code>{' '}
+          ficam onde a contagem de passos os coloca.
         </dd>
-        <dt><code>flowValuePosition</code></dt>
+        <dt>
+          <code>flowValuePosition</code>
+        </dt>
         <dd>
-          <code>end</code> é o padrão porque nunca disputa espaço com o rótulo da origem. Em qualquer posição, o valor que
-          cruzaria um rótulo é omitido, e continua no <code>aria-label</code> da ligação.
+          <code>end</code> é o padrão porque nunca disputa espaço com o rótulo da origem. Em qualquer posição, o valor
+          que cruzaria um rótulo é omitido, e continua no <code>aria-label</code> da ligação.
         </dd>
       </dl>
       <div className="subsection">
@@ -192,8 +209,8 @@ function Modos() {
           title="Propostas devolvidas"
         />
         <p className="note">
-          Um diagrama de fluxo é acíclico. O ciclo, e também o autolaço, é anunciado com <code>cyclicMessage</code> em vez
-          de derrubar a página ou descartar ligações pelas costas.
+          Um diagrama de fluxo é acíclico. O ciclo, e também o autolaço, é anunciado com <code>cyclicMessage</code> em
+          vez de derrubar a página ou descartar ligações pelas costas.
         </p>
         <VerCodigo
           codigo={`<ChartSankey
@@ -214,7 +231,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'Decomposição por encaixe',
-      descricao: 'Arraste o canto da caixa. Sem espaço, o gráfico retira os rótulos dos nós, e ficam só as formas, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
+      descricao:
+        'Arraste o canto da caixa. Sem espaço, o gráfico retira os rótulos dos nós, e ficam só as formas, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
       largo: true,
       Previa: DecomposicaoDoSankey,
       codigo: `<div style={{ height: 240, overflow: 'hidden', resize: 'both' }}>
@@ -265,10 +283,17 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Fluxo em árvore, com valores',
-      descricao: 'Cada nó tem um pai só, então nenhuma ligação cruza outra; showFlowValues escreve o valor no fim de cada uma.',
+      descricao:
+        'Cada nó tem um pai só, então nenhuma ligação cruza outra; showFlowValues escreve o valor no fim de cada uma.',
       Previa: () => (
         <div style={{ width: '100%' }}>
-          <ChartSankey flows={JORNADA_DE_COBRANCA} formatValue={formatNumber} height={380} showFlowValues title="Jornada de cobrança" />
+          <ChartSankey
+            flows={JORNADA_DE_COBRANCA}
+            formatValue={formatNumber}
+            height={380}
+            showFlowValues
+            title="Jornada de cobrança"
+          />
         </div>
       ),
       codigo: `<ChartSankey
@@ -281,40 +306,168 @@ export const pagina: Pagina = {
   ],
   Modos,
   garantias: [
-    { garantia: 'Visão em tabela', como: <>O botão <code>Ver como tabela</code> troca o desenho pela leitura completa; <code>showTableToggle={'{false}'}</code> o tira.</>, teste: 'visao-em-tabela.test.tsx' },
-    { garantia: 'Toque', como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.', teste: 'toque.test.tsx' },
-    { garantia: 'Decomposição por encaixe', como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.', teste: 'decomposicao.test.tsx' },
-    { garantia: 'Nome acessível', como: <>O desenho é <code>role=&quot;img&quot;</code>, nomeado pelo <code>title</code>.</>, teste: 'ChartSankey.test.tsx' },
     {
-      garantia: 'Descrição da ligação',
-      como: <><code>aria-label</code> e <code>&lt;title&gt;</code> com origem, destino e valor.</>,
+      garantia: 'Visão em tabela',
+      como: (
+        <>
+          O botão <code>Ver como tabela</code> troca o desenho pela leitura completa;{' '}
+          <code>showTableToggle={'{false}'}</code> o tira.
+        </>
+      ),
+      teste: 'visao-em-tabela.test.tsx',
+    },
+    {
+      garantia: 'Toque',
+      como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.',
+      teste: 'toque.test.tsx',
+    },
+    {
+      garantia: 'Decomposição por encaixe',
+      como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.',
+      teste: 'decomposicao.test.tsx',
+    },
+    {
+      garantia: 'Nome acessível',
+      como: (
+        <>
+          O desenho é <code>role=&quot;img&quot;</code>, nomeado pelo <code>title</code>.
+        </>
+      ),
       teste: 'ChartSankey.test.tsx',
     },
-    { garantia: 'Proporção', como: 'Altura do nó e espessura da ligação proporcionais ao volume.', teste: 'ChartSankey.test.tsx' },
-    { garantia: 'Sem sobreposição', como: 'O valor que cruzaria o rótulo de um nó é omitido.', teste: 'ChartSankey.test.tsx' },
-    { garantia: 'Ciclo anunciado', como: 'Ciclo e autolaço viram mensagem, em vez de derrubar a árvore.', teste: 'ChartSankey.test.tsx' },
-    { garantia: 'Ausência anunciada', como: 'Sem ligações, ou com todas valendo zero, um EmptyState.', teste: 'ChartSankey.test.tsx' },
+    {
+      garantia: 'Descrição da ligação',
+      como: (
+        <>
+          <code>aria-label</code> e <code>&lt;title&gt;</code> com origem, destino e valor.
+        </>
+      ),
+      teste: 'ChartSankey.test.tsx',
+    },
+    {
+      garantia: 'Proporção',
+      como: 'Altura do nó e espessura da ligação proporcionais ao volume.',
+      teste: 'ChartSankey.test.tsx',
+    },
+    {
+      garantia: 'Sem sobreposição',
+      como: 'O valor que cruzaria o rótulo de um nó é omitido.',
+      teste: 'ChartSankey.test.tsx',
+    },
+    {
+      garantia: 'Ciclo anunciado',
+      como: 'Ciclo e autolaço viram mensagem, em vez de derrubar a árvore.',
+      teste: 'ChartSankey.test.tsx',
+    },
+    {
+      garantia: 'Ausência anunciada',
+      como: 'Sem ligações, ou com todas valendo zero, um EmptyState.',
+      teste: 'ChartSankey.test.tsx',
+    },
   ],
   api: [
-    { nome: 'showTableToggle', tipo: 'boolean', padrao: 'true', descricao: 'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Desligado, fica só o desenho.' },
+    {
+      nome: 'showTableToggle',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao: 'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Desligado, fica só o desenho.',
+    },
     { nome: 'title', tipo: 'string', descricao: 'Título visível e nome acessível do gráfico.' },
-    { nome: 'flows', tipo: 'readonly ChartSankeyFlow[]', descricao: <><code>{'{ source, target, value }'}</code>, uma por ligação.</> },
-    { nome: 'nodes', tipo: 'readonly ChartSankeyNode[]', descricao: <>Ordem e aparência dos nós, <code>{'{ label, color?, intent? }'}</code>. Sem ela, saem das ligações.</> },
-    { nome: 'nodeAlign', tipo: "'justify' | 'left' | 'right' | 'center'", padrao: "'justify'", descricao: 'Onde os nós sem saída se encostam.' },
-    { nome: 'flowColor', tipo: "'source' | 'target' | 'neutral'", padrao: "'source'", descricao: 'De onde a ligação tira a cor.' },
+    {
+      nome: 'flows',
+      tipo: 'readonly ChartSankeyFlow[]',
+      descricao: (
+        <>
+          <code>{'{ source, target, value }'}</code>, uma por ligação.
+        </>
+      ),
+    },
+    {
+      nome: 'nodes',
+      tipo: 'readonly ChartSankeyNode[]',
+      descricao: (
+        <>
+          Ordem e aparência dos nós, <code>{'{ label, color?, intent? }'}</code>. Sem ela, saem das ligações.
+        </>
+      ),
+    },
+    {
+      nome: 'nodeAlign',
+      tipo: "'justify' | 'left' | 'right' | 'center'",
+      padrao: "'justify'",
+      descricao: 'Onde os nós sem saída se encostam.',
+    },
+    {
+      nome: 'flowColor',
+      tipo: "'source' | 'target' | 'neutral'",
+      padrao: "'source'",
+      descricao: 'De onde a ligação tira a cor.',
+    },
     { nome: 'showFlowValues', tipo: 'boolean', padrao: 'false', descricao: 'Valor escrito em cada ligação.' },
-    { nome: 'flowValuePosition', tipo: "'start' | 'middle' | 'end'", padrao: "'end'", descricao: 'Onde o valor da ligação é escrito.' },
+    {
+      nome: 'flowValuePosition',
+      tipo: "'start' | 'middle' | 'end'",
+      padrao: "'end'",
+      descricao: 'Onde o valor da ligação é escrito.',
+    },
     { nome: 'showLabels', tipo: 'boolean', padrao: 'true', descricao: 'Rótulo de cada nó.' },
     { nome: 'nodeWidth', tipo: 'number', padrao: '12', descricao: 'Largura do nó.' },
     { nome: 'nodePadding', tipo: 'number', padrao: '12', descricao: 'Folga vertical entre dois nós da mesma coluna.' },
-    { nome: 'formatValue', tipo: '(value: number) => string', padrao: 'formatNumber', descricao: 'Formato dos valores e das descrições.' },
+    {
+      nome: 'formatValue',
+      tipo: '(value: number) => string',
+      padrao: 'formatNumber',
+      descricao: 'Formato dos valores e das descrições.',
+    },
     { nome: 'accent', tipo: 'string', descricao: 'Cor de tema que abre a paleta categórica dos nós.' },
-    { nome: 'height', tipo: "number | 'fill'", padrao: '320', descricao: 'Altura do desenho; fill a toma do contêiner.' },
-    { nome: 'cyclicMessage', tipo: 'string', padrao: "'O fluxo volta sobre si mesmo e não pode ser desenhado'", descricao: 'Mensagem quando o fluxo tem ciclo.' },
+    {
+      nome: 'height',
+      tipo: "number | 'fill'",
+      padrao: '320',
+      descricao: 'Altura do desenho; fill a toma do contêiner.',
+    },
+    {
+      nome: 'cyclicMessage',
+      tipo: 'string',
+      padrao: "'O fluxo volta sobre si mesmo e não pode ser desenhado'",
+      descricao: 'Mensagem quando o fluxo tem ciclo.',
+    },
     { nome: 'emptyMessage', tipo: 'string', padrao: "'Sem dados no período'", descricao: 'Texto do estado vazio.' },
-    { nome: 'palette', tipo: 'ChartPalette', descricao: <>Lista de cores em rotação, ou <code>{'{ base }'}</code>, que gera os tons. Vence o <code>accent</code>.</> },
-    { nome: 'onMarkClick', tipo: '(mark: ChartSankeyMark) => void', descricao: <>Torna as ligações e os nós botões, os nós numa linha abaixo das ligações; <code>mark.kind</code> os distingue: <code>{"{ kind: 'flow', source, target, value }"}</code> ou <code>{"{ kind: 'node', label, value }"}</code>, com o total que passa pelo nó. O foco na ligação realça a faixa e abre o balão.</> },
-    { nome: 'clickableMarks', tipo: "readonly ('flow' | 'node')[]", padrao: "['flow', 'node']", descricao: <>Espécies de marca que viram botão e chamam <code>onMarkClick</code>. As demais seguem só desenhadas, fora da tabulação.</> },
-    { nome: 'onHover', tipo: '(mark: ChartSankeyMark | null) => void', descricao: 'Ligação ou nó sob o ponteiro ou o foco, ou null ao sair; costura para o ChartTooltip.' },
+    {
+      nome: 'palette',
+      tipo: 'ChartPalette',
+      descricao: (
+        <>
+          Lista de cores em rotação, ou <code>{'{ base }'}</code>, que gera os tons. Vence o <code>accent</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'onMarkClick',
+      tipo: '(mark: ChartSankeyMark) => void',
+      descricao: (
+        <>
+          Torna as ligações e os nós botões, os nós numa linha abaixo das ligações; <code>mark.kind</code> os distingue:{' '}
+          <code>{"{ kind: 'flow', source, target, value }"}</code> ou <code>{"{ kind: 'node', label, value }"}</code>,
+          com o total que passa pelo nó. O foco na ligação realça a faixa e abre o balão.
+        </>
+      ),
+    },
+    {
+      nome: 'clickableMarks',
+      tipo: "readonly ('flow' | 'node')[]",
+      padrao: "['flow', 'node']",
+      descricao: (
+        <>
+          Espécies de marca que viram botão e chamam <code>onMarkClick</code>. As demais seguem só desenhadas, fora da
+          tabulação.
+        </>
+      ),
+    },
+    {
+      nome: 'onHover',
+      tipo: '(mark: ChartSankeyMark | null) => void',
+      descricao: 'Ligação ou nó sob o ponteiro ou o foco, ou null ao sair; costura para o ChartTooltip.',
+    },
   ],
 };

@@ -48,7 +48,8 @@ const contar = (visao: Visao) => PEDIDOS.filter((pedido) => visao === 'todos' ||
 
 function ordenar(pedidos: readonly Pedido[], { column, direction }: TableSort) {
   const sentido = direction === 'ascending' ? 1 : -1;
-  const valor = (pedido: Pedido) => (column === 'data' ? pedido.data.getTime() : (pedido[column as keyof Pedido] as string | number));
+  const valor = (pedido: Pedido) =>
+    column === 'data' ? pedido.data.getTime() : (pedido[column as keyof Pedido] as string | number);
 
   return [...pedidos].sort((a, b) => (valor(a) > valor(b) ? sentido : valor(a) < valor(b) ? -sentido : 0));
 }
@@ -82,12 +83,19 @@ function ListaDePedidos({ busca, filtros, limparBuscaEFiltros, visao }: ListaPro
       (!termo || `${pedido.cliente} ${pedido.numero}`.toLowerCase().includes(termo)),
   );
   const paginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA));
-  const pedidos = ordenar(filtrados, ordem).slice((Math.min(pagina, paginas) - 1) * POR_PAGINA, Math.min(pagina, paginas) * POR_PAGINA);
+  const pedidos = ordenar(filtrados, ordem).slice(
+    (Math.min(pagina, paginas) - 1) * POR_PAGINA,
+    Math.min(pagina, paginas) * POR_PAGINA,
+  );
 
   if (filtrados.length === 0) {
     return (
       <EmptyState
-        actions={<Button onClick={limparBuscaEFiltros} variant="secondary">Limpar busca e filtros</Button>}
+        actions={
+          <Button onClick={limparBuscaEFiltros} variant="secondary">
+            Limpar busca e filtros
+          </Button>
+        }
         description="Nenhum pedido com esses critérios."
         size="sm"
         title="Nada encontrado"
@@ -107,11 +115,21 @@ function ListaDePedidos({ busca, filtros, limparBuscaEFiltros, visao }: ListaPro
         sort={ordem}
       >
         <Table.Header>
-          <Table.Column id="numero" sortable width="96px">Pedido</Table.Column>
-          <Table.Column id="cliente" sortable>Cliente</Table.Column>
-          <Table.Column hideBelow="md" id="data" sortable width="104px">Data</Table.Column>
-          <Table.Column id="situacao" width="176px">Situação</Table.Column>
-          <Table.Column id="total" numeric sortable width="120px">Total</Table.Column>
+          <Table.Column id="numero" sortable width="96px">
+            Pedido
+          </Table.Column>
+          <Table.Column id="cliente" sortable>
+            Cliente
+          </Table.Column>
+          <Table.Column hideBelow="md" id="data" sortable width="104px">
+            Data
+          </Table.Column>
+          <Table.Column id="situacao" width="176px">
+            Situação
+          </Table.Column>
+          <Table.Column id="total" numeric sortable width="120px">
+            Total
+          </Table.Column>
         </Table.Header>
         <Table.Body items={pedidos}>
           {(pedido) => (
@@ -121,7 +139,9 @@ function ListaDePedidos({ busca, filtros, limparBuscaEFiltros, visao }: ListaPro
               </Table.Cell>
               <Table.Cell>{pedido.cliente}</Table.Cell>
               <Table.Cell>{formatDate(pedido.data)}</Table.Cell>
-              <Table.Cell><SeloDaSituacao situacao={SITUACOES[pedido.situacao]} /></Table.Cell>
+              <Table.Cell>
+                <SeloDaSituacao situacao={SITUACOES[pedido.situacao]} />
+              </Table.Cell>
               <Table.Cell>{formatCurrency(pedido.total)}</Table.Cell>
             </Table.Row>
           )}
@@ -137,7 +157,12 @@ function ListaDePedidos({ busca, filtros, limparBuscaEFiltros, visao }: ListaPro
             )
           }
         >
-          <Pagination onPageChange={setPagina} page={Math.min(pagina, paginas)} pageSize={POR_PAGINA} totalItems={filtrados.length} />
+          <Pagination
+            onPageChange={setPagina}
+            page={Math.min(pagina, paginas)}
+            pageSize={POR_PAGINA}
+            totalItems={filtrados.length}
+          />
         </Card.Footer>
       )}
     </>
@@ -164,8 +189,14 @@ export function Pedidos() {
           <PageHeader.Title>Pedidos</PageHeader.Title>
           <PageHeader.Description>Acompanhe os pedidos de venda, da aprovação à entrega.</PageHeader.Description>
           <PageHeader.Actions>
-            <Button variant="secondary"><IconDownload />Exportar</Button>
-            <Button href={`${CAMINHO_DAS_COMPOSICOES}/novo-pedido`}><IconPlus />Novo pedido</Button>
+            <Button variant="secondary">
+              <IconDownload />
+              Exportar
+            </Button>
+            <Button href={`${CAMINHO_DAS_COMPOSICOES}/novo-pedido`}>
+              <IconPlus />
+              Novo pedido
+            </Button>
           </PageHeader.Actions>
         </PageHeader>
         <Coluna largura="total">
@@ -186,7 +217,12 @@ export function Pedidos() {
                           type="search"
                           value={busca}
                         />
-                        <Button aria-expanded={painelAberto} onClick={() => setPainelAberto(!painelAberto)} ref={gatilho} variant="secondary">
+                        <Button
+                          aria-expanded={painelAberto}
+                          onClick={() => setPainelAberto(!painelAberto)}
+                          ref={gatilho}
+                          variant="secondary"
+                        >
                           <IconFilter />
                           Filtros
                           {ativos > 0 && (
@@ -197,7 +233,12 @@ export function Pedidos() {
                           )}
                         </Button>
                       </Table.Toolbar>
-                      <ListaDePedidos busca={busca} filtros={filtros} limparBuscaEFiltros={limparBuscaEFiltros} visao={chave} />
+                      <ListaDePedidos
+                        busca={busca}
+                        filtros={filtros}
+                        limparBuscaEFiltros={limparBuscaEFiltros}
+                        visao={chave}
+                      />
                     </>
                   ),
                 }))}
@@ -212,7 +253,9 @@ export function Pedidos() {
       <SidePanel
         footer={
           <>
-            <Button onClick={() => setFiltros(SEM_FILTROS)} variant="secondary">Limpar</Button>
+            <Button onClick={() => setFiltros(SEM_FILTROS)} variant="secondary">
+              Limpar
+            </Button>
             <Button
               onClick={() => {
                 setPainelAberto(false);
@@ -231,7 +274,10 @@ export function Pedidos() {
           <Select
             label="Situação"
             onValueChange={(situacao) => setFiltros({ ...filtros, situacao })}
-            options={[{ label: 'Todas', value: 'todas' }, ...Object.entries(SITUACOES).map(([value, { rotulo }]) => ({ label: rotulo, value }))]}
+            options={[
+              { label: 'Todas', value: 'todas' },
+              ...Object.entries(SITUACOES).map(([value, { rotulo }]) => ({ label: rotulo, value })),
+            ]}
             value={filtros.situacao}
           />
           <Select

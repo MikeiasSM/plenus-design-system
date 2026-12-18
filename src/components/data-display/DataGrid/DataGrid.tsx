@@ -17,7 +17,13 @@ import {
   type Ref,
 } from 'react';
 import { Button } from '../../actions/Button';
-import { selectionStatus, select, selectRange, toggleAll, type SelectionState } from '../../../hooks/useSelection/selection';
+import {
+  selectionStatus,
+  select,
+  selectRange,
+  toggleAll,
+  type SelectionState,
+} from '../../../hooks/useSelection/selection';
 import { formatNumber } from '../../../utils/formatters';
 import { isDevelopment } from '../../../utils/isDevelopment';
 import { blockRepeatedPress } from '../../../utils/press/press';
@@ -63,7 +69,13 @@ import {
   type DataGridFilter,
 } from './filterModel';
 import { dataGridCsvExporter } from './exporters';
-import { toTsv, tsvField, type DataGridExporter, type DataGridExportModel, type DataGridExportScope } from './exportModel';
+import {
+  toTsv,
+  tsvField,
+  type DataGridExporter,
+  type DataGridExportModel,
+  type DataGridExportScope,
+} from './exportModel';
 import { commitEdit, initialDraft, isEditable, type DataGridEditing } from './editModel';
 import { buildGroups, flattenGroups, indexGroups, leafRows, type DataGridGroup } from './groupModel';
 import { aggregatorOf } from './summaries';
@@ -374,7 +386,9 @@ function focusablesIn(cell: HTMLElement) {
 function detailEntryOf(cell: HTMLElement) {
   const grid = cell.querySelector<HTMLElement>(GRID_SELECTOR);
   const gridCell = grid
-    ? [...grid.querySelectorAll<HTMLElement>('[tabindex="0"]')].find((element) => element.closest(GRID_SELECTOR) === grid)
+    ? [...grid.querySelectorAll<HTMLElement>('[tabindex="0"]')].find(
+        (element) => element.closest(GRID_SELECTOR) === grid,
+      )
     : undefined;
 
   return gridCell ?? focusablesIn(cell).find((element) => element.tabIndex >= 0);
@@ -524,8 +538,16 @@ export function DataGrid<Row>({
   const [groupBy, setGroupBy] = useSlice(groupByProp, defaultGroupBy, onGroupByChange);
   const [page, setPage] = useSlice(pageProp, restored.page, onPageChange);
   const [pageSize, setPageSize] = useSlice(pageSizeProp, restored.pageSize, onPageSizeChange);
-  const [selectedIds, setSelectedIds] = useSlice(selectedIdsProp, memory?.selectedIds ?? defaultSelectedIds, onSelectedIdsChange);
-  const [expandedIds, setExpandedIds] = useSlice(expandedIdsProp, memory?.expandedIds ?? defaultExpandedIds, onExpandedIdsChange);
+  const [selectedIds, setSelectedIds] = useSlice(
+    selectedIdsProp,
+    memory?.selectedIds ?? defaultSelectedIds,
+    onSelectedIdsChange,
+  );
+  const [expandedIds, setExpandedIds] = useSlice(
+    expandedIdsProp,
+    memory?.expandedIds ?? defaultExpandedIds,
+    onExpandedIdsChange,
+  );
   const [savedLayout] = useState(() => snapshotLayoutOf(initialState));
   const [savedColumnState] = useState(
     () => memory?.columns ?? normalizeColumnState(savedLayout.columns ?? defaultColumnState, columns, groupIds),
@@ -592,7 +614,10 @@ export function DataGrid<Row>({
     [server, tree, filtered, columns, sort],
   );
   /* Os grupos saem das linhas já filtradas e ordenadas; no servidor e na árvore, `groupBy` não vale. */
-  const knownGroupBy = useMemo(() => groupBy.filter((id) => columns.some((column) => column.id === id)), [groupBy, columns]);
+  const knownGroupBy = useMemo(
+    () => groupBy.filter((id) => columns.some((column) => column.id === id)),
+    [groupBy, columns],
+  );
   const grouped = !server && !tree && knownGroupBy.length > 0;
   const groupTree = useMemo(
     () => (grouped ? buildGroups(sorted, columns, knownGroupBy) : null),
@@ -631,7 +656,13 @@ export function DataGrid<Row>({
       );
     }
 
-    return groupTree ? flattenGroups(groupTree, (row) => rowIdOf.current(row), (key) => expandedSet.has(key)) : null;
+    return groupTree
+      ? flattenGroups(
+          groupTree,
+          (row) => rowIdOf.current(row),
+          (key) => expandedSet.has(key),
+        )
+      : null;
   }, [treeBranches, groupTree, expandedSet, rowHasChildren]);
   /* A árvore e os grupos paginam pelas raízes: o que está dentro acompanha a raiz de que descende. */
   const totalRows = server ? (totalRowsProp ?? rows.length) : ((treeBranches ?? groupTree)?.length ?? sorted.length);
@@ -646,7 +677,11 @@ export function DataGrid<Row>({
   }, [nodes, server, pagination, currentPage, pageSize]);
   const visibleRows = useMemo(
     () =>
-      pageNodes ? pageNodes.map((node) => node.row) : server || !pagination ? sorted : pageRows(sorted, currentPage, pageSize),
+      pageNodes
+        ? pageNodes.map((node) => node.row)
+        : server || !pagination
+          ? sorted
+          : pageRows(sorted, currentPage, pageSize),
     [pageNodes, server, pagination, sorted, currentPage, pageSize],
   );
   const rowKeys = useMemo(
@@ -702,13 +737,17 @@ export function DataGrid<Row>({
 
   useEffect(() => {
     if (legacySortDirection && isDevelopment()) {
-      console.warn(`DataGrid "${label}": 'asc' e 'desc' em sort e defaultSort estão obsoletos. Substitutos: 'ascending' e 'descending'.`);
+      console.warn(
+        `DataGrid "${label}": 'asc' e 'desc' em sort e defaultSort estão obsoletos. Substitutos: 'ascending' e 'descending'.`,
+      );
     }
   }, [legacySortDirection, label]);
 
   useEffect(() => {
     if (tree && renderDetail && isDevelopment()) {
-      console.warn(`DataGrid "${label}": getChildren e renderDetail não são combináveis; com a árvore, renderDetail é ignorado.`);
+      console.warn(
+        `DataGrid "${label}": getChildren e renderDetail não são combináveis; com a árvore, renderDetail é ignorado.`,
+      );
     }
   }, [tree, renderDetail, label]);
 
@@ -741,7 +780,9 @@ export function DataGrid<Row>({
     backToFirstPage();
     if (!server) {
       const found = filterRows(searchRows(allRows, searchColumns, next), columns, filter).length;
-      setAnnouncement(term ? `${found} ${found === 1 ? 'linha encontrada' : 'linhas encontradas'} para "${term}"` : 'Busca limpa');
+      setAnnouncement(
+        term ? `${found} ${found === 1 ? 'linha encontrada' : 'linhas encontradas'} para "${term}"` : 'Busca limpa',
+      );
     }
   }
 
@@ -755,7 +796,9 @@ export function DataGrid<Row>({
 
     const found = filterRows(searched, columns, next).length;
     setAnnouncement(
-      next.conditions.length > 0 ? `${found} de ${searched.length} ${searched.length === 1 ? 'linha' : 'linhas'} após o filtro` : 'Filtros limpos',
+      next.conditions.length > 0
+        ? `${found} de ${searched.length} ${searched.length === 1 ? 'linha' : 'linhas'} após o filtro`
+        : 'Filtros limpos',
     );
   }
 
@@ -805,13 +848,17 @@ export function DataGrid<Row>({
     }
 
     const next = { ...columnState, order };
-    const position = placeColumns(columns, { ...shownState, order }, 0, 0).findIndex((item) => item.column.id === columnId) + 1;
+    const position =
+      placeColumns(columns, { ...shownState, order }, 0, 0).findIndex((item) => item.column.id === columnId) + 1;
     changeColumns(next, `${headerOf(columnId)} na posição ${position} de ${columnIds.length}`);
   }
 
   function toggleGroup(group: DataGridGroupInfo) {
     const collapsing = !columnState.collapsedGroups.includes(group.id);
-    changeColumns(toggleGroupCollapsed(columnState, group.id), `${group.header} ${collapsing ? 'recolhido' : 'expandido'}`);
+    changeColumns(
+      toggleGroupCollapsed(columnState, group.id),
+      `${group.header} ${collapsing ? 'recolhido' : 'expandido'}`,
+    );
   }
 
   function pinColumnTo(columnId: string, pin: DataGridPin | null) {
@@ -857,11 +904,7 @@ export function DataGrid<Row>({
     return hierarchical ? (nodeOf.get(rowKey)?.expandable ?? false) : hasDetail(row);
   }
   const items = useMemo(
-    () =>
-      bodyItems(
-        rowKeys,
-        (rowKey, index) => expandedSet.has(rowKey) && hasDetail(visibleRows[index]),
-      ),
+    () => bodyItems(rowKeys, (rowKey, index) => expandedSet.has(rowKey) && hasDetail(visibleRows[index])),
     [rowKeys, visibleRows, expandedSet, hasDetail],
   );
   const itemKeys = useMemo(() => items.map((item) => item.key), [items]);
@@ -901,8 +944,13 @@ export function DataGrid<Row>({
   const [focus, setFocus] = useState<DataGridFocus>({ rowKey: null, columnId: columnIds[0] });
   const lastFocusedIndex = useRef(0);
   const lastFocusedColumn = useRef(0);
-  const activeFocus = reconcileFocus(focus, navKeys, columnIds, lastFocusedIndex.current, lastFocusedColumn.current, (key) =>
-    parentKeys?.get(key),
+  const activeFocus = reconcileFocus(
+    focus,
+    navKeys,
+    columnIds,
+    lastFocusedIndex.current,
+    lastFocusedColumn.current,
+    (key) => parentKeys?.get(key),
   );
   const pendingFocus = useRef(false);
   const gridHasFocus = useRef(false);
@@ -1036,7 +1084,9 @@ export function DataGrid<Row>({
 
   /* Só as selecionadas que o escopo alcança: a que o filtro escondeu, ou que está em outra página do servidor, não vai. */
   function exportItems() {
-    const reachable = server ? rowKeys : (everyTreeNode()?.map((node) => node.key) ?? selectableItems.map((item) => item.key));
+    const reachable = server
+      ? rowKeys
+      : (everyTreeNode()?.map((node) => node.key) ?? selectableItems.map((item) => item.key));
     const selectedCount = reachable.filter((key) => selectedSet.has(key)).length;
     const selectedName = selectedCount === 1 ? ' da selecionada' : ` das ${selectedCount} selecionadas`;
     const scopes: DataGridExportScope[] = [
@@ -1158,7 +1208,13 @@ export function DataGrid<Row>({
         },
         ...(nested
           ? []
-          : [{ key: 'full', label: fullScreen ? 'Sair da tela cheia' : 'Tela cheia', onSelect: () => setFullScreen(!fullScreen) }]),
+          : [
+              {
+                key: 'full',
+                label: fullScreen ? 'Sair da tela cheia' : 'Tela cheia',
+                onSelect: () => setFullScreen(!fullScreen),
+              },
+            ]),
         { key: 'restore', label: 'Restaurar o padrão', onSelect: restoreDefaults },
       ],
     });
@@ -1208,7 +1264,11 @@ export function DataGrid<Row>({
       toggleRowExpanded,
     };
   });
-  useImperativeHandle(apiRef, () => ({ getExportModel: (scope = 'filtered') => latest.current.exportModelOf(scope) }), []);
+  useImperativeHandle(
+    apiRef,
+    () => ({ getExportModel: (scope = 'filtered') => latest.current.exportModelOf(scope) }),
+    [],
+  );
   /* O painel aplica depois de uma espera: a função estável não reinicia a espera e lê o filtro do último desenho. */
   const applyColumnFilterFromPanel = useCallback(
     (columnId: string, next: DataGridFilter | null) => latest.current.applyColumnFilter(columnId, next),
@@ -1219,7 +1279,10 @@ export function DataGrid<Row>({
   const toggleFromRow = useCallback((rowKey: string, range: boolean) => latest.current.toggleRow(rowKey, range), []);
   const toggleDetailFromRow = useCallback((rowKey: string) => latest.current.toggleRowExpanded(rowKey), []);
   const clickFromRow = useCallback((rowKey: string, event: MouseEvent) => latest.current.clickRow(rowKey, event), []);
-  const focusFromRow = useCallback((rowKey: string, columnId: string) => latest.current.cellFocused(rowKey, columnId), []);
+  const focusFromRow = useCallback(
+    (rowKey: string, columnId: string) => latest.current.cellFocused(rowKey, columnId),
+    [],
+  );
   const editFromRow = useCallback((rowKey: string, columnId: string) => latest.current.beginEdit(rowKey, columnId), []);
   const applyFilterFromPart = useCallback((next: DataGridFilter) => latest.current.applyFilter(next), []);
   const optionsFromPart = useCallback((columnId: string) => latest.current.optionsForColumn(columnId), []);
@@ -1449,7 +1512,9 @@ export function DataGrid<Row>({
 
     const item = items[focusedIndex];
     return item?.detail
-      ? bodyRef.current?.querySelector<HTMLElement>(`:scope > [role="row"] > [data-detail="${CSS.escape(item.rowKey)}"]`)
+      ? bodyRef.current?.querySelector<HTMLElement>(
+          `:scope > [role="row"] > [data-detail="${CSS.escape(item.rowKey)}"]`,
+        )
       : bodyRef.current?.querySelector<HTMLElement>(
           `:scope > [role="row"] > [data-row="${CSS.escape(rowKey)}"][data-column="${column}"]`,
         );
@@ -1576,7 +1641,9 @@ export function DataGrid<Row>({
       rowId: current.rowKey,
       value: result.value,
     });
-    setAnnouncement(`Novo valor de ${column.header}: ${cellText({ ...column, value: () => result.value }, row) || 'vazio'}`);
+    setAnnouncement(
+      `Novo valor de ${column.header}: ${cellText({ ...column, value: () => result.value }, row) || 'vazio'}`,
+    );
     return true;
   }
 
@@ -1738,7 +1805,12 @@ export function DataGrid<Row>({
       event.preventDefault();
     }
 
-    if (rowKey === null && event.ctrlKey && event.shiftKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    if (
+      rowKey === null &&
+      event.ctrlKey &&
+      event.shiftKey &&
+      (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+    ) {
       event.preventDefault();
       moveColumnBy(columnId, event.key === 'ArrowLeft' ? -1 : 1);
       focusLater({ rowKey: null, columnId });
@@ -1758,14 +1830,20 @@ export function DataGrid<Row>({
       }
 
       /* Na primeira coluna, a seta à esquerda sobe da linha filha ao grupo ou à linha-mãe, como na árvore do WAI-ARIA. */
-      const parentKey = move === 'left' && columnId === columnIds[0] && rowKey !== null ? parentKeys?.get(rowKey) : undefined;
+      const parentKey =
+        move === 'left' && columnId === columnIds[0] && rowKey !== null ? parentKeys?.get(rowKey) : undefined;
       if (parentKey !== undefined) {
         goTo({ rowKey: parentKey, columnId });
         return;
       }
 
       const visible = Math.max((root.scroller?.clientHeight ?? 0) - root.headHeight() - root.footHeight(), rowHeight);
-      const index = rowKey === null || isPinnedKey(rowKey) ? 0 : rowKey === SUMMARY_KEY ? itemKeys.length : itemKeys.indexOf(rowKey);
+      const index =
+        rowKey === null || isPinnedKey(rowKey)
+          ? 0
+          : rowKey === SUMMARY_KEY
+            ? itemKeys.length
+            : itemKeys.indexOf(rowKey);
       const target = rowAt(layout, layout.offsets[index] + (move === 'pageUp' ? -visible : visible));
       const pageStep = Math.max(Math.abs(target - index), 1);
       goTo(moveFocus({ rowKey, columnId }, move, { rowKeys: navKeys, columnIds, pageStep }));
@@ -1897,14 +1975,19 @@ export function DataGrid<Row>({
     }
   }
 
-  const status = useMemo(() => selectionStatus({ selectedKeys: selectedSet }, selectableItems), [selectedSet, selectableItems]);
+  const status = useMemo(
+    () => selectionStatus({ selectedKeys: selectedSet }, selectableItems),
+    [selectedSet, selectableItems],
+  );
   const multiple = selectionMode === 'multiple';
   const filterBuilder = useMemo(
     () => ({
       applyMode: filterApplyMode,
       columns: columns.flatMap((column) => {
         const kind = filterKindIn(column);
-        return kind ? [{ id: column.id, header: column.header, filter: kind, filterOperators: operatorsOf(column) }] : [];
+        return kind
+          ? [{ id: column.id, header: column.header, filter: kind, filterOperators: operatorsOf(column) }]
+          : [];
       }),
       filter,
       onApply: applyFilterFromPart,
@@ -2001,11 +2084,26 @@ export function DataGrid<Row>({
     const sorting: MenuSection = {
       key: 'sort',
       items: [
-        { key: 'asc', label: 'Ordenar crescente', checked: direction === 'ascending', onSelect: () => applySort(sortBy(sort, column.id, 'ascending')) },
-        { key: 'desc', label: 'Ordenar decrescente', checked: direction === 'descending', onSelect: () => applySort(sortBy(sort, column.id, 'descending')) },
+        {
+          key: 'asc',
+          label: 'Ordenar crescente',
+          checked: direction === 'ascending',
+          onSelect: () => applySort(sortBy(sort, column.id, 'ascending')),
+        },
+        {
+          key: 'desc',
+          label: 'Ordenar decrescente',
+          checked: direction === 'descending',
+          onSelect: () => applySort(sortBy(sort, column.id, 'descending')),
+        },
         direction
           ? { key: 'clear', label: 'Remover da ordenação', onSelect: () => applySort(sortBy(sort, column.id, null)) }
-          : { key: 'stack', label: 'Somar à ordenação', shortcut: 'Shift+Enter', onSelect: () => applySort(toggleSort(sort, column.id, true)) },
+          : {
+              key: 'stack',
+              label: 'Somar à ordenação',
+              shortcut: 'Shift+Enter',
+              onSelect: () => applySort(toggleSort(sort, column.id, true)),
+            },
       ],
     };
     const pinning: MenuSection = {
@@ -2013,7 +2111,11 @@ export function DataGrid<Row>({
       items: [
         ...(['start', 'end'] as const)
           .filter((side) => side !== pin)
-          .map((side) => ({ key: side, label: `Fixar ${PIN_NAMES[side]}`, onSelect: () => pinColumnTo(column.id, side) })),
+          .map((side) => ({
+            key: side,
+            label: `Fixar ${PIN_NAMES[side]}`,
+            onSelect: () => pinColumnTo(column.id, side),
+          })),
         ...(pin ? [{ key: 'unpin', label: 'Desafixar', onSelect: () => pinColumnTo(column.id, null) }] : []),
       ],
     };
@@ -2037,7 +2139,12 @@ export function DataGrid<Row>({
           disabled: !steppedOrder(column.id, 1),
           onSelect: () => moveColumnBy(column.id, 1),
         },
-        { key: 'hide', label: 'Ocultar coluna', disabled: columnIds.length === 1, onSelect: () => hideColumn(column.id) },
+        {
+          key: 'hide',
+          label: 'Ocultar coluna',
+          disabled: columnIds.length === 1,
+          onSelect: () => hideColumn(column.id),
+        },
       ],
     };
     const filtering: MenuSection | null = filterKindIn(column)
@@ -2076,7 +2183,11 @@ export function DataGrid<Row>({
                     label: 'Remover do agrupamento de linhas',
                     onSelect: () => applyGroupBy(groupBy.filter((id) => id !== column.id)),
                   }
-                : { key: 'groupBy', label: 'Agrupar linhas por esta coluna', onSelect: () => applyGroupBy([...groupBy, column.id]) },
+                : {
+                    key: 'groupBy',
+                    label: 'Agrupar linhas por esta coluna',
+                    onSelect: () => applyGroupBy([...groupBy, column.id]),
+                  },
             ],
           }
         : null;
@@ -2094,9 +2205,7 @@ export function DataGrid<Row>({
 
     return (
       <DataGridHeaderCell
-        canDrop={() =>
-          draggedColumn.current !== null && droppedOrder(draggedColumn.current, column.id) !== null
-        }
+        canDrop={() => draggedColumn.current !== null && droppedOrder(draggedColumn.current, column.id) !== null}
         className={[
           styles.cell,
           styles.headerCell,
@@ -2293,7 +2402,8 @@ export function DataGrid<Row>({
       return renderGroupRow(group, item, index);
     }
 
-    const editingColumn = editing?.rowKey === item.rowKey ? columns.find((column) => column.id === editing.columnId) : undefined;
+    const editingColumn =
+      editing?.rowKey === item.rowKey ? columns.find((column) => column.id === editing.columnId) : undefined;
 
     return (
       <DataGridRow
@@ -2361,7 +2471,11 @@ export function DataGrid<Row>({
           const focused = activeFocus.rowKey === SUMMARY_KEY && activeFocus.columnId === column.id;
           const text = aggregator ? summaryText(column, summary[column.id]) : '';
           /* O valor sozinho cabe na coluna estreita; o nome do agregado vai à dica e ao leitor de tela. */
-          const name = aggregator ? `${aggregator.label} de ${column.header}` : index === 0 ? `Total ${scope}` : undefined;
+          const name = aggregator
+            ? `${aggregator.label} de ${column.header}`
+            : index === 0
+              ? `Total ${scope}`
+              : undefined;
 
           return (
             <div
@@ -2450,14 +2564,22 @@ export function DataGrid<Row>({
         <PortalProvider container={fullScreen && rootElement ? rootElement : outerPortal}>
           <div
             {...props}
-            className={[styles.dataGrid, nested && styles.nested, fullScreen && styles.fullScreen, fillsContainer && styles.fill, className]
+            className={[
+              styles.dataGrid,
+              nested && styles.nested,
+              fullScreen && styles.fullScreen,
+              fillsContainer && styles.fill,
+              className,
+            ]
               .filter(Boolean)
               .join(' ')}
             data-fullscreen={fullScreen || undefined}
             ref={rootRef}
             onKeyDown={(event) => {
               props.onKeyDown?.(event);
-              const inField = (event.target as HTMLElement).closest('input, select, textarea, [contenteditable="true"]');
+              const inField = (event.target as HTMLElement).closest(
+                'input, select, textarea, [contenteditable="true"]',
+              );
               if (fullScreen && event.key === 'Escape' && !event.defaultPrevented && !inField) {
                 setFullScreen(false);
               }
@@ -2496,7 +2618,9 @@ export function DataGrid<Row>({
                   aria-colcount={columnIds.length}
                   aria-label={label}
                   aria-multiselectable={multiple || undefined}
-                  aria-rowcount={tree && server ? -1 : groupRows + pinnedCount + bodyRowCount + 1 + (showsSummary ? 1 : 0)}
+                  aria-rowcount={
+                    tree && server ? -1 : groupRows + pinnedCount + bodyRowCount + 1 + (showsSummary ? 1 : 0)
+                  }
                   className={styles.grid}
                   role={expandable ? 'treegrid' : 'grid'}
                   onBlur={(event) => {
@@ -2520,7 +2644,9 @@ export function DataGrid<Row>({
                       </div>
                     ))}
                     <div aria-rowindex={groupRows + 1} className={styles.headerRow} role="row">
-                      {drawnColumns.map((column) => renderHeaderCell(rowColumns[column.colIndex - 1], column.colIndex - 1))}
+                      {drawnColumns.map((column) =>
+                        renderHeaderCell(rowColumns[column.colIndex - 1], column.colIndex - 1),
+                      )}
                     </div>
                   </div>
                   {pinnedCount > 0 && (

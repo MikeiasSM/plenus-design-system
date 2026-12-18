@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, CodeBlock, InputText, SegmentedControl, Select, Switch } from '@plenustech/design-system';
-import { lerTemaDoDocumento, mensagemConfiavel, ROTA_DA_PREVIA, type MensagemDaPrevia, type MensagemParaAPrevia } from './janela';
+import {
+  lerTemaDoDocumento,
+  mensagemConfiavel,
+  ROTA_DA_PREVIA,
+  type MensagemDaPrevia,
+  type MensagemParaAPrevia,
+} from './janela';
 import type { Controle, DefinicaoDoPlayground, NivelDaVerificacao, Valores } from './tipos';
 
 const LARGURAS = [
@@ -46,7 +52,14 @@ function CampoDoControle({
   }
 
   if (controle.tipo === 'texto') {
-    return <InputText label={nome} onChange={(evento) => mudar(evento.currentTarget.value)} size="sm" value={String(valor)} />;
+    return (
+      <InputText
+        label={nome}
+        onChange={(evento) => mudar(evento.currentTarget.value)}
+        size="sm"
+        value={String(valor)}
+      />
+    );
   }
 
   if (controle.tipo === 'numero') {
@@ -78,7 +91,9 @@ function CampoDoControle({
 
   return (
     <div className="pg-field">
-      <span aria-hidden="true" className="pg-label">{nome}</span>
+      <span aria-hidden="true" className="pg-label">
+        {nome}
+      </span>
       <SegmentedControl
         items={controle.opcoes.map((opcao) => ({ label: opcao, value: opcao }))}
         label={nome}
@@ -248,7 +263,9 @@ export function Playground({ componente, definicao }: { componente: string; defi
             </Button>
           </header>
           <div aria-live="off" className="pg-log" role="log">
-            {eventos.length === 0 && <p className="pg-empty">Interaja com a prévia. Cada callback disparado aparece aqui.</p>}
+            {eventos.length === 0 && (
+              <p className="pg-empty">Interaja com a prévia. Cada callback disparado aparece aqui.</p>
+            )}
             {eventos.map((evento) => (
               <div className="pg-event" key={evento.id}>
                 <code>{evento.nome}</code>

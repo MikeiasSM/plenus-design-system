@@ -1,8 +1,4 @@
-import {
-  Timeline,
-  type TimelineItem,
-  type TimelineProps,
-} from '@plenustech/design-system';
+import { Timeline, type TimelineItem, type TimelineProps } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
@@ -61,7 +57,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Lista nomeada', detalhe: `<ol aria-label="${valores.label.trim()}">.` }
-        : { nivel: 'falha', titulo: 'Lista sem nome', detalhe: 'label é obrigatório: diz ao leitor de tela do que é a linha do tempo.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Lista sem nome',
+            detalhe: 'label é obrigatório: diz ao leitor de tela do que é a linha do tempo.',
+          },
       {
         nivel: 'ok',
         titulo: 'Estado anunciado',
@@ -100,7 +100,12 @@ function Variantes() {
             <code>size=&quot;{tamanho}&quot;</code>
           </h3>
           <div style={{ width: 280 }}>
-            <Timeline current="revisao" items={FLUXO_DE_PUBLICACAO} label={`Fluxo de publicação, ${tamanho}`} size={tamanho} />
+            <Timeline
+              current="revisao"
+              items={FLUXO_DE_PUBLICACAO}
+              label={`Fluxo de publicação, ${tamanho}`}
+              size={tamanho}
+            />
           </div>
           <VerCodigo
             codigo={`<Timeline label="Fluxo de publicação" items={estados} current="revisao" size="${tamanho}" />`}
@@ -140,8 +145,8 @@ function Modos() {
         <code>size=&quot;sm&quot;</code>
       </dt>
       <dd>
-        Para painéis estreitos: marcador de 16px em vez de 24px, rótulo em caption com o peso de label e espaços verticais
-        menores. Descrição e data continuam em caption, o menor tamanho do sistema.
+        Para painéis estreitos: marcador de 16px em vez de 24px, rótulo em caption com o peso de label e espaços
+        verticais menores. Descrição e data continuam em caption, o menor tamanho do sistema.
       </dd>
     </dl>
   );
@@ -195,26 +200,51 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Lista ordenada nomeada',
-      como: <>Um <code>&lt;ol&gt;</code> com <code>aria-label</code>.</>,
+      como: (
+        <>
+          Um <code>&lt;ol&gt;</code> com <code>aria-label</code>.
+        </>
+      ),
       teste: 'Timeline.test.tsx',
     },
     {
       garantia: 'Estado atual',
-      como: <><code>aria-current=&quot;step&quot;</code> e &quot;, atual&quot; no item atual.</>,
+      como: (
+        <>
+          <code>aria-current=&quot;step&quot;</code> e &quot;, atual&quot; no item atual.
+        </>
+      ),
       teste: 'Timeline.test.tsx',
     },
-    { garantia: 'Concluídos anunciados', como: 'Os anteriores somam ", concluído" ao texto, não só o visto.', teste: 'Timeline.test.tsx' },
-    { garantia: 'Tamanho só visual', como: 'O sm muda a escala; a lista e os estados anunciados são os mesmos.', teste: 'Timeline.test.tsx' },
+    {
+      garantia: 'Concluídos anunciados',
+      como: 'Os anteriores somam ", concluído" ao texto, não só o visto.',
+      teste: 'Timeline.test.tsx',
+    },
+    {
+      garantia: 'Tamanho só visual',
+      como: 'O sm muda a escala; a lista e os estados anunciados são os mesmos.',
+      teste: 'Timeline.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <ol> e o ref, exceto children.',
   api: [
     {
       nome: 'items',
       tipo: 'readonly TimelineItem[]',
-      descricao: <>Cada estado: <code>key</code>, <code>label</code>, <code>description</code> e <code>date</code>.</>,
+      descricao: (
+        <>
+          Cada estado: <code>key</code>, <code>label</code>, <code>description</code> e <code>date</code>.
+        </>
+      ),
     },
     { nome: 'current', tipo: 'string', descricao: 'Obrigatória. Chave do estado atual.' },
     { nome: 'label', tipo: 'string', descricao: 'Obrigatório. Nome da lista, para o leitor de tela.' },
-    { nome: 'size', tipo: "'sm' | 'md'", padrao: "'md'", descricao: 'Marcador de 16 ou 24px e rótulo em caption ou label.' },
+    {
+      nome: 'size',
+      tipo: "'sm' | 'md'",
+      padrao: "'md'",
+      descricao: 'Marcador de 16 ou 24px e rótulo em caption ou label.',
+    },
   ],
 };

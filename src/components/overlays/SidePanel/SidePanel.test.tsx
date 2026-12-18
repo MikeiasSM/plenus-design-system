@@ -21,8 +21,15 @@ function WithTrigger() {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} type="button">Filtros</button>
-      <SidePanel footer={<button type="button">Aplicar</button>} onOpenChange={setOpen} open={open} title="Filtros do painel">
+      <button onClick={() => setOpen(true)} type="button">
+        Filtros
+      </button>
+      <SidePanel
+        footer={<button type="button">Aplicar</button>}
+        onOpenChange={setOpen}
+        open={open}
+        title="Filtros do painel"
+      >
         <input aria-label="Empresa" />
       </SidePanel>
     </>
@@ -30,13 +37,16 @@ function WithTrigger() {
 }
 
 function transbordar() {
-  vi.stubGlobal('ResizeObserver', class {
-    constructor(private aviso: () => void) {}
-    observe() {
-      this.aviso();
-    }
-    disconnect() {}
-  });
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(private aviso: () => void) {}
+      observe() {
+        this.aviso();
+      }
+      disconnect() {}
+    },
+  );
   Object.defineProperty(HTMLElement.prototype, 'scrollHeight', { configurable: true, value: 400 });
   Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, value: 100 });
 }
@@ -49,10 +59,18 @@ afterEach(() => {
 
 describe('SidePanel', () => {
   it('fechado, fica inerte; aberto, é uma região nomeada pelo título, sem fundo inerte nem foco preso', () => {
-    const { rerender } = render(<SidePanel open={false} title="Filtros">Corpo</SidePanel>);
+    const { rerender } = render(
+      <SidePanel open={false} title="Filtros">
+        Corpo
+      </SidePanel>,
+    );
     expect(document.querySelector('aside')).toHaveAttribute('inert');
 
-    rerender(<SidePanel open title="Filtros">Corpo</SidePanel>);
+    rerender(
+      <SidePanel open title="Filtros">
+        Corpo
+      </SidePanel>,
+    );
 
     const panel = screen.getByRole('complementary', { name: 'Filtros' });
     expect(panel).not.toHaveAttribute('inert');
@@ -62,7 +80,11 @@ describe('SidePanel', () => {
 
   it('abre pelo defaultOpen e fecha sozinho pelo botão de fechar', () => {
     const onOpenChange = vi.fn();
-    render(<SidePanel defaultOpen onOpenChange={onOpenChange} title="Filtros">Corpo</SidePanel>);
+    render(
+      <SidePanel defaultOpen onOpenChange={onOpenChange} title="Filtros">
+        Corpo
+      </SidePanel>,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
 
@@ -72,7 +94,11 @@ describe('SidePanel', () => {
 
   it('no modo controlado, só quem controla fecha', () => {
     const onOpenChange = vi.fn();
-    render(<SidePanel onOpenChange={onOpenChange} open title="Filtros">Corpo</SidePanel>);
+    render(
+      <SidePanel onOpenChange={onOpenChange} open title="Filtros">
+        Corpo
+      </SidePanel>,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
 
@@ -100,8 +126,19 @@ describe('SidePanel', () => {
 
       return (
         <>
-          <button onClick={() => setOpen(true)} type="button">Filtros</button>
-          <SidePanel footer={<button onClick={() => setOpen(false)} type="button">Aplicar filtros</button>} onOpenChange={setOpen} open={open} title="Filtros do painel">
+          <button onClick={() => setOpen(true)} type="button">
+            Filtros
+          </button>
+          <SidePanel
+            footer={
+              <button onClick={() => setOpen(false)} type="button">
+                Aplicar filtros
+              </button>
+            }
+            onOpenChange={setOpen}
+            open={open}
+            title="Filtros do painel"
+          >
             Corpo
           </SidePanel>
         </>
@@ -139,7 +176,11 @@ describe('SidePanel', () => {
     const seen: boolean[] = [];
     const listen = (event: Event) => seen.push(event.defaultPrevented);
     document.addEventListener('keydown', listen);
-    render(<SidePanel defaultOpen title="Filtros"><input aria-label="Empresa" /></SidePanel>);
+    render(
+      <SidePanel defaultOpen title="Filtros">
+        <input aria-label="Empresa" />
+      </SidePanel>,
+    );
 
     fireEvent.keyDown(screen.getByLabelText('Empresa'), { key: 'Escape' });
 
@@ -155,16 +196,30 @@ describe('SidePanel', () => {
     expect(screen.getByRole('button', { name: 'Filtros' })).not.toHaveAttribute('aria-hidden');
   });
 
-  it.each([false, true])('repassa id, className, data-* e aria-* ao elemento do painel, com a janela estreita = %s', (narrow) => {
-    stubViewport(narrow);
-    render(<SidePanel aria-describedby="ajuda" className="meu-painel" data-rad-id="filtros" id="painel" open title="Filtros">Corpo</SidePanel>);
+  it.each([false, true])(
+    'repassa id, className, data-* e aria-* ao elemento do painel, com a janela estreita = %s',
+    (narrow) => {
+      stubViewport(narrow);
+      render(
+        <SidePanel
+          aria-describedby="ajuda"
+          className="meu-painel"
+          data-rad-id="filtros"
+          id="painel"
+          open
+          title="Filtros"
+        >
+          Corpo
+        </SidePanel>,
+      );
 
-    const painel = screen.getByRole(narrow ? 'dialog' : 'complementary', { name: 'Filtros' });
-    expect(painel).toHaveAttribute('id', 'painel');
-    expect(painel).toHaveAttribute('data-rad-id', 'filtros');
-    expect(painel).toHaveAttribute('aria-describedby', 'ajuda');
-    expect(painel).toHaveClass('meu-painel');
-  });
+      const painel = screen.getByRole(narrow ? 'dialog' : 'complementary', { name: 'Filtros' });
+      expect(painel).toHaveAttribute('id', 'painel');
+      expect(painel).toHaveAttribute('data-rad-id', 'filtros');
+      expect(painel).toHaveAttribute('aria-describedby', 'ajuda');
+      expect(painel).toHaveClass('meu-painel');
+    },
+  );
 
   it('em largura estreita vira gaveta modal, com o lado e o foco do Drawer', () => {
     stubViewport(true);
@@ -182,12 +237,20 @@ describe('SidePanel', () => {
   describe('ponto de virada para gaveta', () => {
     it('vira gaveta abaixo de 900px por padrão', () => {
       stubWidth(1000);
-      const { unmount } = render(<SidePanel open title="Filtros">Corpo</SidePanel>);
+      const { unmount } = render(
+        <SidePanel open title="Filtros">
+          Corpo
+        </SidePanel>,
+      );
       expect(screen.getByRole('complementary', { name: 'Filtros' })).toBeInTheDocument();
       unmount();
 
       stubWidth(899);
-      render(<SidePanel open title="Filtros">Corpo</SidePanel>);
+      render(
+        <SidePanel open title="Filtros">
+          Corpo
+        </SidePanel>,
+      );
       expect(screen.getByRole('dialog', { name: 'Filtros' })).toBeInTheDocument();
     });
 
@@ -196,7 +259,9 @@ describe('SidePanel', () => {
       const sidebar = { narrowBelow: 1200 } as unknown as SidebarContextValue;
       render(
         <SidebarContext.Provider value={sidebar}>
-          <SidePanel open title="Filtros">Corpo</SidePanel>
+          <SidePanel open title="Filtros">
+            Corpo
+          </SidePanel>
         </SidebarContext.Provider>,
       );
 
@@ -208,7 +273,9 @@ describe('SidePanel', () => {
       const sidebar = { narrowBelow: 1200 } as unknown as SidebarContextValue;
       render(
         <SidebarContext.Provider value={sidebar}>
-          <SidePanel narrowBelow={800} open title="Filtros">Corpo</SidePanel>
+          <SidePanel narrowBelow={800} open title="Filtros">
+            Corpo
+          </SidePanel>
         </SidebarContext.Provider>,
       );
 
@@ -219,18 +286,30 @@ describe('SidePanel', () => {
   describe('corpo que rola', () => {
     it('fica focável e nomeado quando transborda', () => {
       transbordar();
-      render(<SidePanel open title="Filtros">Texto longo.</SidePanel>);
+      render(
+        <SidePanel open title="Filtros">
+          Texto longo.
+        </SidePanel>,
+      );
 
       expect(screen.getByRole('region', { name: 'Conteúdo de Filtros' })).toHaveAttribute('tabindex', '0');
     });
 
     it('não ganha tabindex quando cabe nem quando há algo focável dentro', () => {
-      const { unmount } = render(<SidePanel open title="Filtros">Texto curto.</SidePanel>);
+      const { unmount } = render(
+        <SidePanel open title="Filtros">
+          Texto curto.
+        </SidePanel>,
+      );
       expect(screen.queryByRole('region')).not.toBeInTheDocument();
       unmount();
 
       transbordar();
-      render(<SidePanel open title="Filtros"><input aria-label="Empresa" /></SidePanel>);
+      render(
+        <SidePanel open title="Filtros">
+          <input aria-label="Empresa" />
+        </SidePanel>,
+      );
       expect(screen.queryByRole('region')).not.toBeInTheDocument();
     });
   });

@@ -18,16 +18,11 @@ describe('cor de cada serie', () => {
   });
 
   it('a intencao semantica ignora a paleta e a cor de tema', () => {
-    const cores = resolveSeriesColors(
-      [{ intent: 'positive' }, { intent: 'warning' }, { intent: 'negative' }],
-      { accent: '#6E2A92' },
-    );
+    const cores = resolveSeriesColors([{ intent: 'positive' }, { intent: 'warning' }, { intent: 'negative' }], {
+      accent: '#6E2A92',
+    });
 
-    expect(cores).toEqual([
-      'var(--pl-chart-positive)',
-      'var(--pl-chart-warning)',
-      'var(--pl-chart-negative)',
-    ]);
+    expect(cores).toEqual(['var(--pl-chart-positive)', 'var(--pl-chart-warning)', 'var(--pl-chart-negative)']);
   });
 
   it('acomoda total e subtotal como neutros', () => {
@@ -35,21 +30,13 @@ describe('cor de cada serie', () => {
   });
 
   it('abre a rotacao com a cor de tema do usuario', () => {
-    expect(resolveSeriesColors([{}, {}], { accent: '#6E2A92' })).toEqual([
-      '#6E2A92',
-      'var(--pl-chart-series-1)',
-    ]);
+    expect(resolveSeriesColors([{}, {}], { accent: '#6E2A92' })).toEqual(['#6E2A92', 'var(--pl-chart-series-1)']);
   });
 
   it('series com intencao nao consomem posicao da paleta', () => {
     const cores = resolveSeriesColors([{ intent: 'positive' }, {}, { color: '#000' }, {}]);
 
-    expect(cores).toEqual([
-      'var(--pl-chart-positive)',
-      'var(--pl-chart-series-1)',
-      '#000',
-      'var(--pl-chart-series-2)',
-    ]);
+    expect(cores).toEqual(['var(--pl-chart-positive)', 'var(--pl-chart-series-1)', '#000', 'var(--pl-chart-series-2)']);
   });
 
   it('mantem a rotacao quando ha mais series categoricas que cores', () => {
@@ -83,15 +70,9 @@ describe('texto sobre a cor da serie', () => {
 
 describe('o cenario do DRE', () => {
   it('mantem o significado das barras mesmo com cor de tema escolhida', () => {
-    const dre = [
-      { intent: 'positive' as const },
-      { intent: 'warning' as const },
-      { intent: 'negative' as const },
-    ];
+    const dre = [{ intent: 'positive' as const }, { intent: 'warning' as const }, { intent: 'negative' as const }];
 
-    expect(resolveSeriesColors(dre, { accent: '#6E2A92' })).toEqual(
-      resolveSeriesColors(dre, { accent: '#F26B35' }),
-    );
+    expect(resolveSeriesColors(dre, { accent: '#6E2A92' })).toEqual(resolveSeriesColors(dre, { accent: '#F26B35' }));
   });
 
   it('a lista do grafico gira entre as series sem cor e vence a cor de tema', () => {

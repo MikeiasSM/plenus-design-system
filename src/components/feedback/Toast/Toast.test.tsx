@@ -68,11 +68,7 @@ describe('Toast', () => {
       title: 'Registro removido',
     });
 
-    expect(screen.getAllByRole('button').map((botao) => botao.textContent)).toEqual([
-      'Desfazer',
-      'Ver detalhes',
-      '',
-    ]);
+    expect(screen.getAllByRole('button').map((botao) => botao.textContent)).toEqual(['Desfazer', 'Ver detalhes', '']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalhes' }));
 
@@ -310,7 +306,11 @@ describe('showToast.promise', () => {
     const { promessa, resolver } = adiada<number>();
     render(<ToastRegion />);
     act(() => {
-      showToast.promise(promessa, { error: 'Falhou', loading: 'Salvando', success: (total) => `${total} itens salvos` });
+      showToast.promise(promessa, {
+        error: 'Falhou',
+        loading: 'Salvando',
+        success: (total) => `${total} itens salvos`,
+      });
     });
 
     const carregando = screen.getByText('Salvando');
@@ -402,7 +402,10 @@ describe('showToast.promise', () => {
       const { promiseToast } = useToast();
 
       return (
-        <button onClick={() => promiseToast(promessa, { error: 'Falhou', loading: 'Salvando', success: 'Salvo' })} type="button">
+        <button
+          onClick={() => promiseToast(promessa, { error: 'Falhou', loading: 'Salvando', success: 'Salvo' })}
+          type="button"
+        >
           Salvar
         </button>
       );

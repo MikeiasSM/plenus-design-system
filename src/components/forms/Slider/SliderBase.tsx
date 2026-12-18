@@ -27,8 +27,10 @@ export interface SliderMark {
 }
 
 /** O que o `Slider` e o `RangeSlider` tem em comum. As nativas de `<div>` vao a area do trilho, que recebe o `ref`. */
-export interface SliderCommonProps
-  extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'defaultValue' | 'onChange' | 'role'> {
+export interface SliderCommonProps extends Omit<
+  ComponentPropsWithRef<'div'>,
+  'children' | 'defaultValue' | 'onChange' | 'role'
+> {
   disabled?: boolean;
   error?: string;
   /** Opcoes do `Intl.NumberFormat` para o valor ao lado do rotulo, as marcas e o `aria-valuetext`. */
@@ -124,7 +126,9 @@ export function SliderBase({
 
   useEffect(() => {
     if (!name && !ariaLabelledby && isDevelopment()) {
-      console.warn('Slider: controle sem nome acessível. O nome pode vir de `label`, `aria-label` ou `aria-labelledby`.');
+      console.warn(
+        'Slider: controle sem nome acessível. O nome pode vir de `label`, `aria-label` ou `aria-labelledby`.',
+      );
     }
   }, [name, ariaLabelledby]);
 
@@ -366,7 +370,13 @@ export function SliderBase({
                   aria-disabled={disabled || undefined}
                   aria-invalid={invalid || undefined}
                   aria-label={name ? (suffix ? `${name}, ${suffix}` : name) : undefined}
-                  aria-labelledby={!name && ariaLabelledby ? (suffix ? `${ariaLabelledby} ${suffixId}-${index}` : ariaLabelledby) : undefined}
+                  aria-labelledby={
+                    !name && ariaLabelledby
+                      ? suffix
+                        ? `${ariaLabelledby} ${suffixId}-${index}`
+                        : ariaLabelledby
+                      : undefined
+                  }
                   aria-orientation="horizontal"
                   aria-valuemax={range && index === 0 ? values[1] - minDistance : max}
                   aria-valuemin={range && index === 1 ? values[0] + minDistance : min}

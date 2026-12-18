@@ -15,7 +15,9 @@ const itens: (MenuItem | MenuSection)[] = [
 function montar(props: Partial<SplitButtonProps> = {}) {
   const onAction = vi.fn();
   const onMenuAction = vi.fn();
-  const utils = render(<SplitButton items={itens} label="Salvar" onAction={onAction} onMenuAction={onMenuAction} {...props} />);
+  const utils = render(
+    <SplitButton items={itens} label="Salvar" onAction={onAction} onMenuAction={onMenuAction} {...props} />,
+  );
   const principal = screen.getByRole('button', { name: props.label ?? 'Salvar' });
   const mais = screen.getByRole('button', { name: /^(Mais opções|Outras)/ });
   return { ...utils, mais, onAction, onMenuAction, principal };
@@ -164,7 +166,10 @@ describe('SplitButton', () => {
 
       fireEvent.click(mais);
 
-      expect(screen.getByRole('menuitem', { name: /Salvar uma cópia/ })).toHaveAttribute('aria-keyshortcuts', 'Control+Shift+S');
+      expect(screen.getByRole('menuitem', { name: /Salvar uma cópia/ })).toHaveAttribute(
+        'aria-keyshortcuts',
+        'Control+Shift+S',
+      );
     });
   });
 
@@ -254,7 +259,9 @@ describe('SplitButton', () => {
 
       expect(css).toMatch(/\.splitButton \.main \{[^}]*border-top-right-radius: 0;[^}]*border-bottom-right-radius: 0;/);
       expect(css).toMatch(/\.splitButton \.more \{[^}]*border-top-left-radius: 0;[^}]*border-bottom-left-radius: 0;/);
-      expect(css).toMatch(/\.primary \.more::before \{[^}]*width: 1px;[^}]*color-mix\(in srgb, var\(--pl-color-on-primary\) 25%, transparent\)/);
+      expect(css).toMatch(
+        /\.primary \.more::before \{[^}]*width: 1px;[^}]*color-mix\(in srgb, var\(--pl-color-on-primary\) 25%, transparent\)/,
+      );
       expect(css).toMatch(/\.secondary \.more \{[^}]*margin-left: -1px;/);
     });
   });

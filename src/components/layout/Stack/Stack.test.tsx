@@ -62,12 +62,18 @@ describe('Stack', () => {
     it('tem uma regra para cada direcao, espaco, alinhamento, distribuicao e quebra', () => {
       expect(regras.get(".root[data-direction='horizontal']")).toEqual({ 'flex-direction': 'row' });
       expect(regras.get('.root[data-wrap]')).toEqual({ 'flex-wrap': 'wrap' });
-      [1, 2, 3, 5, 6, 7].forEach((passo) => expect(regras.get(`.root[data-gap='${passo}']`)).toEqual({ gap: `var(--pl-space-${passo})` }));
-      Object.entries({ start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch', baseline: 'baseline' }).forEach(
-        ([valor, css]) => expect(regras.get(`.root[data-align='${valor}']`)).toEqual({ 'align-items': css }),
+      [1, 2, 3, 5, 6, 7].forEach((passo) =>
+        expect(regras.get(`.root[data-gap='${passo}']`)).toEqual({ gap: `var(--pl-space-${passo})` }),
       );
-      Object.entries({ start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' }).forEach(([valor, css]) =>
-        expect(regras.get(`.root[data-justify='${valor}']`)).toEqual({ 'justify-content': css }),
+      Object.entries({
+        start: 'flex-start',
+        center: 'center',
+        end: 'flex-end',
+        stretch: 'stretch',
+        baseline: 'baseline',
+      }).forEach(([valor, css]) => expect(regras.get(`.root[data-align='${valor}']`)).toEqual({ 'align-items': css }));
+      Object.entries({ start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' }).forEach(
+        ([valor, css]) => expect(regras.get(`.root[data-justify='${valor}']`)).toEqual({ 'justify-content': css }),
       );
     });
 

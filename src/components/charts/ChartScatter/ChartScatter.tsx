@@ -163,13 +163,27 @@ export function ChartScatter({
 
   const dominioX = useMemo(
     () =>
-      mergeDomains(naEscala.map((serie) => domainOf(serie.points.map((p) => p.x), { includeZero: zeroEmX }))),
+      mergeDomains(
+        naEscala.map((serie) =>
+          domainOf(
+            serie.points.map((p) => p.x),
+            { includeZero: zeroEmX },
+          ),
+        ),
+      ),
     [naEscala, zeroEmX],
   );
 
   const dominioY = useMemo(
     () =>
-      mergeDomains(naEscala.map((serie) => domainOf(serie.points.map((p) => p.y), { includeZero: zeroEmY }))),
+      mergeDomains(
+        naEscala.map((serie) =>
+          domainOf(
+            serie.points.map((p) => p.y),
+            { includeZero: zeroEmY },
+          ),
+        ),
+      ),
     [naEscala, zeroEmY],
   );
 
@@ -225,12 +239,16 @@ export function ChartScatter({
 
   function focarPonto(foco: { ponto: number; serie: number } | null) {
     setEmFoco(foco);
-    onHover?.(foco && { index: foco.ponto, point: series[foco.serie].points[foco.ponto], series: series[foco.serie].label });
+    onHover?.(
+      foco && { index: foco.ponto, point: series[foco.serie].points[foco.ponto], series: series[foco.serie].label },
+    );
   }
 
   const marcas = useMarkNavigation({
-    onActivate: onMarkClick && (({ column, row }) =>
-      onMarkClick({ index: column, point: series[row].points[column], series: series[row].label })),
+    onActivate:
+      onMarkClick &&
+      (({ column, row }) =>
+        onMarkClick({ index: column, point: series[row].points[column], series: series[row].label })),
     onFocusMark: (posicao) => {
       const ponto = posicao && series[posicao.row].points[posicao.column];
       setGuia(ponto ? { x: escalaX(ponto.x), y: escalaY(ponto.y) } : null);

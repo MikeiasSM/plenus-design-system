@@ -38,9 +38,7 @@ export function useSeriesToggle({
 
   const toggle = useCallback(
     (label: string) => {
-      const proximas = ocultas.includes(label)
-        ? ocultas.filter((oculta) => oculta !== label)
-        : [...ocultas, label];
+      const proximas = ocultas.includes(label) ? ocultas.filter((oculta) => oculta !== label) : [...ocultas, label];
 
       if (hidden === undefined) {
         setInternas(proximas);

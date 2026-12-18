@@ -27,7 +27,9 @@ export function SidebarRail({ brand, children, className, footer, header, label,
           <SidebarBrandContext value="rail">{brand}</SidebarBrandContext>
         </div>
       )}
-      {header !== undefined && header !== null && <ul className={[styles.railGroup, styles.railHeader].join(' ')}>{header}</ul>}
+      {header !== undefined && header !== null && (
+        <ul className={[styles.railGroup, styles.railHeader].join(' ')}>{header}</ul>
+      )}
       <ul className={styles.railGroup}>{children}</ul>
       <ul className={[styles.railGroup, styles.railFooter].join(' ')}>{footer}</ul>
     </nav>
@@ -44,8 +46,17 @@ export interface SidebarRailItemProps extends Omit<SidebarActionProps, 'aria-lab
   toggleSubmenu?: boolean;
 }
 
-export function SidebarRailItem({ className, current = false, icon, label, onClick, toggleSubmenu = true, ...props }: SidebarRailItemProps) {
-  const { collapsePanel, expandPanel, narrow, panelId, panelKind, setMenuOpen, side, submenuOpen, tooltipDelay } = useSidebarContext();
+export function SidebarRailItem({
+  className,
+  current = false,
+  icon,
+  label,
+  onClick,
+  toggleSubmenu = true,
+  ...props
+}: SidebarRailItemProps) {
+  const { collapsePanel, expandPanel, narrow, panelId, panelKind, setMenuOpen, side, submenuOpen, tooltipDelay } =
+    useSidebarContext();
   const toggles = current && toggleSubmenu && panelKind === 'items';
   const navigates = props.href !== undefined || props.linkProps !== undefined;
 

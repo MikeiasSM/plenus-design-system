@@ -90,7 +90,11 @@ describe('rotulos do mapa', () => {
 
   it('deixa sem rotulo a regiao pequena do lado oposto a coluna, em vez de cruzar o desenho com a linha guia', () => {
     const { callouts } = planLabels(
-      [candidate('MG', rect(0, 0, 200, 200)), candidate('AC', rect(10, 40, 6, 6)), candidate('DF', rect(150, 40, 6, 6))],
+      [
+        candidate('MG', rect(0, 0, 200, 200)),
+        candidate('AC', rect(10, 40, 6, 6)),
+        candidate('DF', rect(150, 40, 6, 6)),
+      ],
       options,
     );
 

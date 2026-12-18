@@ -22,7 +22,11 @@ function ActivityFeedItem({ children, className, comment, dateTime, time, ...pro
   const hasComment = comment != null && comment !== false;
 
   return (
-    <li {...props} className={[styles.item, className].filter(Boolean).join(' ')} data-comment={hasComment || undefined}>
+    <li
+      {...props}
+      className={[styles.item, className].filter(Boolean).join(' ')}
+      data-comment={hasComment || undefined}
+    >
       <span aria-hidden="true" className={styles.marker} />
       <div className={styles.content}>
         <div className={styles.event}>{children}</div>

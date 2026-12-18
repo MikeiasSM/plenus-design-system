@@ -112,13 +112,18 @@ const playground = definirPlayground({
         ? {
             nivel: 'atencao',
             titulo: `${opcoes.length} opções`,
-            detalhe: 'Lista longa, sem busca. Para listas longas ou que precisam de busca, o catálogo indica o ComboBox.',
+            detalhe:
+              'Lista longa, sem busca. Para listas longas ou que precisam de busca, o catálogo indica o ComboBox.',
           }
         : { nivel: 'ok', titulo: `${opcoes.length} opções`, detalhe: 'Lista curta, o papel do Select.' },
     ];
 
     if (opcoes.some((opcao) => 'disabled' in opcao)) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Opção indisponível', detalhe: 'Fica na lista com aria-disabled, e o teclado a pula.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Opção indisponível',
+        detalhe: 'Fica na lista com aria-disabled, e o teclado a pula.',
+      });
     }
 
     if (opcoes.some((opcao) => 'description' in opcao)) {
@@ -130,7 +135,11 @@ const playground = definirPlayground({
     }
 
     if (valores.error && valores.hint) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Ajuda escondida pelo erro', detalhe: 'Só uma mensagem aparece: com erro, a ajuda sai.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Ajuda escondida pelo erro',
+        detalhe: 'Só uma mensagem aparece: com erro, a ajuda sai.',
+      });
     }
 
     return verificacoes;
@@ -177,12 +186,7 @@ function PaginasSobDemanda() {
 
   return (
     <div className="stack" style={{ width: '100%' }}>
-      <Select
-        hasMore={opcoes.length < CINCO_MIL.length}
-        label="Registro"
-        onLoadMore={proximaPagina}
-        options={opcoes}
-      />
+      <Select hasMore={opcoes.length < CINCO_MIL.length} label="Registro" onLoadMore={proximaPagina} options={opcoes} />
       <p className="note">
         {opcoes.length} de {CINCO_MIL.length} carregados
       </p>
@@ -235,7 +239,9 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>value</code> ou <code>defaultValue</code></dt>
+      <dt>
+        <code>value</code> ou <code>defaultValue</code>
+      </dt>
       <dd>
         Controlado com <code>value</code> e <code>onValueChange</code>; não controlado com <code>defaultValue</code>. O
         valor é a chave da opção, e não o objeto: uma escolha feita antes de as opções chegarem não se perde.
@@ -256,11 +262,15 @@ function Modos() {
         Acima de 200 opções, só as linhas visíveis vão ao DOM, sem propriedade a ligar. Cada opção leva{' '}
         <code>aria-setsize</code> e <code>aria-posinset</code>, e o leitor de tela diz a posição no total.
       </dd>
-      <dt><code>name</code></dt>
+      <dt>
+        <code>name</code>
+      </dt>
       <dd>
         Um campo oculto leva o valor ao formulário, volta ao inicial no reset e não é enviado com o campo desabilitado.
       </dd>
-      <dt><code>required</code></dt>
+      <dt>
+        <code>required</code>
+      </dt>
       <dd>Marca o rótulo e barra o envio sem escolha.</dd>
     </dl>
   );
@@ -271,7 +281,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'Opções em grupos',
-      descricao: 'As opções seguidas de um mesmo group aparecem juntas, sob o título. As setas passam de um grupo ao outro sem parar nele, e o gatilho fechado mostra só o rótulo.',
+      descricao:
+        'As opções seguidas de um mesmo group aparecem juntas, sob o título. As setas passam de um grupo ao outro sem parar nele, e o gatilho fechado mostra só o rótulo.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <Select
@@ -294,18 +305,20 @@ export const pagina: Pagina = {
       descricao: 'O produto guarda a chave da opção escolhida.',
       Previa: Controlado,
       codigo:
-        "const [periodicidade, setPeriodicidade] = useState('mensal');\n\n<Select\n  label=\"Periodicidade\"\n  options={periodicidades}\n  value={periodicidade}\n  onValueChange={setPeriodicidade}\n/>",
+        'const [periodicidade, setPeriodicidade] = useState(\'mensal\');\n\n<Select\n  label="Periodicidade"\n  options={periodicidades}\n  value={periodicidade}\n  onValueChange={setPeriodicidade}\n/>',
     },
     {
       titulo: 'Abertura controlada',
-      descricao: 'O produto abre e fecha a lista por open. Clique, teclado, Escape, clique fora e escolha pedem a mudança por onOpenChange.',
+      descricao:
+        'O produto abre e fecha a lista por open. Clique, teclado, Escape, clique fora e escolha pedem a mudança por onOpenChange.',
       Previa: AberturaControlada,
       codigo:
-        "const [aberto, setAberto] = useState(false);\n\n<Select\n  label=\"Periodicidade\"\n  options={periodicidades}\n  open={aberto}\n  onOpenChange={setAberto}\n/>",
+        'const [aberto, setAberto] = useState(false);\n\n<Select\n  label="Periodicidade"\n  options={periodicidades}\n  open={aberto}\n  onOpenChange={setAberto}\n/>',
     },
     {
       titulo: 'Busca por digitação',
-      descricao: 'Abra a lista e digite "sul" de uma vez: o "s" leva a Sudeste, e as letras seguintes acumulam até Sul. Exterior está indisponível.',
+      descricao:
+        'Abra a lista e digite "sul" de uma vez: o "s" leva a Sudeste, e as letras seguintes acumulam até Sul. Exterior está indisponível.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <Select label="Região" options={REGIOES} />
@@ -316,7 +329,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Opção com segunda linha',
-      descricao: 'A seção em destaque e o caminho dela embaixo. O leitor de tela lê o rótulo como nome e o caminho como descrição; fechado, o gatilho mostra só o rótulo.',
+      descricao:
+        'A seção em destaque e o caminho dela embaixo. O leitor de tela lê o rótulo como nome e o caminho como descrição; fechado, o gatilho mostra só o rótulo.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <Select label="Dentro de" options={SECOES} />
@@ -327,7 +341,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Campo estreito',
-      descricao: 'O painel tem no mínimo 180px: num campo estreito, as opções mais longas cabem inteiras. Em campo mais largo, ele acompanha o campo.',
+      descricao:
+        'O painel tem no mínimo 180px: num campo estreito, as opções mais longas cabem inteiras. Em campo mais largo, ele acompanha o campo.',
       Previa: () => (
         <div style={{ width: 96 }}>
           <Select aria-label="Área" defaultValue="todos" options={AREAS} />
@@ -345,20 +360,23 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Páginas sob demanda',
-      descricao: 'Páginas de 40. Role até perto do fim, ou desça da última opção pela seta, para pedir a próxima; a contagem é anunciada quando ela chega.',
+      descricao:
+        'Páginas de 40. Role até perto do fim, ou desça da última opção pela seta, para pedir a próxima; a contagem é anunciada quando ela chega.',
       Previa: PaginasSobDemanda,
       codigo:
-        "function proximaPagina() {\n  consultar(opcoes.length).then((pagina) => setOpcoes([...opcoes, ...pagina.itens]));\n}\n\n<Select\n  label=\"Registro\"\n  options={opcoes}\n  onLoadMore={proximaPagina}\n  hasMore={opcoes.length < total}\n/>",
+        'function proximaPagina() {\n  consultar(opcoes.length).then((pagina) => setOpcoes([...opcoes, ...pagina.itens]));\n}\n\n<Select\n  label="Registro"\n  options={opcoes}\n  onLoadMore={proximaPagina}\n  hasMore={opcoes.length < total}\n/>',
     },
     {
       titulo: 'Cinco mil opções',
-      descricao: 'Sem propriedade a ligar: acima de 200 opções, só as linhas visíveis são desenhadas, e cada uma diz a posição no total. Para listas assim, a busca do ComboBox costuma servir melhor.',
+      descricao:
+        'Sem propriedade a ligar: acima de 200 opções, só as linhas visíveis são desenhadas, e cada uma diz a posição no total. Para listas assim, a busca do ComboBox costuma servir melhor.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <Select defaultValue="2499" label="Registro" options={CINCO_MIL} />
         </div>
       ),
-      codigo: '// 5.000 opções: a lista desenha só as visíveis\n<Select label="Registro" options={registros} defaultValue="2499" />',
+      codigo:
+        '// 5.000 opções: a lista desenha só as visíveis\n<Select label="Registro" options={registros} defaultValue="2499" />',
     },
   ],
   faca: {
@@ -377,7 +395,8 @@ export const pagina: Pagina = {
         <ComboBox label="Estado" options={ESTADOS} placeholder="Digite para filtrar" />
       </div>
     ),
-    texto: 'Vinte e sete estados num Select, sem busca. Lista longa, com busca ou mais de uma escolha pede o ComboBox, como o de baixo.',
+    texto:
+      'Vinte e sete estados num Select, sem busca. Lista longa, com busca ou mais de uma escolha pede o ComboBox, como o de baixo.',
     codigo:
       '<Select label="Estado" options={estados} />\n<ComboBox label="Estado" options={estados} placeholder="Digite para filtrar" />',
   },
@@ -396,22 +415,38 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Anuncia o popup',
-      como: <>Gatilho com <code>role="combobox"</code>, <code>aria-haspopup="listbox"</code> e <code>aria-expanded</code>.</>,
+      como: (
+        <>
+          Gatilho com <code>role="combobox"</code>, <code>aria-haspopup="listbox"</code> e <code>aria-expanded</code>.
+        </>
+      ),
       teste: 'Select.test.tsx',
     },
     {
       garantia: 'Estado de seleção',
-      como: <><code>role="listbox"</code> com <code>aria-selected</code> em cada opção.</>,
+      como: (
+        <>
+          <code>role="listbox"</code> com <code>aria-selected</code> em cada opção.
+        </>
+      ),
       teste: 'Select.test.tsx',
     },
     {
       garantia: 'Opção ativa',
-      como: <>O foco fica na lista, e a opção ativa em <code>aria-activedescendant</code>.</>,
+      como: (
+        <>
+          O foco fica na lista, e a opção ativa em <code>aria-activedescendant</code>.
+        </>
+      ),
       teste: 'Select.test.tsx',
     },
     {
       garantia: 'Segunda linha',
-      como: <>A opção se nomeia pelo rótulo e se descreve pela <code>description</code>; o ícone é decorativo.</>,
+      como: (
+        <>
+          A opção se nomeia pelo rótulo e se descreve pela <code>description</code>; o ícone é decorativo.
+        </>
+      ),
       teste: 'Select.test.tsx',
     },
     { garantia: 'Foco devolvido', como: 'Escape fecha e devolve o foco ao gatilho.', teste: 'Select.test.tsx' },
@@ -422,10 +457,18 @@ export const pagina: Pagina = {
     },
     {
       garantia: 'Lista longa',
-      como: <>Acima de 200 opções, só as visíveis no DOM, com <code>aria-setsize</code> e <code>aria-posinset</code>.</>,
+      como: (
+        <>
+          Acima de 200 opções, só as visíveis no DOM, com <code>aria-setsize</code> e <code>aria-posinset</code>.
+        </>
+      ),
       teste: 'carregando.test.tsx',
     },
-    { garantia: 'Busca por digitação', como: 'Pelo início do texto, ignorando caixa e acento.', teste: 'selection.test.ts' },
+    {
+      garantia: 'Busca por digitação',
+      como: 'Pelo início do texto, ignorando caixa e acento.',
+      teste: 'selection.test.ts',
+    },
     {
       garantia: 'Campo de formulário',
       como: 'Rótulo, descrição e erro pelo Field; valor, reset, desabilitado e obrigatório no envio.',
@@ -440,18 +483,33 @@ export const pagina: Pagina = {
   api: [
     { nome: 'labelAddon', tipo: 'ReactNode', descricao: 'Ao lado do rótulo e fora dele. Não entra no nome do campo.' },
     { nome: 'aside', tipo: 'ReactNode', descricao: 'Ao lado do campo, na mesma linha, fora da descrição.' },
-    { nome: 'portalContainer', tipo: 'HTMLElement | null', descricao: 'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.' },
+    {
+      nome: 'portalContainer',
+      tipo: 'HTMLElement | null',
+      descricao:
+        'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.',
+    },
     {
       nome: 'options',
       tipo: '{ label: string; value: string; description?: string; group?: string; icon?: ReactNode; disabled?: boolean }[]',
-      descricao: 'As opções da lista. description é a segunda linha e icon, um ornamento à frente; os dois só na lista aberta. As opções seguidas de um mesmo group ficam juntas, sob o título dele.',
+      descricao:
+        'As opções da lista. description é a segunda linha e icon, um ornamento à frente; os dois só na lista aberta. As opções seguidas de um mesmo group ficam juntas, sob o título dele.',
     },
     { nome: 'value', tipo: 'string', descricao: 'Chave escolhida, no modo controlado.' },
     { nome: 'defaultValue', tipo: 'string', descricao: 'Chave inicial, no modo não controlado.' },
     { nome: 'onValueChange', tipo: '(value: string) => void', descricao: 'Avisa a chave escolhida.' },
     { nome: 'open', tipo: 'boolean', descricao: 'Lista aberta, no modo controlado.' },
-    { nome: 'defaultOpen', tipo: 'boolean', padrao: 'false', descricao: 'Lista aberta de início, no modo não controlado.' },
-    { nome: 'onOpenChange', tipo: '(open: boolean) => void', descricao: 'Avisa cada pedido de abrir ou fechar; no modo controlado, só muda se o produto atualizar open.' },
+    {
+      nome: 'defaultOpen',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Lista aberta de início, no modo não controlado.',
+    },
+    {
+      nome: 'onOpenChange',
+      tipo: '(open: boolean) => void',
+      descricao: 'Avisa cada pedido de abrir ou fechar; no modo controlado, só muda se o produto atualizar open.',
+    },
     { nome: 'label', tipo: 'string', descricao: 'Rótulo do campo.' },
     { nome: 'placeholder', tipo: 'string', padrao: "'Selecione'", descricao: 'Texto do gatilho sem escolha.' },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do campo.' },
@@ -460,9 +518,29 @@ export const pagina: Pagina = {
     { nome: 'disabled', tipo: 'boolean', padrao: 'false', descricao: 'Desabilita o gatilho.' },
     { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Altura do campo: 32, 36 ou 56px.' },
     { nome: 'name', tipo: 'string', descricao: 'Nome do campo no formulário.' },
-    { nome: 'onLoadMore', tipo: '() => void', descricao: 'Pede a próxima página quando a rolagem chega a três opções do fim ou a seta desce da última. Uma vez por página: o pedido vale até as opções mudarem de tamanho.' },
-    { nome: 'hasMore', tipo: 'boolean', padrao: 'false', descricao: 'Há mais páginas. Sem ele, onLoadMore não é chamado.' },
-    { nome: 'loadingMoreMessage', tipo: 'string', padrao: "'Carregando mais'", descricao: 'Linha de espera da próxima página, no rodapé da lista.' },
-    { nome: 'loadedMessage', tipo: '(count: number) => string', padrao: "'40 resultados'", descricao: 'Contagem anunciada quando a página chega.' },
+    {
+      nome: 'onLoadMore',
+      tipo: '() => void',
+      descricao:
+        'Pede a próxima página quando a rolagem chega a três opções do fim ou a seta desce da última. Uma vez por página: o pedido vale até as opções mudarem de tamanho.',
+    },
+    {
+      nome: 'hasMore',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Há mais páginas. Sem ele, onLoadMore não é chamado.',
+    },
+    {
+      nome: 'loadingMoreMessage',
+      tipo: 'string',
+      padrao: "'Carregando mais'",
+      descricao: 'Linha de espera da próxima página, no rodapé da lista.',
+    },
+    {
+      nome: 'loadedMessage',
+      tipo: '(count: number) => string',
+      padrao: "'40 resultados'",
+      descricao: 'Contagem anunciada quando a página chega.',
+    },
   ],
 };

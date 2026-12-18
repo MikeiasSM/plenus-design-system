@@ -73,7 +73,9 @@ describe('Slider', () => {
   it('anda pelo teclado: setas um passo, PageUp e PageDown o passo grande, Home e End nos extremos', () => {
     const onValueChange = vi.fn();
     const onValueCommit = vi.fn();
-    render(<Slider defaultValue={50} label="Volume" onValueChange={onValueChange} onValueCommit={onValueCommit} step={2} />);
+    render(
+      <Slider defaultValue={50} label="Volume" onValueChange={onValueChange} onValueCommit={onValueCommit} step={2} />,
+    );
 
     const polegar = screen.getByRole('slider', { name: 'Volume' });
 
@@ -127,7 +129,9 @@ describe('Slider', () => {
     trilhoDe100px();
     const onValueChange = vi.fn();
     const onValueCommit = vi.fn();
-    render(<Slider defaultValue={0} label="Volume" onValueChange={onValueChange} onValueCommit={onValueCommit} step={10} />);
+    render(
+      <Slider defaultValue={0} label="Volume" onValueChange={onValueChange} onValueCommit={onValueCommit} step={10} />,
+    );
 
     const polegar = screen.getByRole('slider', { name: 'Volume' });
     const area = areaDo(polegar);
@@ -280,7 +284,12 @@ describe('Slider', () => {
 
   it('mostra as marcas, numero formatado ou rotulo proprio, fora do leitor de tela', () => {
     const { container } = render(
-      <Slider format={{ style: 'unit', unit: 'kilometer' }} label="Raio" marks={[0, { value: 25, label: 'Meio' }, 50]} max={50} />,
+      <Slider
+        format={{ style: 'unit', unit: 'kilometer' }}
+        label="Raio"
+        marks={[0, { value: 25, label: 'Meio' }, 50]}
+        max={50}
+      />,
     );
 
     expect(container.querySelector('[data-edge="start"]')).toHaveTextContent('0 km');

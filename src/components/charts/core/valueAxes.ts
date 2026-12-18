@@ -13,7 +13,11 @@ export function axisOf(serie: { axis?: ChartValueAxis }): ChartValueAxis {
 }
 
 /** Sem escolha do produto, o eixo direito se mostra como o esquerdo, e so existe com serie a direita. */
-export function rightAxisVisibility(chosen: AxisVisibility | undefined, hasRightSeries: boolean, left: AxisVisibility): AxisVisibility {
+export function rightAxisVisibility(
+  chosen: AxisVisibility | undefined,
+  hasRightSeries: boolean,
+  left: AxisVisibility,
+): AxisVisibility {
   return chosen ?? (hasRightSeries ? left : 'hidden');
 }
 
@@ -49,7 +53,13 @@ export function valueAxisDomains<T extends { label: string }>({
   references = [],
   series,
 }: ValueAxisDomainsOptions<T>): [NumericRange, NumericRange] {
-  const domainOfGroup = (axis: ChartValueAxis) => domainOfSeries(seriesInScale(series.filter((_, index) => axes[index] === axis), isOutOfScale));
+  const domainOfGroup = (axis: ChartValueAxis) =>
+    domainOfSeries(
+      seriesInScale(
+        series.filter((_, index) => axes[index] === axis),
+        isOutOfScale,
+      ),
+    );
   const domainOfAxis = (axis: ChartValueAxis) => rounded(domainOfGroup(axis));
   const finite = references.filter(Number.isFinite);
   // A referencia estende a escala, mesmo que nenhum dado chegue la: uma meta fora da vista nao serve.

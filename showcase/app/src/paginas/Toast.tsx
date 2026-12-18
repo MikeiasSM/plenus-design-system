@@ -1,4 +1,12 @@
-import { Button, ToastProvider, ToastRegion, showToast, useToast, type ToastOptions, type ToastTone } from '@plenustech/design-system';
+import {
+  Button,
+  ToastProvider,
+  ToastRegion,
+  showToast,
+  useToast,
+  type ToastOptions,
+  type ToastTone,
+} from '@plenustech/design-system';
 import { definirPlayground, type Pagina, type Valores, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
 
@@ -60,11 +68,19 @@ const playground = definirPlayground({
       valores.tone === 'danger' || valores.tone === 'warning'
         ? { nivel: 'ok', titulo: 'Anúncio assertivo', detalhe: 'role="alert", como no Alert.' }
         : { nivel: 'ok', titulo: 'Anúncio educado', detalhe: 'role="status", como no Alert.' },
-      { nivel: 'ok', titulo: 'Tempo sob controle', detalhe: 'Ponteiro ou foco dentro do aviso param o tempo, que recomeça ao sair.' },
+      {
+        nivel: 'ok',
+        titulo: 'Tempo sob controle',
+        detalhe: 'Ponteiro ou foco dentro do aviso param o tempo, que recomeça ao sair.',
+      },
     ];
 
     if (!valores.title.trim()) {
-      verificacoes.push({ nivel: 'falha', titulo: 'Sem título', detalhe: 'title é obrigatório: é o que o aviso anuncia.' });
+      verificacoes.push({
+        nivel: 'falha',
+        titulo: 'Sem título',
+        detalhe: 'title é obrigatório: é o que o aviso anuncia.',
+      });
     }
 
     if (valores.tone === 'danger' && duracao !== undefined && duracao !== null) {
@@ -105,7 +121,9 @@ function Variantes() {
     <>
       <div className="demo-row">
         <Button
-          onClick={() => showToast({ description: 'As alterações já estão no ar.', title: 'Versão publicada', tone: 'success' })}
+          onClick={() =>
+            showToast({ description: 'As alterações já estão no ar.', title: 'Versão publicada', tone: 'success' })
+          }
           variant="secondary"
         >
           Sucesso
@@ -114,7 +132,9 @@ function Variantes() {
           Informação
         </Button>
         <Button
-          onClick={() => showToast({ description: 'Restam 8% do armazenamento.', title: 'Espaço quase esgotado', tone: 'warning' })}
+          onClick={() =>
+            showToast({ description: 'Restam 8% do armazenamento.', title: 'Espaço quase esgotado', tone: 'warning' })
+          }
           variant="secondary"
         >
           Aviso
@@ -122,7 +142,10 @@ function Variantes() {
         <Button
           onClick={() =>
             showToast({
-              action: { label: 'Tentar de novo', onClick: () => showToast({ title: 'Salvo na segunda tentativa', tone: 'success' }) },
+              action: {
+                label: 'Tentar de novo',
+                onClick: () => showToast({ title: 'Salvo na segunda tentativa', tone: 'success' }),
+              },
               description: 'A conexão falhou. O item continua na fila.',
               title: 'Falha ao salvar',
               tone: 'danger',
@@ -153,7 +176,11 @@ function AppIsolado({ nome }: { nome: string }) {
     <ToastProvider>
       <div className="stack" style={{ flex: 1, minWidth: 220 }}>
         <DisparadorDaArvore nome={nome} />
-        <ToastRegion aria-label={`Avisos do ${nome}`} role="region" style={{ position: 'static', pointerEvents: 'auto', width: '100%' }} />
+        <ToastRegion
+          aria-label={`Avisos do ${nome}`}
+          role="region"
+          style={{ position: 'static', pointerEvents: 'auto', width: '100%' }}
+        />
       </div>
     </ToastProvider>
   );
@@ -180,14 +207,30 @@ function Modos() {
       <dd>Ponteiro ou foco dentro do aviso param o tempo, que recomeça ao sair.</dd>
       <dt>Fila</dt>
       <dd>Ficam à vista os três mais recentes; os de trás aparecem quando um sai.</dd>
-      <dt><code>action</code></dt>
-      <dd>Um botão só, como tentar de novo. Acioná-lo roda o <code>onClick</code> e fecha o aviso.</dd>
-      <dt><code>dismissToast</code></dt>
-      <dd><code>showToast</code> devolve o id; <code>dismissToast(id)</code> fecha o aviso antes do tempo.</dd>
-      <dt><code>showToast.promise</code></dt>
-      <dd>Carregando, sem anúncio e sem tempo, até a promessa terminar; então o mesmo aviso vira sucesso ou erro, e só isso se anuncia. Devolve a mesma promessa. No <code>useToast</code>, é <code>promiseToast</code>.</dd>
+      <dt>
+        <code>action</code>
+      </dt>
+      <dd>
+        Um botão só, como tentar de novo. Acioná-lo roda o <code>onClick</code> e fecha o aviso.
+      </dd>
+      <dt>
+        <code>dismissToast</code>
+      </dt>
+      <dd>
+        <code>showToast</code> devolve o id; <code>dismissToast(id)</code> fecha o aviso antes do tempo.
+      </dd>
+      <dt>
+        <code>showToast.promise</code>
+      </dt>
+      <dd>
+        Carregando, sem anúncio e sem tempo, até a promessa terminar; então o mesmo aviso vira sucesso ou erro, e só
+        isso se anuncia. Devolve a mesma promessa. No <code>useToast</code>, é <code>promiseToast</code>.
+      </dd>
       <dt>Com um Dialog aberto</dt>
-      <dd>O canto é camada de cima: continua visível ao leitor de tela, recebe o foco, e clicar num aviso não fecha o Dialog.</dd>
+      <dd>
+        O canto é camada de cima: continua visível ao leitor de tela, recebe o foco, e clicar num aviso não fecha o
+        Dialog.
+      </dd>
     </dl>
   );
 }
@@ -199,7 +242,11 @@ export const pagina: Pagina = {
       titulo: 'Publicado',
       descricao: 'Confirma algo que acabou de acontecer e sai sozinho em 6s.',
       Previa: () => (
-        <Button onClick={() => showToast({ description: 'As alterações já estão no ar.', title: 'Versão publicada', tone: 'success' })}>
+        <Button
+          onClick={() =>
+            showToast({ description: 'As alterações já estão no ar.', title: 'Versão publicada', tone: 'success' })
+          }
+        >
           Publicar
         </Button>
       ),
@@ -213,7 +260,10 @@ export const pagina: Pagina = {
         <Button
           onClick={() =>
             showToast({
-              action: { label: 'Tentar de novo', onClick: () => showToast({ title: 'Salvo na segunda tentativa', tone: 'success' }) },
+              action: {
+                label: 'Tentar de novo',
+                onClick: () => showToast({ title: 'Salvo na segunda tentativa', tone: 'success' }),
+              },
               description: 'A conexão falhou. O item continua na fila.',
               title: 'Falha ao salvar',
               tone: 'danger',
@@ -229,7 +279,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Duas ações',
-      descricao: 'actions aceita até duas, na ordem dada; a terceira em diante não aparece. Acionar qualquer uma fecha o aviso.',
+      descricao:
+        'actions aceita até duas, na ordem dada; a terceira em diante não aparece. Acionar qualquer uma fecha o aviso.',
       Previa: () => (
         <Button
           onClick={() =>
@@ -251,7 +302,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Acompanhar uma promessa',
-      descricao: 'Um aviso só do começo ao fim: carregando enquanto a promessa espera, depois sucesso ou erro no mesmo lugar. Só o resultado se anuncia.',
+      descricao:
+        'Um aviso só do começo ao fim: carregando enquanto a promessa espera, depois sucesso ou erro no mesmo lugar. Só o resultado se anuncia.',
       Previa: () => (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--pl-space-3)' }}>
           <Button
@@ -268,11 +320,13 @@ export const pagina: Pagina = {
           </Button>
           <Button
             onClick={() =>
-              showToast.promise(new Promise((_, reject) => setTimeout(() => reject(new Error('A conexão caiu.')), 2000)), {
-                error: (motivo) => ({ description: (motivo as Error).message, title: 'Falha ao exportar' }),
-                loading: 'Exportando relatório',
-                success: 'Relatório exportado',
-              }).catch(() => undefined)
+              showToast
+                .promise(new Promise((_, reject) => setTimeout(() => reject(new Error('A conexão caiu.')), 2000)), {
+                  error: (motivo) => ({ description: (motivo as Error).message, title: 'Falha ao exportar' }),
+                  loading: 'Exportando relatório',
+                  success: 'Relatório exportado',
+                })
+                .catch(() => undefined)
             }
             variant="ghost"
           >
@@ -295,7 +349,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Estado por árvore',
-      descricao: 'Cada ToastProvider guarda os próprios avisos. Disparar no app A não acende o canto do app B, e o showToast solto continua indo ao canto global.',
+      descricao:
+        'Cada ToastProvider guarda os próprios avisos. Disparar no app A não acende o canto do app B, e o showToast solto continua indo ao canto global.',
       largo: true,
       Previa: DuasArvores,
       codigo:
@@ -314,14 +369,18 @@ export const pagina: Pagina = {
   evite: {
     Previa: () => (
       <Button
-        onClick={() => showToast({ title: 'Espaço quase esgotado', description: 'Restam 8% do armazenamento.', tone: 'warning' })}
+        onClick={() =>
+          showToast({ title: 'Espaço quase esgotado', description: 'Restam 8% do armazenamento.', tone: 'warning' })
+        }
         variant="secondary"
       >
         Verificar espaço
       </Button>
     ),
-    texto: 'Toast para uma situação que continua, como o espaço quase esgotado: ela pede um Alert junto do conteúdo, até mudar.',
-    codigo: "showToast({ tone: 'warning', title: 'Espaço quase esgotado', description: 'Restam 8% do armazenamento.' });",
+    texto:
+      'Toast para uma situação que continua, como o espaço quase esgotado: ela pede um Alert junto do conteúdo, até mudar.',
+    codigo:
+      "showToast({ tone: 'warning', title: 'Espaço quase esgotado', description: 'Restam 8% do armazenamento.' });",
   },
   Variantes,
   Modos,
@@ -332,35 +391,97 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Anúncio pela urgência',
-      como: <>Aviso e erro com <code>role=&quot;alert&quot;</code>; os demais com <code>role=&quot;status&quot;</code>.</>,
+      como: (
+        <>
+          Aviso e erro com <code>role=&quot;alert&quot;</code>; os demais com <code>role=&quot;status&quot;</code>.
+        </>
+      ),
       teste: 'Toast.test.tsx',
     },
-    { garantia: 'Safe area', como: <>O canto soma <code>env(safe-area-inset-*)</code> ao respiro, com <code>viewport-fit=cover</code>.</>, teste: 'mobile.test.ts' },
+    {
+      garantia: 'Safe area',
+      como: (
+        <>
+          O canto soma <code>env(safe-area-inset-*)</code> ao respiro, com <code>viewport-fit=cover</code>.
+        </>
+      ),
+      teste: 'mobile.test.ts',
+    },
     { garantia: 'Erro não se perde', como: 'O erro fica até ser fechado.', teste: 'Toast.test.tsx' },
-    { garantia: 'Tempo pausável', como: 'Ponteiro em cima para o tempo, que recomeça ao sair.', teste: 'Toast.test.tsx' },
-    { garantia: 'Botão de fechar com nome', como: <>Botão nativo com <code>aria-label=&quot;Fechar aviso&quot;</code>.</>, teste: 'Toast.test.tsx' },
+    {
+      garantia: 'Tempo pausável',
+      como: 'Ponteiro em cima para o tempo, que recomeça ao sair.',
+      teste: 'Toast.test.tsx',
+    },
+    {
+      garantia: 'Botão de fechar com nome',
+      como: (
+        <>
+          Botão nativo com <code>aria-label=&quot;Fechar aviso&quot;</code>.
+        </>
+      ),
+      teste: 'Toast.test.tsx',
+    },
   ],
   notaDaApi: (
     <>
-      Não há um componente <code>Toast</code>: <code>ToastRegion</code> é montado uma vez na raiz, sem propriedades além de <code>portalContainer</code>, e{' '}
-      <code>showToast(options)</code> dispara o aviso de qualquer lugar. Para dar a uma árvore o próprio estado, envolva-a em{' '}
-      <code>ToastProvider</code> e dispare com <code>useToast()</code>, que devolve <code>showToast</code> e <code>dismissToast</code>. Estas são as opções.
+      Não há um componente <code>Toast</code>: <code>ToastRegion</code> é montado uma vez na raiz, sem propriedades além
+      de <code>portalContainer</code>, e <code>showToast(options)</code> dispara o aviso de qualquer lugar. Para dar a
+      uma árvore o próprio estado, envolva-a em <code>ToastProvider</code> e dispare com <code>useToast()</code>, que
+      devolve <code>showToast</code> e <code>dismissToast</code>. Estas são as opções.
     </>
   ),
   api: [
     { nome: 'title', tipo: 'string', descricao: 'Obrigatório. O que aconteceu.' },
     { nome: 'description', tipo: 'string', descricao: 'Detalhe em uma frase.' },
-    { nome: 'tone', tipo: "'info' | 'success' | 'warning' | 'danger'", padrao: "'info'", descricao: 'Ícone, cor e urgência do anúncio.' },
+    {
+      nome: 'tone',
+      tipo: "'info' | 'success' | 'warning' | 'danger'",
+      padrao: "'info'",
+      descricao: 'Ícone, cor e urgência do anúncio.',
+    },
     {
       nome: 'duration',
       tipo: 'number | null',
       padrao: '6000',
-      descricao: <>Milissegundos até sumir; <code>null</code> mantém. No erro, o padrão é <code>null</code>.</>,
+      descricao: (
+        <>
+          Milissegundos até sumir; <code>null</code> mantém. No erro, o padrão é <code>null</code>.
+        </>
+      ),
     },
-    { nome: 'action', tipo: '{ label: string; onClick: () => void }', descricao: 'Ação única; acioná-la fecha o aviso. Ignorada quando actions vem.' },
-    { nome: 'actions', tipo: 'readonly ToastAction[]', descricao: 'Até duas ações { label, onClick }, na ordem dada; a terceira em diante não aparece. Acionar uma fecha o aviso.' },
-    { nome: 'ToastRegion · portalContainer', tipo: 'HTMLElement | null', descricao: 'Elemento que recebe o canto, que passa a herdar o tema dele. Vale sobre o PortalProvider; sem os dois, o canto fica onde foi montado.' },
-    { nome: 'ToastProvider · children', tipo: 'ReactNode', descricao: 'Árvore com o próprio estado de avisos. Não desenha o canto: o ToastRegion continua sendo posto dentro dela.' },
-    { nome: 'useToast()', tipo: 'UseToastResult', descricao: <>Devolve <code>{'{ showToast, dismissToast }'}</code> do estado da árvore; fora de um <code>ToastProvider</code>, age no estado global.</> },
+    {
+      nome: 'action',
+      tipo: '{ label: string; onClick: () => void }',
+      descricao: 'Ação única; acioná-la fecha o aviso. Ignorada quando actions vem.',
+    },
+    {
+      nome: 'actions',
+      tipo: 'readonly ToastAction[]',
+      descricao:
+        'Até duas ações { label, onClick }, na ordem dada; a terceira em diante não aparece. Acionar uma fecha o aviso.',
+    },
+    {
+      nome: 'ToastRegion · portalContainer',
+      tipo: 'HTMLElement | null',
+      descricao:
+        'Elemento que recebe o canto, que passa a herdar o tema dele. Vale sobre o PortalProvider; sem os dois, o canto fica onde foi montado.',
+    },
+    {
+      nome: 'ToastProvider · children',
+      tipo: 'ReactNode',
+      descricao:
+        'Árvore com o próprio estado de avisos. Não desenha o canto: o ToastRegion continua sendo posto dentro dela.',
+    },
+    {
+      nome: 'useToast()',
+      tipo: 'UseToastResult',
+      descricao: (
+        <>
+          Devolve <code>{'{ showToast, dismissToast }'}</code> do estado da árvore; fora de um{' '}
+          <code>ToastProvider</code>, age no estado global.
+        </>
+      ),
+    },
   ],
 };

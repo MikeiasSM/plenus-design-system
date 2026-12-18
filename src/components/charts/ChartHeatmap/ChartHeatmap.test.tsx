@@ -74,12 +74,22 @@ describe('ChartHeatmap', () => {
 
   it('segue a ordem declarada e avisa, em desenvolvimento, o que ficou de fora e o que se repetiu', () => {
     const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    render(heatmap({ cells: [...celulas, { value: 30, x: 'Qua', y: 'Tarde' }], xCategories: ['Qua', 'Seg'], yCategories: ['Tarde'] }));
+    render(
+      heatmap({
+        cells: [...celulas, { value: 30, x: 'Qua', y: 'Tarde' }],
+        xCategories: ['Qua', 'Seg'],
+        yCategories: ['Tarde'],
+      }),
+    );
 
     const nomes = [...document.querySelectorAll('rect[data-cell]')].map((rect) => rect.getAttribute('aria-label'));
     expect(nomes).toEqual(['Qua, Tarde: 30', 'Seg, Tarde: 20']);
-    expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/3 célula\(s\) fora de xCategories ou yCategories.*Seg × Manhã/));
-    expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/1 célula\(s\) repetida\(s\), valendo a última: Qua × Tarde/));
+    expect(aviso).toHaveBeenCalledWith(
+      expect.stringMatching(/3 célula\(s\) fora de xCategories ou yCategories.*Seg × Manhã/),
+    );
+    expect(aviso).toHaveBeenCalledWith(
+      expect.stringMatching(/1 célula\(s\) repetida\(s\), valendo a última: Qua × Tarde/),
+    );
   });
 
   it('com onMarkClick, as celulas viram botoes de uma parada so, e as setas saltam o que esta em branco', () => {
@@ -169,7 +179,10 @@ describe('ChartHeatmap', () => {
     const dias = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira'];
     render(
       heatmap({
-        cells: dias.flatMap((x) => [{ value: 1, x, y: 'Manhã' }, { value: 2, x, y: 'Tarde' }]),
+        cells: dias.flatMap((x) => [
+          { value: 1, x, y: 'Manhã' },
+          { value: 2, x, y: 'Tarde' },
+        ]),
         height: 140,
         squareCells: true,
       }),
@@ -195,7 +208,11 @@ describe('ChartHeatmap', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ver como tabela' }));
 
     const tabela = screen.getByRole('table', { name: 'Atendimentos por turno' });
-    expect(within(tabela).getAllByRole('columnheader').map((cabecalho) => cabecalho.textContent)).toEqual(['Seg', 'Qua', 'Ter']);
+    expect(
+      within(tabela)
+        .getAllByRole('columnheader')
+        .map((cabecalho) => cabecalho.textContent),
+    ).toEqual(['Seg', 'Qua', 'Ter']);
     expect(within(tabela).getAllByRole('row')[2]).toHaveTextContent('Tarde20100Sem dado');
     expect(within(tabela).getAllByRole('row')[1].querySelectorAll('td')[2]).toBeEmptyDOMElement();
     expect(screen.getByRole('button', { name: 'Ver como tabela' })).toHaveAttribute('aria-pressed', 'true');

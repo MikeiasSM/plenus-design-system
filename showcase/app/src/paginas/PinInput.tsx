@@ -82,15 +82,27 @@ const playground = definirPlayground({
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
       valores.label.trim()
-        ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${valores.label.trim()}", num campo só, ligado pelo rótulo.` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'Sem label, nomeie o campo por aria-label ou aria-labelledby.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome acessível',
+            detalhe: `"${valores.label.trim()}", num campo só, ligado pelo rótulo.`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'Sem label, nomeie o campo por aria-label ou aria-labelledby.',
+          },
       valores.type === 'numeric'
         ? {
             nivel: 'ok',
             titulo: 'autocomplete="one-time-code"',
             detalhe: 'O celular oferece o código recebido por mensagem, e ele entra inteiro, com o teclado numérico.',
           }
-        : { nivel: 'ok', titulo: 'Letras em maiúsculas', detalhe: 'Letras e dígitos, escritos em maiúsculas; o resto é descartado.' },
+        : {
+            nivel: 'ok',
+            titulo: 'Letras em maiúsculas',
+            detalhe: 'Letras e dígitos, escritos em maiúsculas; o resto é descartado.',
+          },
       { nivel: 'ok', titulo: 'Colar de uma vez', detalhe: 'Espaços e hífens saem, e o excesso é cortado.' },
     ];
 
@@ -163,20 +175,28 @@ function Modos() {
           rótulo e ajuda, colar entra de uma vez e o preenchimento automático do código recebido por mensagem chega
           inteiro. O cursor fica sempre no fim: clicar numa caixa não abre o meio do código.
         </dd>
-        <dt><code>type</code></dt>
+        <dt>
+          <code>type</code>
+        </dt>
         <dd>
           <code>numeric</code>, o padrão, aceita só dígitos, com o teclado numérico no celular e{' '}
-          <code>autocomplete=&quot;one-time-code&quot;</code>. <code>alphanumeric</code> aceita letras e dígitos e escreve
-          as letras em maiúsculas.
+          <code>autocomplete=&quot;one-time-code&quot;</code>. <code>alphanumeric</code> aceita letras e dígitos e
+          escreve as letras em maiúsculas.
         </dd>
         <dt>Filtro</dt>
         <dd>
           O que se digita ou cola passa pelo tipo: &quot;482-913&quot; vira &quot;482913&quot;, e o que passa de{' '}
           <code>length</code> é cortado. O caractere que não vale não chama <code>onChange</code>.
         </dd>
-        <dt><code>onComplete</code></dt>
-        <dd>Chamado uma vez quando o código enche. Não envia nada: verificar na hora ou num botão é escolha do produto.</dd>
-        <dt><code>mask</code> e <code>groups</code></dt>
+        <dt>
+          <code>onComplete</code>
+        </dt>
+        <dd>
+          Chamado uma vez quando o código enche. Não envia nada: verificar na hora ou num botão é escolha do produto.
+        </dd>
+        <dt>
+          <code>mask</code> e <code>groups</code>
+        </dt>
         <dd>
           <code>mask</code> mostra pontos no lugar dos caracteres. <code>groups</code> desenha um traço entre os grupos,
           como <code>[3, 3]</code>; o valor continua sem separador.
@@ -239,14 +259,34 @@ export const pagina: Pagina = {
     { teclas: ['Ctrl', 'V'], acao: 'Cola o código inteiro, sem os separadores.' },
   ],
   garantias: [
-    { garantia: 'Um campo com nome', como: 'Um único input com rótulo e ajuda; as caixas ficam fora da árvore acessível.', teste: 'PinInput.test.tsx' },
+    {
+      garantia: 'Um campo com nome',
+      como: 'Um único input com rótulo e ajuda; as caixas ficam fora da árvore acessível.',
+      teste: 'PinInput.test.tsx',
+    },
     { garantia: 'Colar filtra', como: '"482-913" vira "482913", e o excesso é cortado.', teste: 'PinInput.test.tsx' },
-    { garantia: 'Filtro do tipo', como: 'Só dígitos no numérico; letras em maiúsculas no alfanumérico.', teste: 'PinInput.test.tsx' },
-    { garantia: 'onComplete uma vez', como: 'Chamado ao encher, e de novo só depois de apagar e encher.', teste: 'PinInput.test.tsx' },
-    { garantia: 'Cursor no fim', como: 'Focar, clicar ou selecionar devolve o cursor ao fim do código.', teste: 'PinInput.test.tsx' },
+    {
+      garantia: 'Filtro do tipo',
+      como: 'Só dígitos no numérico; letras em maiúsculas no alfanumérico.',
+      teste: 'PinInput.test.tsx',
+    },
+    {
+      garantia: 'onComplete uma vez',
+      como: 'Chamado ao encher, e de novo só depois de apagar e encher.',
+      teste: 'PinInput.test.tsx',
+    },
+    {
+      garantia: 'Cursor no fim',
+      como: 'Focar, clicar ou selecionar devolve o cursor ao fim do código.',
+      teste: 'PinInput.test.tsx',
+    },
     {
       garantia: 'Erro acessível',
-      como: <>O erro marca <code>aria-invalid</code>, descreve o campo e pinta as caixas de perigo.</>,
+      como: (
+        <>
+          O erro marca <code>aria-invalid</code>, descreve o campo e pinta as caixas de perigo.
+        </>
+      ),
       teste: 'PinInput.test.tsx',
     },
   ],
@@ -256,14 +296,31 @@ export const pagina: Pagina = {
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do campo.' },
     { nome: 'error', tipo: 'string', descricao: 'Mensagem de erro; as caixas ganham a borda de perigo.' },
     { nome: 'length', tipo: 'number', padrao: '6', descricao: 'Quantidade de caracteres do código.' },
-    { nome: 'type', tipo: "'numeric' | 'alphanumeric'", padrao: "'numeric'", descricao: 'Só dígitos, ou letras e dígitos em maiúsculas.' },
+    {
+      nome: 'type',
+      tipo: "'numeric' | 'alphanumeric'",
+      padrao: "'numeric'",
+      descricao: 'Só dígitos, ou letras e dígitos em maiúsculas.',
+    },
     { nome: 'value', tipo: 'string', descricao: 'Valor controlado, filtrado pelo tipo.' },
     { nome: 'defaultValue', tipo: 'string', descricao: 'Valor inicial do campo não controlado.' },
-    { nome: 'onChange', tipo: '(value: string) => void', descricao: 'O código a cada mudança, filtrado e sem separador.' },
-    { nome: 'onComplete', tipo: '(value: string) => void', descricao: 'Chamado uma vez quando o código enche. Não envia nada.' },
+    {
+      nome: 'onChange',
+      tipo: '(value: string) => void',
+      descricao: 'O código a cada mudança, filtrado e sem separador.',
+    },
+    {
+      nome: 'onComplete',
+      tipo: '(value: string) => void',
+      descricao: 'Chamado uma vez quando o código enche. Não envia nada.',
+    },
     { nome: 'mask', tipo: 'boolean', padrao: 'false', descricao: 'Mostra pontos no lugar dos caracteres.' },
     { nome: 'groups', tipo: 'number[]', descricao: 'Tamanho de cada grupo, como [3, 3]; um traço visual os separa.' },
-    { nome: 'labelAddon', tipo: 'ReactNode', descricao: 'Ao lado do rótulo e fora dele, como um link de reenviar o código.' },
+    {
+      nome: 'labelAddon',
+      tipo: 'ReactNode',
+      descricao: 'Ao lado do rótulo e fora dele, como um link de reenviar o código.',
+    },
     { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Caixas de 36×44, 44×52 ou 52×60px.' },
   ],
 };

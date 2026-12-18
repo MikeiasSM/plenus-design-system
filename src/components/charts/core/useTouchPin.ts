@@ -19,10 +19,14 @@ function markOf(target: Element) {
   return target.closest(MARK) ?? target;
 }
 
-function dispatchMouse(type: 'mousemove' | 'mouseout' | 'mouseover', target: Element, related: Element | null, x: number, y: number) {
-  target.dispatchEvent(
-    new MouseEvent(type, { bubbles: true, clientX: x, clientY: y, relatedTarget: related }),
-  );
+function dispatchMouse(
+  type: 'mousemove' | 'mouseout' | 'mouseover',
+  target: Element,
+  related: Element | null,
+  x: number,
+  y: number,
+) {
+  target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y, relatedTarget: related }));
 }
 
 /**
@@ -46,7 +50,11 @@ export function useTouchPin() {
       const { relatedTarget, target } = event as MouseEvent;
       const inArea = (node: EventTarget | null) => area.current?.contains(node as Node) ?? false;
 
-      if (event.isTrusted && Date.now() - lastTap.current < COMPAT_MOUSE_WINDOW && (inArea(target) || inArea(relatedTarget))) {
+      if (
+        event.isTrusted &&
+        Date.now() - lastTap.current < COMPAT_MOUSE_WINDOW &&
+        (inArea(target) || inArea(relatedTarget))
+      ) {
         event.stopPropagation();
       }
     };
@@ -117,7 +125,9 @@ export function useTouchPin() {
         holdClick.current = false;
 
         touch.current =
-          event.pointerType === 'touch' && event.isPrimary ? { moved: false, x: event.clientX, y: event.clientY } : null;
+          event.pointerType === 'touch' && event.isPrimary
+            ? { moved: false, x: event.clientX, y: event.clientY }
+            : null;
 
         // Sem o `mousedown` que o navegador gera do toque, a marca nao recebe o foco; o clique e a rolagem seguem.
         if (touch.current && (event.target as Element).closest(MARK)) {

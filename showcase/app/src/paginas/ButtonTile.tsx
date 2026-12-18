@@ -40,8 +40,18 @@ const grade = (largura: number): CSSProperties => ({
 const BLOCOS = [
   { chave: 'texto', rotulo: 'Texto', descricao: 'Parágrafo de texto corrido.', icone: <IconAlignLeft /> },
   { chave: 'arquivo', rotulo: 'Arquivo', descricao: 'Anexa um arquivo para download.', icone: <IconFile /> },
-  { chave: 'grafico', rotulo: 'Gráfico', descricao: 'Barras, linhas ou pizza a partir de uma tabela.', icone: <IconChartBar /> },
-  { chave: 'link', rotulo: 'Link para outro documento', descricao: 'Cartão com o título do documento ligado.', icone: <IconLink /> },
+  {
+    chave: 'grafico',
+    rotulo: 'Gráfico',
+    descricao: 'Barras, linhas ou pizza a partir de uma tabela.',
+    icone: <IconChartBar />,
+  },
+  {
+    chave: 'link',
+    rotulo: 'Link para outro documento',
+    descricao: 'Cartão com o título do documento ligado.',
+    icone: <IconLink />,
+  },
   { chave: 'data', rotulo: 'Data', descricao: 'Data escrita por extenso.', icone: <IconCalendar /> },
   {
     chave: 'estrutura',
@@ -97,9 +107,17 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       nome
         ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${nome}", o mesmo texto que aparece no ladrilho.` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'label é obrigatório: é o texto visível e o nome do botão.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'label é obrigatório: é o texto visível e o nome do botão.',
+          },
       valores.description.trim()
-        ? { nivel: 'ok', titulo: 'Descrição', detalhe: 'Mostrada como dica no foco e no ponteiro, e ligada por aria-describedby.' }
+        ? {
+            nivel: 'ok',
+            titulo: 'Descrição',
+            detalhe: 'Mostrada como dica no foco e no ponteiro, e ligada por aria-describedby.',
+          }
         : { nivel: 'ok', titulo: 'Sem descrição', detalhe: 'O rótulo basta quando diz o que o ladrilho faz.' },
     ];
 
@@ -108,7 +126,11 @@ const playground = definirPlayground({
     }
 
     if (nome.length > 40) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Rótulo longo', detalhe: 'Passa de duas linhas e é cortado com reticências.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Rótulo longo',
+        detalhe: 'Passa de duas linhas e é cortado com reticências.',
+      });
     }
 
     if (valores.disabled) {
@@ -227,28 +249,37 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>label</code></dt>
+      <dt>
+        <code>label</code>
+      </dt>
       <dd>
-        Obrigatório. É o texto visível e o nome do botão. Quebra em até duas linhas, sempre entre palavras, nunca no meio de
-        uma; o que passa vira reticências.
+        Obrigatório. É o texto visível e o nome do botão. Quebra em até duas linhas, sempre entre palavras, nunca no
+        meio de uma; o que passa vira reticências.
       </dd>
       <dt>Mesma altura</dt>
       <dd>
-        O ladrilho reserva a altura de duas linhas de rótulo e centraliza o conteúdo: numa grade, os de uma linha e os de
-        duas medem igual.
+        O ladrilho reserva a altura de duas linhas de rótulo e centraliza o conteúdo: numa grade, os de uma linha e os
+        de duas medem igual.
       </dd>
-      <dt><code>description</code></dt>
+      <dt>
+        <code>description</code>
+      </dt>
       <dd>
-        Mostrada como dica do Tooltip no foco e, com o ponteiro, depois de meio segundo; enquanto visível, fica ligada por
+        Mostrada como dica do Tooltip no foco e, com o ponteiro, depois de meio segundo; enquanto visível, fica ligada
+        por
         <code> aria-describedby</code>.
       </dd>
-      <dt><code>selected</code>, <code>defaultSelected</code> ou <code>onSelectedChange</code></dt>
+      <dt>
+        <code>selected</code>, <code>defaultSelected</code> ou <code>onSelectedChange</code>
+      </dt>
       <dd>
-        Só para o ladrilho que alterna: vira <code>aria-pressed</code> e mostra o estado ligado. Com <code>selected</code> o
-        estado é controlado; com <code>defaultSelected</code> o ladrilho alterna sozinho. Sem nenhum deles, é um botão comum,
-        sem estado.
+        Só para o ladrilho que alterna: vira <code>aria-pressed</code> e mostra o estado ligado. Com{' '}
+        <code>selected</code> o estado é controlado; com <code>defaultSelected</code> o ladrilho alterna sozinho. Sem
+        nenhum deles, é um botão comum, sem estado.
       </dd>
-      <dt><code>disabled</code></dt>
+      <dt>
+        <code>disabled</code>
+      </dt>
       <dd>Desabilita o botão nativo: sai da ordem de tabulação e não dispara eventos.</dd>
     </dl>
   );
@@ -319,22 +350,77 @@ export const pagina: Pagina = {
     { teclas: ['Escape'], acao: 'Fecha a dica, com o foco no ladrilho.' },
   ],
   garantias: [
-    { garantia: 'Semântica nativa', como: <>Elemento <code>&lt;button&gt;</code>, com <code>type=&quot;button&quot;</code>.</>, teste: 'ButtonTile.test.tsx' },
-    { garantia: 'Nome acessível', como: 'O rótulo visível é o nome; o ícone fica fora da leitura.', teste: 'ButtonTile.test.tsx' },
-    { garantia: 'Descrição', como: <>A dica fica ligada por <code>aria-describedby</code>, somada à do consumidor.</>, teste: 'ButtonTile.test.tsx' },
-    { garantia: 'Estado exposto', como: <><code>aria-pressed</code> só quando o ladrilho alterna.</>, teste: 'ButtonTile.test.tsx' },
+    {
+      garantia: 'Semântica nativa',
+      como: (
+        <>
+          Elemento <code>&lt;button&gt;</code>, com <code>type=&quot;button&quot;</code>.
+        </>
+      ),
+      teste: 'ButtonTile.test.tsx',
+    },
+    {
+      garantia: 'Nome acessível',
+      como: 'O rótulo visível é o nome; o ícone fica fora da leitura.',
+      teste: 'ButtonTile.test.tsx',
+    },
+    {
+      garantia: 'Descrição',
+      como: (
+        <>
+          A dica fica ligada por <code>aria-describedby</code>, somada à do consumidor.
+        </>
+      ),
+      teste: 'ButtonTile.test.tsx',
+    },
+    {
+      garantia: 'Estado exposto',
+      como: (
+        <>
+          <code>aria-pressed</code> só quando o ladrilho alterna.
+        </>
+      ),
+      teste: 'ButtonTile.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <button>, exceto aria-label, aria-pressed e children, e o ref.',
   api: [
     { nome: 'icon', tipo: 'ReactNode', descricao: 'Obrigatória. Ícone acima do rótulo; fica fora da leitura.' },
     { nome: 'label', tipo: 'string', descricao: 'Obrigatória. Texto visível e nome do botão, em até duas linhas.' },
     { nome: 'description', tipo: 'string', descricao: 'Dica no foco e no ponteiro, ligada por aria-describedby.' },
-    { nome: 'hideLabel', tipo: 'boolean', padrao: 'false', descricao: 'Esconde o rótulo, que segue como nome do botão e aparece na dica, antes da descrição.' },
-    { nome: 'selected', tipo: 'boolean', descricao: 'Ligado, no modo controlado. Para o ladrilho que alterna: vira aria-pressed.' },
-    { nome: 'defaultSelected', tipo: 'boolean', descricao: 'Ligado no início, no modo não controlado. Também torna o ladrilho alternável.' },
-    { nome: 'onSelectedChange', tipo: '(selected: boolean) => void', descricao: 'Recebe o novo estado ao alternar. Sozinho, já torna o ladrilho alternável.' },
-    { nome: 'size', tipo: "'sm' | 'md'", padrao: "'md'", descricao: 'Ícone de 20 ou 24px, rótulo em caption ou label, recuo lateral de 4 ou 12px.' },
+    {
+      nome: 'hideLabel',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Esconde o rótulo, que segue como nome do botão e aparece na dica, antes da descrição.',
+    },
+    {
+      nome: 'selected',
+      tipo: 'boolean',
+      descricao: 'Ligado, no modo controlado. Para o ladrilho que alterna: vira aria-pressed.',
+    },
+    {
+      nome: 'defaultSelected',
+      tipo: 'boolean',
+      descricao: 'Ligado no início, no modo não controlado. Também torna o ladrilho alternável.',
+    },
+    {
+      nome: 'onSelectedChange',
+      tipo: '(selected: boolean) => void',
+      descricao: 'Recebe o novo estado ao alternar. Sozinho, já torna o ladrilho alternável.',
+    },
+    {
+      nome: 'size',
+      tipo: "'sm' | 'md'",
+      padrao: "'md'",
+      descricao: 'Ícone de 20 ou 24px, rótulo em caption ou label, recuo lateral de 4 ou 12px.',
+    },
     { nome: 'disabled', tipo: 'boolean', padrao: 'false', descricao: 'Desabilita o botão nativo.' },
-    { nome: 'type', tipo: "'button' | 'submit' | 'reset'", padrao: "'button'", descricao: 'Envio de formulário só quando pedido.' },
+    {
+      nome: 'type',
+      tipo: "'button' | 'submit' | 'reset'",
+      padrao: "'button'",
+      descricao: 'Envio de formulário só quando pedido.',
+    },
   ],
 };

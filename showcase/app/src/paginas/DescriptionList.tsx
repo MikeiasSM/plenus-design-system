@@ -25,7 +25,14 @@ const playground = definirPlayground({
       [
         gerarJsx('DescriptionList.Item', [['term', 'Cliente']], 'Ana Prado'),
         gerarJsx('DescriptionList.Item', [['term', 'Entrega']], '12/11/2026'),
-        gerarJsx('DescriptionList.Item', [['term', 'Total'], ['emphasis', valores.destaque, false]], 'R$ 1.250,00'),
+        gerarJsx(
+          'DescriptionList.Item',
+          [
+            ['term', 'Total'],
+            ['emphasis', valores.destaque, false],
+          ],
+          'R$ 1.250,00',
+        ),
       ].join('\n'),
     ),
 });
@@ -45,8 +52,8 @@ function Modos() {
         </DescriptionList>
       </div>
       <p className="note">
-        Empilhado, o termo fica em cima, discreto, e a descrição embaixo: serve para detalhes de um registro. Em linha, o termo fica à
-        esquerda e a descrição à direita, com algarismos tabulares: serve para valores que se comparam.
+        Empilhado, o termo fica em cima, discreto, e a descrição embaixo: serve para detalhes de um registro. Em linha,
+        o termo fica à esquerda e a descrição à direita, com algarismos tabulares: serve para valores que se comparam.
       </p>
       <VerCodigo
         codigo={`<DescriptionList aria-label="Empilhado">
@@ -69,8 +76,9 @@ function Modos() {
         </DescriptionList>
       </div>
       <p className="note">
-        <code>emphasis</code> é a forma de marcar o total: linha separadora acima e peso de rótulo. É um desvio pequeno do padrão do
-        Polaris e do Ant Design, que não têm linha de total; use só para a linha que fecha a soma, uma por lista.
+        <code>emphasis</code> é a forma de marcar o total: linha separadora acima e peso de rótulo. É um desvio pequeno
+        do padrão do Polaris e do Ant Design, que não têm linha de total; use só para a linha que fecha a soma, uma por
+        lista.
       </p>
       <VerCodigo
         codigo={`<DescriptionList aria-label="Totais" layout="inline">
@@ -130,7 +138,8 @@ export const pagina: Pagina = {
         <DescriptionList.Item term="Entrega">12/11/2026</DescriptionList.Item>
       </DescriptionList>
     ),
-    texto: 'DescriptionList para pares de nome e valor: a lista de descrição dá ao leitor de tela a relação entre o termo e o dado.',
+    texto:
+      'DescriptionList para pares de nome e valor: a lista de descrição dá ao leitor de tela a relação entre o termo e o dado.',
     codigo: `<DescriptionList>
   <DescriptionList.Item term="Cliente">Ana Prado</DescriptionList.Item>
   <DescriptionList.Item term="Entrega">12/11/2026</DescriptionList.Item>
@@ -149,7 +158,8 @@ export const pagina: Pagina = {
         </div>
       </div>
     ),
-    texto: 'Montar pares de nome e valor com div e negrito: sem a lista de descrição, o leitor de tela não relaciona o nome ao valor.',
+    texto:
+      'Montar pares de nome e valor com div e negrito: sem a lista de descrição, o leitor de tela não relaciona o nome ao valor.',
     codigo: `<div>
   <b>Cliente:</b> Ana Prado
 </div>
@@ -158,18 +168,70 @@ export const pagina: Pagina = {
 </div>`,
   },
   Modos,
-  teclado: [{ teclas: ['Tab'], acao: 'A lista é estática e não tem teclado próprio: o foco passa direto pelo que houver dentro das descrições.' }],
+  teclado: [
+    {
+      teclas: ['Tab'],
+      acao: 'A lista é estática e não tem teclado próprio: o foco passa direto pelo que houver dentro das descrições.',
+    },
+  ],
   garantias: [
-    { garantia: 'HTML válido', como: <>A lista é uma <code>dl</code> e cada par, uma <code>div</code> com <code>dt</code> e <code>dd</code>.</>, teste: 'DescriptionList.test.tsx' },
-    { garantia: 'Layout', como: <><code>layout</code> fica na raiz, e o estilo o leva aos itens dela, sem vazar para uma lista aninhada; o padrão é <code>stacked</code>.</>, teste: 'DescriptionList.test.tsx' },
-    { garantia: 'Destaque', como: <><code>emphasis</code> marca só o item que o recebe.</>, teste: 'DescriptionList.test.tsx' },
-    { garantia: 'Props nativas', como: <>Lista e item repassam ref, <code>className</code> e atributos nativos.</>, teste: 'DescriptionList.test.tsx' },
+    {
+      garantia: 'HTML válido',
+      como: (
+        <>
+          A lista é uma <code>dl</code> e cada par, uma <code>div</code> com <code>dt</code> e <code>dd</code>.
+        </>
+      ),
+      teste: 'DescriptionList.test.tsx',
+    },
+    {
+      garantia: 'Layout',
+      como: (
+        <>
+          <code>layout</code> fica na raiz, e o estilo o leva aos itens dela, sem vazar para uma lista aninhada; o
+          padrão é <code>stacked</code>.
+        </>
+      ),
+      teste: 'DescriptionList.test.tsx',
+    },
+    {
+      garantia: 'Destaque',
+      como: (
+        <>
+          <code>emphasis</code> marca só o item que o recebe.
+        </>
+      ),
+      teste: 'DescriptionList.test.tsx',
+    },
+    {
+      garantia: 'Props nativas',
+      como: (
+        <>
+          Lista e item repassam ref, <code>className</code> e atributos nativos.
+        </>
+      ),
+      teste: 'DescriptionList.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <dl> e o ref na lista; as de <div> e o ref, no item.',
   api: [
-    { nome: 'layout', tipo: "'stacked' | 'inline'", padrao: "'stacked'", descricao: 'Termo em cima da descrição, ou termo à esquerda e descrição à direita.' },
-    { nome: 'DescriptionList.Item', tipo: 'term: ReactNode', descricao: 'Um par. O termo vai no dt; os filhos, no dd.' },
+    {
+      nome: 'layout',
+      tipo: "'stacked' | 'inline'",
+      padrao: "'stacked'",
+      descricao: 'Termo em cima da descrição, ou termo à esquerda e descrição à direita.',
+    },
+    {
+      nome: 'DescriptionList.Item',
+      tipo: 'term: ReactNode',
+      descricao: 'Um par. O termo vai no dt; os filhos, no dd.',
+    },
     { nome: 'children', tipo: 'ReactNode', descricao: 'A descrição do termo.' },
-    { nome: 'emphasis', tipo: 'boolean', padrao: 'false', descricao: 'Destaca a linha, como a de um total: separador acima e peso de rótulo.' },
+    {
+      nome: 'emphasis',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Destaca a linha, como a de um total: separador acima e peso de rótulo.',
+    },
   ],
 };

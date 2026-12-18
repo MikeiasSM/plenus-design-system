@@ -77,11 +77,23 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Navegação nomeada', detalhe: `<nav aria-label="${valores.label.trim()}">.` }
-        : { nivel: 'falha', titulo: 'Navegação sem nome', detalhe: 'label é obrigatório: distingue esta região das outras <nav>.' },
-      { nivel: 'ok', titulo: 'Posição anunciada', detalhe: 'A atual leva aria-current="step"; as anteriores, ", concluída" para o leitor de tela.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Navegação sem nome',
+            detalhe: 'label é obrigatório: distingue esta região das outras <nav>.',
+          },
+      {
+        nivel: 'ok',
+        titulo: 'Posição anunciada',
+        detalhe: 'A atual leva aria-current="step"; as anteriores, ", concluída" para o leitor de tela.',
+      },
       valores.livre
         ? { nivel: 'ok', titulo: 'Navegação livre', detalhe: 'Com onCurrentChange, cada etapa é um botão.' }
-        : { nivel: 'ok', titulo: 'Só indicador', detalhe: 'Sem onCurrentChange, as etapas são texto; avançar e voltar ficam no produto.' },
+        : {
+            nivel: 'ok',
+            titulo: 'Só indicador',
+            detalhe: 'Sem onCurrentChange, as etapas são texto; avançar e voltar ficam no produto.',
+          },
     ];
 
     return verificacoes;
@@ -147,22 +159,30 @@ function Modos() {
   return (
     <dl className="modes">
       <dt>Só indicador</dt>
-      <dd>Sem <code>onCurrentChange</code>, as etapas são texto e mostram onde a pessoa está.</dd>
+      <dd>
+        Sem <code>onCurrentChange</code>, as etapas são texto e mostram onde a pessoa está.
+      </dd>
       <dt>Navegação livre</dt>
-      <dd>Com <code>onCurrentChange</code>, cada etapa vira botão, para quem pode ir e voltar livremente.</dd>
+      <dd>
+        Com <code>onCurrentChange</code>, cada etapa vira botão, para quem pode ir e voltar livremente.
+      </dd>
       <dt>Estados</dt>
       <dd>
-        As anteriores à atual contam como concluídas, com o visto; a atual leva <code>aria-current=&quot;step&quot;</code>;
-        as seguintes ficam por vir.
+        As anteriores à atual contam como concluídas, com o visto; a atual leva{' '}
+        <code>aria-current=&quot;step&quot;</code>; as seguintes ficam por vir.
       </dd>
       <dt>Celular</dt>
       <dd>As etapas empilham, com a linha na vertical.</dd>
-      <dt><code>layout="inline"</code></dt>
+      <dt>
+        <code>layout="inline"</code>
+      </dt>
       <dd>
-        Forma compacta: o número num círculo de 22px ao lado do nome, e uma linha de 1px que ocupa o espaço até a próxima
-        etapa. As concluídas levam o visto. Fica em linha também no celular.
+        Forma compacta: o número num círculo de 22px ao lado do nome, e uma linha de 1px que ocupa o espaço até a
+        próxima etapa. As concluídas levam o visto. Fica em linha também no celular.
       </dd>
-      <dt><code>showPosition</code></dt>
+      <dt>
+        <code>showPosition</code>
+      </dt>
       <dd>
         Mostra a posição, como <code>Etapa 2 de 3</code>, antes das etapas, só para leitura. <code>formatPosition</code>{' '}
         troca o texto.
@@ -185,7 +205,8 @@ export const pagina: Pagina = {
       titulo: 'Navegação livre',
       descricao: 'Clique em qualquer etapa: com onCurrentChange, cada uma é botão.',
       Previa: Livre,
-      codigo: '<Steps\n  label="Etapas do e-mail"\n  items={etapas}\n  current={etapa}\n  onCurrentChange={setEtapa}\n/>',
+      codigo:
+        '<Steps\n  label="Etapas do e-mail"\n  items={etapas}\n  current={etapa}\n  onCurrentChange={setEtapa}\n/>',
     },
     {
       titulo: 'Em linha, com a posição',
@@ -201,7 +222,8 @@ export const pagina: Pagina = {
           />
         </div>
       ),
-      codigo: '<Steps\n  label="Etapas do e-mail"\n  items={etapas}\n  current="seguranca"\n  layout="inline"\n  showPosition\n/>',
+      codigo:
+        '<Steps\n  label="Etapas do e-mail"\n  items={etapas}\n  current="seguranca"\n  layout="inline"\n  showPosition\n/>',
     },
     {
       titulo: 'Posição com outro texto',
@@ -268,21 +290,64 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Etapa atual',
-      como: <><code>aria-current=&quot;step&quot;</code> na atual, dentro de uma <code>&lt;nav&gt;</code> nomeada.</>,
+      como: (
+        <>
+          <code>aria-current=&quot;step&quot;</code> na atual, dentro de uma <code>&lt;nav&gt;</code> nomeada.
+        </>
+      ),
       teste: 'Steps.test.tsx',
     },
-    { garantia: 'Concluídas anunciadas', como: 'As anteriores somam ", concluída" ao texto, não só o visto.', teste: 'Steps.test.tsx' },
-    { garantia: 'Botão só quando navega', como: <>Sem <code>onCurrentChange</code>, nenhum botão é criado.</>, teste: 'Steps.test.tsx' },
+    {
+      garantia: 'Concluídas anunciadas',
+      como: 'As anteriores somam ", concluída" ao texto, não só o visto.',
+      teste: 'Steps.test.tsx',
+    },
+    {
+      garantia: 'Botão só quando navega',
+      como: (
+        <>
+          Sem <code>onCurrentChange</code>, nenhum botão é criado.
+        </>
+      ),
+      teste: 'Steps.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <nav> e o ref, exceto children.',
   api: [
-    { nome: 'items', tipo: 'readonly StepItem[]', descricao: <>Cada etapa: <code>key</code>, <code>label</code> e <code>description</code>.</> },
+    {
+      nome: 'items',
+      tipo: 'readonly StepItem[]',
+      descricao: (
+        <>
+          Cada etapa: <code>key</code>, <code>label</code> e <code>description</code>.
+        </>
+      ),
+    },
     { nome: 'current', tipo: 'string', descricao: 'Chave da etapa atual, no modo controlado.' },
-    { nome: 'defaultCurrent', tipo: 'string', descricao: 'Etapa inicial, no modo não controlado. Sem ela, a primeira.' },
+    {
+      nome: 'defaultCurrent',
+      tipo: 'string',
+      descricao: 'Etapa inicial, no modo não controlado. Sem ela, a primeira.',
+    },
     { nome: 'label', tipo: 'string', descricao: 'Obrigatório. Nome da navegação.' },
     { nome: 'onCurrentChange', tipo: '(key: string) => void', descricao: 'Com ela, cada etapa vira botão.' },
-    { nome: 'layout', tipo: "'stacked' | 'inline'", padrao: "'stacked'", descricao: 'Marcador acima do nome, ou menor e ao lado dele, com a linha fina.' },
-    { nome: 'showPosition', tipo: 'boolean', padrao: 'false', descricao: 'Mostra a posição da etapa atual antes das etapas, só para leitura.' },
-    { nome: 'formatPosition', tipo: '(current: number, total: number) => string', padrao: "'Etapa 2 de 3'", descricao: 'Troca o texto da posição.' },
+    {
+      nome: 'layout',
+      tipo: "'stacked' | 'inline'",
+      padrao: "'stacked'",
+      descricao: 'Marcador acima do nome, ou menor e ao lado dele, com a linha fina.',
+    },
+    {
+      nome: 'showPosition',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Mostra a posição da etapa atual antes das etapas, só para leitura.',
+    },
+    {
+      nome: 'formatPosition',
+      tipo: '(current: number, total: number) => string',
+      padrao: "'Etapa 2 de 3'",
+      descricao: 'Troca o texto da posição.',
+    },
   ],
 };

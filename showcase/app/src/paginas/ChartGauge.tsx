@@ -91,7 +91,8 @@ const CENARIOS: Record<string, Cenario> = {
     codigo: {
       formatValue: '(valor) => formatCurrency(valor, { compact: true })',
       formatTooltipValue: '(valor) => formatCurrency(valor, { decimals: 0 })',
-      delta: "{ value: 120000, label: 'vs. setembro', format: (variacao) => formatCurrency(variacao, { compact: true }) }",
+      delta:
+        "{ value: 120000, label: 'vs. setembro', format: (variacao) => formatCurrency(variacao, { compact: true }) }",
     },
   },
   'SLA de atendimento': {
@@ -107,7 +108,8 @@ const CENARIOS: Record<string, Cenario> = {
     },
     codigo: {
       formatValue: '(valor) => `${formatNumber(valor)}%`',
-      delta: "{ value: 3.2, label: 'vs. setembro', format: (variacao) => `${formatNumber(variacao, { decimals: 1 })} p.p.` }",
+      delta:
+        "{ value: 3.2, label: 'vs. setembro', format: (variacao) => `${formatNumber(variacao, { decimals: 1 })} p.p.` }",
     },
   },
   'NPS do trimestre': {
@@ -124,7 +126,8 @@ const CENARIOS: Record<string, Cenario> = {
     },
     codigo: {
       formatValue: "(valor) => (valor > 0 ? '+' : '') + formatNumber(valor, { decimals: 0 })",
-      delta: "{ value: 6, label: 'vs. 2º tri', format: (variacao) => `${formatNumber(variacao, { decimals: 0 })} pts` }",
+      delta:
+        "{ value: 6, label: 'vs. 2º tri', format: (variacao) => `${formatNumber(variacao, { decimals: 0 })} pts` }",
     },
   },
   'Tempo de resposta': {
@@ -140,7 +143,8 @@ const CENARIOS: Record<string, Cenario> = {
     },
     codigo: {
       formatValue: '(valor) => `${formatNumber(valor, { decimals: 0 })} ms`',
-      delta: "{ value: -18, label: 'vs. hora anterior', intent: 'positive', format: (variacao) => `${formatNumber(variacao, { decimals: 0 })} ms` }",
+      delta:
+        "{ value: -18, label: 'vs. hora anterior', intent: 'positive', format: (variacao) => `${formatNumber(variacao, { decimals: 0 })} ms` }",
     },
   },
 };
@@ -149,7 +153,9 @@ function faixasNaUnidade(cenario: Cenario, unidade: ChartGaugeSegmentUnit) {
   const meta = cenario.props.target.value;
   const faixas = cenario.props.segments ?? [];
 
-  return unidade === 'value' ? faixas : faixas.map((faixa) => (faixa.to === undefined ? faixa : { ...faixa, to: faixa.to / meta }));
+  return unidade === 'value'
+    ? faixas
+    : faixas.map((faixa) => (faixa.to === undefined ? faixa : { ...faixa, to: faixa.to / meta }));
 }
 
 function codigoDasFaixas(faixas: readonly ChartGaugeSegment[]) {
@@ -289,7 +295,11 @@ const playground = definirPlayground({
           : undefined,
       ],
       ['ticks', valores.ticks, 'hidden'],
-      ['tickCount', valores.ticks === 'hidden' || valores.valueDisplay === 'percentOfTarget' ? undefined : valores.tickCount, 5],
+      [
+        'tickCount',
+        valores.ticks === 'hidden' || valores.valueDisplay === 'percentOfTarget' ? undefined : valores.tickCount,
+        5,
+      ],
       ['scaleLabels', valores.scaleLabels, 'minMax'],
       ['showCenter', valores.showCenter, true],
       ['centerLabel', props.centerLabel],
@@ -314,7 +324,8 @@ const playground = definirPlayground({
       verificacoes.push({
         nivel: 'ok',
         titulo: 'Medidor',
-        detalhe: 'role="meter" com aria-valuenow, aria-valuemin, aria-valuemax e o aria-valuetext com a faixa, a meta e a variação.',
+        detalhe:
+          'role="meter" com aria-valuenow, aria-valuemin, aria-valuemax e o aria-valuetext com a faixa, a meta e a variação.',
       });
     }
 
@@ -322,7 +333,8 @@ const playground = definirPlayground({
       verificacoes.push({
         nivel: 'ok',
         titulo: 'Fora da escala',
-        detalhe: 'O arco satura no limite; o centro e o aria-valuetext dizem o valor real. O aria-valuenow fica preso ao limite.',
+        detalhe:
+          'O arco satura no limite; o centro e o aria-valuetext dizem o valor real. O aria-valuenow fica preso ao limite.',
       });
     }
 
@@ -412,7 +424,9 @@ const SAUDE_COMUM = {
 
 function SaudeDoServico() {
   return (
-    <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', width: '100%' }}>
+    <div
+      style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', width: '100%' }}
+    >
       <ChartGauge
         {...SAUDE_COMUM}
         centerLabel="30 dias"
@@ -592,25 +606,33 @@ function Modos() {
       <dl className="modes">
         <dt>Escala e faixas</dt>
         <dd>
-          <code>min</code> e <code>max</code> delimitam a escala; cada faixa vai do fim da anterior até o seu <code>to</code>,
-          a primeira a partir de <code>min</code> e a última, sem <code>to</code>, até <code>max</code>. Faixa com limite
-          inválido, ou menor que o anterior, é ignorada.
+          <code>min</code> e <code>max</code> delimitam a escala; cada faixa vai do fim da anterior até o seu{' '}
+          <code>to</code>, a primeira a partir de <code>min</code> e a última, sem <code>to</code>, até <code>max</code>
+          . Faixa com limite inválido, ou menor que o anterior, é ignorada.
         </dd>
-        <dt><code>origin</code></dt>
-        <dd>Numa escala que cruza o zero, o arco parte do zero, com uma marca ali. Sem cruzar, parte de <code>min</code>.</dd>
+        <dt>
+          <code>origin</code>
+        </dt>
+        <dd>
+          Numa escala que cruza o zero, o arco parte do zero, com uma marca ali. Sem cruzar, parte de <code>min</code>.
+        </dd>
         <dt>Fora da escala</dt>
         <dd>
-          O arco e o ponteiro saturam no limite; o centro mostra o valor real com a seta e &quot;acima do máximo&quot;. A
-          escala nunca se move sozinha: mover o máximo mudaria o tamanho de todas as faixas.
+          O arco e o ponteiro saturam no limite; o centro mostra o valor real com a seta e &quot;acima do máximo&quot;.
+          A escala nunca se move sozinha: mover o máximo mudaria o tamanho de todas as faixas.
         </dd>
-        <dt><code>valueDisplay</code> e <code>segmentUnit</code></dt>
+        <dt>
+          <code>valueDisplay</code> e <code>segmentUnit</code>
+        </dt>
         <dd>
           Com meta, o centro e a escala podem mostrar o atingimento, calculado pelo componente, e as faixas podem ser
-          declaradas em fração da meta: <code>to: 0.7</code> é 70%. Qualquer uma das duas em <code>percentOfTarget</code>{' '}
-          liga a outra leitura no centro, a linha Atingido no balão e as duas leituras no <code>aria-valuetext</code>. Sem{' '}
-          <code>max</code> e com meta, a escala vai a 120% dela.
+          declaradas em fração da meta: <code>to: 0.7</code> é 70%. Qualquer uma das duas em{' '}
+          <code>percentOfTarget</code> liga a outra leitura no centro, a linha Atingido no balão e as duas leituras no{' '}
+          <code>aria-valuetext</code>. Sem <code>max</code> e com meta, a escala vai a 120% dela.
         </dd>
-        <dt><code>size=&quot;compact&quot;</code></dt>
+        <dt>
+          <code>size=&quot;compact&quot;</code>
+        </dt>
         <dd>Para linha de tabela e cartão pequeno: marcas, rótulos, a meta escrita e a variação saem do desenho.</dd>
       </dl>
       <div className="demo-grid">
@@ -638,7 +660,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'Decomposição por encaixe',
-      descricao: 'Arraste o canto da caixa. Sem espaço, o gráfico retira as marcas e os rótulos da escala, e fica o arco com o valor, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca; o que se perde é o controle da legenda.',
+      descricao:
+        'Arraste o canto da caixa. Sem espaço, o gráfico retira as marcas e os rótulos da escala, e fica o arco com o valor, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca; o que se perde é o controle da legenda.',
       largo: true,
       Previa: DecomposicaoDoGauge,
       codigo: `<div style={{ height: 240, overflow: 'hidden', resize: 'both' }}>
@@ -647,7 +670,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'SLA de atendimento',
-      descricao: 'Meia-lua com régua de faixas, cor pelo valor e meta. A variação contra o mês anterior fica no centro.',
+      descricao:
+        'Meia-lua com régua de faixas, cor pelo valor e meta. A variação contra o mês anterior fica no centro.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <ChartGauge
@@ -971,29 +995,55 @@ const comum = {
   ],
   notaDaApi: (
     <>
-      O ChartGauge é a exceção ao <code>role=&quot;img&quot;</code> da família: um valor só, entre limites conhecidos, é o
-      que o papel <code>meter</code> descreve.
+      O ChartGauge é a exceção ao <code>role=&quot;img&quot;</code> da família: um valor só, entre limites conhecidos, é
+      o que o papel <code>meter</code> descreve.
     </>
   ),
   garantias: [
-    { garantia: 'Toque', como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.', teste: 'toque.test.tsx' },
-    { garantia: 'Decomposição por encaixe', como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.', teste: 'decomposicao.test.tsx' },
+    {
+      garantia: 'Toque',
+      como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.',
+      teste: 'toque.test.tsx',
+    },
+    {
+      garantia: 'Decomposição por encaixe',
+      como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.',
+      teste: 'decomposicao.test.tsx',
+    },
     {
       garantia: 'Medidor',
-      como: <><code>role=&quot;meter&quot;</code> nomeado pelo <code>title</code>, com <code>aria-valuenow</code>, <code>aria-valuemin</code> e <code>aria-valuemax</code>; sem parada de Tab.</>,
+      como: (
+        <>
+          <code>role=&quot;meter&quot;</code> nomeado pelo <code>title</code>, com <code>aria-valuenow</code>,{' '}
+          <code>aria-valuemin</code> e <code>aria-valuemax</code>; sem parada de Tab.
+        </>
+      ),
       teste: 'ChartGauge.test.tsx',
     },
     {
       garantia: 'Frase do valor',
-      como: <><code>aria-valuetext</code> com o valor formatado, a faixa, a meta e a variação; <code>ariaValueText</code> a troca.</>,
+      como: (
+        <>
+          <code>aria-valuetext</code> com o valor formatado, a faixa, a meta e a variação; <code>ariaValueText</code> a
+          troca.
+        </>
+      ),
       teste: 'ChartGauge.test.tsx, gaugeReading.test.ts',
     },
     {
       garantia: 'Fora da escala',
-      como: <><code>aria-valuenow</code> preso ao limite; o centro e o <code>aria-valuetext</code> dizem o valor real.</>,
+      como: (
+        <>
+          <code>aria-valuenow</code> preso ao limite; o centro e o <code>aria-valuetext</code> dizem o valor real.
+        </>
+      ),
       teste: 'ChartGauge.test.tsx',
     },
-    { garantia: 'Origem no zero', como: 'Na escala que cruza o zero, o arco parte do zero, com uma marca.', teste: 'ChartGauge.test.tsx' },
+    {
+      garantia: 'Origem no zero',
+      como: 'Na escala que cruza o zero, o arco parte do zero, com uma marca.',
+      teste: 'ChartGauge.test.tsx',
+    },
     {
       garantia: 'Leitura contra a meta',
       como: 'Atingimento calculado; faixas em fração da meta; a segunda leitura só quando percentOfTarget é pedido.',
@@ -1002,47 +1052,210 @@ const comum = {
     { garantia: 'Raio das pontas', como: 'trackRadius limitado a metade da espessura.', teste: 'ChartGauge.test.tsx' },
     {
       garantia: 'Estados',
-      como: <>Carregando e sem dado viram <code>role=&quot;img&quot;</code> com o estado no nome; carregando, com <code>aria-busy</code>.</>,
+      como: (
+        <>
+          Carregando e sem dado viram <code>role=&quot;img&quot;</code> com o estado no nome; carregando, com{' '}
+          <code>aria-busy</code>.
+        </>
+      ),
       teste: 'ChartGauge.test.tsx',
     },
-    { garantia: 'Número inválido', como: 'Valor, limite, meta, faixa ou variação inválidos não viram geometria.', teste: 'ChartGauge.test.tsx' },
-    { garantia: 'Movimento', como: 'O arco e o ponteiro vão da posição anterior à nova; com movimento reduzido, direto.', teste: 'ChartGauge.test.tsx' },
+    {
+      garantia: 'Número inválido',
+      como: 'Valor, limite, meta, faixa ou variação inválidos não viram geometria.',
+      teste: 'ChartGauge.test.tsx',
+    },
+    {
+      garantia: 'Movimento',
+      como: 'O arco e o ponteiro vão da posição anterior à nova; com movimento reduzido, direto.',
+      teste: 'ChartGauge.test.tsx',
+    },
   ],
   api: [
     { nome: 'title', tipo: 'string', descricao: 'Título visível e nome acessível do medidor.' },
-    { nome: 'value', tipo: 'number | null', descricao: <>O valor medido. <code>null</code> é sem dado: o centro mostra <code>emptyMessage</code> e o papel vira img.</> },
+    {
+      nome: 'value',
+      tipo: 'number | null',
+      descricao: (
+        <>
+          O valor medido. <code>null</code> é sem dado: o centro mostra <code>emptyMessage</code> e o papel vira img.
+        </>
+      ),
+    },
     { nome: 'min', tipo: 'number', padrao: '0', descricao: 'Início da escala. Pode ser negativo.' },
-    { nome: 'max', tipo: 'number', padrao: '100 · com meta, 120% dela', descricao: 'Fim da escala. O valor acima dele satura o arco e é avisado.' },
-    { nome: 'valueDisplay', tipo: "'value' | 'percentOfTarget'", padrao: "'value'", descricao: 'O centro, a escala e os intervalos no formatValue ou no atingimento da meta. Sem meta, vale value.' },
-    { nome: 'origin', tipo: 'number', padrao: 'automático', descricao: 'De onde o arco parte. Sem ele, o zero quando a escala o cruza; senão, min.' },
-    { nome: 'formatValue', tipo: '(value: number) => string', padrao: 'formatNumber', descricao: 'Formato do centro, da escala e da meta.' },
-    { nome: 'formatTooltipValue', tipo: '(value: number) => string', padrao: 'formatValue', descricao: 'Formato exato do balão e, na leitura contra a meta, do aria-valuetext.' },
+    {
+      nome: 'max',
+      tipo: 'number',
+      padrao: '100 · com meta, 120% dela',
+      descricao: 'Fim da escala. O valor acima dele satura o arco e é avisado.',
+    },
+    {
+      nome: 'valueDisplay',
+      tipo: "'value' | 'percentOfTarget'",
+      padrao: "'value'",
+      descricao: 'O centro, a escala e os intervalos no formatValue ou no atingimento da meta. Sem meta, vale value.',
+    },
+    {
+      nome: 'origin',
+      tipo: 'number',
+      padrao: 'automático',
+      descricao: 'De onde o arco parte. Sem ele, o zero quando a escala o cruza; senão, min.',
+    },
+    {
+      nome: 'formatValue',
+      tipo: '(value: number) => string',
+      padrao: 'formatNumber',
+      descricao: 'Formato do centro, da escala e da meta.',
+    },
+    {
+      nome: 'formatTooltipValue',
+      tipo: '(value: number) => string',
+      padrao: 'formatValue',
+      descricao: 'Formato exato do balão e, na leitura contra a meta, do aria-valuetext.',
+    },
     { nome: 'startAngle', tipo: 'number', padrao: '-90', descricao: 'Ângulo inicial, em graus a partir do topo.' },
-    { nome: 'endAngle', tipo: 'number', padrao: '90', descricao: '-90 e 90 dão a meia-lua; -120 e 120, 240°; -135 e 135, 270°.' },
+    {
+      nome: 'endAngle',
+      tipo: 'number',
+      padrao: '90',
+      descricao: '-90 e 90 dão a meia-lua; -120 e 120, 240°; -135 e 135, 270°.',
+    },
     { nome: 'thickness', tipo: 'number', padrao: '16', descricao: 'Espessura do arco, em px. No compacto, até 10.' },
-    { nome: 'trackRadius', tipo: 'number', padrao: 'raio sm', descricao: 'Raio das pontas, limitado a metade da espessura.' },
-    { nome: 'indicator', tipo: "'fill' | 'needle' | 'fillAndNeedle'", padrao: "'fill'", descricao: 'Arco preenchido, ponteiro com pino, ou os dois.' },
-    { nome: 'size', tipo: "'default' | 'compact'", padrao: "'default'", descricao: 'compact esconde marcas, rótulos, a meta escrita e a variação.' },
-    { nome: 'height', tipo: "number | 'fill'", padrao: '220 · compact 96', descricao: 'Altura do desenho; o arco se ajusta à largura.' },
-    { nome: 'segments', tipo: 'readonly ChartGaugeSegment[]', padrao: '[]', descricao: <><code>{'{ to?, label?, color?, intent? }'}</code>, em ordem crescente; a primeira começa em min.</> },
-    { nome: 'segmentUnit', tipo: "'value' | 'percentOfTarget'", padrao: "'value'", descricao: <>Unidade do <code>to</code>. Em percentOfTarget, fração da meta: 0.7 é 70%.</> },
-    { nome: 'segmentStyle', tipo: "'track' | 'rim' | 'hidden'", padrao: "'track'", descricao: 'Faixas no trilho, atenuadas atrás do arco; numa régua fina por fora; ou só na cor e no balão.' },
-    { nome: 'colorBySegment', tipo: 'boolean', padrao: 'false', descricao: 'O arco assume a cor da faixa onde o valor está.' },
-    { nome: 'showSegmentLabels', tipo: "'visible' | 'hidden' | 'onHover'", padrao: "'hidden'", descricao: 'Nome de cada faixa por fora do arco.' },
-    { nome: 'target', tipo: 'ChartGaugeTarget', descricao: <><code>{'{ value, label? }'}</code>: marca no arco, com rótulo.</> },
-    { nome: 'ticks', tipo: "'hidden' | 'major' | 'majorAndMinor'", padrao: "'hidden'", descricao: 'Marcas principais e, entre elas, quatro secundárias. Em percentOfTarget, a cada 50% da meta.' },
+    {
+      nome: 'trackRadius',
+      tipo: 'number',
+      padrao: 'raio sm',
+      descricao: 'Raio das pontas, limitado a metade da espessura.',
+    },
+    {
+      nome: 'indicator',
+      tipo: "'fill' | 'needle' | 'fillAndNeedle'",
+      padrao: "'fill'",
+      descricao: 'Arco preenchido, ponteiro com pino, ou os dois.',
+    },
+    {
+      nome: 'size',
+      tipo: "'default' | 'compact'",
+      padrao: "'default'",
+      descricao: 'compact esconde marcas, rótulos, a meta escrita e a variação.',
+    },
+    {
+      nome: 'height',
+      tipo: "number | 'fill'",
+      padrao: '220 · compact 96',
+      descricao: 'Altura do desenho; o arco se ajusta à largura.',
+    },
+    {
+      nome: 'segments',
+      tipo: 'readonly ChartGaugeSegment[]',
+      padrao: '[]',
+      descricao: (
+        <>
+          <code>{'{ to?, label?, color?, intent? }'}</code>, em ordem crescente; a primeira começa em min.
+        </>
+      ),
+    },
+    {
+      nome: 'segmentUnit',
+      tipo: "'value' | 'percentOfTarget'",
+      padrao: "'value'",
+      descricao: (
+        <>
+          Unidade do <code>to</code>. Em percentOfTarget, fração da meta: 0.7 é 70%.
+        </>
+      ),
+    },
+    {
+      nome: 'segmentStyle',
+      tipo: "'track' | 'rim' | 'hidden'",
+      padrao: "'track'",
+      descricao: 'Faixas no trilho, atenuadas atrás do arco; numa régua fina por fora; ou só na cor e no balão.',
+    },
+    {
+      nome: 'colorBySegment',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'O arco assume a cor da faixa onde o valor está.',
+    },
+    {
+      nome: 'showSegmentLabels',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'hidden'",
+      descricao: 'Nome de cada faixa por fora do arco.',
+    },
+    {
+      nome: 'target',
+      tipo: 'ChartGaugeTarget',
+      descricao: (
+        <>
+          <code>{'{ value, label? }'}</code>: marca no arco, com rótulo.
+        </>
+      ),
+    },
+    {
+      nome: 'ticks',
+      tipo: "'hidden' | 'major' | 'majorAndMinor'",
+      padrao: "'hidden'",
+      descricao: 'Marcas principais e, entre elas, quatro secundárias. Em percentOfTarget, a cada 50% da meta.',
+    },
     { nome: 'tickCount', tipo: 'number', padrao: '5', descricao: 'Divisões principais entre min e max.' },
-    { nome: 'scaleLabels', tipo: "'hidden' | 'minMax' | 'ticks'", padrao: "'minMax'", descricao: 'Rótulos só nas pontas ou em cada marca principal.' },
+    {
+      nome: 'scaleLabels',
+      tipo: "'hidden' | 'minMax' | 'ticks'",
+      padrao: "'minMax'",
+      descricao: 'Rótulos só nas pontas ou em cada marca principal.',
+    },
     { nome: 'showCenter', tipo: 'boolean', padrao: 'true', descricao: 'Valor formatado no centro.' },
-    { nome: 'centerLabel', tipo: 'string', descricao: 'Texto sob o valor. Sem ele, na leitura contra a meta, a outra leitura.' },
-    { nome: 'delta', tipo: 'ChartGaugeDelta', descricao: <><code>{'{ value, label?, intent?, format? }'}</code>: variação com seta e sinal; o format recebe o módulo.</> },
-    { nome: 'showTooltip', tipo: 'boolean', padrao: 'true', descricao: 'Balão: faixa, intervalo, valor, meta, variação e, na leitura contra a meta, o atingido.' },
-    { nome: 'legend', tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'", padrao: "'none'", descricao: 'Lista das faixas com o intervalo. Não desliga faixa.' },
+    {
+      nome: 'centerLabel',
+      tipo: 'string',
+      descricao: 'Texto sob o valor. Sem ele, na leitura contra a meta, a outra leitura.',
+    },
+    {
+      nome: 'delta',
+      tipo: 'ChartGaugeDelta',
+      descricao: (
+        <>
+          <code>{'{ value, label?, intent?, format? }'}</code>: variação com seta e sinal; o format recebe o módulo.
+        </>
+      ),
+    },
+    {
+      nome: 'showTooltip',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao: 'Balão: faixa, intervalo, valor, meta, variação e, na leitura contra a meta, o atingido.',
+    },
+    {
+      nome: 'legend',
+      tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
+      padrao: "'none'",
+      descricao: 'Lista das faixas com o intervalo. Não desliga faixa.',
+    },
     { nome: 'color', tipo: 'string', descricao: 'Cor do arco fora de colorBySegment. Vence intent.' },
-    { nome: 'intent', tipo: "'positive' | 'negative' | 'warning' | 'neutral'", descricao: 'Intenção do arco fora de colorBySegment.' },
-    { nome: 'accent', tipo: 'string', descricao: 'Cor de tema do arco e das faixas sem cor nem intenção. Com colorBySegment, o arco assume a cor da faixa do valor, e a faixa com intenção mantém a sua.' },
-    { nome: 'loading', tipo: 'boolean', padrao: 'false', descricao: 'Trilho pulsando e "Carregando…" no centro; aria-busy.' },
-    { nome: 'emptyMessage', tipo: 'string', padrao: "'Sem dados no período'", descricao: 'Texto do centro quando value é null.' },
+    {
+      nome: 'intent',
+      tipo: "'positive' | 'negative' | 'warning' | 'neutral'",
+      descricao: 'Intenção do arco fora de colorBySegment.',
+    },
+    {
+      nome: 'accent',
+      tipo: 'string',
+      descricao:
+        'Cor de tema do arco e das faixas sem cor nem intenção. Com colorBySegment, o arco assume a cor da faixa do valor, e a faixa com intenção mantém a sua.',
+    },
+    {
+      nome: 'loading',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Trilho pulsando e "Carregando…" no centro; aria-busy.',
+    },
+    {
+      nome: 'emptyMessage',
+      tipo: 'string',
+      padrao: "'Sem dados no período'",
+      descricao: 'Texto do centro quando value é null.',
+    },
     { nome: 'ariaValueText', tipo: 'string', padrao: 'montado', descricao: 'Troca a frase do aria-valuetext.' },
   ],
 };

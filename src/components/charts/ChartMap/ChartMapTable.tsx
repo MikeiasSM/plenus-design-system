@@ -164,7 +164,9 @@ export function ChartMapTable({
                 >
                   <button className={styles.sortButton} onClick={() => sortBy(column.key)} type="button">
                     {column.label}
-                    {sort.key === column.key && <span aria-hidden="true">{sort.direction === 'ascending' ? ' ↑' : ' ↓'}</span>}
+                    {sort.key === column.key && (
+                      <span aria-hidden="true">{sort.direction === 'ascending' ? ' ↑' : ' ↓'}</span>
+                    )}
                   </button>
                 </th>
               ))}
@@ -180,7 +182,9 @@ export function ChartMapTable({
                   </td>
                 )}
                 {showClasses && <td>{row.classLabel ?? ''}</td>}
-                {showShare && <td className={styles.numeric}>{row.share === undefined ? '' : formatPercent(row.share)}</td>}
+                {showShare && (
+                  <td className={styles.numeric}>{row.share === undefined ? '' : formatPercent(row.share)}</td>
+                )}
                 {showRank && <td className={styles.numeric}>{row.rank === undefined ? '' : `${row.rank}º`}</td>}
               </tr>
             ))}

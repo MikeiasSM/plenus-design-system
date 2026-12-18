@@ -1,9 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  FileUpload,
-  Switch,
-  type FileUploadItem,
-} from '@plenustech/design-system';
+import { FileUpload, Switch, type FileUploadItem } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
@@ -11,7 +7,15 @@ import { VerCodigo } from '../estrutura/VerCodigo';
 const MB = 1024 ** 2;
 
 const playground = definirPlayground({
-  inicial: { label: 'Anexo', hint: '', error: '', accept: '.pdf,image/*', maxSizeEmMb: 5, multiple: false, disabled: false },
+  inicial: {
+    label: 'Anexo',
+    hint: '',
+    error: '',
+    accept: '.pdf,image/*',
+    maxSizeEmMb: 5,
+    multiple: false,
+    disabled: false,
+  },
   controles: [
     { tipo: 'texto', nome: 'label' },
     { tipo: 'texto', nome: 'hint' },
@@ -53,8 +57,16 @@ const playground = definirPlayground({
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
       valores.label.trim()
-        ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${valores.label.trim()}", ligado ao seletor nativo pelo rótulo.` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'label é obrigatório: nomeia o seletor de arquivo.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome acessível',
+            detalhe: `"${valores.label.trim()}", ligado ao seletor nativo pelo rótulo.`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'label é obrigatório: nomeia o seletor de arquivo.',
+          },
       {
         nivel: 'ok',
         titulo: 'Seletor nativo',
@@ -144,7 +156,11 @@ function EnvioSimulado() {
 
   return (
     <div className="stack" style={{ width: '100%' }}>
-      <Switch checked={falhar} label="Simular queda da conexão aos 60%" onChange={(evento) => setFalhar(evento.target.checked)} />
+      <Switch
+        checked={falhar}
+        label="Simular queda da conexão aos 60%"
+        onChange={(evento) => setFalhar(evento.target.checked)}
+      />
       <FileUpload
         accept=".pdf,image/*"
         hint={recusas ? `${recusas} arquivo(s) recusado(s) até agora.` : undefined}
@@ -200,10 +216,19 @@ function Modos() {
       <div className="subsection">
         <h3>Estados da zona</h3>
         <div className="demo-grid">
-          <FileUpload accept="video/*" error="O arquivo passa de 200 MB." label="Com erro" maxSize={200 * MB} onFilesSelected={() => undefined} />
+          <FileUpload
+            accept="video/*"
+            error="O arquivo passa de 200 MB."
+            label="Com erro"
+            maxSize={200 * MB}
+            onFilesSelected={() => undefined}
+          />
           <FileUpload accept=".pdf" disabled label="Desabilitado" onFilesSelected={() => undefined} />
         </div>
-        <p className="note">Arrastar por cima troca o tracejado por linha cheia na cor principal. Solto na zona desabilitada, o arquivo é ignorado.</p>
+        <p className="note">
+          Arrastar por cima troca o tracejado por linha cheia na cor principal. Solto na zona desabilitada, o arquivo é
+          ignorado.
+        </p>
         <VerCodigo
           codigo={`<FileUpload
   label="Com erro"
@@ -228,8 +253,8 @@ function Modos() {
           />
         </div>
         <p className="note">
-          Subindo: Progress e cancelar. Enviado: remover. Com erro: a mensagem do produto, tentar de novo quando houver onRetry, e
-          remover. Cada ação só aparece com o callback dela.
+          Subindo: Progress e cancelar. Enviado: remover. Com erro: a mensagem do produto, tentar de novo quando houver
+          onRetry, e remover. Cada ação só aparece com o callback dela.
         </p>
         <VerCodigo
           codigo={`<FileUpload
@@ -269,7 +294,7 @@ export const pagina: Pagina = {
         </div>
       ),
       codigo:
-        '<FileUpload\n  label="Captura de tela"\n  hideLabel\n  accept="image/*"\n  maxSize={2 * 1024 ** 2}\n  acceptPaste\n  showRestrictions={false}\n  labels={{ button: \'Procurar\', instruction: \'Arraste, cole ou procure a imagem\' }}\n  items={[{ id: \'1\', name: \'captura.png\', size: 0.4 * 1024 ** 2, status: \'uploading\', statusLabel: \'Processando\' }]}\n  onFilesSelected={receber}\n/>',
+        "<FileUpload\n  label=\"Captura de tela\"\n  hideLabel\n  accept=\"image/*\"\n  maxSize={2 * 1024 ** 2}\n  acceptPaste\n  showRestrictions={false}\n  labels={{ button: 'Procurar', instruction: 'Arraste, cole ou procure a imagem' }}\n  items={[{ id: '1', name: 'captura.png', size: 0.4 * 1024 ** 2, status: 'uploading', statusLabel: 'Processando' }]}\n  onFilesSelected={receber}\n/>",
     },
     {
       titulo: 'Envio com progresso',
@@ -317,32 +342,94 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Seletor nativo',
-      como: <>O <code>&lt;input type=&quot;file&quot;&gt;</code> nomeado pelo rótulo; o botão visível sai da tabulação e da árvore.</>,
+      como: (
+        <>
+          O <code>&lt;input type=&quot;file&quot;&gt;</code> nomeado pelo rótulo; o botão visível sai da tabulação e da
+          árvore.
+        </>
+      ),
       teste: 'FileUpload.test.tsx',
     },
-    { garantia: 'Restrições descritas', como: 'Tipos, limite e ajuda entram na descrição do seletor.', teste: 'FileUpload.test.tsx' },
+    {
+      garantia: 'Restrições descritas',
+      como: 'Tipos, limite e ajuda entram na descrição do seletor.',
+      teste: 'FileUpload.test.tsx',
+    },
     {
       garantia: 'Recusa anunciada',
-      como: <>O motivo sai no erro do campo, com <code>role=&quot;alert&quot;</code> e <code>aria-invalid</code>.</>,
+      como: (
+        <>
+          O motivo sai no erro do campo, com <code>role=&quot;alert&quot;</code> e <code>aria-invalid</code>.
+        </>
+      ),
       teste: 'FileUpload.test.tsx',
     },
-    { garantia: 'Estado do envio', como: <>Cada linha anuncia enviando, enviado ou a falha por <code>role=&quot;status&quot;</code>.</>, teste: 'FileUpload.test.tsx' },
-    { garantia: 'Colar com foco', como: <>Com <code>acceptPaste</code>, só o colar com o foco dentro do componente chega à conferência.</>, teste: 'FileUpload.test.tsx' },
-    { garantia: 'Tamanho legível', como: 'Base 1024, com os separadores da localidade.', teste: 'formatFileSize.test.ts' },
+    {
+      garantia: 'Estado do envio',
+      como: (
+        <>
+          Cada linha anuncia enviando, enviado ou a falha por <code>role=&quot;status&quot;</code>.
+        </>
+      ),
+      teste: 'FileUpload.test.tsx',
+    },
+    {
+      garantia: 'Colar com foco',
+      como: (
+        <>
+          Com <code>acceptPaste</code>, só o colar com o foco dentro do componente chega à conferência.
+        </>
+      ),
+      teste: 'FileUpload.test.tsx',
+    },
+    {
+      garantia: 'Tamanho legível',
+      como: 'Base 1024, com os separadores da localidade.',
+      teste: 'formatFileSize.test.ts',
+    },
   ],
-  notaDaApi: 'Além destas, as propriedades nativas de <div>, que vão à raiz. O Design System não envia o arquivo: recebe, valida e mostra.',
+  notaDaApi:
+    'Além destas, as propriedades nativas de <div>, que vão à raiz. O Design System não envia o arquivo: recebe, valida e mostra.',
   api: [
     { nome: 'label', tipo: 'string', descricao: 'Nome do campo, ligado ao seletor nativo.' },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo da zona.' },
     { nome: 'error', tipo: 'string', descricao: 'Erro do produto: vence a mensagem de recusa.' },
-    { nome: 'accept', tipo: 'string', descricao: 'Tipos aceitos, como no input nativo: ".pdf,image/*". Escritos na zona.' },
+    {
+      nome: 'accept',
+      tipo: 'string',
+      descricao: 'Tipos aceitos, como no input nativo: ".pdf,image/*". Escritos na zona.',
+    },
     { nome: 'maxSize', tipo: 'number', descricao: 'Limite por arquivo, em bytes. Escrito na zona.' },
-    { nome: 'multiple', tipo: 'boolean', padrao: 'false', descricao: 'Aceita vários; sem ele, do que for solto vale o primeiro.' },
+    {
+      nome: 'multiple',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Aceita vários; sem ele, do que for solto vale o primeiro.',
+    },
     { nome: 'disabled', tipo: 'boolean', padrao: 'false', descricao: 'Desabilita o seletor e ignora o que for solto.' },
-    { nome: 'acceptPaste', tipo: 'boolean', padrao: 'false', descricao: 'Aceita o arquivo colado com o foco dentro do componente, pela mesma conferência de tipo e tamanho.' },
-    { nome: 'hideLabel', tipo: 'boolean', padrao: 'false', descricao: 'Tira o rótulo da vista; ele continua nomeando o seletor.' },
-    { nome: 'labels', tipo: 'Partial<{ instruction: string; button: string }>', descricao: 'Troca o texto da zona e o do botão.' },
-    { nome: 'showRestrictions', tipo: 'boolean', padrao: 'true', descricao: 'Com false, a linha dos tipos e do limite sai da vista e continua na descrição do seletor.' },
+    {
+      nome: 'acceptPaste',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Aceita o arquivo colado com o foco dentro do componente, pela mesma conferência de tipo e tamanho.',
+    },
+    {
+      nome: 'hideLabel',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Tira o rótulo da vista; ele continua nomeando o seletor.',
+    },
+    {
+      nome: 'labels',
+      tipo: 'Partial<{ instruction: string; button: string }>',
+      descricao: 'Troca o texto da zona e o do botão.',
+    },
+    {
+      nome: 'showRestrictions',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao: 'Com false, a linha dos tipos e do limite sai da vista e continua na descrição do seletor.',
+    },
     { nome: 'onFilesSelected', tipo: '(files: File[]) => void', descricao: 'Recebe só os aceitos.' },
     {
       nome: 'onFilesRejected',
@@ -353,7 +440,8 @@ export const pagina: Pagina = {
       nome: 'items',
       tipo: "{ id; name; size; status: 'uploading' | 'done' | 'error'; progress?; error?; statusLabel?; preview? }[]",
       padrao: '[]',
-      descricao: 'Os envios, mantidos pelo produto, que informa o progresso de 0 a 100. statusLabel vence Enviando e Enviado; sem progress, a barra é indeterminada. preview: { file, src, kind } põe o FilePreview sm no lugar do ícone; com file, a prévia cria e revoga a URL de objeto.',
+      descricao:
+        'Os envios, mantidos pelo produto, que informa o progresso de 0 a 100. statusLabel vence Enviando e Enviado; sem progress, a barra é indeterminada. preview: { file, src, kind } põe o FilePreview sm no lugar do ícone; com file, a prévia cria e revoga a URL de objeto.',
     },
     { nome: 'onCancel', tipo: '(id: string) => void', descricao: 'Cancela o que está subindo.' },
     { nome: 'onRetry', tipo: '(id: string) => void', descricao: 'Tenta de novo o que falhou.' },

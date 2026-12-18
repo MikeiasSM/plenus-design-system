@@ -25,7 +25,9 @@ describe('Checkbox', () => {
 
   it('describes hints and marks errors accessibly', () => {
     const { rerender } = render(<Checkbox label="Receber avisos" hint="Enviamos no maximo um por semana." />);
-    expect(screen.getByRole('checkbox', { name: 'Receber avisos' })).toHaveAccessibleDescription('Enviamos no maximo um por semana.');
+    expect(screen.getByRole('checkbox', { name: 'Receber avisos' })).toHaveAccessibleDescription(
+      'Enviamos no maximo um por semana.',
+    );
 
     rerender(<Checkbox label="Receber avisos" error="Campo obrigatorio." />);
     const caixa = screen.getByRole('checkbox', { name: 'Receber avisos' });
@@ -64,7 +66,9 @@ describe('Checkbox', () => {
   });
 
   it('describes itself by the description, keeping the name to the label text', () => {
-    render(<Checkbox description="Uma vez por semana, às segundas." hint="Pode desligar depois." label="Resumo semanal" />);
+    render(
+      <Checkbox description="Uma vez por semana, às segundas." hint="Pode desligar depois." label="Resumo semanal" />,
+    );
 
     const caixa = screen.getByRole('checkbox', { name: 'Resumo semanal' });
 
@@ -83,7 +87,9 @@ describe('Checkbox', () => {
       </>,
     );
 
-    expect(screen.getByRole('checkbox', { name: 'Resumo' })).toHaveAccessibleDescription('Vale para todos Às segundas.');
+    expect(screen.getByRole('checkbox', { name: 'Resumo' })).toHaveAccessibleDescription(
+      'Vale para todos Às segundas.',
+    );
   });
 
   it('without the description, keeps the name from the label element', () => {

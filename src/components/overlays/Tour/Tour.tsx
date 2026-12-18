@@ -128,7 +128,8 @@ function isVisible(element: HTMLElement) {
   if (!element.isConnected || element.closest('[inert]')) {
     return false;
   }
-  const shown = typeof element.checkVisibility === 'function' ? element.checkVisibility() : !element.closest('[hidden]');
+  const shown =
+    typeof element.checkVisibility === 'function' ? element.checkVisibility() : !element.closest('[hidden]');
   return shown && !isMoving(element);
 }
 
@@ -194,7 +195,10 @@ export function Tour({
     if (coordinator.claim(id)) {
       return;
     }
-    warnOnce(`ocupado:${id}`, `Tour: "${id}" não foi aberto porque outro tour está aberto; apenas um tour fica aberto por vez.`);
+    warnOnce(
+      `ocupado:${id}`,
+      `Tour: "${id}" não foi aberto porque outro tour está aberto; apenas um tour fica aberto por vez.`,
+    );
     if (open === undefined) {
       setInternalOpen(false);
     }
@@ -212,10 +216,16 @@ export function Tour({
       }
       coordinator.emit({ type: 'start', tourId: id, version });
       if (steps.length > MAX_STEPS) {
-        warnOnce(`passos:${id}`, `Tour: "${id}" tem ${steps.length} passos. Tours com mais de ${MAX_STEPS} passos tendem a ser abandonados antes do fim; recomenda-se dividi-los.`);
+        warnOnce(
+          `passos:${id}`,
+          `Tour: "${id}" tem ${steps.length} passos. Tours com mais de ${MAX_STEPS} passos tendem a ser abandonados antes do fim; recomenda-se dividi-los.`,
+        );
       }
       if (steps.some((item) => !hasContent(item.title))) {
-        warnOnce(`titulo:${id}`, `Tour: "${id}" tem passo sem \`title\`. O título dá nome ao diálogo do passo, e sem ele o diálogo fica sem nome acessível.`);
+        warnOnce(
+          `titulo:${id}`,
+          `Tour: "${id}" tem passo sem \`title\`. O título dá nome ao diálogo do passo, e sem ele o diálogo fica sem nome acessível.`,
+        );
       }
     }
     // Fechado por fora: `stop()`, ou `open` que o produto passou a `false`.
@@ -353,7 +363,11 @@ function roundedRect(x: number, y: number, w: number, h: number, r: number) {
 }
 
 function prefersReducedMotion() {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 }
 
 function TourLayer({
@@ -488,7 +502,11 @@ function TourLayer({
       pathRef.current?.setAttribute('d', path);
     }
 
-    target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    target?.scrollIntoView?.({
+      block: 'nearest',
+      inline: 'nearest',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
     place();
 
     let frame = 0;
@@ -547,7 +565,10 @@ function TourLayer({
   }, [ready, target, stepIndex, isAction, bodyId, progressId]);
 
   // Modal: o resto da página some para a tecnologia assistiva.
-  useEffect(() => (modalNow && ready && panelRef.current ? ariaHideOutside([panelRef.current]) : undefined), [modalNow, ready, stepIndex]);
+  useEffect(
+    () => (modalNow && ready && panelRef.current ? ariaHideOutside([panelRef.current]) : undefined),
+    [modalNow, ready, stepIndex],
+  );
 
   // O Esc encerra o tour também com o foco fora do painel, como no passo de ação.
   useEffect(() => {
@@ -582,7 +603,12 @@ function TourLayer({
     <>
       {showScrim && (
         // Camada de cima, como o painel: o toque no fundo não conta como toque fora de uma gaveta aberta pelo passo.
-        <svg aria-hidden="true" className={styles.scrim} data-interactive={isAction || undefined} data-react-aria-top-layer="true">
+        <svg
+          aria-hidden="true"
+          className={styles.scrim}
+          data-interactive={isAction || undefined}
+          data-react-aria-top-layer="true"
+        >
           <path fillRule="evenodd" ref={pathRef} />
         </svg>
       )}
@@ -604,27 +630,44 @@ function TourLayer({
           <span aria-hidden="true" className={styles.arrow} ref={arrowRef} />
           {hasContent(step.media) && <div className={styles.media}>{step.media}</div>}
           <div className={styles.header}>
-            <h2 className={styles.title} id={titleId}>{step.title}</h2>
-            <button aria-label={labels.close} className={styles.close} onClick={onDismiss} onKeyDown={blockRepeatedPress} type="button">
+            <h2 className={styles.title} id={titleId}>
+              {step.title}
+            </h2>
+            <button
+              aria-label={labels.close}
+              className={styles.close}
+              onClick={onDismiss}
+              onKeyDown={blockRepeatedPress}
+              type="button"
+            >
               <IconClose size={16} />
             </button>
           </div>
-          <div className={styles.body} id={bodyId}>{step.content}</div>
+          <div className={styles.body} id={bodyId}>
+            {step.content}
+          </div>
           <div className={styles.footer}>
             <div className={styles.progress}>
               <span id={progressId}>{labels.progress(position, total)}</span>
               <span aria-hidden="true" className={styles.dots}>
                 {Array.from({ length: total }, (_, item) => (
-                  <span className={[styles.dot, item === position - 1 && styles.dotCurrent].filter(Boolean).join(' ')} key={item} />
+                  <span
+                    className={[styles.dot, item === position - 1 && styles.dotCurrent].filter(Boolean).join(' ')}
+                    key={item}
+                  />
                 ))}
               </span>
             </div>
             <div className={styles.actions}>
               {!isFirst && (
-                <Button onClick={onBack} size="sm" variant="ghost">{labels.back}</Button>
+                <Button onClick={onBack} size="sm" variant="ghost">
+                  {labels.back}
+                </Button>
               )}
               {!isAction && (
-                <Button onClick={onNext} size="sm">{isLast ? labels.done : labels.next}</Button>
+                <Button onClick={onNext} size="sm">
+                  {isLast ? labels.done : labels.next}
+                </Button>
               )}
             </div>
           </div>

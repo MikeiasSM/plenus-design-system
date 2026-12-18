@@ -346,7 +346,12 @@ function CardMediaImage({
       loading="lazy"
       {...props}
       alt={alt}
-      className={join(styles.media, placement === 'end' ? styles.mediaEnd : styles.mediaTop, styles['ratio' + ratio.replace(':', 'x')], className)}
+      className={join(
+        styles.media,
+        placement === 'end' ? styles.mediaEnd : styles.mediaTop,
+        styles['ratio' + ratio.replace(':', 'x')],
+        className,
+      )}
       onError={(event) => {
         setFailed(true);
         onError?.(event);

@@ -101,11 +101,19 @@ export function RadioGroup({
         aria-required={required || undefined}
       >
         {label && <GroupLegend addon={labelAddon} label={label} labelId={labelId} required={required} />}
-        <div className={[styles.options, styles[orientation], variant === 'card' && styles.cardOptions].filter(Boolean).join(' ')}>
+        <div
+          className={[styles.options, styles[orientation], variant === 'card' && styles.cardOptions]
+            .filter(Boolean)
+            .join(' ')}
+        >
           {children}
         </div>
         {(error || hint) && (
-          <span className={error ? fieldStyles.errorMessage : fieldStyles.hint} id={messageId} role={error ? 'alert' : undefined}>
+          <span
+            className={error ? fieldStyles.errorMessage : fieldStyles.hint}
+            id={messageId}
+            role={error ? 'alert' : undefined}
+          >
             {error || hint}
           </span>
         )}

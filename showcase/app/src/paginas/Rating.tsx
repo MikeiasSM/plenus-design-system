@@ -97,7 +97,12 @@ const playground = definirPlayground({
           ['onValueChange', expr('setNota')],
           ['max', valores.max, 5],
           ['step', valores.step === '0.5' ? 0.5 : undefined],
-          ['valueLabels', valores.valueLabels && valores.max === 5 ? expr("['Péssimo', 'Ruim', 'Regular', 'Bom', 'Ótimo']") : undefined],
+          [
+            'valueLabels',
+            valores.valueLabels && valores.max === 5
+              ? expr("['Péssimo', 'Ruim', 'Regular', 'Bom', 'Ótimo']")
+              : undefined,
+          ],
           ['size', valores.size, 'md'],
           ['showValue', valores.showValue, true],
           ['clearable', valores.clearable, false],
@@ -111,9 +116,17 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [];
 
     if (valores.readOnly) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Nota no nome', detalhe: 'A exibição é uma imagem nomeada: "4 de 5 estrelas, 128 avaliações".' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Nota no nome',
+        detalhe: 'A exibição é uma imagem nomeada: "4 de 5 estrelas, 128 avaliações".',
+      });
       if (!valores.value) {
-        verificacoes.push({ nivel: 'ok', titulo: 'Sem avaliações em texto', detalhe: 'Sem nota, o texto diz "Sem avaliações", sem estrelas vazias que pareçam nota zero.' });
+        verificacoes.push({
+          nivel: 'ok',
+          titulo: 'Sem avaliações em texto',
+          detalhe: 'Sem nota, o texto diz "Sem avaliações", sem estrelas vazias que pareçam nota zero.',
+        });
       }
       return verificacoes;
     }
@@ -121,15 +134,27 @@ const playground = definirPlayground({
     verificacoes.push(
       valores.label
         ? { nivel: 'ok', titulo: 'Grupo nomeado', detalhe: `O grupo de rádio se chama "${valores.label}".` }
-        : { nivel: 'falha', titulo: 'Grupo sem nome', detalhe: 'Sem label, aria-label ou aria-labelledby, o leitor de tela não diz o que se avalia.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Grupo sem nome',
+            detalhe: 'Sem label, aria-label ou aria-labelledby, o leitor de tela não diz o que se avalia.',
+          },
     );
 
     if (valores.step === '0.5') {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Dobro de paradas', detalhe: `Com meia estrela, as setas passam por ${valores.max * 2} notas.` });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Dobro de paradas',
+        detalhe: `Com meia estrela, as setas passam por ${valores.max * 2} notas.`,
+      });
     }
 
     if (!valores.showValue) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Sem o valor escrito', detalhe: 'Sem showValue, a nota fica só no desenho das estrelas.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Sem o valor escrito',
+        detalhe: 'Sem showValue, a nota fica só no desenho das estrelas.',
+      });
     }
 
     return verificacoes;
@@ -175,7 +200,7 @@ export const pagina: Pagina = {
       descricao: 'Entrada com o nome de cada nota e "Limpar nota". Enviar sem nota mostra o erro no próprio grupo.',
       Previa: AvaliacaoObrigatoria,
       codigo:
-        '<Rating\n  label="Como foi o atendimento?"\n  value={nota}\n  onValueChange={setNota}\n  valueLabels={[\'Péssimo\', \'Ruim\', \'Regular\', \'Bom\', \'Ótimo\']}\n  size="lg"\n  clearable\n  required\n  error={erro}\n/>',
+        "<Rating\n  label=\"Como foi o atendimento?\"\n  value={nota}\n  onValueChange={setNota}\n  valueLabels={['Péssimo', 'Ruim', 'Regular', 'Bom', 'Ótimo']}\n  size=\"lg\"\n  clearable\n  required\n  error={erro}\n/>",
     },
     {
       titulo: 'Meia estrela',
@@ -198,50 +223,138 @@ export const pagina: Pagina = {
           <Rating compact readOnly size="sm" value={null} />
         </div>
       ),
-      codigo: '<Rating readOnly compact size="sm" value={4.7} count={312} />\n<Rating readOnly compact size="sm" value={null} />',
+      codigo:
+        '<Rating readOnly compact size="sm" value={4.7} count={312} />\n<Rating readOnly compact size="sm" value={null} />',
     },
   ],
   faca: {
     Previa: () => <Rating count={128} readOnly value={4.5} />,
-    texto: 'Rating para uma nota numa escala curta de estrelas, em que mais é melhor: a média de um item, a avaliação de um atendimento.',
+    texto:
+      'Rating para uma nota numa escala curta de estrelas, em que mais é melhor: a média de um item, a avaliação de um atendimento.',
     codigo: '<Rating readOnly value={4.5} count={128} />',
   },
   evite: {
     Previa: () => <Rating label="Você concorda?" max={5} />,
-    texto: 'Escala com rótulos, como "concordo" a "discordo", ou nota de 0 a 10: RadioGroup ou SegmentedControl, com os rótulos à vista.',
+    texto:
+      'Escala com rótulos, como "concordo" a "discordo", ou nota de 0 a 10: RadioGroup ou SegmentedControl, com os rótulos à vista.',
     codigo: '<Rating label="Você concorda?" />',
   },
   teclado: [
-    { teclas: ['Tab'], acao: 'Entra no grupo pela estrela marcada, ou pela primeira, e sai para "Limpar nota", quando há.' },
-    { teclas: ['←', '→', '↑', '↓'], acao: 'Trocam a nota, com a volta do último para o primeiro, seguindo a direção do texto. Com step={0.5}, andam meia estrela.' },
+    {
+      teclas: ['Tab'],
+      acao: 'Entra no grupo pela estrela marcada, ou pela primeira, e sai para "Limpar nota", quando há.',
+    },
+    {
+      teclas: ['←', '→', '↑', '↓'],
+      acao: 'Trocam a nota, com a volta do último para o primeiro, seguindo a direção do texto. Com step={0.5}, andam meia estrela.',
+    },
     { teclas: ['Espaço'], acao: 'Marca a estrela em foco.' },
     { teclas: ['Enter', 'Espaço'], acao: 'Em "Limpar nota", tira a nota e devolve o foco ao grupo.' },
   ],
   garantias: [
-    { garantia: 'Grupo de rádio nativo', como: 'fieldset com legend e um rádio por estrela, ou por meia estrela, com o nome da nota: "4 estrelas, Bom".', teste: 'Rating.test.tsx' },
-    { garantia: 'Nota da exibição no nome', como: 'role="img" com "4,5 de 5 estrelas, 128 avaliações"; sem nota, "Sem avaliações" em texto.', teste: 'Rating.test.tsx' },
-    { garantia: 'Contraste da estrela', como: 'Contorno da cheia em --pl-rating-stroke e da vazia em --pl-control-border, os dois a 3:1, medidos por npm run check:contraste.', teste: 'contraste-tokens.mjs' },
-    { garantia: 'Formulário', como: 'O valor vai no FormData pelos rádios; o reset do formulário volta ao defaultValue.', teste: 'Rating.test.tsx' },
-    { garantia: 'Alvo de toque', como: 'Na entrada, cada estrela tem alvo de 24, 28 ou 36px, também no sm.', teste: 'Rating.module.css' },
+    {
+      garantia: 'Grupo de rádio nativo',
+      como: 'fieldset com legend e um rádio por estrela, ou por meia estrela, com o nome da nota: "4 estrelas, Bom".',
+      teste: 'Rating.test.tsx',
+    },
+    {
+      garantia: 'Nota da exibição no nome',
+      como: 'role="img" com "4,5 de 5 estrelas, 128 avaliações"; sem nota, "Sem avaliações" em texto.',
+      teste: 'Rating.test.tsx',
+    },
+    {
+      garantia: 'Contraste da estrela',
+      como: 'Contorno da cheia em --pl-rating-stroke e da vazia em --pl-control-border, os dois a 3:1, medidos por npm run check:contraste.',
+      teste: 'contraste-tokens.mjs',
+    },
+    {
+      garantia: 'Formulário',
+      como: 'O valor vai no FormData pelos rádios; o reset do formulário volta ao defaultValue.',
+      teste: 'Rating.test.tsx',
+    },
+    {
+      garantia: 'Alvo de toque',
+      como: 'Na entrada, cada estrela tem alvo de 24, 28 ou 36px, também no sm.',
+      teste: 'Rating.module.css',
+    },
   ],
-  notaDaApi: 'Além destas, as propriedades nativas do elemento de fora (fieldset na entrada, span na exibição), exceto children, e o ref.',
+  notaDaApi:
+    'Além destas, as propriedades nativas do elemento de fora (fieldset na entrada, span na exibição), exceto children, e o ref.',
   api: [
-    { nome: 'readOnly', tipo: 'boolean', padrao: 'false', descricao: 'Exibição de uma nota, como imagem nomeada. Sem ele, a entrada num formulário.' },
-    { nome: 'value', tipo: 'number | null', descricao: 'A nota. Na entrada, múltipla de step; na exibição, qualquer fração. null é sem nota.' },
+    {
+      nome: 'readOnly',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Exibição de uma nota, como imagem nomeada. Sem ele, a entrada num formulário.',
+    },
+    {
+      nome: 'value',
+      tipo: 'number | null',
+      descricao: 'A nota. Na entrada, múltipla de step; na exibição, qualquer fração. null é sem nota.',
+    },
     { nome: 'max', tipo: 'number', padrao: '5', descricao: 'Quantidade de estrelas, de 3 a 10.' },
-    { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Estrela de 16, 24 ou 32px; na entrada, alvo de 24, 28 ou 36px.' },
-    { nome: 'showValue', tipo: 'boolean', padrao: 'true', descricao: 'O valor escrito ao lado: "4 de 5 · Bom" na entrada, "4,5" na exibição.' },
-    { nome: 'icon', tipo: 'ReactNode', descricao: 'Ícone em currentColor no lugar da estrela: cheio no traço da estrela, vazio na borda de controle.' },
+    {
+      nome: 'size',
+      tipo: "'sm' | 'md' | 'lg'",
+      padrao: "'md'",
+      descricao: 'Estrela de 16, 24 ou 32px; na entrada, alvo de 24, 28 ou 36px.',
+    },
+    {
+      nome: 'showValue',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao: 'O valor escrito ao lado: "4 de 5 · Bom" na entrada, "4,5" na exibição.',
+    },
+    {
+      nome: 'icon',
+      tipo: 'ReactNode',
+      descricao: 'Ícone em currentColor no lugar da estrela: cheio no traço da estrela, vazio na borda de controle.',
+    },
     { nome: 'label', tipo: 'string', descricao: 'Entrada. Legenda do grupo e nome acessível.' },
-    { nome: 'defaultValue', tipo: 'number | null', padrao: 'null', descricao: 'Entrada. Nota inicial, não controlada; o reset do formulário volta a ela.' },
-    { nome: 'onValueChange', tipo: '(value: number | null) => void', descricao: 'Entrada. A nova nota; null ao limpar.' },
-    { nome: 'onHover', tipo: '(value: number | null) => void', descricao: 'Entrada. A nota sob o ponteiro que paira, ou null ao sair.' },
-    { nome: 'step', tipo: '1 | 0.5', padrao: '1', descricao: 'Entrada. Com 0.5, meia estrela, com dois rádios por estrela.' },
-    { nome: 'valueLabels', tipo: 'readonly string[]', descricao: 'Entrada. Um nome por nota inteira, lido em cada rádio e escrito ao lado.' },
-    { nome: 'clearable', tipo: 'boolean', padrao: 'false', descricao: 'Entrada. O botão "Limpar nota" enquanto há nota.' },
-    { nome: 'hint, error, required, disabled, name', tipo: 'como no RadioGroup', descricao: 'Entrada. Ajuda e erro ligados ao grupo; name nos rádios nativos.' },
+    {
+      nome: 'defaultValue',
+      tipo: 'number | null',
+      padrao: 'null',
+      descricao: 'Entrada. Nota inicial, não controlada; o reset do formulário volta a ela.',
+    },
+    {
+      nome: 'onValueChange',
+      tipo: '(value: number | null) => void',
+      descricao: 'Entrada. A nova nota; null ao limpar.',
+    },
+    {
+      nome: 'onHover',
+      tipo: '(value: number | null) => void',
+      descricao: 'Entrada. A nota sob o ponteiro que paira, ou null ao sair.',
+    },
+    {
+      nome: 'step',
+      tipo: '1 | 0.5',
+      padrao: '1',
+      descricao: 'Entrada. Com 0.5, meia estrela, com dois rádios por estrela.',
+    },
+    {
+      nome: 'valueLabels',
+      tipo: 'readonly string[]',
+      descricao: 'Entrada. Um nome por nota inteira, lido em cada rádio e escrito ao lado.',
+    },
+    {
+      nome: 'clearable',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Entrada. O botão "Limpar nota" enquanto há nota.',
+    },
+    {
+      nome: 'hint, error, required, disabled, name',
+      tipo: 'como no RadioGroup',
+      descricao: 'Entrada. Ajuda e erro ligados ao grupo; name nos rádios nativos.',
+    },
     { nome: 'count', tipo: 'number', descricao: 'Exibição. Quantas avaliações formam a nota: "(128)".' },
     { nome: 'compact', tipo: 'boolean', padrao: 'false', descricao: 'Exibição. Uma estrela e o número.' },
-    { nome: 'labels', tipo: 'Partial<RatingLabels>', descricao: 'Troca "Limpar nota", "Sem nota", "Sem avaliações" e as frases dos nomes.' },
+    {
+      nome: 'labels',
+      tipo: 'Partial<RatingLabels>',
+      descricao: 'Troca "Limpar nota", "Sem nota", "Sem avaliações" e as frases dos nomes.',
+    },
   ],
 };

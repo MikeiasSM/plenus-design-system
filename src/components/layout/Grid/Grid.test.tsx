@@ -25,7 +25,9 @@ beforeEach(() => {
   );
   vi.spyOn(window, 'getComputedStyle').mockImplementation((elemento, pseudo) => {
     const estilo = getComputedStyleOriginal(elemento, pseudo);
-    return new Proxy(estilo, { get: (alvo, chave) => (chave === 'gridTemplateColumns' ? trilhas : Reflect.get(alvo, chave)) });
+    return new Proxy(estilo, {
+      get: (alvo, chave) => (chave === 'gridTemplateColumns' ? trilhas : Reflect.get(alvo, chave)),
+    });
   });
 });
 
@@ -143,7 +145,9 @@ describe('Grid', () => {
     });
 
     it('tem uma regra para cada espaco e alinhamento', () => {
-      [1, 2, 3, 5, 6, 7].forEach((passo) => expect(regras.get(`.root[data-gap='${passo}']`)).toEqual({ '--grid-gap': `var(--pl-space-${passo})` }));
+      [1, 2, 3, 5, 6, 7].forEach((passo) =>
+        expect(regras.get(`.root[data-gap='${passo}']`)).toEqual({ '--grid-gap': `var(--pl-space-${passo})` }),
+      );
       ['start', 'center', 'end', 'stretch', 'baseline'].forEach((valor) =>
         expect(regras.get(`.root[data-align='${valor}']`)).toEqual({ 'align-items': valor }),
       );

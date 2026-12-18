@@ -95,7 +95,8 @@ export function useColorScheme({
     () => defaultColorScheme,
   );
   const systemDark = useSyncExternalStore(subscribeToSystem, systemIsDark, () => false);
-  const resolvedColorScheme: ResolvedColorScheme = colorScheme === 'system' ? (systemDark ? 'dark' : 'light') : colorScheme;
+  const resolvedColorScheme: ResolvedColorScheme =
+    colorScheme === 'system' ? (systemDark ? 'dark' : 'light') : colorScheme;
 
   useEffect(() => {
     const root = document.documentElement;

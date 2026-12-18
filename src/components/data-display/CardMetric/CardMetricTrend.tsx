@@ -4,7 +4,13 @@ import { formatPercent as formatRatio } from '../../../utils/formatters';
 import { isDevelopment } from '../../../utils/isDevelopment';
 import { Badge } from '../Badge';
 import { comparisonTone, type CardMetricComparison } from './comparisonTone';
-import { knownChange, signedValue, TrendComparisons, TrendLine, type CardMetricTrendLayout } from './CardMetricTrendParts';
+import {
+  knownChange,
+  signedValue,
+  TrendComparisons,
+  TrendLine,
+  type CardMetricTrendLayout,
+} from './CardMetricTrendParts';
 import { parseTrendMask, unknownTrendParts, type CardMetricTrendPart } from './trendMask';
 import { useAnchoredTooltip } from './useAnchoredTooltip';
 import { useCardMetric } from './CardMetricContext';
@@ -61,7 +67,9 @@ export function CardMetricTrend({
     const unknown = unknownTrendParts([...lines, ...badgeLines]);
 
     if (unknown.length > 0 && isDevelopment()) {
-      console.warn(`CardMetric.Trend: a máscara cita partes inexistentes (${unknown.map((part) => `{${part}}`).join(', ')}), omitidas do texto.`);
+      console.warn(
+        `CardMetric.Trend: a máscara cita partes inexistentes (${unknown.map((part) => `{${part}}`).join(', ')}), omitidas do texto.`,
+      );
     }
   }, [badgeLines, lines]);
 
@@ -77,7 +85,8 @@ export function CardMetricTrend({
     const change = knownChange(comparison)
       ? `${WORD[direction]} de ${formatPercent(Math.abs(comparison.change as number))}`
       : 'Sem variação calculada';
-    const difference = comparison.value === undefined ? '' : ` (${signedValue(comparison.value, comparison.formatValue)})`;
+    const difference =
+      comparison.value === undefined ? '' : ` (${signedValue(comparison.value, comparison.formatValue)})`;
     const description = comparison.description ? `. ${comparison.description}` : '';
 
     return `${change}${difference}${MEANING[tone]}, ${comparison.label}${description}`;

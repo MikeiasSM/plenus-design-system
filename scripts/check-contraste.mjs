@@ -1,4 +1,12 @@
-import { PALETAS, PARES, ACEITAS, declaracoesPorTema, resolver, resolverValor, contraste } from './contraste-tokens.mjs';
+import {
+  PALETAS,
+  PARES,
+  ACEITAS,
+  declaracoesPorTema,
+  resolver,
+  resolverValor,
+  contraste,
+} from './contraste-tokens.mjs';
 
 const naoMedidos = [];
 const reprovados = [];

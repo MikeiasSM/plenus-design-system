@@ -96,7 +96,11 @@ function toOptions(message: ToastPromiseMessage) {
  * Um aviso so para a promessa inteira: carregando, depois sucesso ou erro no mesmo lugar. Devolve a propria promessa,
  * ja com o erro tratado aqui, e quem nao a espera nao deixa rejeicao solta.
  */
-export function promiseToast<T>(store: ToastStore, promise: Promise<T> | (() => Promise<T>), options: ToastPromiseOptions<T>) {
+export function promiseToast<T>(
+  store: ToastStore,
+  promise: Promise<T> | (() => Promise<T>),
+  options: ToastPromiseOptions<T>,
+) {
   const pending = typeof promise === 'function' ? promise() : promise;
   const loading = toOptions(options.loading);
   const id = store.show({ description: loading.description, duration: null, title: loading.title, loading: true });

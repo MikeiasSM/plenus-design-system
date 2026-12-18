@@ -42,8 +42,19 @@ export function SalvarPorCartao() {
       <Card.Header description="Como a loja aparece para a equipe." headingLevel={2} title="Dados da loja" />
       <Card.Body>
         <Stack>
-          <InputText disabled={salvando} label="Nome" onValueChange={(nome) => alterar({ nome })} ref={primeiroCampo} value={valores.nome} />
-          <InputText disabled={salvando} label="Responsável" onValueChange={(responsavel) => alterar({ responsavel })} value={valores.responsavel} />
+          <InputText
+            disabled={salvando}
+            label="Nome"
+            onValueChange={(nome) => alterar({ nome })}
+            ref={primeiroCampo}
+            value={valores.nome}
+          />
+          <InputText
+            disabled={salvando}
+            label="Responsável"
+            onValueChange={(responsavel) => alterar({ responsavel })}
+            value={valores.responsavel}
+          />
         </Stack>
       </Card.Body>
       <Card.Footer
@@ -70,7 +81,9 @@ export function SalvarPorCartao() {
         >
           Descartar
         </Button>
-        <Button disabled={!alterado} loading={salvando} onClick={salvar} size="sm">Salvar</Button>
+        <Button disabled={!alterado} loading={salvando} onClick={salvar} size="sm">
+          Salvar
+        </Button>
       </Card.Footer>
     </Card>
   );

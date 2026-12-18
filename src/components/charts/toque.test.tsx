@@ -137,7 +137,14 @@ describe('toque nas marcas', () => {
 describe('toque e onMarkClick', () => {
   it('o primeiro toque só fixa, e o toque na marca já fixada ativa', () => {
     const onMarkClick = vi.fn();
-    render(<ChartBar categories={['jan', 'fev']} onMarkClick={onMarkClick} series={[{ label: 'Receita', values: [1, 2] }]} title="Receita" />);
+    render(
+      <ChartBar
+        categories={['jan', 'fev']}
+        onMarkClick={onMarkClick}
+        series={[{ label: 'Receita', values: [1, 2] }]}
+        title="Receita"
+      />,
+    );
     const [primeira, segunda] = within(screen.getByRole('group')).getAllByRole('button');
 
     tocar(primeira);
@@ -153,7 +160,15 @@ describe('toque e onMarkClick', () => {
 
   it('o dedo na marca não a foca, e o toque avisa onHover uma vez só', () => {
     const onHover = vi.fn();
-    render(<ChartBar categories={['jan']} onHover={onHover} onMarkClick={vi.fn()} series={[{ label: 'Receita', values: [1] }]} title="Receita" />);
+    render(
+      <ChartBar
+        categories={['jan']}
+        onHover={onHover}
+        onMarkClick={vi.fn()}
+        series={[{ label: 'Receita', values: [1] }]}
+        title="Receita"
+      />,
+    );
     const barra = within(screen.getByRole('group')).getByRole('button');
 
     expect(fireEvent.pointerDown(barra, dedo)).toBe(false);
@@ -163,10 +178,24 @@ describe('toque e onMarkClick', () => {
   });
 
   it.each([
-    ['ChartHeatmap', (aoAtivar: () => void) => <ChartHeatmap cells={[{ value: 1, x: 'Seg', y: 'Manhã' }]} onMarkClick={aoAtivar} title="Turnos" />],
-    ['ChartTimeline', (aoAtivar: () => void) => (
-      <ChartTimeline onMarkClick={aoAtivar} rows={[{ key: 'a', label: 'Ana' }]} segments={[{ end: 4, row: 'a', series: 'T', start: 1 }]} series={[{ label: 'T' }]} title="Escala" />
-    )],
+    [
+      'ChartHeatmap',
+      (aoAtivar: () => void) => (
+        <ChartHeatmap cells={[{ value: 1, x: 'Seg', y: 'Manhã' }]} onMarkClick={aoAtivar} title="Turnos" />
+      ),
+    ],
+    [
+      'ChartTimeline',
+      (aoAtivar: () => void) => (
+        <ChartTimeline
+          onMarkClick={aoAtivar}
+          rows={[{ key: 'a', label: 'Ana' }]}
+          segments={[{ end: 4, row: 'a', series: 'T', start: 1 }]}
+          series={[{ label: 'T' }]}
+          title="Escala"
+        />
+      ),
+    ],
   ])('no %s, o primeiro toque na marca também só fixa', (_, grafico) => {
     const onMarkClick = vi.fn();
     render(grafico(onMarkClick));
@@ -182,7 +211,12 @@ describe('toque e onMarkClick', () => {
   it('no ChartLine, o primeiro toque na faixa do ponto só fixa', () => {
     const onMarkClick = vi.fn();
     const { container } = render(
-      <ChartLine categories={['jan', 'fev']} onMarkClick={onMarkClick} series={[{ label: 'Receita', values: [1, 2] }]} title="Receita" />,
+      <ChartLine
+        categories={['jan', 'fev']}
+        onMarkClick={onMarkClick}
+        series={[{ label: 'Receita', values: [1, 2] }]}
+        title="Receita"
+      />,
     );
     const faixa = container.querySelector('[data-band="0"]')!;
 
@@ -195,7 +229,14 @@ describe('toque e onMarkClick', () => {
 
   it('o clique do mouse ou do teclado ativa de primeira', () => {
     const onMarkClick = vi.fn();
-    render(<ChartBar categories={['jan']} onMarkClick={onMarkClick} series={[{ label: 'Receita', values: [1] }]} title="Receita" />);
+    render(
+      <ChartBar
+        categories={['jan']}
+        onMarkClick={onMarkClick}
+        series={[{ label: 'Receita', values: [1] }]}
+        title="Receita"
+      />,
+    );
 
     fireEvent.click(within(screen.getByRole('group')).getByRole('button'));
 

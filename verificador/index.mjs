@@ -15,17 +15,40 @@ const EXTENSOES_DE_CODIGO = /\.(tsx?|jsx?|mjs|cjs)$/;
 const EXTENSOES_DE_CSS = /\.(css|scss|sass|less)$/;
 const PASTAS_IGNORADAS = new Set(['node_modules', 'dist', 'build', 'coverage', '.git', '.next', '.turbo']);
 
-const COR = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\([^)]*\)/g;
-const PROPRIEDADE_DE_COR = /color|background|border|fill|stroke|outline|shadow|caret|accent|column-rule|text-decoration/;
+const COR =
+  /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\([^)]*\)/g;
+const PROPRIEDADE_DE_COR =
+  /color|background|border|fill|stroke|outline|shadow|caret|accent|column-rule|text-decoration/;
 const CORES_COM_NOME = {
-  white: '#ffffff', black: '#000000', red: '#ff0000', green: '#008000', blue: '#0000ff', gray: '#808080', grey: '#808080',
-  yellow: '#ffff00', orange: '#ffa500', purple: '#800080', pink: '#ffc0cb', silver: '#c0c0c0', navy: '#000080',
-  teal: '#008080', maroon: '#800000', olive: '#808000', lime: '#00ff00', aqua: '#00ffff', fuchsia: '#ff00ff',
-  lightgray: '#d3d3d3', lightgrey: '#d3d3d3', darkgray: '#a9a9a9', darkgrey: '#a9a9a9', whitesmoke: '#f5f5f5',
+  white: '#ffffff',
+  black: '#000000',
+  red: '#ff0000',
+  green: '#008000',
+  blue: '#0000ff',
+  gray: '#808080',
+  grey: '#808080',
+  yellow: '#ffff00',
+  orange: '#ffa500',
+  purple: '#800080',
+  pink: '#ffc0cb',
+  silver: '#c0c0c0',
+  navy: '#000080',
+  teal: '#008080',
+  maroon: '#800000',
+  olive: '#808000',
+  lime: '#00ff00',
+  aqua: '#00ffff',
+  fuchsia: '#ff00ff',
+  lightgray: '#d3d3d3',
+  lightgrey: '#d3d3d3',
+  darkgray: '#a9a9a9',
+  darkgrey: '#a9a9a9',
+  whitesmoke: '#f5f5f5',
 };
 const PROPRIEDADE_DE_ESPACO = /^(padding|margin|gap|row-gap|column-gap)(-|$)/;
 /** Chaves e atributos cujo valor e dado, e nao estilo: a cor escolhida num `ColorField`, por exemplo. */
-const CONTEXTO_DE_DADO = /^(value|defaultValue|placeholder|swatches|initialValue|id|key|href|title|label|alt|children)$/;
+const CONTEXTO_DE_DADO =
+  /^(value|defaultValue|placeholder|swatches|initialValue|id|key|href|title|label|alt|children)$/;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Leitura
@@ -41,7 +64,9 @@ export function carregarConfiguracao(pasta = '.') {
   const configuracao = JSON.parse(readFileSync(caminho, 'utf8'));
   const desconhecidas = (configuracao.desligar ?? []).filter((nome) => !VERIFICACOES.includes(nome));
   if (desconhecidas.length) {
-    throw new Error(`pl-verificar.config.json: verificação desconhecida em "desligar": ${desconhecidas.join(', ')}. Verificações disponíveis: ${VERIFICACOES.join(', ')}.`);
+    throw new Error(
+      `pl-verificar.config.json: verificação desconhecida em "desligar": ${desconhecidas.join(', ')}. Verificações disponíveis: ${VERIFICACOES.join(', ')}.`,
+    );
   }
   return configuracao;
 }
@@ -139,7 +164,8 @@ function corMaisProxima(valor, cores) {
   for (const cor of cores) {
     const rgba = paraRgba(cor.valor);
     if (!rgba) continue;
-    const distancia = Math.hypot(alvo[0] - rgba[0], alvo[1] - rgba[1], alvo[2] - rgba[2]) + Math.abs(alvo[3] - rgba[3]) * 255;
+    const distancia =
+      Math.hypot(alvo[0] - rgba[0], alvo[1] - rgba[1], alvo[2] - rgba[2]) + Math.abs(alvo[3] - rgba[3]) * 255;
     if (!melhor || distancia < melhor.distancia) melhor = { ...cor, distancia };
   }
   return melhor;
@@ -160,13 +186,15 @@ function distanciaDeEdicao(a, b) {
 }
 
 function sugerirToken(nome, regras) {
-  if (/^--pl-font-size/.test(nome)) return 'O tamanho do texto usa `--pl-type-<papel>-size`, como `--pl-type-body-size`';
+  if (/^--pl-font-size/.test(nome))
+    return 'O tamanho do texto usa `--pl-type-<papel>-size`, como `--pl-type-body-size`';
   let melhor;
   for (const token of regras.tokens) {
     const distancia = distanciaDeEdicao(nome, token);
     if (!melhor || distancia < melhor.distancia) melhor = { token, distancia };
   }
-  if (melhor && melhor.distancia <= Math.max(2, Math.floor(nome.length * 0.25))) return `Token de nome próximo: \`${melhor.token}\``;
+  if (melhor && melhor.distancia <= Math.max(2, Math.floor(nome.length * 0.25)))
+    return `Token de nome próximo: \`${melhor.token}\``;
   const grupo = nome.split('-').slice(0, 4).join('-');
   const vizinhos = regras.tokens.filter((token) => token.startsWith(grupo)).slice(0, 6);
   if (vizinhos.length) return `Tokens do mesmo grupo: ${vizinhos.map((t) => `\`${t}\``).join(', ')}`;
@@ -210,7 +238,9 @@ function pareceCss(texto) {
   return t
     .split(/[\s,]+/)
     .filter(Boolean)
-    .every((parte) => /^(#[0-9a-fA-F]{3,8}|-?[\d.]+[a-z%]*|!important|[a-z-]+(\(.*)?|.*\)|\/|var\(--[\w-]+\)?|--[\w-]+)$/.test(parte));
+    .every((parte) =>
+      /^(#[0-9a-fA-F]{3,8}|-?[\d.]+[a-z%]*|!important|[a-z-]+(\(.*)?|.*\)|\/|var\(--[\w-]+\)?|--[\w-]+)$/.test(parte),
+    );
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -218,8 +248,18 @@ function pareceCss(texto) {
 
 /** Nomes das verificacoes, os mesmos do campo `regra` de cada achado. */
 export const VERIFICACOES = [
-  'token-antigo', 'token-inexistente', 'reserva-desnecessaria', 'sombra-fixa', 'cor-fixa', 'medida-fixa', 'descontinuado',
-  'html-cru', 'data-em-texto', 'periodo-com-dois-campos', 'estilos-ausentes', 'reset-ausente',
+  'token-antigo',
+  'token-inexistente',
+  'reserva-desnecessaria',
+  'sombra-fixa',
+  'cor-fixa',
+  'medida-fixa',
+  'descontinuado',
+  'html-cru',
+  'data-em-texto',
+  'periodo-com-dois-campos',
+  'estilos-ausentes',
+  'reset-ausente',
 ];
 
 const MARCA_DE_EXCECAO = /pl-verificar-ignorar\b([ \t]+[\w-]+(?:[ \t]*,[ \t]*[\w-]+)*)?/;
@@ -239,7 +279,10 @@ function excecoesDoArquivo(texto) {
   texto.split('\n').forEach((linha, i) => {
     const marca = linha.match(MARCA_DE_EXCECAO);
     if (!marca) return;
-    const nomes = (marca[1] ?? '').split(',').map((n) => n.trim()).filter(Boolean);
+    const nomes = (marca[1] ?? '')
+      .split(',')
+      .map((n) => n.trim())
+      .filter(Boolean);
     const alcance = nomes.length && nomes.every((n) => VERIFICACOES.includes(n)) ? new Set(nomes) : '*';
     juntar(i + 1, alcance);
     if (/^\s*(\/\/|\/\*|\{\s*\/\*|\*)/.test(linha)) juntar(i + 2, alcance);
@@ -252,7 +295,12 @@ function excecoesDoArquivo(texto) {
  * correcao (`{ inicio, fim, texto }` no arquivo). O achado que o produto excetuou sai com `excecao`: `'linha'`, pela
  * marca no arquivo, ou `'configuracao'`, pela verificacao desligada em `opcoes.desligar`.
  */
-export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) => readFileSync(arquivo, 'utf8'), opcoes = {}) {
+export function verificar(
+  arquivos,
+  regras = carregarRegras(),
+  ler = (arquivo) => readFileSync(arquivo, 'utf8'),
+  opcoes = {},
+) {
   const tokens = new Set(regras.tokens);
   const doProduto = new Set(regras.definidasPeloProduto ?? []);
   const corPorValor = new Map();
@@ -264,7 +312,11 @@ export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) =
   const projeto = { usaLib: undefined, estilos: undefined, reset: false };
   const registrar = (achado) => {
     const alcance = excecoesPorArquivo.get(achado.arquivo)?.get(achado.linha);
-    const excecao = desligadas.has(achado.regra) ? 'configuracao' : alcance === '*' || alcance?.has(achado.regra) ? 'linha' : undefined;
+    const excecao = desligadas.has(achado.regra)
+      ? 'configuracao'
+      : alcance === '*' || alcance?.has(achado.regra)
+        ? 'linha'
+        : undefined;
     achados.push(excecao ? { ...achado, excecao } : achado);
   };
 
@@ -274,13 +326,22 @@ export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) =
     const css = EXTENSOES_DE_CSS.test(arquivo);
     const { codigo, semStrings, literais } = mascarar(texto, css);
 
-    const achar = (indice, regra, mensagem, correcao) => registrar({ arquivo, ...posicao(texto, indice), regra, mensagem, ...(correcao && { correcao }) });
+    const achar = (indice, regra, mensagem, correcao) =>
+      registrar({ arquivo, ...posicao(texto, indice), regra, mensagem, ...(correcao && { correcao }) });
 
     const verificarToken = (nome, indice) => {
       if (regras.aliases[nome]) {
-        achar(indice, 'token-antigo', `Nome antigo de token: \`${nome}\`. Nome atual: \`${regras.aliases[nome]}\`.`, { inicio: indice, fim: indice + nome.length, texto: regras.aliases[nome] });
+        achar(indice, 'token-antigo', `Nome antigo de token: \`${nome}\`. Nome atual: \`${regras.aliases[nome]}\`.`, {
+          inicio: indice,
+          fim: indice + nome.length,
+          texto: regras.aliases[nome],
+        });
       } else if (!tokens.has(nome)) {
-        achar(indice, 'token-inexistente', `O token \`${nome}\` não existe na biblioteca. ${sugerirToken(nome, regras)}.`);
+        achar(
+          indice,
+          'token-inexistente',
+          `O token \`${nome}\` não existe na biblioteca. ${sugerirToken(nome, regras)}.`,
+        );
       }
     };
 
@@ -292,31 +353,60 @@ export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) =
       for (const reserva of reservasDeToken(valor)) {
         if ((!tokens.has(reserva.nome) && !regras.aliases[reserva.nome]) || doProduto.has(reserva.nome)) continue;
         const conteudo = valor.slice(reserva.virgula + 1, reserva.fecha).trim();
-        const cor = new RegExp(COR.source).test(conteudo) ? '; a cor fixa da reserva também não acompanha o tema escuro' : '';
-        achar(inicio + reserva.virgula, 'reserva-desnecessaria', `Reserva dispensável \`${conteudo}\` em \`var(${reserva.nome}, …)\`: o token está sempre definido com os estilos da biblioteca${cor}. Forma equivalente: \`var(${reserva.nome})\`.`, {
-          inicio: inicio + reserva.fimDoNome,
-          fim: inicio + reserva.fecha,
-          texto: '',
-        });
-        valor = valor.slice(0, reserva.virgula) + ' '.repeat(reserva.fecha - reserva.virgula) + valor.slice(reserva.fecha);
+        const cor = new RegExp(COR.source).test(conteudo)
+          ? '; a cor fixa da reserva também não acompanha o tema escuro'
+          : '';
+        achar(
+          inicio + reserva.virgula,
+          'reserva-desnecessaria',
+          `Reserva dispensável \`${conteudo}\` em \`var(${reserva.nome}, …)\`: o token está sempre definido com os estilos da biblioteca${cor}. Forma equivalente: \`var(${reserva.nome})\`.`,
+          {
+            inicio: inicio + reserva.fimDoNome,
+            fim: inicio + reserva.fecha,
+            texto: '',
+          },
+        );
+        valor =
+          valor.slice(0, reserva.virgula) + ' '.repeat(reserva.fecha - reserva.virgula) + valor.slice(reserva.fecha);
       }
 
       // A sombra fixa e um achado so: a cor dentro dela sai com a troca pelo token de sombra.
-      if ((prop === 'box-shadow' || prop === 'text-shadow') && !/^\s*(none|inherit|initial|unset)\s*$/.test(valor) && !/var\(--pl-sh-/.test(valor) && /\d/.test(valor)) {
-        achar(inicio, 'sombra-fixa', `Sombra fixa. Tokens de sombra disponíveis: ${regras.sombras.map((s) => `\`var(${s})\``).join(', ')}.`);
+      if (
+        (prop === 'box-shadow' || prop === 'text-shadow') &&
+        !/^\s*(none|inherit|initial|unset)\s*$/.test(valor) &&
+        !/var\(--pl-sh-/.test(valor) &&
+        /\d/.test(valor)
+      ) {
+        achar(
+          inicio,
+          'sombra-fixa',
+          `Sombra fixa. Tokens de sombra disponíveis: ${regras.sombras.map((s) => `\`var(${s})\``).join(', ')}.`,
+        );
         return;
       }
 
       for (const { 0: trecho, index } of valor.matchAll(COR)) {
         const exato = corPorValor.get(paraRgba(trecho) ? normalizarCor(trecho) : trecho);
         if (exato && !papelCombina(prop, exato)) {
-          achar(inicio + index, 'cor-fixa', `Cor fixa \`${trecho}\`. O valor coincide com \`${exato}\`, token de outro papel; recomenda-se o token \`--pl-color-*\` do papel correspondente, que acompanha o tema escuro.`);
+          achar(
+            inicio + index,
+            'cor-fixa',
+            `Cor fixa \`${trecho}\`. O valor coincide com \`${exato}\`, token de outro papel; recomenda-se o token \`--pl-color-*\` do papel correspondente, que acompanha o tema escuro.`,
+          );
         } else if (exato) {
-          achar(inicio + index, 'cor-fixa', `Cor fixa \`${trecho}\`. Token equivalente: \`var(${exato})\`.`, { inicio: inicio + index, fim: inicio + index + trecho.length, texto: `var(${exato})` });
+          achar(inicio + index, 'cor-fixa', `Cor fixa \`${trecho}\`. Token equivalente: \`var(${exato})\`.`, {
+            inicio: inicio + index,
+            fim: inicio + index + trecho.length,
+            texto: `var(${exato})`,
+          });
         } else {
           const proxima = corMaisProxima(trecho, regras.cores);
           const dica = proxima ? ` Token mais próximo: \`${proxima.nome}\` (${proxima.valor}).` : '';
-          achar(inicio + index, 'cor-fixa', `Cor fixa \`${trecho}\`, que não acompanha o tema escuro. Recomenda-se um token \`--pl-color-*\`.${dica}`);
+          achar(
+            inicio + index,
+            'cor-fixa',
+            `Cor fixa \`${trecho}\`, que não acompanha o tema escuro. Recomenda-se um token \`--pl-color-*\`.${dica}`,
+          );
         }
       }
 
@@ -325,25 +415,42 @@ export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) =
           const hex = CORES_COM_NOME[palavra];
           if (!hex) continue;
           const proxima = corMaisProxima(hex, regras.cores);
-          achar(inicio + index, 'cor-fixa', `Cor fixa \`${palavra}\`, que não acompanha o tema escuro. Recomenda-se um token \`--pl-color-*\`.${proxima ? ` Token mais próximo: \`${proxima.nome}\`.` : ''}`);
+          achar(
+            inicio + index,
+            'cor-fixa',
+            `Cor fixa \`${palavra}\`, que não acompanha o tema escuro. Recomenda-se um token \`--pl-color-*\`.${proxima ? ` Token mais próximo: \`${proxima.nome}\`.` : ''}`,
+          );
         }
       }
 
-      const medidas = PROPRIEDADE_DE_ESPACO.test(prop) ? regras.medidas.espaco : /^border(-[a-z]+)*-radius$/.test(prop) ? regras.medidas.raio : undefined;
+      const medidas = PROPRIEDADE_DE_ESPACO.test(prop)
+        ? regras.medidas.espaco
+        : /^border(-[a-z]+)*-radius$/.test(prop)
+          ? regras.medidas.raio
+          : undefined;
       if (medidas) {
         for (const { 0: medida, index } of valor.matchAll(/(?<![\w.-])\d+(\.\d+)?px\b/g)) {
           const token = medidas[medida];
-          if (token) achar(inicio + index, 'medida-fixa', `Medida fixa \`${medida}\`. Token equivalente: \`var(${token})\`.`, { inicio: inicio + index, fim: inicio + index + medida.length, texto: `var(${token})` });
+          if (token)
+            achar(inicio + index, 'medida-fixa', `Medida fixa \`${medida}\`. Token equivalente: \`var(${token})\`.`, {
+              inicio: inicio + index,
+              fim: inicio + index + medida.length,
+              texto: `var(${token})`,
+            });
         }
       }
 
       if (prop === 'font-size') {
         for (const { 0: medida, index } of valor.matchAll(/(?<![\w.-])\d+(\.\d+)?px\b/g)) {
           const candidatos = regras.medidas.fonte.filter((f) => f.valor === medida).map((f) => `\`var(${f.nome})\``);
-          if (candidatos.length) achar(inicio + index, 'medida-fixa', `Tamanho de texto fixo \`${medida}\`. Tokens equivalentes, conforme o papel do texto: ${candidatos.join(' ou ')}; o \`Text\` com \`variant\` também atende.`);
+          if (candidatos.length)
+            achar(
+              inicio + index,
+              'medida-fixa',
+              `Tamanho de texto fixo \`${medida}\`. Tokens equivalentes, conforme o papel do texto: ${candidatos.join(' ou ')}; o \`Text\` com \`variant\` também atende.`,
+            );
         }
       }
-
     };
 
     if (css) {
@@ -352,10 +459,14 @@ export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) =
         if (definicao && tokens.has(nome)) continue;
         verificarToken(nome, index);
       }
-      for (const { 1: propriedade, 2: valor, index, 0: trecho } of codigo.matchAll(/(?<=[{;\s])([a-z-]+)\s*:\s*([^;{}]+)(?=[;}])/g)) {
+      for (const { 1: propriedade, 2: valor, index, 0: trecho } of codigo.matchAll(
+        /(?<=[{;\s])([a-z-]+)\s*:\s*([^;{}]+)(?=[;}])/g,
+      )) {
         verificarDeclaracao(propriedade, valor, index + trecho.length - valor.length);
       }
-      for (const { 1: folha, index } of codigo.matchAll(new RegExp(`@import\\s+(?:url\\()?['"]?${PACOTE}/(styles|reset)\\.css`, 'g'))) {
+      for (const { 1: folha, index } of codigo.matchAll(
+        new RegExp(`@import\\s+(?:url\\()?['"]?${PACOTE}/(styles|reset)\\.css`, 'g'),
+      )) {
         if (folha === 'styles') projeto.estilos ??= { arquivo, indice: index, css: true };
         else projeto.reset = true;
       }
@@ -377,7 +488,9 @@ export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) =
 
       if (/^\s*([\w-]+\s*:\s*[^;]+;\s*)+$/.test(literal.conteudo)) {
         // Bloco de CSS numa template string.
-        for (const { 1: propriedade, 2: valor, index, 0: trecho } of literal.conteudo.matchAll(/([\w-]+)\s*:\s*([^;]+);/g)) {
+        for (const { 1: propriedade, 2: valor, index, 0: trecho } of literal.conteudo.matchAll(
+          /([\w-]+)\s*:\s*([^;]+);/g,
+        )) {
           verificarDeclaracao(propriedade, valor, literal.inicio + index + trecho.length - 1 - valor.length);
         }
       } else if (pareceCss(literal.conteudo)) {
@@ -392,9 +505,12 @@ export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) =
       if (troca) achar(index, 'descontinuado', `\`${dono}.${membro}\` está descontinuado. Substituto: \`${troca}\`.`);
     }
 
-    for (const { 0: trecho, 1: caminho, index } of codigo.matchAll(/\bimport\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"];?/g)) {
+    for (const { 0: trecho, 1: caminho, index } of codigo.matchAll(
+      /\bimport\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"];?/g,
+    )) {
       if (caminho === PACOTE || caminho.startsWith(`${PACOTE}/`)) projeto.usaLib ??= { arquivo, indice: index };
-      if (caminho === `${PACOTE}/styles.css`) projeto.estilos ??= { arquivo, indice: index, fim: index + trecho.length, texto };
+      if (caminho === `${PACOTE}/styles.css`)
+        projeto.estilos ??= { arquivo, indice: index, fim: index + trecho.length, texto };
       if (caminho === `${PACOTE}/reset.css`) projeto.reset = true;
     }
   }
@@ -403,13 +519,17 @@ export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) =
   if (projeto.usaLib && !projeto.estilos) {
     const { arquivo, indice } = projeto.usaLib;
     registrar({
-      arquivo, ...posicao(ler(arquivo), indice), regra: 'estilos-ausentes',
+      arquivo,
+      ...posicao(ler(arquivo), indice),
+      regra: 'estilos-ausentes',
       mensagem: `Estilos da biblioteca não importados. Importação prevista no ponto de entrada: \`import '${PACOTE}/styles.css';\` seguido de \`import '${PACOTE}/reset.css';\`.`,
     });
   } else if (projeto.estilos && !projeto.reset) {
     const { arquivo, indice, fim, css } = projeto.estilos;
     registrar({
-      arquivo, ...posicao(ler(arquivo), indice), regra: 'reset-ausente',
+      arquivo,
+      ...posicao(ler(arquivo), indice),
+      regra: 'reset-ausente',
       mensagem: `\`${PACOTE}/reset.css\` não importado após o \`styles.css\`. Sem ele, a página mantém o fundo, a cor e a fonte do navegador, e o tema escuro não alcança o texto fora dos componentes.`,
       ...(!css && { correcao: { inicio: fim, fim, texto: `\nimport '${PACOTE}/reset.css';` } }),
     });
@@ -421,7 +541,11 @@ export function verificar(arquivos, regras = carregarRegras(), ler = (arquivo) =
 function normalizarCor(valor) {
   const rgba = paraRgba(valor);
   if (!rgba) return valor.trim().toLowerCase();
-  if (valor.trim().startsWith('#') && rgba[3] === 1) return `#${rgba.slice(0, 3).map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+  if (valor.trim().startsWith('#') && rgba[3] === 1)
+    return `#${rgba
+      .slice(0, 3)
+      .map((c) => c.toString(16).padStart(2, '0'))
+      .join('')}`;
   return valor.trim().toLowerCase().replace(/\s+/g, '');
 }
 
@@ -442,30 +566,53 @@ function fimDaTag(codigo, inicio) {
 }
 
 function verificarJsx(texto, codigo, semStrings, regras, achar) {
-  for (const { 1: tag, index } of semStrings.matchAll(/<(button|input|select|textarea|table|dialog|progress|meter)(?=[\s/>])/g)) {
+  for (const { 1: tag, index } of semStrings.matchAll(
+    /<(button|input|select|textarea|table|dialog|progress|meter)(?=[\s/>])/g,
+  )) {
     const atributos = codigo.slice(index, fimDaTag(codigo, index));
     let peca = regras.html[tag];
     if (tag === 'input') {
       const tipo = atributos.match(/\btype\s*=\s*\{?\s*["'`](\w+)/)?.[1] ?? 'text';
       if (tipo === 'hidden') continue;
-      peca = regras.entradas[tipo] ?? (tipo === 'submit' || tipo === 'reset' || tipo === 'button' ? 'Button' : 'InputText');
+      peca =
+        regras.entradas[tipo] ?? (tipo === 'submit' || tipo === 'reset' || tipo === 'button' ? 'Button' : 'InputText');
     }
-    achar(index + 1, 'html-cru', `Elemento nativo \`<${tag}>\`. Peça equivalente da biblioteca: \`${peca}\`, com rótulo, foco, estados e tema.`);
+    achar(
+      index + 1,
+      'html-cru',
+      `Elemento nativo \`<${tag}>\`. Peça equivalente da biblioteca: \`${peca}\`, com rótulo, foco, estados e tema.`,
+    );
   }
 
   for (const { index } of semStrings.matchAll(/<InputText(?=[\s/>])/g)) {
     const atributos = codigo.slice(index, fimDaTag(codigo, index));
-    const textos = [...atributos.matchAll(/\b(label|placeholder|aria-label|hint|mask)\s*=\s*\{?\s*["'`]([^"'`]*)/g)].map((m) => m[2]).join(' ');
+    const textos = [...atributos.matchAll(/\b(label|placeholder|aria-label|hint|mask)\s*=\s*\{?\s*["'`]([^"'`]*)/g)]
+      .map((m) => m[2])
+      .join(' ');
     if (/\bdata\b|nascimento|vencimento|dd\s*\/\s*mm|\d{2}\/\d{2}\/\d{4}/i.test(textos)) {
-      achar(index + 1, 'data-em-texto', 'Data em `InputText`. Peça equivalente da biblioteca: `DatePicker`, que valida, abre o calendário e devolve a data em vez de texto com máscara.');
+      achar(
+        index + 1,
+        'data-em-texto',
+        'Data em `InputText`. Peça equivalente da biblioteca: `DatePicker`, que valida, abre o calendário e devolve a data em vez de texto com máscara.',
+      );
     }
   }
 
-  const datas = [...semStrings.matchAll(/<DatePicker(?=[\s/>])/g)].map(({ index }) => ({ index, atributos: codigo.slice(index, fimDaTag(codigo, index)) }));
+  const datas = [...semStrings.matchAll(/<DatePicker(?=[\s/>])/g)].map(({ index }) => ({
+    index,
+    atributos: codigo.slice(index, fimDaTag(codigo, index)),
+  }));
   if (datas.length >= 2) {
     const tudo = datas.map((d) => d.atributos).join(' ');
-    if (/in[ií]cio|inicial|start|from|\bde\b|desde/i.test(tudo) && /\bfim\b|final|\bend\b|\bto\b|\bat[ée]\b/i.test(tudo)) {
-      achar(datas[1].index + 1, 'periodo-com-dois-campos', 'Período montado com dois `DatePicker`. Peça equivalente da biblioteca: `DatePickerRange`, que garante o fim depois do início e escolhe as duas datas no mesmo calendário.');
+    if (
+      /in[ií]cio|inicial|start|from|\bde\b|desde/i.test(tudo) &&
+      /\bfim\b|final|\bend\b|\bto\b|\bat[ée]\b/i.test(tudo)
+    ) {
+      achar(
+        datas[1].index + 1,
+        'periodo-com-dois-campos',
+        'Período montado com dois `DatePicker`. Peça equivalente da biblioteca: `DatePickerRange`, que garante o fim depois do início e escolhe as duas datas no mesmo calendário.',
+      );
     }
   }
 }
@@ -473,7 +620,9 @@ function verificarJsx(texto, codigo, semStrings, regras, achar) {
 /** Aplica as correcoes exatas, menos as dos achados excetuados. Devolve o texto novo de cada arquivo alterado. */
 export function corrigir(achados, ler = (arquivo) => readFileSync(arquivo, 'utf8')) {
   const porArquivo = new Map();
-  for (const achado of achados) if (achado.correcao && !achado.excecao) porArquivo.set(achado.arquivo, [...(porArquivo.get(achado.arquivo) ?? []), achado.correcao]);
+  for (const achado of achados)
+    if (achado.correcao && !achado.excecao)
+      porArquivo.set(achado.arquivo, [...(porArquivo.get(achado.arquivo) ?? []), achado.correcao]);
 
   const novos = new Map();
   for (const [arquivo, correcoes] of porArquivo) {

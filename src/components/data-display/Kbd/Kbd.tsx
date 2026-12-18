@@ -30,37 +30,39 @@ export function Kbd({ children, className, keys, labels, platform = 'other', ...
 
   return (
     <kbd {...props} className={[styles.kbd, className].filter(Boolean).join(' ')} data-platform={resolved}>
-      {list
-        ? list.map((key, index) => {
-            const { shown, spoken } = resolveKey(key, resolved, labels);
+      {list ? (
+        list.map((key, index) => {
+          const { shown, spoken } = resolveKey(key, resolved, labels);
 
-            return (
-              <Fragment key={index}>
-                {index > 0 && (
-                  <>
-                    {!mac && (
-                      <span aria-hidden="true" className={styles.separator}>
-                        +
-                      </span>
-                    )}
-                    {/* O leitor de tela ouve as teclas separadas por espaco, nunca o sinal de mais. */}
-                    <span className={styles.hidden}> </span>
-                  </>
-                )}
-                <kbd className={styles.key}>
-                  {spoken ? (
-                    <>
-                      <span aria-hidden="true">{shown}</span>
-                      <span className={styles.hidden}>{spoken}</span>
-                    </>
-                  ) : (
-                    shown
+          return (
+            <Fragment key={index}>
+              {index > 0 && (
+                <>
+                  {!mac && (
+                    <span aria-hidden="true" className={styles.separator}>
+                      +
+                    </span>
                   )}
-                </kbd>
-              </Fragment>
-            );
-          })
-        : <kbd className={styles.key}>{children}</kbd>}
+                  {/* O leitor de tela ouve as teclas separadas por espaco, nunca o sinal de mais. */}
+                  <span className={styles.hidden}> </span>
+                </>
+              )}
+              <kbd className={styles.key}>
+                {spoken ? (
+                  <>
+                    <span aria-hidden="true">{shown}</span>
+                    <span className={styles.hidden}>{spoken}</span>
+                  </>
+                ) : (
+                  shown
+                )}
+              </kbd>
+            </Fragment>
+          );
+        })
+      ) : (
+        <kbd className={styles.key}>{children}</kbd>
+      )}
     </kbd>
   );
 }

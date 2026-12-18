@@ -39,7 +39,14 @@ interface Pedido {
   [metrica: `m${number}`]: number;
 }
 
-const CLIENTES = ['Atacado Sul', 'Óleos Brasil', 'Casa Norte', 'Mercado Leste', 'Distribuidora Oeste', 'Empório Central'];
+const CLIENTES = [
+  'Atacado Sul',
+  'Óleos Brasil',
+  'Casa Norte',
+  'Mercado Leste',
+  'Distribuidora Oeste',
+  'Empório Central',
+];
 const CIDADES = ['São Paulo', 'Curitiba', 'Recife', 'Goiânia', 'Belém', 'Porto Alegre', 'Ribeirão Preto'];
 
 /** Gerador determinístico: a mesma quantidade dá sempre os mesmos pedidos, e a ordenação é conferível. */
@@ -107,7 +114,14 @@ interface Entrega {
   nota: string;
 }
 
-const PRODUTOS = ['Cabo flexível 2,5 mm', 'Disjuntor 20 A', 'Luva PVC 25 mm', 'Tinta acrílica 18 L', 'Lâmpada LED 9 W', 'Tomada 10 A'];
+const PRODUTOS = [
+  'Cabo flexível 2,5 mm',
+  'Disjuntor 20 A',
+  'Luva PVC 25 mm',
+  'Tinta acrílica 18 L',
+  'Lâmpada LED 9 W',
+  'Tomada 10 A',
+];
 
 function sementeDe(id: string) {
   return [...id].reduce((soma, letra) => (soma * 31 + letra.charCodeAt(0)) % 10007, 7);
@@ -315,7 +329,9 @@ const COLUNAS_EM_GRUPOS: DataGridColumnDefinition<Pedido>[] = [
 function GruposDeCabecalho() {
   const pedidos = useMemo(() => gerarPedidos(300), []);
 
-  return <DataGrid columns={COLUNAS_EM_GRUPOS} getRowId={idDoPedido} height={360} label="Pedidos em grupos" rows={pedidos} />;
+  return (
+    <DataGrid columns={COLUNAS_EM_GRUPOS} getRowId={idDoPedido} height={360} label="Pedidos em grupos" rows={pedidos} />
+  );
 }
 
 interface Conta {
@@ -375,7 +391,14 @@ function Arvore() {
 
   function carregar(ids: readonly string[]) {
     if (ids.includes(SOB_DEMANDA) && !carregadas[SOB_DEMANDA]) {
-      setTimeout(() => setCarregadas((atual) => ({ ...atual, [SOB_DEMANDA]: contasDe(SOB_DEMANDA, 'Despesa', GRUPOS_DE_DESPESA.length + 2) })), 800);
+      setTimeout(
+        () =>
+          setCarregadas((atual) => ({
+            ...atual,
+            [SOB_DEMANDA]: contasDe(SOB_DEMANDA, 'Despesa', GRUPOS_DE_DESPESA.length + 2),
+          })),
+        800,
+      );
     }
   }
 
@@ -400,7 +423,9 @@ function Arvore() {
 }
 
 function renderItensSimples({ row }: DataGridDetailContext<Pedido>) {
-  return <DataGrid columns={COLUNAS_DE_ITEM} getRowId={(item) => item.id} label={`Itens de ${row.id}`} rows={itensDe(row)} />;
+  return (
+    <DataGrid columns={COLUNAS_DE_ITEM} getRowId={(item) => item.id} label={`Itens de ${row.id}`} rows={itensDe(row)} />
+  );
 }
 
 function GradeDoPlayground({
@@ -500,7 +525,11 @@ const playground = definirPlayground({
     ),
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
-      { nivel: 'ok', titulo: 'Grade nomeada', detalhe: 'role="grid" com aria-label, aria-rowcount com o total real e aria-colcount.' },
+      {
+        nivel: 'ok',
+        titulo: 'Grade nomeada',
+        detalhe: 'role="grid" com aria-label, aria-rowcount com o total real e aria-colcount.',
+      },
       { nivel: 'ok', titulo: 'Uma parada de Tab', detalhe: 'O foco anda pelas setas; Tab sai da grade.' },
     ];
 
@@ -516,12 +545,17 @@ const playground = definirPlayground({
       verificacoes.push({
         nivel: 'ok',
         titulo: 'Grade em árvore',
-        detalhe: 'role="treegrid", aria-expanded nas linhas com detalhe e o detalhe numa célula nomeada pela linha-mãe.',
+        detalhe:
+          'role="treegrid", aria-expanded nas linhas com detalhe e o detalhe numa célula nomeada pela linha-mãe.',
       });
     }
 
     if (valores.selectionMode === 'multiple') {
-      verificacoes.push({ nivel: 'ok', titulo: 'Seleção múltipla', detalhe: 'aria-multiselectable na grade e aria-selected em cada linha.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Seleção múltipla',
+        detalhe: 'aria-multiselectable na grade e aria-selected em cada linha.',
+      });
     }
 
     return verificacoes;
@@ -532,7 +566,9 @@ const playground = definirPlayground({
 function ModoServidor() {
   const base = useMemo(() => gerarPedidos(5000), []);
   const [consulta, setConsulta] = useState<DataGridQuery | null>(null);
-  const [resposta, setResposta] = useState<{ linhas: Pedido[]; total: number; somas: Record<string, number> } | null>(null);
+  const [resposta, setResposta] = useState<{ linhas: Pedido[]; total: number; somas: Record<string, number> } | null>(
+    null,
+  );
   const carregando = resposta === null;
 
   useEffect(() => {
@@ -615,11 +651,23 @@ function AlturaAutomatica() {
   return (
     <Stack>
       <div>
-        <Button size="sm" type="button" variant="secondary" onClick={() => setQuantidade((atual) => (atual === 3 ? 40 : 3))}>
+        <Button
+          size="sm"
+          type="button"
+          variant="secondary"
+          onClick={() => setQuantidade((atual) => (atual === 3 ? 40 : 3))}
+        >
           {quantidade === 3 ? 'Mostrar 40 pedidos' : 'Mostrar 3 pedidos'}
         </Button>
       </div>
-      <DataGrid columns={COLUNAS} getRowId={idDoPedido} height="auto" label="Pedidos em altura automática" maxHeight={360} rows={pedidos} />
+      <DataGrid
+        columns={COLUNAS}
+        getRowId={idDoPedido}
+        height="auto"
+        label="Pedidos em altura automática"
+        maxHeight={360}
+        rows={pedidos}
+      />
     </Stack>
   );
 }
@@ -719,7 +767,9 @@ function Edicao() {
         onCellEdit={(edicao) => {
           setUltima(edicao);
           setPedidos((atuais) =>
-            atuais.map((pedido) => (pedido.id === edicao.rowId ? { ...pedido, [edicao.columnId]: edicao.value } : pedido)),
+            atuais.map((pedido) =>
+              pedido.id === edicao.rowId ? { ...pedido, [edicao.columnId]: edicao.value } : pedido,
+            ),
           );
         }}
       />
@@ -763,7 +813,9 @@ function CopiarELinhasFixas() {
         rows={pedidos}
         selectionMode="multiple"
       />
-      <pre className="note">Selecione linhas e tecle Ctrl+C: elas vão em TSV, com os títulos. Sem seleção, copia a célula com foco.</pre>
+      <pre className="note">
+        Selecione linhas e tecle Ctrl+C: elas vão em TSV, com os títulos. Sem seleção, copia a célula com foco.
+      </pre>
     </div>
   );
 }
@@ -908,7 +960,11 @@ function ExportacaoPorMecanismo() {
             variant="secondary"
             onClick={() => {
               const modelo = api.current?.getExportModel();
-              setMatriz(modelo ? `${modelo.rows.length} linhas, ${formatCurrency(Number(modelo.summary?.[5].value ?? 0))} em valor` : '');
+              setMatriz(
+                modelo
+                  ? `${modelo.rows.length} linhas, ${formatCurrency(Number(modelo.summary?.[5].value ?? 0))} em valor`
+                  : '',
+              );
             }}
           >
             Ler o modelo pela API
@@ -916,7 +972,9 @@ function ExportacaoPorMecanismo() {
           <DataGrid.TableMenu />
         </DataGrid.Toolbar>
       </DataGrid>
-      <pre className="note">{matriz || 'Busque, ordene e escolha Exportar > Matriz (demonstração) no menu da tabela.'}</pre>
+      <pre className="note">
+        {matriz || 'Busque, ordene e escolha Exportar > Matriz (demonstração) no menu da tabela.'}
+      </pre>
     </div>
   );
 }
@@ -932,27 +990,29 @@ function Modos() {
       <dt>Servidor</dt>
       <dd>
         Com <code>dataMode="server"</code>, <code>rows</code> é a página atual e <code>totalRows</code> o total. Cada
-        mudança de busca, ordem, página ou tamanho chega por <code>onQueryChange</code>, com a página de volta à primeira
-        quando a busca ou a ordem mudam.
+        mudança de busca, ordem, página ou tamanho chega por <code>onQueryChange</code>, com a página de volta à
+        primeira quando a busca ou a ordem mudam.
       </dd>
       <dt>Sem paginação</dt>
       <dd>Todas as linhas rolam na mesma área, desenhadas por janela: só as visíveis e uma margem estão no DOM.</dd>
       <dt>Estado salvo</dt>
       <dd>
-        <code>onStateChange</code> entrega um retrato versionado da busca, da ordem e da página; <code>initialState</code>{' '}
-        o restaura de uma vez, ignorando o que já não existe, como uma coluna removida. A seleção não entra no retrato.
+        <code>onStateChange</code> entrega um retrato versionado da busca, da ordem e da página;{' '}
+        <code>initialState</code> o restaura de uma vez, ignorando o que já não existe, como uma coluna removida. A
+        seleção não entra no retrato.
       </dd>
       <dt>Master-detail</dt>
       <dd>
-        <code>renderDetail</code> desenha o detalhe numa linha de largura total, logo abaixo da linha-mãe; <code>rowHasDetail</code>{' '}
-        tira a seta de quem não tem. O conteúdo é livre: uma <code>DataGrid</code> dentro dele fica aninhada, sem rolagem
-        própria, e rola com a de fora, em quantos níveis houver. O detalhe que sai da tela é desmontado; o estado dele,
-        entregue por <code>state</code> e <code>setState</code>, e o das grades de dentro ficam guardados e voltam.
+        <code>renderDetail</code> desenha o detalhe numa linha de largura total, logo abaixo da linha-mãe;{' '}
+        <code>rowHasDetail</code> tira a seta de quem não tem. O conteúdo é livre: uma <code>DataGrid</code> dentro dele
+        fica aninhada, sem rolagem própria, e rola com a de fora, em quantos níveis houver. O detalhe que sai da tela é
+        desmontado; o estado dele, entregue por <code>state</code> e <code>setState</code>, e o das grades de dentro
+        ficam guardados e voltam.
       </dd>
       <dt>Lateral do detalhe</dt>
       <dd>
-        <code>DataGrid.DetailLayout</code> põe um conteúdo ao lado, como um gráfico, à direita, à esquerda ou num diálogo,
-        com a proporção em <code>asideSize</code>, 40% por padrão. A grade não sabe o que há no lateral.
+        <code>DataGrid.DetailLayout</code> põe um conteúdo ao lado, como um gráfico, à direita, à esquerda ou num
+        diálogo, com a proporção em <code>asideSize</code>, 40% por padrão. A grade não sabe o que há no lateral.
       </dd>
       <dt>Colunas</dt>
       <dd>
@@ -964,8 +1024,8 @@ function Modos() {
       <dt>Grupos de cabeçalho</dt>
       <dd>
         Um item com <code>children</code> é um grupo, desenhado em caixa acima das colunas dele. O grupo sem subgrupo
-        desce até os títulos; acima das colunas sem grupo fica um bloco só. Com <code>collapsible</code>, a seta do grupo
-        recolhe e esconde as colunas marcadas com <code>hideWhenCollapsed</code>; o grupo recolhido fica em{' '}
+        desce até os títulos; acima das colunas sem grupo fica um bloco só. Com <code>collapsible</code>, a seta do
+        grupo recolhe e esconde as colunas marcadas com <code>hideWhenCollapsed</code>; o grupo recolhido fica em{' '}
         <code>columnState</code>.
       </dd>
       <dt>Menu da tabela</dt>
@@ -993,23 +1053,24 @@ function Modos() {
       <dd>
         <code>getChildren</code> devolve os filhos de cada linha, que entram na mesma grade, recuados, com{' '}
         <code>aria-level</code>, posição entre irmãos e a mesma expansão do detalhe. A busca e o filtro mantêm os
-        ancestrais de quem atende e o ramo inteiro de quem atende; a ordem vale entre irmãos; a paginação é pelas raízes, e
-        o total soma as raízes. Filhos <code>undefined</code> ainda não carregaram: com <code>rowHasChildren</code>, a seta
-        aparece, a linha aberta fica em carga e <code>onExpandedIdsChange</code> avisa o produto. Não se combina com{' '}
-        <code>renderDetail</code>.
+        ancestrais de quem atende e o ramo inteiro de quem atende; a ordem vale entre irmãos; a paginação é pelas
+        raízes, e o total soma as raízes. Filhos <code>undefined</code> ainda não carregaram: com{' '}
+        <code>rowHasChildren</code>, a seta aparece, a linha aberta fica em carga e <code>onExpandedIdsChange</code>{' '}
+        avisa o produto. Não se combina com <code>renderDetail</code>.
       </dd>
       <dt>Exportação</dt>
       <dd>
         O menu da tabela exporta as colunas na ordem da tela e as linhas filtradas na ordem atual, com os totais; também
         só as selecionadas ou só a página. O CSV vem no núcleo, em UTF-8 com BOM e separador <code>;</code>, com número
         sem milhar e vírgula decimal, como a planilha em português lê. Na árvore, os ramos saem abertos, com o nível na
-        primeira coluna. XLSX e PDF entram por <code>exporters</code>: cada exportador recebe o modelo, com o texto exibido
-        e o valor cru de cada célula, e escreve o arquivo com a biblioteca que o produto escolher.
+        primeira coluna. XLSX e PDF entram por <code>exporters</code>: cada exportador recebe o modelo, com o texto
+        exibido e o valor cru de cada célula, e escreve o arquivo com a biblioteca que o produto escolher.
       </dd>
       <dt>Vazio, carregando e falha</dt>
       <dd>
-        Sem linhas, a grade diz que não há registro, ou que nada atende à busca ou aos filtros, com o botão de limpar. <code>loading</code> cobre as linhas e
-        marca a grade com <code>aria-busy</code>; <code>error</code> aparece no lugar delas, anunciado como alerta.
+        Sem linhas, a grade diz que não há registro, ou que nada atende à busca ou aos filtros, com o botão de limpar.{' '}
+        <code>loading</code> cobre as linhas e marca a grade com <code>aria-busy</code>; <code>error</code> aparece no
+        lugar delas, anunciado como alerta.
       </dd>
     </dl>
   );
@@ -1025,7 +1086,7 @@ export const pagina: Pagina = {
       Previa: MasterDetail,
       largo: true,
       codigo:
-        "<DataGrid\n  renderDetail={({ row, state, setState }) => (\n    <DataGrid.DetailLayout aside={…} asideTitle=\"Entregas\">\n      <DataGrid label={`Itens de ${row.id}`} renderDetail={renderEntregas} … />\n    </DataGrid.DetailLayout>\n  )}\n  rowClickAction=\"expand\"\n  …\n/>",
+        '<DataGrid\n  renderDetail={({ row, state, setState }) => (\n    <DataGrid.DetailLayout aside={…} asideTitle="Entregas">\n      <DataGrid label={`Itens de ${row.id}`} renderDetail={renderEntregas} … />\n    </DataGrid.DetailLayout>\n  )}\n  rowClickAction="expand"\n  …\n/>',
     },
     {
       titulo: 'Grupos de cabeçalho',
@@ -1047,7 +1108,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Modo servidor',
-      descricao: 'Busca, ordem e página vão ao servidor por onQueryChange, com os agregados pedidos; a grade mostra o que volta, inclusive os totais.',
+      descricao:
+        'Busca, ordem e página vão ao servidor por onQueryChange, com os agregados pedidos; a grade mostra o que volta, inclusive os totais.',
       Previa: ModoServidor,
       largo: true,
       codigo:
@@ -1058,7 +1120,8 @@ export const pagina: Pagina = {
       descricao: 'renderCell recebe a linha, o valor e o texto formatado.',
       Previa: CelulaPropria,
       largo: true,
-      codigo: "{\n  id: 'urgente',\n  header: 'Urgente',\n  type: 'boolean',\n  renderCell: ({ row, text }) => <Badge tone={…}>{text}</Badge>,\n}",
+      codigo:
+        "{\n  id: 'urgente',\n  header: 'Urgente',\n  type: 'boolean',\n  renderCell: ({ row, text }) => <Badge tone={…}>{text}</Badge>,\n}",
     },
     {
       titulo: 'Edição de célula',
@@ -1097,7 +1160,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Colunas virtuais',
-      descricao: '200 colunas e 2.000 linhas. Com virtualizeColumns só as colunas que cruzam a tela, as fixas e a com foco estão no DOM.',
+      descricao:
+        '200 colunas e 2.000 linhas. Com virtualizeColumns só as colunas que cruzam a tela, as fixas e a com foco estão no DOM.',
       Previa: ColunasVirtuais,
       largo: true,
       codigo: '<DataGrid columns={duzentasColunas} rows={pedidos} virtualizeColumns />',
@@ -1113,7 +1177,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Altura automática',
-      descricao: 'Com height="auto", a grade cresce com as linhas até o maxHeight, e só então rola. Com três pedidos, não sobra espaço vazio embaixo.',
+      descricao:
+        'Com height="auto", a grade cresce com as linhas até o maxHeight, e só então rola. Com três pedidos, não sobra espaço vazio embaixo.',
       Previa: AlturaAutomatica,
       largo: true,
       codigo: '<DataGrid height="auto" maxHeight={360} … />',
@@ -1130,7 +1195,10 @@ export const pagina: Pagina = {
   teclado: [
     { teclas: ['Tab'], acao: 'Entra na grade pela última célula com foco e sai dela; uma parada só.' },
     { teclas: ['↑', '↓', '←', '→'], acao: 'Anda entre as células, do cabeçalho até a última linha.' },
-    { teclas: ['←'], acao: 'Na primeira coluna de uma linha filha ou de um grupo, volta à linha-mãe ou à linha do grupo.' },
+    {
+      teclas: ['←'],
+      acao: 'Na primeira coluna de uma linha filha ou de um grupo, volta à linha-mãe ou à linha do grupo.',
+    },
     { teclas: ['Home', 'End'], acao: 'Primeira e última célula da linha.' },
     { teclas: ['Ctrl+Home', 'Ctrl+End'], acao: 'Primeira célula do cabeçalho e última da grade.' },
     { teclas: ['PageUp', 'PageDown'], acao: 'Uma tela de linhas para cima ou para baixo.' },
@@ -1138,11 +1206,17 @@ export const pagina: Pagina = {
       teclas: ['Enter'],
       acao: 'No cabeçalho, ordena; com Shift, soma a coluna à ordem. Na linha, faz a ação do clique ou entra no controle. No detalhe, entra no conteúdo.',
     },
-    { teclas: ['Ctrl+Enter'], acao: 'No cabeçalho, abre o menu da coluna. Na linha, abre ou recolhe o detalhe ou os filhos.' },
+    {
+      teclas: ['Ctrl+Enter'],
+      acao: 'No cabeçalho, abre o menu da coluna. Na linha, abre ou recolhe o detalhe ou os filhos.',
+    },
     { teclas: ['Ctrl+Shift+←', 'Ctrl+Shift+→'], acao: 'No cabeçalho, move a coluna, sem passar da divisa das fixas.' },
     { teclas: ['Alt+↓'], acao: 'No cabeçalho, abre o filtro da coluna. Esc fecha e volta ao título.' },
     { teclas: ['F2'], acao: 'Entra no controle da célula; na célula editável, abre a edição.' },
-    { teclas: ['Enter', 'Tab'], acao: 'Na célula em edição, confirma o valor. Com recusa do produto, a edição fica aberta.' },
+    {
+      teclas: ['Enter', 'Tab'],
+      acao: 'Na célula em edição, confirma o valor. Com recusa do produto, a edição fica aberta.',
+    },
     { teclas: ['Esc'], acao: 'Na célula em edição, cancela e devolve o foco à célula.' },
     { teclas: ['Ctrl+C'], acao: 'Com copyable, copia em TSV as linhas selecionadas ou a célula com foco.' },
     { teclas: ['Esc'], acao: 'Sai do controle e volta à célula; numa grade aninhada, volta ao detalhe da linha-mãe.' },
@@ -1151,12 +1225,20 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Grade nomeada',
-      como: <>role=&quot;grid&quot;, <code>aria-rowcount</code> com o total real e <code>aria-rowindex</code> absoluto.</>,
+      como: (
+        <>
+          role=&quot;grid&quot;, <code>aria-rowcount</code> com o total real e <code>aria-rowindex</code> absoluto.
+        </>
+      ),
       teste: 'DataGrid.test.tsx',
     },
     {
       garantia: 'Ordem anunciada',
-      como: <><code>aria-sort</code> no cabeçalho e região viva: "Ordenado por Total, crescente".</>,
+      como: (
+        <>
+          <code>aria-sort</code> no cabeçalho e região viva: "Ordenado por Total, crescente".
+        </>
+      ),
       teste: 'DataGrid.test.tsx',
     },
     {
@@ -1168,8 +1250,8 @@ export const pagina: Pagina = {
       garantia: 'Detalhe nomeado',
       como: (
         <>
-          role=&quot;treegrid&quot;, <code>aria-expanded</code> e <code>aria-level</code> nas linhas com detalhe; o detalhe é uma
-          célula só, com <code>aria-colspan</code> e o nome da linha-mãe.
+          role=&quot;treegrid&quot;, <code>aria-expanded</code> e <code>aria-level</code> nas linhas com detalhe; o
+          detalhe é uma célula só, com <code>aria-colspan</code> e o nome da linha-mãe.
         </>
       ),
       teste: 'DataGrid.test.tsx',
@@ -1210,17 +1292,30 @@ export const pagina: Pagina = {
       descricao:
         "Obrigatória. Colunas como dados: id, header, type ('text', 'number', 'currency', 'date', 'time', 'datetime' ou 'boolean'), largura, filter, filterOperators, filterOptions, summary e slots.",
     },
-    { nome: 'rows', tipo: 'readonly Row[]', descricao: 'Obrigatória. Todas as linhas, ou a página atual no modo servidor.' },
+    {
+      nome: 'rows',
+      tipo: 'readonly Row[]',
+      descricao: 'Obrigatória. Todas as linhas, ou a página atual no modo servidor.',
+    },
     { nome: 'getRowId', tipo: '(row: Row) => string', descricao: 'Obrigatória. Chave estável de cada linha.' },
     { nome: 'dataMode', tipo: "'client' | 'server'", padrao: "'client'", descricao: 'Quem busca, ordena e pagina.' },
     { nome: 'totalRows', tipo: 'number', descricao: 'Total de linhas no modo servidor.' },
-    { nome: 'onQueryChange', tipo: '(query: DataGridQuery) => void', descricao: 'No modo servidor, a consulta a cada mudança.' },
-    { nome: 'sort', tipo: 'DataGridSortItemInput[]', descricao: 'Ordem em vários níveis: { columnId, direction }, com direction "ascending" ou "descending".' },
+    {
+      nome: 'onQueryChange',
+      tipo: '(query: DataGridQuery) => void',
+      descricao: 'No modo servidor, a consulta a cada mudança.',
+    },
+    {
+      nome: 'sort',
+      tipo: 'DataGridSortItemInput[]',
+      descricao: 'Ordem em vários níveis: { columnId, direction }, com direction "ascending" ou "descending".',
+    },
     { nome: 'search', tipo: 'string', descricao: 'Busca global sobre o texto exibido.' },
     {
       nome: 'filter',
       tipo: 'DataGridFilter',
-      descricao: 'Condições { columnId, operator, value } em grupos { logic, conditions }, E ou OU. O funil edita a da coluna. Na coluna numérica, value é número, e na faixa as duas pontas também.',
+      descricao:
+        'Condições { columnId, operator, value } em grupos { logic, conditions }, E ou OU. O funil edita a da coluna. Na coluna numérica, value é número, e na faixa as duas pontas também.',
     },
     {
       nome: 'filterApplyMode',
@@ -1228,12 +1323,31 @@ export const pagina: Pagina = {
       padrao: "'immediate'",
       descricao: 'Filtra ao escrever, depois de uma pausa, ou só no Aplicar do painel.',
     },
-    { nome: 'summaryValues', tipo: 'Record<string, unknown>', descricao: 'No modo servidor, os agregados da linha de totais, pelo id da coluna.' },
-    { nome: 'pagination', tipo: 'boolean', padrao: 'false', descricao: 'Divide em páginas, com a paginação no rodapé.' },
+    {
+      nome: 'summaryValues',
+      tipo: 'Record<string, unknown>',
+      descricao: 'No modo servidor, os agregados da linha de totais, pelo id da coluna.',
+    },
+    {
+      nome: 'pagination',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Divide em páginas, com a paginação no rodapé.',
+    },
     { nome: 'page', tipo: 'number', descricao: 'Página atual, a partir de 1.' },
     { nome: 'pageSize', tipo: 'number', padrao: 'pageSizeOptions[0]', descricao: 'Linhas por página.' },
-    { nome: 'pageSizeOptions', tipo: 'readonly number[]', padrao: '[25, 50, 100]', descricao: 'Tamanhos oferecidos no rodapé.' },
-    { nome: 'selectionMode', tipo: "'none' | 'single' | 'multiple'", padrao: "'none'", descricao: 'Caixa de seleção na primeira coluna.' },
+    {
+      nome: 'pageSizeOptions',
+      tipo: 'readonly number[]',
+      padrao: '[25, 50, 100]',
+      descricao: 'Tamanhos oferecidos no rodapé.',
+    },
+    {
+      nome: 'selectionMode',
+      tipo: "'none' | 'single' | 'multiple'",
+      padrao: "'none'",
+      descricao: 'Caixa de seleção na primeira coluna.',
+    },
     { nome: 'selectedIds', tipo: 'readonly string[]', descricao: 'Linhas selecionadas, pelas chaves.' },
     {
       nome: 'renderDetail',
@@ -1246,9 +1360,23 @@ export const pagina: Pagina = {
       tipo: '(row: Row) => readonly Row[] | undefined',
       descricao: 'Árvore: os filhos de cada linha, na mesma grade; undefined enquanto não carregaram.',
     },
-    { nome: 'rowHasChildren', tipo: '(row: Row) => boolean', descricao: 'Na árvore, se a linha tem filhos ainda não carregados.' },
-    { nome: 'expandedIds', tipo: 'readonly string[]', descricao: 'Linhas com o detalhe aberto, ou grupos abertos com groupBy, pelas chaves. A chave do grupo sai de dataGridGroupKey.' },
-    { nome: 'expandMode', tipo: "'single' | 'multiple'", padrao: "'multiple'", descricao: 'Na single, abrir um detalhe fecha o outro.' },
+    {
+      nome: 'rowHasChildren',
+      tipo: '(row: Row) => boolean',
+      descricao: 'Na árvore, se a linha tem filhos ainda não carregados.',
+    },
+    {
+      nome: 'expandedIds',
+      tipo: 'readonly string[]',
+      descricao:
+        'Linhas com o detalhe aberto, ou grupos abertos com groupBy, pelas chaves. A chave do grupo sai de dataGridGroupKey.',
+    },
+    {
+      nome: 'expandMode',
+      tipo: "'single' | 'multiple'",
+      padrao: "'multiple'",
+      descricao: 'Na single, abrir um detalhe fecha o outro.',
+    },
     {
       nome: 'rowClickAction',
       tipo: "'none' | 'expand' | 'select' | 'activate'",
@@ -1261,48 +1389,108 @@ export const pagina: Pagina = {
       tipo: 'DataGridColumnState',
       descricao: 'Ordem, ocultas, fixas e larguras dadas pela pessoa. Em defaultColumnState, pode ser parcial.',
     },
-    { nome: 'density', tipo: "'compact' | 'normal' | 'comfortable'", padrao: "'normal'", descricao: 'Altura das linhas: 32, 40 ou 48 pixels.' },
+    {
+      nome: 'density',
+      tipo: "'compact' | 'normal' | 'comfortable'",
+      padrao: "'normal'",
+      descricao: 'Altura das linhas: 32, 40 ou 48 pixels.',
+    },
     { nome: 'initialState', tipo: 'unknown', descricao: 'Retrato salvo, aplicado de uma vez na montagem.' },
-    { nome: 'onStateChange', tipo: '(snapshot: DataGridSnapshot) => void', descricao: 'Retrato versionado a cada mudança.' },
+    {
+      nome: 'onStateChange',
+      tipo: '(snapshot: DataGridSnapshot) => void',
+      descricao: 'Retrato versionado a cada mudança.',
+    },
     {
       nome: 'exporters',
       tipo: 'readonly DataGridExporter[]',
       padrao: '[dataGridCsvExporter]',
       descricao: 'Formatos do menu da tabela: { id, label, export(model) }.',
     },
-    { nome: 'copyable', tipo: 'boolean', padrao: 'false', descricao: 'Ctrl+C copia em TSV as linhas selecionadas ou, sem seleção, a célula com foco.' },
-    { nome: 'copyHeaders', tipo: 'boolean', padrao: 'false', descricao: 'Com copyable, a primeira linha copiada leva os títulos.' },
-    { nome: 'pinnedRows', tipo: 'readonly Row[]', descricao: 'Linhas fixas sob o título, fora da ordem, do filtro, da paginação e da seleção.' },
-    { nome: 'groupBy', tipo: 'readonly string[]', descricao: 'Ids das colunas que agrupam as linhas, em níveis. Também defaultGroupBy e onGroupByChange. Só no cliente e fora da árvore.' },
-    { nome: 'onCellEdit', tipo: '(edit: DataGridCellEdit<Row>) => void', descricao: 'Valor novo de uma célula editable: { row, rowId, columnId, value, previousValue }.' },
-    { nome: 'virtualizeColumns', tipo: 'boolean', padrao: 'false', descricao: 'Desenha só as colunas que cruzam a tela, as fixas e a com foco.' },
-    { nome: 'apiRef', tipo: 'Ref<DataGridApi>', descricao: 'getExportModel(scope) devolve as colunas e as linhas do escopo, com o texto e o valor cru.' },
+    {
+      nome: 'copyable',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Ctrl+C copia em TSV as linhas selecionadas ou, sem seleção, a célula com foco.',
+    },
+    {
+      nome: 'copyHeaders',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Com copyable, a primeira linha copiada leva os títulos.',
+    },
+    {
+      nome: 'pinnedRows',
+      tipo: 'readonly Row[]',
+      descricao: 'Linhas fixas sob o título, fora da ordem, do filtro, da paginação e da seleção.',
+    },
+    {
+      nome: 'groupBy',
+      tipo: 'readonly string[]',
+      descricao:
+        'Ids das colunas que agrupam as linhas, em níveis. Também defaultGroupBy e onGroupByChange. Só no cliente e fora da árvore.',
+    },
+    {
+      nome: 'onCellEdit',
+      tipo: '(edit: DataGridCellEdit<Row>) => void',
+      descricao: 'Valor novo de uma célula editable: { row, rowId, columnId, value, previousValue }.',
+    },
+    {
+      nome: 'virtualizeColumns',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Desenha só as colunas que cruzam a tela, as fixas e a com foco.',
+    },
+    {
+      nome: 'apiRef',
+      tipo: 'Ref<DataGridApi>',
+      descricao: 'getExportModel(scope) devolve as colunas e as linhas do escopo, com o texto e o valor cru.',
+    },
     {
       nome: 'dataGridExportMatrix',
       tipo: '(model, values) => DataGridExportMatrix',
-      descricao: "values é DataGridExportValues. Converte o modelo em { header, rows, summary }, com o texto exibido ('text') ou o valor cru ('raw'), o formato das bibliotecas de planilha.",
+      descricao:
+        "values é DataGridExportValues. Converte o modelo em { header, rows, summary }, com o texto exibido ('text') ou o valor cru ('raw'), o formato das bibliotecas de planilha.",
     },
     {
       nome: 'dataGridGroupKey',
       tipo: '(values: readonly string[]) => string',
-      descricao: "Chave do grupo em expandedIds: os valores do grupo, do primeiro nível ao dele, como a célula os mostra: com ['Sul'], abre o grupo Sul. O formato da chave não é contrato.",
+      descricao:
+        "Chave do grupo em expandedIds: os valores do grupo, do primeiro nível ao dele, como a célula os mostra: com ['Sul'], abre o grupo Sul. O formato da chave não é contrato.",
     },
     {
       nome: 'FilterBuilder · label / className',
       tipo: 'DataGridFilterBuilderProps',
       padrao: "'Filtros'",
-      descricao: 'Nome do botão e classe. Botão e painel do construtor de filtros, dentro do DataGrid.Toolbar. Escreve no mesmo filter do funil e mostra quantas condições filtram.',
+      descricao:
+        'Nome do botão e classe. Botão e painel do construtor de filtros, dentro do DataGrid.Toolbar. Escreve no mesmo filter do funil e mostra quantas condições filtram.',
     },
     {
       nome: 'columns[].editable / parse / validate / renderEditor',
       tipo: 'boolean | (row) => boolean; (input, row) => unknown; (value, row) => string | null; (context) => ReactNode',
-      descricao: 'Edição da célula: quais células edita, como converte o texto, a recusa do produto e o editor próprio, que recebe o contexto da edição (o tipo DataGridEditorContext). A célula editável é descrita ao leitor de tela.',
+      descricao:
+        'Edição da célula: quais células edita, como converte o texto, a recusa do produto e o editor próprio, que recebe o contexto da edição (o tipo DataGridEditorContext). A célula editável é descrita ao leitor de tela.',
     },
-    { nome: 'columns[].groupable', tipo: 'boolean', descricao: 'Põe "Agrupar linhas por esta coluna" no menu da coluna.' },
+    {
+      nome: 'columns[].groupable',
+      tipo: 'boolean',
+      descricao: 'Põe "Agrupar linhas por esta coluna" no menu da coluna.',
+    },
     { nome: 'loading', tipo: 'boolean', padrao: 'false', descricao: 'Cobre as linhas e marca aria-busy.' },
     { nome: 'error', tipo: 'ReactNode', descricao: 'Falha mostrada no lugar das linhas.' },
     { nome: 'emptyMessage', tipo: 'ReactNode', descricao: 'Texto da grade vazia.' },
-    { nome: 'height', tipo: "number | 'fill' | 'auto'", padrao: '480', descricao: 'Altura da área rolável, em pixels, com a calha da barra vertical reservada. Com fill, ocupa a altura imposta pelo contêiner e mantém 480 sem altura imposta. Com auto, cresce com as linhas até o maxHeight. Não vale na grade aninhada.' },
-    { nome: 'maxHeight', tipo: 'number', descricao: 'Com height="auto", a altura máxima da área rolável, em pixels; dali em diante a grade rola. Sem ele, mostra todas as linhas.' },
+    {
+      nome: 'height',
+      tipo: "number | 'fill' | 'auto'",
+      padrao: '480',
+      descricao:
+        'Altura da área rolável, em pixels, com a calha da barra vertical reservada. Com fill, ocupa a altura imposta pelo contêiner e mantém 480 sem altura imposta. Com auto, cresce com as linhas até o maxHeight. Não vale na grade aninhada.',
+    },
+    {
+      nome: 'maxHeight',
+      tipo: 'number',
+      descricao:
+        'Com height="auto", a altura máxima da área rolável, em pixels; dali em diante a grade rola. Sem ele, mostra todas as linhas.',
+    },
   ],
 };

@@ -186,9 +186,7 @@ describe('ColorField', () => {
       }
     };
     const campos = new Set<HTMLInputElement>();
-    render(
-      <ColorField autoFocus label="Cor da marca" ref={(campo) => void (campo && campos.add(campo))} />,
-    );
+    render(<ColorField autoFocus label="Cor da marca" ref={(campo) => void (campo && campos.add(campo))} />);
 
     await screen.findByRole('button', { name: 'Pegar uma cor da tela' });
 
@@ -202,7 +200,9 @@ describe('ColorField', () => {
         return Promise.resolve({ sRGBHex: '#49619c' });
       }
     };
-    render(<ColorField label="Cor da marca" size="lg" suggestions={[{ color: '#E85D1F', label: 'Laranja do logo' }]} />);
+    render(
+      <ColorField label="Cor da marca" size="lg" suggestions={[{ color: '#E85D1F', label: 'Laranja do logo' }]} />,
+    );
 
     const contaGotas = await screen.findByRole('button', { name: 'Pegar uma cor da tela' });
     expect(contaGotas.className).toMatch(/md/);

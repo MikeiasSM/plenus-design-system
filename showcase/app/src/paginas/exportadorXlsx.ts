@@ -29,19 +29,31 @@ function serialDaData(valor: unknown) {
         const data = valor instanceof Date ? valor : new Date(String(valor));
         return Number.isNaN(data.getTime())
           ? Number.NaN
-          : Date.UTC(data.getFullYear(), data.getMonth(), data.getDate(), data.getHours(), data.getMinutes(), data.getSeconds());
+          : Date.UTC(
+              data.getFullYear(),
+              data.getMonth(),
+              data.getDate(),
+              data.getHours(),
+              data.getMinutes(),
+              data.getSeconds(),
+            );
       })();
 
   return (instante - Date.UTC(1899, 11, 30)) / 86_400_000;
 }
 
 function celula(referencia: string, column: DataGridExportColumn | undefined, valor: unknown, texto: string) {
-  const textoInline = () => (texto ? `<c r="${referencia}" t="inlineStr"><is><t xml:space="preserve">${xml(texto)}</t></is></c>` : '');
+  const textoInline = () =>
+    texto ? `<c r="${referencia}" t="inlineStr"><is><t xml:space="preserve">${xml(texto)}</t></is></c>` : '';
 
   if (valor === null || valor === undefined || valor === '') {
     return textoInline();
   }
-  if ((column?.type === 'number' || column?.type === 'currency') && typeof valor === 'number' && Number.isFinite(valor)) {
+  if (
+    (column?.type === 'number' || column?.type === 'currency') &&
+    typeof valor === 'number' &&
+    Number.isFinite(valor)
+  ) {
     return `<c r="${referencia}" s="${column.type === 'currency' ? ESTILO.moeda : ESTILO.padrao}"><v>${valor}</v></c>`;
   }
   if (column?.type === 'date' || column?.type === 'datetime') {
@@ -59,7 +71,10 @@ function celula(referencia: string, column: DataGridExportColumn | undefined, va
 
 function planilha(modelo: DataGridExportModel) {
   const larguras = modelo.columns
-    .map((column, indice) => `<col min="${indice + 1}" max="${indice + 1}" width="${Math.max(8, Math.round(column.width / 7))}" customWidth="1"/>`)
+    .map(
+      (column, indice) =>
+        `<col min="${indice + 1}" max="${indice + 1}" width="${Math.max(8, Math.round(column.width / 7))}" customWidth="1"/>`,
+    )
     .join('');
   const linha = (numero: number, celulas: string[]) => `<row r="${numero}">${celulas.join('')}</row>`;
   const titulos = linha(
@@ -69,14 +84,18 @@ function planilha(modelo: DataGridExportModel) {
   const corpo = modelo.rows.map((row, linhaIndice) =>
     linha(
       linhaIndice + 2,
-      row.cells.map((cell, indice) => celula(`${coluna(indice)}${linhaIndice + 2}`, modelo.columns[indice], cell.value, cell.text)),
+      row.cells.map((cell, indice) =>
+        celula(`${coluna(indice)}${linhaIndice + 2}`, modelo.columns[indice], cell.value, cell.text),
+      ),
     ),
   );
   const totais = modelo.summary
     ? [
         linha(
           modelo.rows.length + 2,
-          modelo.summary.map((cell, indice) => celula(`${coluna(indice)}${modelo.rows.length + 2}`, modelo.columns[indice], cell.value, cell.text)),
+          modelo.summary.map((cell, indice) =>
+            celula(`${coluna(indice)}${modelo.rows.length + 2}`, modelo.columns[indice], cell.value, cell.text),
+          ),
         ),
       ]
     : [];

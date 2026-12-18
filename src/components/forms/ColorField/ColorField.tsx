@@ -14,8 +14,10 @@ export interface ColorFieldSuggestion {
   label: string;
 }
 
-export interface ColorFieldProps
-  extends Omit<InputTextProps, 'defaultValue' | 'end' | 'icon' | 'mask' | 'onChange' | 'onValueChange' | 'unit' | 'value'> {
+export interface ColorFieldProps extends Omit<
+  InputTextProps,
+  'defaultValue' | 'end' | 'icon' | 'mask' | 'onChange' | 'onValueChange' | 'unit' | 'value'
+> {
   defaultValue?: string | null;
   /** Nome do botao do conta-gotas. So aparece onde o navegador tem o `EyeDropper`. */
   eyedropperLabel?: string;
@@ -83,7 +85,9 @@ function suggestionOptions(suggestions: readonly ColorFieldSuggestion[]) {
 }
 
 function getEyeDropper(): EyeDropperConstructor | undefined {
-  return typeof window === 'undefined' ? undefined : (window as unknown as { EyeDropper?: EyeDropperConstructor }).EyeDropper;
+  return typeof window === 'undefined'
+    ? undefined
+    : (window as unknown as { EyeDropper?: EyeDropperConstructor }).EyeDropper;
 }
 
 /**
@@ -211,7 +215,13 @@ export function ColorField(allProps: ColorFieldProps) {
           ) : null
         }
         error={error ?? (invalid ? invalidMessage : undefined)}
-        icon={<span className={styles.chip} data-empty={color ? undefined : ''} style={color ? { backgroundColor: color } : undefined} />}
+        icon={
+          <span
+            className={styles.chip}
+            data-empty={color ? undefined : ''}
+            style={color ? { backgroundColor: color } : undefined}
+          />
+        }
         label={label}
         maxLength={7}
         onBlur={(event: FocusEvent<HTMLInputElement>) => {

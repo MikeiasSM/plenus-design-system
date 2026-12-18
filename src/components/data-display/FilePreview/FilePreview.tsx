@@ -125,7 +125,10 @@ export function FilePreview({
 
   const decorative = alt === '';
   // NaN ou infinito nao vira largura: o progresso fica indeterminado.
-  const percent = status === 'uploading' && typeof progress === 'number' && Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : null;
+  const percent =
+    status === 'uploading' && typeof progress === 'number' && Number.isFinite(progress)
+      ? Math.min(100, Math.max(0, progress))
+      : null;
   const determinate = percent !== null;
   const hasBadge = badge !== undefined && badge !== null && badge !== false && badge !== '';
 

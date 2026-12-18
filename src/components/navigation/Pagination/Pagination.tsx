@@ -165,7 +165,6 @@ export function Pagination({
     }
   }
 
-
   return (
     <nav {...props} aria-label={label} className={[styles.pagination, className].filter(Boolean).join(' ')}>
       <div className={styles.linha} ref={linha}>

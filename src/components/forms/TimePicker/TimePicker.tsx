@@ -9,7 +9,14 @@ import { blockRepeatedPress } from '../../../utils/press/press';
 import { usePortalContainer } from '../../overlays/Portal/PortalContext';
 import { useOpenState } from '../../../hooks/useOpenState';
 import { useClickShieldOnClose } from '../../../hooks/useOverlayClickGuard';
-import { closeTimeInput, completeTimeInput, formatTime, formatTimeInput, keepInputChars, parseTimeInput } from '../../../utils/formatters';
+import {
+  closeTimeInput,
+  completeTimeInput,
+  formatTime,
+  formatTimeInput,
+  keepInputChars,
+  parseTimeInput,
+} from '../../../utils/formatters';
 import { useTemporalInput } from '../../../hooks/useTemporalInput';
 import { Field } from '../Field';
 import { FormValue } from '../Field/FormValue';
@@ -25,11 +32,10 @@ export type TimePickerSize = 'sm' | 'md' | 'lg';
  * As propriedades nativas vao ao campo de texto, que e o controle; o `className` soma a caixa do campo, que e o que
  * se posiciona e dimensiona.
  */
-export interface TimePickerProps
-  extends Omit<
-    ComponentPropsWithRef<'input'>,
-    'defaultValue' | 'max' | 'min' | 'name' | 'onChange' | 'size' | 'type' | 'value' | 'step'
-  > {
+export interface TimePickerProps extends Omit<
+  ComponentPropsWithRef<'input'>,
+  'defaultValue' | 'max' | 'min' | 'name' | 'onChange' | 'size' | 'type' | 'value' | 'step'
+> {
   /** Hora em `HH:mm`, como no `FormData`: a API nao expoe tipo de biblioteca de terceiros. */
   defaultValue?: string;
   disabled?: boolean;
@@ -212,7 +218,14 @@ export function TimePicker({
   });
 
   return (
-    <Field aria-describedby={ariaDescribedBy} error={entry.error} hint={hint} id={providedId} label={label} required={required}>
+    <Field
+      aria-describedby={ariaDescribedBy}
+      error={entry.error}
+      hint={hint}
+      id={providedId}
+      label={label}
+      required={required}
+    >
       {({ id, describedBy, invalid }) => (
         <>
           <FormValue
@@ -223,7 +236,14 @@ export function TimePicker({
             value={paraTextoDeHora(escolhido)}
           />
           <div
-            className={[datePickerStyles.field, datePickerStyles[size], entry.error && datePickerStyles.error, className].filter(Boolean).join(' ')}
+            className={[
+              datePickerStyles.field,
+              datePickerStyles[size],
+              entry.error && datePickerStyles.error,
+              className,
+            ]
+              .filter(Boolean)
+              .join(' ')}
             ref={fieldRef}
           >
             <input

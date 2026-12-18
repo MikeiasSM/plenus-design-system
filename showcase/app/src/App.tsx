@@ -81,9 +81,14 @@ export function App() {
   const demonstraMoldura =
     (noComposicoes && telas.some((tela) => tela.id === rota.secao)) || atual?.componente.nome === 'AppShell';
   const Conteudo = demonstraMoldura ? 'div' : 'main';
-  const telasFiltradas = telas.filter((tela) => !termo || [tela.nome, tela.resumo, 'composições'].some((texto) => normalizar(texto).includes(termo)));
+  const telasFiltradas = telas.filter(
+    (tela) => !termo || [tela.nome, tela.resumo, 'composições'].some((texto) => normalizar(texto).includes(termo)),
+  );
 
-  const patternsFiltrados = patterns.filter((pattern) => !termo || [pattern.nome, pattern.resumo, 'patterns'].some((texto) => normalizar(texto).includes(termo)));
+  const patternsFiltrados = patterns.filter(
+    (pattern) =>
+      !termo || [pattern.nome, pattern.resumo, 'patterns'].some((texto) => normalizar(texto).includes(termo)),
+  );
 
   const filtradas = familias
     .map((familia) => ({
@@ -133,7 +138,9 @@ export function App() {
       <ToastRegion data-fora-do-modal="" />
       <header className="topbar">
         <a className="brand" href="#/">
-          <span aria-hidden="true" className="brand-mark">P</span>
+          <span aria-hidden="true" className="brand-mark">
+            P
+          </span>
           Plenustech DS
         </a>
         <div className="topbar-search">
@@ -166,7 +173,11 @@ export function App() {
 
       <div className="body">
         <nav aria-label="Componentes" className="sidebar">
-          <a aria-current={atual || noComposicoes || noFundamentos || noPatterns ? undefined : 'page'} className="sidebar-home" href="#/">
+          <a
+            aria-current={atual || noComposicoes || noFundamentos || noPatterns ? undefined : 'page'}
+            className="sidebar-home"
+            href="#/"
+          >
             Visão geral
           </a>
           <a aria-current={noFundamentos ? 'page' : undefined} className="sidebar-home" href="#/fundamentos">
@@ -174,7 +185,11 @@ export function App() {
           </a>
           {telasFiltradas.length > 0 && (
             <div className="sidebar-group">
-              <a aria-current={noComposicoes && !rota.secao ? 'page' : undefined} className="sidebar-title sidebar-title-link" href={CAMINHO_DAS_COMPOSICOES}>
+              <a
+                aria-current={noComposicoes && !rota.secao ? 'page' : undefined}
+                className="sidebar-title sidebar-title-link"
+                href={CAMINHO_DAS_COMPOSICOES}
+              >
                 <span>Composições</span>
                 <span className="sidebar-count">{telasFiltradas.length}</span>
               </a>
@@ -194,7 +209,11 @@ export function App() {
           )}
           {patternsFiltrados.length > 0 && (
             <div className="sidebar-group">
-              <a aria-current={noPatterns && !rota.secao ? 'page' : undefined} className="sidebar-title sidebar-title-link" href={CAMINHO_DOS_PATTERNS}>
+              <a
+                aria-current={noPatterns && !rota.secao ? 'page' : undefined}
+                className="sidebar-title sidebar-title-link"
+                href={CAMINHO_DOS_PATTERNS}
+              >
                 <span>Patterns</span>
                 <span className="sidebar-count">{patternsFiltrados.length}</span>
               </a>

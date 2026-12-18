@@ -21,7 +21,11 @@ const playground = definirPlayground({
   renderizar: (valores) => (
     <NumberedList aria-label="Passos" layout={valores.layout as NumberedListLayout} style={{ width: '100%' }}>
       {PASSOS.slice(0, Number(valores.itens)).map((passo) => (
-        <NumberedList.Item description={valores.descricao ? passo.descricao : undefined} key={passo.titulo} title={passo.titulo} />
+        <NumberedList.Item
+          description={valores.descricao ? passo.descricao : undefined}
+          key={passo.titulo}
+          title={passo.titulo}
+        />
       ))}
     </NumberedList>
   ),
@@ -52,7 +56,9 @@ function Modos() {
           ))}
         </NumberedList>
       </div>
-      <p className="note">Em lista, os passos descem um abaixo do outro. Em grade, viram ladrilhos que se ajustam à largura.</p>
+      <p className="note">
+        Em lista, os passos descem um abaixo do outro. Em grade, viram ladrilhos que se ajustam à largura.
+      </p>
       <VerCodigo
         codigo={`<NumberedList aria-label="Em lista">
   <NumberedList.Item title="Registre a conta" description="Banco, agência e número." />
@@ -78,7 +84,11 @@ export const pagina: Pagina = {
       largo: true,
       Previa: () => (
         <Card style={{ width: '100%' }}>
-          <Card.Header description="O que acontece depois que a primeira conta existe." headingLevel={2} title="Como funciona" />
+          <Card.Header
+            description="O que acontece depois que a primeira conta existe."
+            headingLevel={2}
+            title="Como funciona"
+          />
           <Card.Body>
             <NumberedList aria-label="Como funciona" layout="grid">
               {PASSOS.slice(0, 3).map((passo) => (
@@ -97,7 +107,10 @@ export const pagina: Pagina = {
       Previa: () => (
         <NumberedList aria-label="Importar o extrato" style={{ width: '100%' }}>
           <NumberedList.Item description="No internet banking, em Extratos." title="Baixe o arquivo OFX" />
-          <NumberedList.Item description="Arraste o arquivo ou escolha no computador." title="Envie na tela de importação" />
+          <NumberedList.Item
+            description="Arraste o arquivo ou escolha no computador."
+            title="Envie na tela de importação"
+          />
           <NumberedList.Item title="Confira os lançamentos" />
         </NumberedList>
       ),
@@ -138,15 +151,49 @@ export const pagina: Pagina = {
 />`,
   },
   Modos,
-  teclado: [{ teclas: ['Tab'], acao: 'A lista é estática e não tem teclado próprio: o foco passa direto pelo que houver dentro dos itens.' }],
+  teclado: [
+    {
+      teclas: ['Tab'],
+      acao: 'A lista é estática e não tem teclado próprio: o foco passa direto pelo que houver dentro dos itens.',
+    },
+  ],
   garantias: [
-    { garantia: 'Lista ordenada', como: <>A lista é uma <code>ol</code> real, com um <code>li</code> por passo, na ordem de escrita.</>, teste: 'NumberedList.test.tsx' },
-    { garantia: 'Layout', como: <><code>layout</code> chega à lista e aos itens.</>, teste: 'NumberedList.test.tsx' },
-    { garantia: 'Props nativas', como: <>Lista e item repassam ref, <code>className</code> e atributos nativos.</>, teste: 'NumberedList.test.tsx' },
+    {
+      garantia: 'Lista ordenada',
+      como: (
+        <>
+          A lista é uma <code>ol</code> real, com um <code>li</code> por passo, na ordem de escrita.
+        </>
+      ),
+      teste: 'NumberedList.test.tsx',
+    },
+    {
+      garantia: 'Layout',
+      como: (
+        <>
+          <code>layout</code> chega à lista e aos itens.
+        </>
+      ),
+      teste: 'NumberedList.test.tsx',
+    },
+    {
+      garantia: 'Props nativas',
+      como: (
+        <>
+          Lista e item repassam ref, <code>className</code> e atributos nativos.
+        </>
+      ),
+      teste: 'NumberedList.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <ol> e o ref na lista; as de <li> e o ref, no item.',
   api: [
-    { nome: 'layout', tipo: "'list' | 'grid'", padrao: "'list'", descricao: 'Passos um abaixo do outro, ou ladrilhos numa grade que se ajusta à largura.' },
+    {
+      nome: 'layout',
+      tipo: "'list' | 'grid'",
+      padrao: "'list'",
+      descricao: 'Passos um abaixo do outro, ou ladrilhos numa grade que se ajusta à largura.',
+    },
     { nome: 'NumberedList.Item', tipo: 'title: ReactNode', descricao: 'Um passo. O número vem da posição.' },
     { nome: 'description', tipo: 'ReactNode', descricao: 'Explicação abaixo do título.' },
   ],

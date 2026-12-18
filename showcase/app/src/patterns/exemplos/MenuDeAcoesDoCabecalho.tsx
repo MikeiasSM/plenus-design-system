@@ -1,5 +1,15 @@
 import { useRef, useState } from 'react';
-import { Badge, Button, ButtonIcon, Dialog, IconMore, IconPencil, Menu, PageHeader, showToast } from '@plenustech/design-system';
+import {
+  Badge,
+  Button,
+  ButtonIcon,
+  Dialog,
+  IconMore,
+  IconPencil,
+  Menu,
+  PageHeader,
+  showToast,
+} from '@plenustech/design-system';
 
 type Situacao = 'aguardando' | 'aprovado' | 'cancelado';
 
@@ -31,10 +41,24 @@ export function MenuDeAcoesDoCabecalho() {
           <Menu
             items={[
               // O retorno de uma operação é um aviso, e não um texto trocado na página.
-              { key: 'duplicar', label: 'Duplicar pedido', onSelect: () => showToast({ title: 'Pedido duplicado', tone: 'success' }) },
-              { key: 'exportar', label: 'Exportar em PDF', onSelect: () => showToast({ title: 'PDF gerado', tone: 'success' }) },
+              {
+                key: 'duplicar',
+                label: 'Duplicar pedido',
+                onSelect: () => showToast({ title: 'Pedido duplicado', tone: 'success' }),
+              },
+              {
+                key: 'exportar',
+                label: 'Exportar em PDF',
+                onSelect: () => showToast({ title: 'PDF gerado', tone: 'success' }),
+              },
               // A ação que destrói pede confirmação antes de valer.
-              { key: 'cancelar', label: 'Cancelar pedido', tone: 'danger', disabled: !aberto, onSelect: () => setConfirmandoCancelamento(true) },
+              {
+                key: 'cancelar',
+                label: 'Cancelar pedido',
+                tone: 'danger',
+                disabled: !aberto,
+                onSelect: () => setConfirmandoCancelamento(true),
+              },
             ]}
             label="Mais ações"
           >
@@ -61,7 +85,9 @@ export function MenuDeAcoesDoCabecalho() {
         description="O pedido sai da fila de aprovação e não pode ser reaberto."
         footer={
           <>
-            <Button onClick={() => setConfirmandoCancelamento(false)} variant="secondary">Manter pedido</Button>
+            <Button onClick={() => setConfirmandoCancelamento(false)} variant="secondary">
+              Manter pedido
+            </Button>
             <Button
               onClick={() => {
                 setSituacao('cancelado');

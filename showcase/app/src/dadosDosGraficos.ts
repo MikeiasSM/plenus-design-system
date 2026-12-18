@@ -106,6 +106,9 @@ export const formatarCompacto = (valor: number) => formatNumber(valor, { compact
 /** Formatos de número dos playgrounds, cada um com o código que o produz. */
 export const FORMATOS: Record<string, { codigo: string; formatar: (valor: number) => string }> = {
   compacto: { codigo: '(valor) => formatNumber(valor, { compact: true })', formatar: formatarCompacto },
-  sigla: { codigo: "(valor) => formatNumber(valor, { compact: 'symbol' })", formatar: (valor) => formatNumber(valor, { compact: 'symbol' }) },
+  sigla: {
+    codigo: "(valor) => formatNumber(valor, { compact: 'symbol' })",
+    formatar: (valor) => formatNumber(valor, { compact: 'symbol' }),
+  },
   exato: { codigo: 'formatNumber', formatar: formatNumber },
 };

@@ -24,11 +24,13 @@ export function useFocusNeighborOnRemove(
       }
 
       const container = item.parentElement;
-      const others = Array.from(container?.querySelectorAll<HTMLElement>(`[${REMOVE_MARK}]:not(:disabled)`) ?? []).filter(
-        (button) => !item.contains(button),
-      );
+      const others = Array.from(
+        container?.querySelectorAll<HTMLElement>(`[${REMOVE_MARK}]:not(:disabled)`) ?? [],
+      ).filter((button) => !item.contains(button));
       const next = others.find((button) => item.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING);
-      const previous = others.filter((button) => item.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_PRECEDING).pop();
+      const previous = others
+        .filter((button) => item.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_PRECEDING)
+        .pop();
       const target = next ?? previous ?? fallbackRef.current?.() ?? (focusContainer ? container : null);
 
       if (target && !target.hasAttribute('tabindex') && !target.matches('a[href], button, input, select, textarea')) {

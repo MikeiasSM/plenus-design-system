@@ -1,4 +1,12 @@
-import { useContext, useId, useLayoutEffect, useRef, type ComponentPropsWithRef, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type ComponentPropsWithRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { useNarrowViewport } from '../../../hooks/useNarrowViewport';
 import { useOpenState } from '../../../hooks/useOpenState';
 import { useScrollFocusable } from '../../../hooks/useScrollFocusable';
@@ -70,7 +78,12 @@ export function SidePanel({
       previousFocus.current = document.activeElement as HTMLElement | null;
       panelRef.current?.focus();
     }
-    if (!open && wasOpen.current && panelRef.current?.contains(document.activeElement) && previousFocus.current?.isConnected) {
+    if (
+      !open &&
+      wasOpen.current &&
+      panelRef.current?.contains(document.activeElement) &&
+      previousFocus.current?.isConnected
+    ) {
       previousFocus.current.focus();
     }
     wasOpen.current = open;
@@ -116,7 +129,9 @@ export function SidePanel({
     >
       <div className={styles.inner} ref={panelRef} tabIndex={-1}>
         <header className={styles.header}>
-          <h2 className={styles.title} id={titleId}>{title}</h2>
+          <h2 className={styles.title} id={titleId}>
+            {title}
+          </h2>
           <ButtonIcon icon={<IconClose />} label="Fechar" onClick={() => setOpen(false)} size="sm" variant="ghost" />
         </header>
         <div

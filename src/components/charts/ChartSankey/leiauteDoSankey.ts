@@ -97,7 +97,10 @@ function criarNosELigacoes(labels: readonly string[], flows: readonly FluxoDoSan
   });
 
   for (const no of nos) {
-    no.value = Math.max(sum(no.sourceLinks, (l) => l.value), sum(no.targetLinks, (l) => l.value));
+    no.value = Math.max(
+      sum(no.sourceLinks, (l) => l.value),
+      sum(no.targetLinks, (l) => l.value),
+    );
   }
 
   return { ligacoes, nos };

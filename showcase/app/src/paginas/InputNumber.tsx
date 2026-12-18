@@ -47,7 +47,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${valores.label.trim()}", ligado ao campo pelo rótulo.` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'Sem label, nomeie o campo por aria-label ou aria-labelledby.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'Sem label, nomeie o campo por aria-label ou aria-labelledby.',
+          },
       valores.decimalScale > 0
         ? {
             nivel: 'ok',
@@ -86,9 +90,13 @@ function ValorParaOProduto() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>decimalScale={'{0}'}</code></dt>
+      <dt>
+        <code>decimalScale={'{0}'}</code>
+      </dt>
       <dd>Modo inteiro, o padrão: vírgula e ponto não entram, e o teclado do celular é o numérico.</dd>
-      <dt><code>decimalScale</code> maior que zero</dt>
+      <dt>
+        <code>decimalScale</code> maior que zero
+      </dt>
       <dd>A vírgula separa os decimais, limitados às casas pedidas; o que passa delas é cortado, não arredondado.</dd>
       <dt>O ponto digitado</dt>
       <dd>
@@ -102,12 +110,16 @@ function Modos() {
         <code>value</code> e <code>defaultValue</code> são número ou <code>null</code> (vazio), arredondado nas casas
         pedidas: <code>12.34</code> aparece como <code>12,34</code>.
       </dd>
-      <dt>Sem <code>onChange</code></dt>
-      <dd>O valor sai só por <code>onValueChange</code>, já número: o evento cru divergia do valor exibido.</dd>
+      <dt>
+        Sem <code>onChange</code>
+      </dt>
+      <dd>
+        O valor sai só por <code>onValueChange</code>, já número: o evento cru divergia do valor exibido.
+      </dd>
       <dt>Texto sem número</dt>
       <dd>
-        <code>-</code> ou <code>,</code> ainda não formam número: <code>onValueChange</code> recebe <code>null</code>, para
-        o valor nunca ficar atrás do que o campo enviaria.
+        <code>-</code> ou <code>,</code> ainda não formam número: <code>onValueChange</code> recebe <code>null</code>,
+        para o valor nunca ficar atrás do que o campo enviaria.
       </dd>
       <dt>Em formulário</dt>
       <dd>
@@ -139,7 +151,8 @@ export const pagina: Pagina = {
           <InputNumber decimalScale={2} hint="Use vírgula para os decimais." label="Desconto" unit="%" />
         </div>
       ),
-      codigo: '<InputNumber\n  label="Desconto"\n  unit="%"\n  hint="Use vírgula para os decimais."\n  decimalScale={2}\n/>',
+      codigo:
+        '<InputNumber\n  label="Desconto"\n  unit="%"\n  hint="Use vírgula para os decimais."\n  decimalScale={2}\n/>',
     },
     {
       titulo: 'Com unidade',
@@ -156,36 +169,70 @@ export const pagina: Pagina = {
       descricao: 'O texto pt-BR fica no campo; o produto recebe número, ou null quando vazio.',
       Previa: ValorParaOProduto,
       codigo:
-        "const [peso, setPeso] = useState<number | null>(1234.5);\n\n<InputNumber\n  label=\"Peso líquido\"\n  unit=\"kg\"\n  decimalScale={2}\n  value={peso}\n  onValueChange={setPeso}\n/>",
+        'const [peso, setPeso] = useState<number | null>(1234.5);\n\n<InputNumber\n  label="Peso líquido"\n  unit="kg"\n  decimalScale={2}\n  value={peso}\n  onValueChange={setPeso}\n/>',
     },
   ],
   Modos,
   teclado: [
     { teclas: [',', '.'], acao: 'No modo inteiro, ignorados.' },
-    { teclas: ['.'], acao: 'No modo decimal, espera o próximo dígito: vira milhar ou decimal, e decimal ao sair do campo.' },
+    {
+      teclas: ['.'],
+      acao: 'No modo decimal, espera o próximo dígito: vira milhar ou decimal, e decimal ao sair do campo.',
+    },
   ],
   garantias: [
-    { garantia: 'Teclado certo no celular', como: <><code>inputmode</code> numeric no modo inteiro, decimal no decimal.</>, teste: 'InputNumber.test.tsx' },
     {
-      garantia: 'Validação coerente',
-      como: <>No modo inteiro, o <code>pattern</code> aceita o sinal que o campo deixa digitar.</>,
+      garantia: 'Teclado certo no celular',
+      como: (
+        <>
+          <code>inputmode</code> numeric no modo inteiro, decimal no decimal.
+        </>
+      ),
       teste: 'InputNumber.test.tsx',
     },
-    { garantia: 'Rótulo, ajuda e erro', como: 'Os do InputText, com a mesma fiação acessível.', teste: 'InputText.test.tsx' },
+    {
+      garantia: 'Validação coerente',
+      como: (
+        <>
+          No modo inteiro, o <code>pattern</code> aceita o sinal que o campo deixa digitar.
+        </>
+      ),
+      teste: 'InputNumber.test.tsx',
+    },
+    {
+      garantia: 'Rótulo, ajuda e erro',
+      como: 'Os do InputText, com a mesma fiação acessível.',
+      teste: 'InputText.test.tsx',
+    },
   ],
-  notaDaApi: 'Além destas, as do InputText, exceto type, onChange e showCharacterCount, e as nativas de <input> e o ref.',
+  notaDaApi:
+    'Além destas, as do InputText, exceto type, onChange e showCharacterCount, e as nativas de <input> e o ref.',
   api: [
     { nome: 'decimalScale', tipo: 'number', padrao: '0', descricao: 'Casas decimais. Zero é o modo inteiro.' },
     { nome: 'value', tipo: 'number | null', descricao: 'Valor controlado; null é vazio.' },
-    { nome: 'defaultValue', tipo: 'number | null', padrao: 'null', descricao: 'Valor inicial, não controlado; o reset do formulário volta a ele.' },
+    {
+      nome: 'defaultValue',
+      tipo: 'number | null',
+      padrao: 'null',
+      descricao: 'Valor inicial, não controlado; o reset do formulário volta a ele.',
+    },
     {
       nome: 'onValueChange',
       tipo: '(value: number | null) => void',
-      descricao: <>O valor como número, <code>1234.5</code>; <code>null</code> para vazio ou texto sem número.</>,
+      descricao: (
+        <>
+          O valor como número, <code>1234.5</code>; <code>null</code> para vazio ou texto sem número.
+        </>
+      ),
     },
     { nome: 'name', tipo: 'string', descricao: 'Envia o número com ponto decimal no formulário, ou texto vazio.' },
     { nome: 'label', tipo: 'string', descricao: 'Rótulo do campo.' },
-    { nome: 'unit', tipo: 'string', descricao: 'Unidade ou sufixo ao fim do campo, como % ou kg. Só visual: não entra no valor e o leitor de tela a ouve como descrição.' },
+    {
+      nome: 'unit',
+      tipo: 'string',
+      descricao:
+        'Unidade ou sufixo ao fim do campo, como % ou kg. Só visual: não entra no valor e o leitor de tela a ouve como descrição.',
+    },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do campo.' },
     { nome: 'error', tipo: 'string', descricao: 'Mensagem de erro.' },
     { nome: 'size', tipo: "'sm' | 'md'", padrao: "'md'", descricao: 'Altura do campo.' },

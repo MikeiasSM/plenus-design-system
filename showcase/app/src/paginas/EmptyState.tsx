@@ -34,7 +34,9 @@ const playground = definirPlayground({
         actions={
           valores.acoes && (
             <>
-              <Button onClick={() => registrar('Limpar filtros: onClick')} variant="secondary">Limpar filtros</Button>
+              <Button onClick={() => registrar('Limpar filtros: onClick')} variant="secondary">
+                Limpar filtros
+              </Button>
               <Button onClick={() => registrar('Novo registro: onClick')}>Novo registro</Button>
             </>
           )
@@ -60,7 +62,11 @@ const playground = definirPlayground({
         ? { nivel: 'ok', titulo: 'Texto legível', detalhe: 'O título fala; ícone e cartões ficam fora da leitura.' }
         : { nivel: 'falha', titulo: 'Sem título', detalhe: 'O ícone é decorativo: sem title, o vazio não diz nada.' },
       valores.tone === 'danger'
-        ? { nivel: 'ok', titulo: 'Falha anunciada', detalhe: 'role="alert": o leitor de tela lê o bloco assim que aparece.' }
+        ? {
+            nivel: 'ok',
+            titulo: 'Falha anunciada',
+            detalhe: 'role="alert": o leitor de tela lê o bloco assim que aparece.',
+          }
         : { nivel: 'ok', titulo: 'Sem interrupção', detalhe: 'O vazio comum não interrompe o leitor de tela.' },
     ];
 
@@ -143,16 +149,16 @@ function Modos() {
           tone="danger"
         />
         <p className="note">
-          No tom <code>danger</code> o bloco sai com <code>role=&quot;alert&quot;</code> e sem os cartões, porque a falha
-          não é conteúdo a caminho.
+          No tom <code>danger</code> o bloco sai com <code>role=&quot;alert&quot;</code> e sem os cartões, porque a
+          falha não é conteúdo a caminho.
         </p>
         <VerCodigo codigo={CODIGO_DA_FALHA} />
       </div>
       <div className="subsection">
         <h3>Movimento</h3>
         <p className="note">
-          Os cartões atrás do ícone flutuam devagar e param quando o sistema pede movimento reduzido. Ícone e cartões ficam
-          fora da leitura; quem fala é o texto.
+          Os cartões atrás do ícone flutuam devagar e param quando o sistema pede movimento reduzido. Ícone e cartões
+          ficam fora da leitura; quem fala é o texto.
         </p>
       </div>
     </>
@@ -170,7 +176,8 @@ export const pagina: Pagina = {
           <EmptyState description="Tente outro termo de busca." size="sm" title="Nenhum cliente encontrado" />
         </div>
       ),
-      codigo: '<EmptyState\n  size="sm"\n  title="Nenhum cliente encontrado"\n  description="Tente outro termo de busca."\n/>',
+      codigo:
+        '<EmptyState\n  size="sm"\n  title="Nenhum cliente encontrado"\n  description="Tente outro termo de busca."\n/>',
     },
     {
       titulo: 'Primeiro uso',
@@ -218,7 +225,8 @@ export const pagina: Pagina = {
         />
       </div>
     ),
-    texto: 'No lugar de uma lista que não carregou, EmptyState em tom de erro: diz por que o conteúdo não está ali e o que fazer.',
+    texto:
+      'No lugar de uma lista que não carregou, EmptyState em tom de erro: diz por que o conteúdo não está ali e o que fazer.',
     codigo:
       '<EmptyState\n  tone="danger"\n  size="sm"\n  icon={<IconClose />}\n  title="Não foi possível carregar os registros"\n  actions={<Button variant="secondary" onClick={recarregar}>Tentar de novo</Button>}\n/>',
   },
@@ -236,20 +244,51 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Anúncio só na falha',
-      como: <>O vazio comum não interrompe; <code>tone=&quot;danger&quot;</code> sai com <code>role=&quot;alert&quot;</code>.</>,
+      como: (
+        <>
+          O vazio comum não interrompe; <code>tone=&quot;danger&quot;</code> sai com <code>role=&quot;alert&quot;</code>
+          .
+        </>
+      ),
       teste: 'EmptyState.test.tsx',
     },
-    { garantia: 'Decoração fora da leitura', como: <>Ícone e cartões com <code>aria-hidden</code>.</>, teste: 'EmptyState.test.tsx' },
-    { garantia: 'Nível de título', como: <>Com <code>headingLevel</code>, o título é um <code>h1</code> a <code>h6</code> com a mesma classe; sem ele, um parágrafo.</>, teste: 'EmptyState.test.tsx' },
+    {
+      garantia: 'Decoração fora da leitura',
+      como: (
+        <>
+          Ícone e cartões com <code>aria-hidden</code>.
+        </>
+      ),
+      teste: 'EmptyState.test.tsx',
+    },
+    {
+      garantia: 'Nível de título',
+      como: (
+        <>
+          Com <code>headingLevel</code>, o título é um <code>h1</code> a <code>h6</code> com a mesma classe; sem ele, um
+          parágrafo.
+        </>
+      ),
+      teste: 'EmptyState.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <div> e o ref, no elemento de fora.',
   api: [
     { nome: 'title', tipo: 'ReactNode', descricao: 'Obrigatório. O que falta, em uma frase.' },
     { nome: 'description', tipo: 'ReactNode', descricao: 'Por que falta e o que fazer.' },
     { nome: 'actions', tipo: 'ReactNode', descricao: 'Uma ou duas ações: a secundária antes da principal.' },
-    { nome: 'headingLevel', tipo: '1 | 2 | 3 | 4 | 5 | 6', descricao: 'Faz do título um cabeçalho desse nível, com o mesmo desenho; sem ele, um parágrafo.' },
+    {
+      nome: 'headingLevel',
+      tipo: '1 | 2 | 3 | 4 | 5 | 6',
+      descricao: 'Faz do título um cabeçalho desse nível, com o mesmo desenho; sem ele, um parágrafo.',
+    },
     { nome: 'icon', tipo: 'ReactNode', padrao: '<IconSearch />', descricao: 'Ícone no centro; decorativo.' },
-    { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Lista ou painel, tabela ou cartão, página inteira.' },
+    {
+      nome: 'size',
+      tipo: "'sm' | 'md' | 'lg'",
+      padrao: "'md'",
+      descricao: 'Lista ou painel, tabela ou cartão, página inteira.',
+    },
     { nome: 'tone', tipo: "'neutral' | 'danger'", padrao: "'neutral'", descricao: 'danger para a falha ao carregar.' },
   ],
 };

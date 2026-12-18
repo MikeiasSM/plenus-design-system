@@ -53,7 +53,9 @@ describe('ColorPicker', () => {
   });
 
   it('the default option comes first, with its own name, and stands for null', () => {
-    render(<ColorPicker defaultOption={{ label: 'Automática' }} defaultValue={null} label="Cor do texto" options={cores} />);
+    render(
+      <ColorPicker defaultOption={{ label: 'Automática' }} defaultValue={null} label="Cor do texto" options={cores} />,
+    );
 
     const [primeira] = screen.getAllByRole('radio');
 

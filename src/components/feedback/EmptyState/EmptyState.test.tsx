@@ -61,11 +61,14 @@ describe('EmptyState', () => {
     expect(screen.getByText('Vazio').tagName).toBe('P');
   });
 
-  it.each([1, 2, 3, 4, 5, 6] as const)('com headingLevel %i, o titulo e um cabecalho desse nivel, com a mesma classe', (nivel) => {
-    render(<EmptyState headingLevel={nivel} title="Nenhum pedido" />);
+  it.each([1, 2, 3, 4, 5, 6] as const)(
+    'com headingLevel %i, o titulo e um cabecalho desse nivel, com a mesma classe',
+    (nivel) => {
+      render(<EmptyState headingLevel={nivel} title="Nenhum pedido" />);
 
-    const titulo = screen.getByRole('heading', { level: nivel, name: 'Nenhum pedido' });
-    expect(titulo.tagName).toBe(`H${nivel}`);
-    expect(titulo).toHaveClass(styles.title!);
-  });
+      const titulo = screen.getByRole('heading', { level: nivel, name: 'Nenhum pedido' });
+      expect(titulo.tagName).toBe(`H${nivel}`);
+      expect(titulo).toHaveClass(styles.title!);
+    },
+  );
 });

@@ -56,9 +56,21 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Campo nomeado', detalhe: `"${valores.label.trim()}", no rótulo visível do campo.` }
-        : { nivel: 'falha', titulo: 'Campo sem nome', detalhe: 'O label é obrigatório: é o nome do campo e entra no nome do grupo das amostras.' },
-      { nivel: 'ok', titulo: 'Formato à vista', detalhe: 'O placeholder #RRGGBB mostra o formato antes do erro (WCAG 3.3.2).' },
-      { nivel: 'ok', titulo: 'Amostra decorativa', detalhe: 'A amostra dentro do campo é aria-hidden: quem lê ouve o código.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Campo sem nome',
+            detalhe: 'O label é obrigatório: é o nome do campo e entra no nome do grupo das amostras.',
+          },
+      {
+        nivel: 'ok',
+        titulo: 'Formato à vista',
+        detalhe: 'O placeholder #RRGGBB mostra o formato antes do erro (WCAG 3.3.2).',
+      },
+      {
+        nivel: 'ok',
+        titulo: 'Amostra decorativa',
+        detalhe: 'A amostra dentro do campo é aria-hidden: quem lê ouve o código.',
+      },
     ];
 
     if (valores.sugestoes > 0) {
@@ -116,10 +128,22 @@ function Variantes() {
               <ColorField defaultValue="#E85D1F" label="Cor" size={tamanho} suggestions={SUGESTOES.slice(0, 3)} />
             </span>
             <span>
-              <ColorField defaultValue="#E85D1F" label="Cor" readOnly size={tamanho} suggestions={SUGESTOES.slice(0, 3)} />
+              <ColorField
+                defaultValue="#E85D1F"
+                label="Cor"
+                readOnly
+                size={tamanho}
+                suggestions={SUGESTOES.slice(0, 3)}
+              />
             </span>
             <span>
-              <ColorField defaultValue="#E85D1F" disabled label="Cor" size={tamanho} suggestions={SUGESTOES.slice(0, 3)} />
+              <ColorField
+                defaultValue="#E85D1F"
+                disabled
+                label="Cor"
+                size={tamanho}
+                suggestions={SUGESTOES.slice(0, 3)}
+              />
             </span>
           </div>
         ))}
@@ -132,18 +156,22 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>value</code> ou <code>defaultValue</code></dt>
+      <dt>
+        <code>value</code> ou <code>defaultValue</code>
+      </dt>
       <dd>
         Controlado com <code>value</code> e <code>onValueChange</code>; não controlado com <code>defaultValue</code>. O
-        valor é <code>#RRGGBB</code> em maiúsculas, ou <code>null</code> com o campo vazio ou com um código que não vale.
-        No modo controlado, o texto volta ao <code>value</code> sempre que o produto redesenha o campo.
+        valor é <code>#RRGGBB</code> em maiúsculas, ou <code>null</code> com o campo vazio ou com um código que não
+        vale. No modo controlado, o texto volta ao <code>value</code> sempre que o produto redesenha o campo.
       </dd>
       <dt>Código curto</dt>
       <dd>
-        <code>e85</code> vale só quando a pessoa sai do campo, já expandido em <code>#EE8855</code>: em digitação, ele é o
-        começo de um código de seis.
+        <code>e85</code> vale só quando a pessoa sai do campo, já expandido em <code>#EE8855</code>: em digitação, ele é
+        o começo de um código de seis.
       </dd>
-      <dt><code>suggestions</code></dt>
+      <dt>
+        <code>suggestions</code>
+      </dt>
       <dd>
         Amostras abaixo do campo, como um <code>ColorPicker</code>. A cor repetida fica só na primeira, e a que não é
         hexadecimal fica de fora, com aviso em desenvolvimento. Elas só preenchem o campo: no formulário, vai o texto.
@@ -153,7 +181,9 @@ function Modos() {
         Usa o <code>EyeDropper</code> do navegador, que hoje só existe no Chrome e no Edge de computador. Onde ele não
         existe, o botão não aparece.
       </dd>
-      <dt><code>readOnly</code> e <code>disabled</code></dt>
+      <dt>
+        <code>readOnly</code> e <code>disabled</code>
+      </dt>
       <dd>Travam o texto, as amostras e o conta-gotas.</dd>
     </dl>
   );
@@ -183,7 +213,8 @@ export const pagina: Pagina = {
   },
   evite: {
     Previa: () => <InputText defaultValue="#E85D1F" label="Cor da marca" />,
-    texto: 'Um campo de texto comum: não mostra a cor, não normaliza o código e não avisa o formato. Para uma paleta curta e fechada, use o ColorPicker.',
+    texto:
+      'Um campo de texto comum: não mostra a cor, não normaliza o código e não avisa o formato. Para uma paleta curta e fechada, use o ColorPicker.',
     codigo: '<InputText label="Cor da marca" />',
   },
   Variantes,
@@ -194,24 +225,97 @@ export const pagina: Pagina = {
     { teclas: ['Esc'], acao: 'Com o conta-gotas aberto, cancela sem mudar a cor.' },
   ],
   garantias: [
-    { garantia: 'Valor atual', como: <>O código que deixa de valer avisa <code>null</code>.</>, teste: 'ColorField.test.tsx' },
-    { garantia: 'Modo controlado', como: <>Um <code>null</code> do produto limpa também o rascunho inválido.</>, teste: 'ColorField.test.tsx' },
-    { garantia: 'Travado', como: <><code>readOnly</code> e <code>disabled</code> travam as amostras e o conta-gotas.</>, teste: 'ColorField.test.tsx' },
-    { garantia: 'Foco estável', como: 'O conta-gotas aparece sem recriar o campo: o autoFocus fica.', teste: 'ColorField.test.tsx' },
-    { garantia: 'Formulário', como: <>Só o texto vai ao envio, pelo <code>name</code>; as amostras ficam fora.</>, teste: 'ColorField.test.tsx' },
-    { garantia: 'Colagem', como: 'O código colado com espaços entra inteiro e normalizado.', teste: 'ColorField.test.tsx' },
+    {
+      garantia: 'Valor atual',
+      como: (
+        <>
+          O código que deixa de valer avisa <code>null</code>.
+        </>
+      ),
+      teste: 'ColorField.test.tsx',
+    },
+    {
+      garantia: 'Modo controlado',
+      como: (
+        <>
+          Um <code>null</code> do produto limpa também o rascunho inválido.
+        </>
+      ),
+      teste: 'ColorField.test.tsx',
+    },
+    {
+      garantia: 'Travado',
+      como: (
+        <>
+          <code>readOnly</code> e <code>disabled</code> travam as amostras e o conta-gotas.
+        </>
+      ),
+      teste: 'ColorField.test.tsx',
+    },
+    {
+      garantia: 'Foco estável',
+      como: 'O conta-gotas aparece sem recriar o campo: o autoFocus fica.',
+      teste: 'ColorField.test.tsx',
+    },
+    {
+      garantia: 'Formulário',
+      como: (
+        <>
+          Só o texto vai ao envio, pelo <code>name</code>; as amostras ficam fora.
+        </>
+      ),
+      teste: 'ColorField.test.tsx',
+    },
+    {
+      garantia: 'Colagem',
+      como: 'O código colado com espaços entra inteiro e normalizado.',
+      teste: 'ColorField.test.tsx',
+    },
   ],
   notaDaApi: 'As demais propriedades do InputText, como name, hint, error, size e o ref, vão ao campo.',
   api: [
     { nome: 'label', tipo: 'string', descricao: 'Nome do campo. Obrigatório.' },
     { nome: 'value', tipo: 'string | null', descricao: 'A cor, no modo controlado; null é o campo vazio.' },
     { nome: 'defaultValue', tipo: 'string | null', descricao: 'Cor inicial, no modo não controlado.' },
-    { nome: 'onValueChange', tipo: '(value: string | null) => void', descricao: 'A cor em #RRGGBB quando o código vale; null quando não vale ou com o campo vazio.' },
-    { nome: 'suggestions', tipo: '{ color: string; label: string }[]', descricao: 'Amostras do produto, abaixo do campo.' },
-    { nome: 'suggestionsLabel', tipo: 'string', padrao: "'Cores sugeridas para <label>'", descricao: 'Nome do grupo das amostras.' },
-    { nome: 'eyedropperLabel', tipo: 'string', padrao: "'Pegar uma cor da tela'", descricao: 'Nome do botão do conta-gotas.' },
-    { nome: 'invalidMessage', tipo: 'string', padrao: "'Use o código hexadecimal, como #E85D1F.'", descricao: 'Erro de formato, depois da saída do campo.' },
-    { nome: 'placeholder', tipo: 'string', padrao: "'#RRGGBB'", descricao: 'O formato esperado, à vista no campo vazio.' },
-    { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Tamanho do campo, das amostras e do conta-gotas.' },
+    {
+      nome: 'onValueChange',
+      tipo: '(value: string | null) => void',
+      descricao: 'A cor em #RRGGBB quando o código vale; null quando não vale ou com o campo vazio.',
+    },
+    {
+      nome: 'suggestions',
+      tipo: '{ color: string; label: string }[]',
+      descricao: 'Amostras do produto, abaixo do campo.',
+    },
+    {
+      nome: 'suggestionsLabel',
+      tipo: 'string',
+      padrao: "'Cores sugeridas para <label>'",
+      descricao: 'Nome do grupo das amostras.',
+    },
+    {
+      nome: 'eyedropperLabel',
+      tipo: 'string',
+      padrao: "'Pegar uma cor da tela'",
+      descricao: 'Nome do botão do conta-gotas.',
+    },
+    {
+      nome: 'invalidMessage',
+      tipo: 'string',
+      padrao: "'Use o código hexadecimal, como #E85D1F.'",
+      descricao: 'Erro de formato, depois da saída do campo.',
+    },
+    {
+      nome: 'placeholder',
+      tipo: 'string',
+      padrao: "'#RRGGBB'",
+      descricao: 'O formato esperado, à vista no campo vazio.',
+    },
+    {
+      nome: 'size',
+      tipo: "'sm' | 'md' | 'lg'",
+      padrao: "'md'",
+      descricao: 'Tamanho do campo, das amostras e do conta-gotas.',
+    },
   ],
 };

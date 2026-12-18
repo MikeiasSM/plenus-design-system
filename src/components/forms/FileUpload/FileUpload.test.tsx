@@ -16,7 +16,15 @@ function zona(container: HTMLElement) {
 
 describe('FileUpload', () => {
   it('nomeia o seletor nativo pelo rotulo e o descreve pelos tipos, o limite e a ajuda', () => {
-    render(<FileUpload accept=".pdf,image/*" hint="Um arquivo por vez." label="Anexo" maxSize={5 * MB} onFilesSelected={vi.fn()} />);
+    render(
+      <FileUpload
+        accept=".pdf,image/*"
+        hint="Um arquivo por vez."
+        label="Anexo"
+        maxSize={5 * MB}
+        onFilesSelected={vi.fn()}
+      />,
+    );
 
     const seletor = screen.getByLabelText('Anexo');
 
@@ -126,7 +134,14 @@ describe('FileUpload', () => {
       { error: 'A conexão caiu.', id: '3', name: 'video.mp4', size: 3 * MB, status: 'error' },
     ];
     render(
-      <FileUpload items={items} label="Anexo" onCancel={onCancel} onFilesSelected={vi.fn()} onRemove={onRemove} onRetry={onRetry} />,
+      <FileUpload
+        items={items}
+        label="Anexo"
+        onCancel={onCancel}
+        onFilesSelected={vi.fn()}
+        onRemove={onRemove}
+        onRetry={onRetry}
+      />,
     );
 
     expect(screen.getByText('24,6 MB')).toBeInTheDocument();
@@ -156,7 +171,13 @@ describe('FileUpload', () => {
   });
 
   it('troca os textos da zona pelos que o produto passa', () => {
-    render(<FileUpload label="Anexo" labels={{ button: 'Procurar', instruction: 'Solte a planilha aqui' }} onFilesSelected={vi.fn()} />);
+    render(
+      <FileUpload
+        label="Anexo"
+        labels={{ button: 'Procurar', instruction: 'Solte a planilha aqui' }}
+        onFilesSelected={vi.fn()}
+      />,
+    );
 
     expect(screen.getByText('Solte a planilha aqui')).toBeInTheDocument();
     expect(screen.getByText('Procurar')).toBeInTheDocument();
@@ -200,7 +221,9 @@ describe('FileUpload', () => {
     const onPaste = vi.fn();
     const { rerender } = render(<FileUpload label="Anexo" onFilesSelected={onFilesSelected} onPaste={onPaste} />);
     const colar = () =>
-      fireEvent.paste(screen.getByLabelText('Anexo'), { clipboardData: { files: [arquivo('a.pdf', 'application/pdf')] } });
+      fireEvent.paste(screen.getByLabelText('Anexo'), {
+        clipboardData: { files: [arquivo('a.pdf', 'application/pdf')] },
+      });
 
     colar();
     rerender(<FileUpload acceptPaste disabled label="Anexo" onFilesSelected={onFilesSelected} onPaste={onPaste} />);
@@ -219,7 +242,9 @@ describe('FileUpload', () => {
       </>,
     );
 
-    fireEvent.paste(screen.getByLabelText('Outro campo'), { clipboardData: { files: [arquivo('a.pdf', 'application/pdf')] } });
+    fireEvent.paste(screen.getByLabelText('Outro campo'), {
+      clipboardData: { files: [arquivo('a.pdf', 'application/pdf')] },
+    });
 
     expect(onFilesSelected).not.toHaveBeenCalled();
   });

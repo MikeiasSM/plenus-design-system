@@ -51,11 +51,19 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       texto
         ? { nivel: 'ok', titulo: 'Texto do estado', detalhe: `"${texto}" diz o estado; o tom só reforça.` }
-        : { nivel: 'falha', titulo: 'Sem texto', detalhe: 'O ponto é decorativo e a cor sozinha não é lida. O Badge precisa do texto.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem texto',
+            detalhe: 'O ponto é decorativo e a cor sozinha não é lida. O Badge precisa do texto.',
+          },
     ];
 
     if (valores.dot) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Ponto decorativo', detalhe: 'aria-hidden: o leitor de tela ouve só o texto.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Ponto decorativo',
+        detalhe: 'aria-hidden: o leitor de tela ouve só o texto.',
+      });
     }
 
     return verificacoes;
@@ -94,13 +102,19 @@ function Variantes() {
               <Badge {...props}>Status</Badge>
             </span>
             <span>
-              <Badge dot {...props}>Status</Badge>
+              <Badge dot {...props}>
+                Status
+              </Badge>
             </span>
             <span>
-              <Badge outline {...props}>Status</Badge>
+              <Badge outline {...props}>
+                Status
+              </Badge>
             </span>
             <span>
-              <Badge dot outline {...props}>Status</Badge>
+              <Badge dot outline {...props}>
+                Status
+              </Badge>
             </span>
             <span>
               <Badge {...props}>12</Badge>
@@ -121,12 +135,19 @@ export const pagina: Pagina = {
       descricao: 'O tom acompanha o significado: ok para concluído, warn para pendente, danger para falha.',
       Previa: () => (
         <>
-          <Badge dot tone="success">Ativo</Badge>
-          <Badge dot tone="warning">Convidado</Badge>
-          <Badge dot tone="danger">Bloqueado</Badge>
+          <Badge dot tone="success">
+            Ativo
+          </Badge>
+          <Badge dot tone="warning">
+            Convidado
+          </Badge>
+          <Badge dot tone="danger">
+            Bloqueado
+          </Badge>
         </>
       ),
-      codigo: '<Badge tone="success" dot>\n  Ativo\n</Badge>\n<Badge tone="warning" dot>\n  Convidado\n</Badge>\n<Badge tone="danger" dot>\n  Bloqueado\n</Badge>',
+      codigo:
+        '<Badge tone="success" dot>\n  Ativo\n</Badge>\n<Badge tone="warning" dot>\n  Convidado\n</Badge>\n<Badge tone="danger" dot>\n  Bloqueado\n</Badge>',
     },
     {
       titulo: 'Contagem no cabeçalho do cartão',
@@ -138,11 +159,13 @@ export const pagina: Pagina = {
           </Card>
         </div>
       ),
-      codigo: '<Card>\n  <Card.Header\n    title="Membros"\n    description="Gerencie quem tem acesso."\n    badge={<Badge>12</Badge>}\n  />\n</Card>',
+      codigo:
+        '<Card>\n  <Card.Header\n    title="Membros"\n    description="Gerencie quem tem acesso."\n    badge={<Badge>12</Badge>}\n  />\n</Card>',
     },
     {
       titulo: 'Selo de contagem',
-      descricao: 'variant="count" é o círculo na cor da marca, com algarismos tabulares e 99+ acima de 99. Sem papel: o texto ao lado dá o contexto.',
+      descricao:
+        'variant="count" é o círculo na cor da marca, com algarismos tabulares e 99+ acima de 99. Sem papel: o texto ao lado dá o contexto.',
       Previa: () => (
         <>
           <span className="demo-row">
@@ -160,18 +183,25 @@ export const pagina: Pagina = {
       descricao: 'O outline pesa menos, para listas longas de resultados.',
       Previa: () => (
         <>
-          <Badge outline tone="success">Concluído</Badge>
-          <Badge outline tone="danger">Falhou</Badge>
+          <Badge outline tone="success">
+            Concluído
+          </Badge>
+          <Badge outline tone="danger">
+            Falhou
+          </Badge>
           <Badge>Sem status</Badge>
         </>
       ),
-      codigo: '<Badge tone="success" outline>\n  Concluído\n</Badge>\n<Badge tone="danger" outline>\n  Falhou\n</Badge>\n<Badge>Sem status</Badge>',
+      codigo:
+        '<Badge tone="success" outline>\n  Concluído\n</Badge>\n<Badge tone="danger" outline>\n  Falhou\n</Badge>\n<Badge>Sem status</Badge>',
     },
   ],
   faca: {
     Previa: () => (
       <>
-        <Badge dot tone="success">Ativo</Badge>
+        <Badge dot tone="success">
+          Ativo
+        </Badge>
         <Badge tone="info">Financeiro</Badge>
       </>
     ),
@@ -186,16 +216,54 @@ export const pagina: Pagina = {
   },
   Variantes,
   garantias: [
-    { garantia: 'Ponto decorativo', como: <>O <code>dot</code> sai com <code>aria-hidden</code>; o estado é dito pelo texto.</>, teste: 'Badge.test.tsx' },
-    { garantia: 'Atributos nativos', como: <>Repassados ao <code>span</code>.</>, teste: 'Badge.test.tsx' },
+    {
+      garantia: 'Ponto decorativo',
+      como: (
+        <>
+          O <code>dot</code> sai com <code>aria-hidden</code>; o estado é dito pelo texto.
+        </>
+      ),
+      teste: 'Badge.test.tsx',
+    },
+    {
+      garantia: 'Atributos nativos',
+      como: (
+        <>
+          Repassados ao <code>span</code>.
+        </>
+      ),
+      teste: 'Badge.test.tsx',
+    },
   ],
-  notaDaApi: 'Além destas, todas as propriedades nativas de <span>. O fundo aceita o gancho --pl-badge-surface, lido com o fundo do tom como reserva.',
+  notaDaApi:
+    'Além destas, todas as propriedades nativas de <span>. O fundo aceita o gancho --pl-badge-surface, lido com o fundo do tom como reserva.',
   api: [
-    { nome: 'tone', tipo: "'neutral' | 'info' | 'success' | 'warning' | 'danger'", padrao: "'neutral'", descricao: 'Tom do estado.' },
-    { nome: 'variant', tipo: "'status' | 'brand' | 'count'", padrao: "'status'", descricao: 'brand pinta na cor da marca e ignora o tone: destaque, não estado. count é o selo de contagem, que ignora tone, size, dot e outline.' },
+    {
+      nome: 'tone',
+      tipo: "'neutral' | 'info' | 'success' | 'warning' | 'danger'",
+      padrao: "'neutral'",
+      descricao: 'Tom do estado.',
+    },
+    {
+      nome: 'variant',
+      tipo: "'status' | 'brand' | 'count'",
+      padrao: "'status'",
+      descricao:
+        'brand pinta na cor da marca e ignora o tone: destaque, não estado. count é o selo de contagem, que ignora tone, size, dot e outline.',
+    },
     { nome: 'dot', tipo: 'boolean', padrao: 'false', descricao: 'Ponto decorativo antes do texto.' },
     { nome: 'outline', tipo: 'boolean', padrao: 'false', descricao: 'Contorno em vez de fundo preenchido.' },
-    { nome: 'size', tipo: "'sm' | 'md'", padrao: "'md'", descricao: <>Tamanho. <code>sm</code> usa o papel <code>type.micro</code> (10px), para uma etiqueta como BETA ao lado do título.</> },
+    {
+      nome: 'size',
+      tipo: "'sm' | 'md'",
+      padrao: "'md'",
+      descricao: (
+        <>
+          Tamanho. <code>sm</code> usa o papel <code>type.micro</code> (10px), para uma etiqueta como BETA ao lado do
+          título.
+        </>
+      ),
+    },
     { nome: 'children', tipo: 'ReactNode', descricao: 'O texto do estado ou da categoria.' },
   ],
 };
