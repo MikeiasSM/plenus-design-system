@@ -363,6 +363,7 @@ export function DateTimePicker({
                 >
                   <div className={styles.columns}>
                     <Calendar
+                      // eslint-disable-next-line jsx-a11y/no-autofocus -- foco inicial do diálogo ao abrir, padrão APG
                       autoFocus
                       key={versaoDoCalendario}
                       isDateUnavailable={limites.isDateUnavailable}

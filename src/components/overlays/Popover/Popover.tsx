@@ -185,6 +185,7 @@ function PopoverContent({
   // Sem `contain`: o Popover nao bloqueia a pagina. O `restoreFocus` leva o Tab da borda ao elemento seguinte
   // ao gatilho, e nao ao fim do `body`, onde o painel vive.
   return (
+    // eslint-disable-next-line jsx-a11y/no-autofocus -- foco inicial do painel ao abrir (APG)
     <FocusScope restoreFocus autoFocus>
       <div
         {...props}

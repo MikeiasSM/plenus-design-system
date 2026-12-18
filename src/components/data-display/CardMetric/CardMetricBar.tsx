@@ -148,6 +148,7 @@ export function CardMetricBar({
           className={styles.track}
           onPointerLeave={() => setHovered(null)}
           role="img"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- o foco abre o balão com a lista, como no ponteiro
           tabIndex={0}
         >
           {segments.map(

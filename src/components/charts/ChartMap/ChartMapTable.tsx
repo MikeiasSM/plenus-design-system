@@ -3,6 +3,7 @@ import { Button } from '../../actions/Button';
 import { InputText } from '../../forms/InputText';
 import { IconSearch } from '../../icons';
 import styles from './ChartMap.module.css';
+import { useScrollFocusable } from '../../../hooks/useScrollFocusable';
 import { thinScrollbar } from '../../../utils/scrollbar/scrollbar';
 
 export interface MapTableRegionRow {
@@ -74,6 +75,7 @@ export function ChartMapTable({
     numeric ? { direction: 'descending', key: 'value' } : { direction: 'ascending', key: 'name' },
   );
   const [limit, setLimit] = useState(PAGE);
+  const rolagem = useScrollFocusable();
   const term = normalized(query.trim());
   const matches = (name: string) => !term || normalized(name).includes(term);
 
@@ -145,11 +147,12 @@ export function ChartMapTable({
       </div>
 
       <div
-        aria-label={`Tabela: ${title}`}
+        aria-label={rolagem.focusable ? `Tabela: ${title}` : undefined}
         className={[styles.tableScroll, thinScrollbar].join(' ')}
-        role="region"
+        ref={rolagem.ref}
+        role={rolagem.focusable ? 'region' : undefined}
         style={{ maxHeight }}
-        tabIndex={0}
+        tabIndex={rolagem.focusable ? 0 : undefined}
       >
         <table className={styles.table}>
           <caption className={styles.visuallyHidden}>{title}</caption>

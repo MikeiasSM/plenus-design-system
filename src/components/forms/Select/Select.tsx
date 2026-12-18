@@ -117,6 +117,8 @@ export function Select({
 }: SelectProps) {
   const container = usePortalContainer(portalContainer);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // `Math.random` mudava entre servidor e cliente.
+  const baseId = `listbox-${useId()}`;
   const [open, setOpen] = useOpenState({ defaultOpen, onOpenChange, open: controlledOpen });
   useClickShieldOnClose(open);
   const wasOpenRef = useRef(open);
@@ -229,6 +231,7 @@ export function Select({
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             aria-haspopup="listbox"
+            aria-controls={open && container ? baseId + '-options' : undefined}
             aria-expanded={open}
             aria-required={required || undefined}
             disabled={disabled}
@@ -247,6 +250,7 @@ export function Select({
             container &&
             createPortal(
               <SelectListbox
+                baseId={baseId}
                 label={label ?? props['aria-label'] ?? placeholder}
                 listing={listing}
                 loadingMoreMessage={loadingMoreMessage}
@@ -263,6 +267,7 @@ export function Select({
 }
 
 function SelectListbox({
+  baseId,
   label,
   listing,
   loadingMoreMessage,
@@ -270,6 +275,7 @@ function SelectListbox({
   pages,
   triggerRef,
 }: {
+  baseId: string;
   label: string;
   listing: Listing;
   loadingMoreMessage: string;
@@ -279,8 +285,6 @@ function SelectListbox({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const listboxRef = useRef<HTMLElement | null>(null);
-  // `Math.random` mudava entre servidor e cliente.
-  const baseId = `listbox-${useId()}`;
 
   const { overlayProps } = useOverlay(
     {

@@ -336,6 +336,7 @@ export function Tabs({
     }));
 
   const lista = (
+    // eslint-disable-next-line jsx-a11y/interactive-supports-focus -- tabindex móvel: o foco fica nas abas
     <div
       ref={listRef}
       className={[styles.list, orientation === 'horizontal' && thinScrollbar].filter(Boolean).join(' ')}

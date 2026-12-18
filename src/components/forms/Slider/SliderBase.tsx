@@ -365,6 +365,7 @@ export function SliderBase({
               const dragging = gesture?.kind === 'band' || (gesture?.kind === 'thumb' && gesture.index === index);
 
               return (
+                // eslint-disable-next-line jsx-a11y/interactive-supports-focus -- desativado sai da ordem de foco, como o range nativo
                 <div
                   aria-describedby={describedBy}
                   aria-disabled={disabled || undefined}

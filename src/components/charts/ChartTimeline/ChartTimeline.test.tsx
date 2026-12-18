@@ -7,6 +7,7 @@ import {
   type ChartTimelineSegment,
   type ChartTimelineSeries,
 } from './ChartTimeline';
+import { ChartTimelineTable } from './ChartTimelineTable';
 import { ChartsProvider } from '../ChartsProvider';
 import chartStyles from '../core/Chart.module.css';
 import styles from './ChartTimeline.module.css';
@@ -533,5 +534,51 @@ describe('ChartTimeline: ChartsProvider', () => {
     rerender(<ChartsProvider showTableToggle>{journey({ showTableToggle: false })}</ChartsProvider>);
 
     expect(botao()).toBeNull();
+  });
+});
+
+describe('ChartTimelineTable', () => {
+  class Observador {
+    constructor(private aviso: () => void) {}
+    observe() {
+      this.aviso();
+    }
+    disconnect() {}
+  }
+
+  function transbordar(transborda: boolean) {
+    vi.stubGlobal('ResizeObserver', Observador);
+    Object.defineProperty(HTMLElement.prototype, 'scrollHeight', { configurable: true, value: transborda ? 400 : 100 });
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, value: 100 });
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollHeight');
+    Reflect.deleteProperty(HTMLElement.prototype, 'clientHeight');
+  });
+
+  const tabela = () => (
+    <ChartTimelineTable
+      emptyRowLabel="Sem intervalos"
+      rows={[{ entries: [], key: 'd2', label: 'Sex 02/10' }]}
+      showProgress={false}
+      title="Jornada de trabalho"
+    />
+  );
+
+  it('fica focável e nomeada quando transborda', async () => {
+    transbordar(true);
+    render(tabela());
+
+    expect(await screen.findByRole('region', { name: 'Tabela: Jornada de trabalho' })).toHaveAttribute('tabindex', '0');
+  });
+
+  it('não vira parada de Tab quando cabe', () => {
+    transbordar(false);
+    render(tabela());
+
+    expect(screen.queryByRole('region')).toBeNull();
+    expect(screen.getByRole('table').parentElement).not.toHaveAttribute('tabindex');
   });
 });

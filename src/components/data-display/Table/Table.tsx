@@ -423,6 +423,7 @@ function TableColumn({
   // A ajuda e focavel e fica fora do botao de ordenacao: controle dentro de controle nao e HTML valido.
   const ajuda = help && (
     <Tooltip content={help} placement="bottom">
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- o foco mostra a dica, como no ponteiro */}
       <span aria-label={help} className={styles.help} role="img" tabIndex={0}>
         <IconQuestionCircle size={14} />
       </span>

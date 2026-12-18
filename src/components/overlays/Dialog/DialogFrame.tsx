@@ -153,6 +153,7 @@ function DialogFrameContent({
 
   return (
     <div {...underlayProps} className={underlayClassName}>
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- foco inicial do diálogo modal (APG) */}
       <FocusScope contain restoreFocus autoFocus>
         <div
           {...props}
@@ -181,6 +182,7 @@ function DialogFrameContent({
                       {title}
                     </h2>
                     <Tooltip content={help} placement="bottom">
+                      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- ícone de ajuda focável, convenção do help da Table */}
                       <span aria-label={help} className={styles.help} ref={helpRef} role="img" tabIndex={0}>
                         <IconQuestionCircle size={16} />
                       </span>

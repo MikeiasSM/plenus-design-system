@@ -100,6 +100,7 @@ export function DataGridHeaderCell({
   }
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- Enter ordena a coluna no onKeyDown da grade
     <div
       aria-colindex={colIndex}
       aria-labelledby={filter?.active ? `${labelId} ${stateId}` : labelId}

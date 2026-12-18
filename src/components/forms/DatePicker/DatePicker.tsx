@@ -369,6 +369,7 @@ export function DatePicker({
                   style={{ ...positionProps.style, zIndex: 'var(--pl-z-popover)' }}
                 >
                   <Calendar
+                    // eslint-disable-next-line jsx-a11y/no-autofocus -- foco inicial do diálogo ao abrir, padrão APG
                     autoFocus
                     granularity={granularity}
                     key={versaoDoCalendario}

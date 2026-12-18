@@ -451,6 +451,7 @@ export function SetEditor({ header, onSelectedChange, options: optionsOf, select
         value={term}
         onValueChange={setTerm}
       />
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- só leva as setas entre as caixas de dentro */}
       <div className={[styles.filterOptions, thinScrollbar].join(' ')} id={listId} onKeyDown={moveAmongOptions}>
         <Checkbox
           checked={allFound && found.length > 0}

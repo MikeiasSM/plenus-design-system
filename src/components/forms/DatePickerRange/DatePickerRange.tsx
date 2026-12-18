@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { FocusScope } from '@react-aria/focus';
 import { useOverlay, useOverlayPosition } from '@react-aria/overlays';
@@ -142,6 +142,7 @@ export function DatePickerRange({
   const container = usePortalContainer(portalContainer);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const panelId = useId();
   const [open, setOpen] = useOpenState({ defaultOpen, onOpenChange, open: controlledOpen });
   useClickShieldOnClose(open);
   const [internalValue, setInternalValue] = useState(() => readRange(defaultValue, granularity));
@@ -286,6 +287,7 @@ export function DatePickerRange({
           />
           <button
             {...props}
+            aria-controls={open && container ? panelId : undefined}
             aria-describedby={describedBy}
             aria-expanded={open}
             aria-haspopup="dialog"
@@ -323,6 +325,7 @@ export function DatePickerRange({
                   className={[datePickerStyles.panel, styles.panel].join(' ')}
                   // Camada de cima: o `ariaHideOutside` do Dialog ignora quem a declara.
                   data-react-aria-top-layer="true"
+                  id={panelId}
                   ref={panelRef}
                   role="dialog"
                   style={{ ...positionProps.style, zIndex: 'var(--pl-z-popover)' }}
@@ -361,6 +364,7 @@ export function DatePickerRange({
                         (shown.start ? `${formatDay(shown.start)} – escolha o fim` : 'Escolha o início')}
                     </p>
                     <Calendar
+                      // eslint-disable-next-line jsx-a11y/no-autofocus -- foco inicial do diálogo ao abrir, padrão APG
                       autoFocus
                       granularity={granularity}
                       isDateUnavailable={limits.isDateUnavailable}

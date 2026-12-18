@@ -1,4 +1,5 @@
 import styles from './Chart.module.css';
+import { useScrollFocusable } from '../../../hooks/useScrollFocusable';
 import { thinScrollbar } from '../../../utils/scrollbar/scrollbar';
 
 export interface ChartTableRow {
@@ -17,12 +18,15 @@ export interface ChartTableProps {
 
 /** Leitura medida a medida de um grafico: um cabecalho por linha e um valor escrito em cada coluna. */
 export function ChartTable({ columns, corner, rows, title }: ChartTableProps) {
+  const rolagem = useScrollFocusable();
+
   return (
     <div
-      aria-label={`Tabela: ${title}`}
+      aria-label={rolagem.focusable ? `Tabela: ${title}` : undefined}
       className={[styles.tableScroll, thinScrollbar].join(' ')}
-      role="region"
-      tabIndex={0}
+      ref={rolagem.ref}
+      role={rolagem.focusable ? 'region' : undefined}
+      tabIndex={rolagem.focusable ? 0 : undefined}
     >
       <table className={styles.table}>
         <caption className={styles.visuallyHidden}>{title}</caption>

@@ -188,6 +188,7 @@ export function ListingOptions({
     const id = position > 0 ? optionId(baseId, position - 1) : `${baseId}-selected-${item.value}`;
 
     return (
+      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- opção de listbox com aria-activedescendant: o teclado é da lista ou do campo
       <div
         aria-describedby={item.description ? `${id}-description` : undefined}
         aria-disabled={item.disabled || undefined}
@@ -231,6 +232,7 @@ export function ListingOptions({
   const blocks = groupConsecutive(rendered.map((item, index) => ({ item, position: start + index + 1 })));
 
   return (
+    // eslint-disable-next-line jsx-a11y/aria-activedescendant-has-tabindex -- aria-activedescendant só existe com holdsFocus, que dá o tabIndex
     <div
       aria-activedescendant={holdsFocus && activeIndex >= 0 ? optionId(baseId, activeIndex) : undefined}
       aria-busy={loading || undefined}

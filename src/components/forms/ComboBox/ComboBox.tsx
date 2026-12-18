@@ -538,6 +538,7 @@ export function ComboBox(allProps: ComboBoxProps) {
               </span>
             )}
             {multiple ? (
+              // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- o clique só leva o foco ao campo, que atende o teclado
               <div
                 className={[styles.control, styles[size], error && styles.error].filter(Boolean).join(' ')}
                 onMouseDown={(event) => {
@@ -575,6 +576,7 @@ export function ComboBox(allProps: ComboBoxProps) {
             {open &&
               container &&
               createPortal(
+                // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- o mouse não tira o foco do campo; o teclado vem dos botões do rodapé
                 <div
                   ref={panelRef}
                   className={styles.panel}
