@@ -12,6 +12,12 @@ updates:
       - dependency-name: '@types/node'
         versions:
           - '>=25'
+      - dependency-name: 'eslint'
+        update-types:
+          - 'version-update:semver-major'
+      - dependency-name: '@eslint/js'
+        update-types:
+          - 'version-update:semver-major'
     groups:
       vitest:
         patterns:
