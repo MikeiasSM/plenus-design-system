@@ -6,7 +6,6 @@ import {
   ButtonIcon,
   IconArrowUp,
   IconCalendar,
-  IconCheck,
   IconCheckCircle,
   IconClose,
   IconExclamationCircle,

@@ -148,7 +148,7 @@ export function FileUpload({
   const limite = maxSize === undefined ? undefined : formatFileSize(maxSize);
   const restricoes = [descricaoDosTipos, limite && `até ${limite}`].filter(Boolean).join(', ');
 
-  function motivoDaRecusa({ file, reason }: FileRejection, sujeito: string) {
+  function motivoDaRecusa({ reason }: FileRejection, sujeito: string) {
     return reason === 'type' ? `${sujeito} não é ${descricaoDosTipos}.` : `${sujeito} passa de ${limite}.`;
   }
 

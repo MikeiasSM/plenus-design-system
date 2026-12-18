@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import chartStyles from '../core/Chart.module.css';
 import { ChartLine, type ChartLineSeries } from './ChartLine';
-import lineStyles from './ChartLine.module.css';
 
 const meses = ['04/26', '05/26', '06/26'];
 

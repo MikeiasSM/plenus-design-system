@@ -54,7 +54,6 @@ import { resolveSeriesColors, type ChartPalette, type SeriesAppearance } from '.
 import { domainOf, mergeDomains, pointScale, stackDiverging, ticksFor } from '../scales';
 import { formatNumber } from '../../../utils/formatters';
 import chartStyles from '../core/Chart.module.css';
-import styles from './ChartArea.module.css';
 /**
  * Faixa sem vizinha desenhada. O contorno entre ela e o nada nao tem tracado, e
  * o marcador so no hover deixaria o dado invisivel.
@@ -426,7 +425,7 @@ export function ChartArea({
           baixo. O contorno em cor cheia e que marca o limite de cada faixa. */}
       {!stacked && (
         <defs>
-          {series.map((serie, indice) => {
+          {series.map((_serie, indice) => {
             const zero = alturaDoZero(faixasPorSerie[indice], baseDa(indice));
 
             return (
@@ -503,7 +502,7 @@ export function ChartArea({
             })}
 
             {rotulosDeDado !== 'hidden' &&
-              categories.map((categoria, indice) => {
+              categories.map((_categoria, indice) => {
                 const faixa = faixas[indice];
 
                 if (faixa === null) {
