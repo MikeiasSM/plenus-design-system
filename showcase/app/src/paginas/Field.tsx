@@ -53,6 +53,7 @@ function CampoDeCpf({ error, hint, label, maxLength, onCpfChange, required, show
       style={{ width: '100%', maxWidth: 360 }}
     >
       {({ className, describedBy, id, invalid }) => (
+        // pl-verificar-ignorar html-cru o exemplo mostra o Field envolvendo um controle nativo
         <input
           aria-describedby={describedBy}
           aria-invalid={invalid || undefined}
@@ -170,6 +171,7 @@ function CpfValidadoAoSair() {
   return (
     <Field error={erro} hint="Somente números." label="CPF do titular" required style={{ width: '100%' }}>
       {({ className, describedBy, id, invalid }) => (
+        // pl-verificar-ignorar html-cru o exemplo mostra o Field envolvendo um controle nativo
         <input
           aria-describedby={describedBy}
           aria-invalid={invalid || undefined}
@@ -197,6 +199,7 @@ function Comprovante() {
   return (
     <Field error={erro} hint="PDF ou imagem, até 5 MB." label="Comprovante" style={{ width: '100%' }}>
       {({ className, describedBy, id, invalid }) => (
+        // pl-verificar-ignorar html-cru o exemplo mostra o Field envolvendo um controle nativo
         <input
           accept=".pdf,image/*"
           aria-describedby={describedBy}
@@ -221,6 +224,7 @@ function CepComBusca() {
         labelAddon={<Badge>Opcional</Badge>}
       >
         {({ className, id, describedBy, invalid }) => (
+          // pl-verificar-ignorar html-cru o exemplo mostra o Field envolvendo um controle nativo
           <input
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}

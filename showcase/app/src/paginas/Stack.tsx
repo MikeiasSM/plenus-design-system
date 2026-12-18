@@ -16,7 +16,7 @@ function Bloco({ altura = 32, children }: { altura?: number; children: ReactNode
         boxSizing: 'border-box',
         color: 'var(--pl-color-on-primary-container)',
         minHeight: altura,
-        padding: '4px 12px',
+        padding: 'var(--pl-space-1) var(--pl-space-3)',
       }}
     >
       {children}
@@ -112,7 +112,8 @@ function Variantes() {
           ))}
         </div>
         <p className="note">
-          O <code>gap</code> é o passo de <code>--pl-space-N</code>, de 1 a 7. O padrão é 4. Aqui, 1, 4 e 7.
+          {/* pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028 */}O <code>gap</code> é o
+          passo de <code>--pl-space-N</code>, de 1 a 7. O padrão é 4. Aqui, 1, 4 e 7.
         </p>
         <VerCodigo
           codigo={`<Stack direction="horizontal" gap={1}>
@@ -348,7 +349,7 @@ export const pagina: Pagina = {
       nome: 'gap',
       tipo: '1 | 2 | 3 | 4 | 5 | 6 | 7',
       padrao: '4',
-      descricao: 'O passo de --pl-space-N entre os filhos.',
+      descricao: 'O passo de --pl-space-N entre os filhos.', // pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028
     },
     {
       nome: 'align',

@@ -147,11 +147,16 @@ function CartoesComSparkline() {
   );
 }
 
-const celula = { borderBottom: '1px solid var(--pl-color-border)', padding: '8px 10px', textAlign: 'left' as const };
+const celula = {
+  borderBottom: '1px solid var(--pl-color-border)',
+  padding: 'var(--pl-space-2) 10px',
+  textAlign: 'left' as const,
+};
 const numero = { ...celula, fontVariantNumeric: 'tabular-nums', textAlign: 'right' as const };
 
 function TabelaComSparkline() {
   return (
+    // pl-verificar-ignorar html-cru tabela mínima só para hospedar o Sparkline
     <table style={{ borderCollapse: 'collapse', fontSize: 13, width: '100%' }}>
       <thead>
         <tr>

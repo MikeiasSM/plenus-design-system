@@ -246,7 +246,7 @@ function BarraDeAcoesFixa() {
           <ButtonIcon icon={<IconTrash />} label="Excluir selecionados" size="sm" variant="dangerGhost" />
         </Toolbar.Group>
       </Toolbar>
-      <ul style={{ margin: 0, padding: '8px 24px' }}>
+      <ul style={{ margin: 0, padding: 'var(--pl-space-2) var(--pl-space-5)' }}>
         {Array.from({ length: 12 }, (_, indice) => (
           <li key={indice} style={{ padding: '6px 0' }}>
             Pedido {4810 + indice}

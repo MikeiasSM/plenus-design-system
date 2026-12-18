@@ -14,7 +14,7 @@ function Bloco({ children }: { children: ReactNode }) {
         borderRadius: 'var(--pl-radius-md)',
         boxSizing: 'border-box',
         color: 'var(--pl-color-on-primary-container)',
-        padding: '12px',
+        padding: 'var(--pl-space-3)',
       }}
     >
       {children}
@@ -401,7 +401,7 @@ export const pagina: Pagina = {
       nome: 'gap',
       tipo: '1 | 2 | 3 | 4 | 5 | 6 | 7',
       padrao: '4',
-      descricao: 'O passo de --pl-space-N entre as células.',
+      descricao: 'O passo de --pl-space-N entre as células.', // pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028
     },
     {
       nome: 'align',

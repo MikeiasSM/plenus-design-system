@@ -445,7 +445,7 @@ function Modos() {
               <CardMetric.Bar
                 formatValue={moeda}
                 orientation="vertical"
-                palette={{ base: '#67BD50' }}
+                palette={{ base: '#67BD50' }} // pl-verificar-ignorar cor-fixa a cor-base da paleta é o dado do exemplo
                 paletteOrder="byValue"
                 segments={[
                   { label: 'Conta Banco Horizonte', value: 38420.5 },

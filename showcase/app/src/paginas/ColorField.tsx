@@ -5,10 +5,10 @@ import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/t
 import { VerCodigo } from '../estrutura/VerCodigo';
 
 const SUGESTOES = [
-  { color: '#E85D1F', label: 'Laranja do logo' },
-  { color: '#2E2A26', label: 'Grafite do logo' },
-  { color: '#F2C14E', label: 'Amarelo do logo' },
-  { color: '#3A7D6B', label: 'Verde do logo' },
+  { color: '#E85D1F', label: 'Laranja do logo' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
+  { color: '#2E2A26', label: 'Grafite do logo' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
+  { color: '#F2C14E', label: 'Amarelo do logo' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
+  { color: '#3A7D6B', label: 'Verde do logo' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
 ];
 
 const TAMANHOS = ['sm', 'md', 'lg'] as const;
@@ -94,7 +94,7 @@ const playground = definirPlayground({
 });
 
 function CorDaMarca() {
-  const [cor, setCor] = useState<string | null>('#E85D1F');
+  const [cor, setCor] = useState<string | null>('#E85D1F'); // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
 
   return (
     <div className="stack">

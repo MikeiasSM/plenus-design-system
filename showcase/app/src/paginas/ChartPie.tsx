@@ -274,6 +274,7 @@ export const pagina: Pagina = {
           <ChartPie
             formatValue={formatarCompacto}
             height={240}
+            // pl-verificar-ignorar cor-fixa a cor-base da paleta é o dado do exemplo
             palette={{ base: '#1F6FB2' }}
             showDataLabels
             slices={DESPESAS_POR_TIPO}

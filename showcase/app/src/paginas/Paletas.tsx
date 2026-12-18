@@ -16,9 +16,9 @@ import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/t
 const PRONTAS = ['orange', 'blue', 'purple'];
 const TEMAS = ['herdado', 'claro', 'escuro'];
 const TEMA_NO_ATRIBUTO: Record<string, string | undefined> = { claro: 'light', escuro: 'dark' };
-const CORES_DE_MARCA = ['#F26B35', '#4B4B4D', '#000000', '#49619C', '#67BD50', '#6E2A92', '#ED3237', '#FCB52F'];
+const CORES_DE_MARCA = ['#F26B35', '#4B4B4D', '#000000', '#49619C', '#67BD50', '#6E2A92', '#ED3237', '#FCB52F']; // pl-verificar-ignorar cor-fixa cores da paleta são o assunto do exemplo
 // Cores em que o branco e o grafite ficam abaixo de 4,5:1, ou em que o texto não se lê sobre os passos 60 e 70.
-const CORES_SEM_TEXTO_PADRAO = ['#FF3B00', '#ED3237', '#7F7F7F', '#EED037', '#F9A8D4'];
+const CORES_SEM_TEXTO_PADRAO = ['#FF3B00', '#ED3237', '#7F7F7F', '#EED037', '#F9A8D4']; // pl-verificar-ignorar cor-fixa cores da paleta são o assunto do exemplo
 
 const ABAS = [
   { key: 'resumo', label: 'Resumo', content: null },
@@ -53,14 +53,14 @@ function escopo(paleta: string, cor: string, textoBranco: boolean) {
   }
 
   try {
-    return { props: createPalette(cor, textoBranco ? { onSolid: '#FFFFFF' } : {}) };
+    return { props: createPalette(cor, textoBranco ? { onSolid: '#FFFFFF' } : {}) }; // pl-verificar-ignorar cor-fixa cores da paleta são o assunto do exemplo
   } catch (erro) {
     return { erro: (erro as Error).message };
   }
 }
 
 const playground = definirPlayground({
-  inicial: { paleta: 'propria', cor: '#67BD50', textoBranco: false, tema: 'herdado' },
+  inicial: { paleta: 'propria', cor: '#67BD50', textoBranco: false, tema: 'herdado' }, // pl-verificar-ignorar cor-fixa cores da paleta são o assunto do exemplo
   controles: [
     { tipo: 'opcoes', nome: 'paleta', opcoes: [...PRONTAS, 'propria'] },
     { tipo: 'texto', nome: 'cor' },
@@ -158,6 +158,7 @@ function TextoSobreACor() {
             <Button size="sm">Salvar</Button>
             <code>texto {variaveis['--pl-palette-on-solid']}</code>
             <code>
+              {/* pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028 */}
               {variaveis['--pl-palette-fill-hover'] ? 'hover e pressionado próprios' : 'hover e pressionado da rampa'}
             </code>
           </div>
@@ -269,7 +270,7 @@ export const pagina: Pagina = {
     },
   ],
   notaDaApi:
-    'createPalette devolve o atributo data-palette e as variáveis --pl-palette-*, para espalhar num elemento. useColorScheme guarda o esquema de cor e aplica data-theme no html.',
+    'createPalette devolve o atributo data-palette e as variáveis --pl-palette-*, para espalhar num elemento. useColorScheme guarda o esquema de cor e aplica data-theme no html.', // pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028
   api: [
     {
       nome: 'useColorScheme({ defaultColorScheme, storageKey })',
