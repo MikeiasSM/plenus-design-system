@@ -10,6 +10,9 @@ const excluidos: Record<string, string> = {
   TourProvider: 'provider puro dos tours, sem marcacao',
 };
 
+/** A variante, como `Table (ordenavel)`, conta pelo componente que ela exercita. */
+const naTabela = new Set(Object.keys(componentes).map((chave) => chave.replace(/ \(.+\)$/, '')));
+
 const REACT_CONTEXT = Symbol.for('react.context');
 const REACT_PROVIDER = Symbol.for('react.provider');
 
@@ -33,19 +36,19 @@ describe('cobertura da conformidade', () => {
     .map(([nome]) => nome);
 
   it('todo componente exportado esta na tabela ou na lista de excluidos', () => {
-    const faltando = candidatos.filter((nome) => !(nome in componentes) && !(nome in excluidos));
+    const faltando = candidatos.filter((nome) => !naTabela.has(nome) && !(nome in excluidos));
 
     expect(faltando, 'exports que parecem componente e nao estao em componentes.tsx').toEqual([]);
   });
 
   it('a tabela e a lista de excluidos so tem exports que existem', () => {
     const exportados = new Set(Object.keys(api));
-    const sobrando = [...Object.keys(componentes), ...Object.keys(excluidos)].filter((nome) => !exportados.has(nome));
+    const sobrando = [...naTabela, ...Object.keys(excluidos)].filter((nome) => !exportados.has(nome));
 
     expect(sobrando).toEqual([]);
   });
 
   it('o excluido nao esta tambem na tabela', () => {
-    expect(Object.keys(excluidos).filter((nome) => nome in componentes)).toEqual([]);
+    expect(Object.keys(excluidos).filter((nome) => naTabela.has(nome))).toEqual([]);
   });
 });

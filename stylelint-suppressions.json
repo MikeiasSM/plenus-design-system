@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "src/components/data-display/CodeBlock/CodeBlock.module.css": {
-    "declaration-block-no-duplicate-properties": {
-      "count": 1
-    }
-  },
   "src/components/navigation/AppShell/AppShell.module.css": {
     "no-duplicate-selectors": {
       "count": 1

@@ -1,8 +1,8 @@
 import { act, cleanup, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderToString } from 'react-dom/server';
 import { violacoesDeAcessibilidade } from './axe';
 import { componentes, type Entrada } from './componentes';
+import { conferir } from './conferir';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 640 });
@@ -42,26 +42,6 @@ function caminhoAte(alvo: Element) {
 
 function elementoNoCaminho(caminho: number[]) {
   return caminho.reduce<Element | undefined>((no, indice) => no?.children[indice], document.body);
-}
-
-/** O defeito declarado precisa ocorrer; sem declaracao, a verificacao precisa passar. */
-async function conferir(entrada: Entrada, regra: string, verificacao: () => unknown) {
-  const excecao = entrada.excecoes?.find((candidata) => candidata.regra === regra);
-
-  if (!excecao) {
-    await verificacao();
-    return;
-  }
-
-  let falhou = false;
-
-  try {
-    await verificacao();
-  } catch {
-    falhou = true;
-  }
-
-  expect(falhou, `a excecao "${regra}" (${excecao.tarefa}) ja nao ocorre: remova-a da tabela`).toBe(true);
 }
 
 describe.each(Object.entries(componentes))('%s', (_nome, entrada: Entrada) => {
@@ -119,18 +99,6 @@ describe.each(Object.entries(componentes))('%s', (_nome, entrada: Entrada) => {
       const proprias = [...(elementoNoCaminho(caminho)?.classList ?? [])];
 
       expect(raiz).toHaveClass(extra, ...proprias);
-    });
-  });
-
-  it('renderiza no servidor sem lancar', async () => {
-    await conferir(entrada, 'ssr', () => {
-      vi.stubGlobal('document', undefined);
-
-      try {
-        expect(() => renderToString(entrada.render({}))).not.toThrow();
-      } finally {
-        vi.unstubAllGlobals();
-      }
     });
   });
 

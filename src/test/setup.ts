@@ -17,14 +17,20 @@ if (typeof HTMLCanvasElement !== 'undefined') {
 
 // Os erros do proprio jsdom ("Not implemented") saem pelo console do ambiente, por fora da barreira; aqui eles passam
 // pelo `console.error` do teste, que e onde a barreira os ve.
-const consoleVirtual = (
-  globalThis as unknown as {
-    _virtualConsole?: {
-      on(evento: string, ouvinte: (erro: Error & { detail?: unknown }) => void): void;
-      removeAllListeners(evento: string): void;
-    };
-  }
-)._virtualConsole;
+if (typeof window !== 'undefined') {
+  const consoleVirtual = (
+    globalThis as unknown as {
+      _virtualConsole?: {
+        on(evento: string, ouvinte: (erro: Error & { detail?: unknown }) => void): void;
+        removeAllListeners(evento: string): void;
+      };
+    }
+  )._virtualConsole;
 
-consoleVirtual?.removeAllListeners('jsdomError');
-consoleVirtual?.on('jsdomError', (erro) => console.error(erro.stack, erro.detail));
+  if (!consoleVirtual) {
+    throw new Error('O jsdom nao expoe `_virtualConsole`: sem ele, os erros do jsdom escapam da barreira de avisos.');
+  }
+
+  consoleVirtual.removeAllListeners('jsdomError');
+  consoleVirtual.on('jsdomError', (erro) => console.error(erro.stack, erro.detail));
+}
