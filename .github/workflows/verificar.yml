@@ -2,6 +2,7 @@ name: Verificar
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches:
       - main
@@ -140,8 +141,29 @@ jobs:
       - name: Conferir o consumo do pacote
         run: npm run check:consumo -- "$RUNNER_TEMP"/pacote/*.tgz
 
+  changelog:
+    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'sem-changelog')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Conferir o changelog
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: npm run check:changelog
+
   gate:
-    needs: [tipos, lint, testes, pacote, consumo]
+    needs: [tipos, lint, testes, pacote, consumo, changelog]
     if: always()
     runs-on: ubuntu-latest
     permissions: {}
