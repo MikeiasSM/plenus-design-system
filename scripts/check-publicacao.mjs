@@ -2,13 +2,13 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
+import { empacotar } from './empacotar.mjs';
 
 /**
  * Confere o tarball: attw, publint e o snapshot dos exports. Uso: `node scripts/check-publicacao.mjs [pacote.tgz]`.
- * Sem tarball, empacota uma vez, com `--ignore-scripts` (sem isso o `prepare` reconstruiria o pacote). As regras
- * `false-esm` e `cjs-resolves-to-esm` ficam ignoradas por decisao registrada: o `require` tem limite de tipos aceito,
- * e gerar `.d.cts` dobraria os tipos.
+ * Sem tarball, empacota uma vez. As regras `false-esm` e `cjs-resolves-to-esm` ficam ignoradas por decisao registrada:
+ * o `require` tem limite de tipos aceito, e gerar `.d.cts` dobraria os tipos.
  */
 
 const raiz = resolve(import.meta.dirname, '..');
@@ -27,35 +27,6 @@ function binDe(pacote, comando) {
   }
 
   throw new Error(`${pacote} nao esta instalado em node_modules.`);
-}
-
-/**
- * O `npm-cli.js` de quem chamou (`npm run`) ou, rodando direto com `node`, o que acompanha este Node: ao lado do
- * executavel no Windows, em `../lib/node_modules` no Linux e no macOS.
- */
-function npmCli() {
-  const candidatos = [
-    process.env.npm_execpath,
-    join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js'),
-    join(dirname(process.execPath), '../lib/node_modules/npm/bin/npm-cli.js'),
-  ];
-  const achado = candidatos.find((candidato) => candidato?.endsWith('npm-cli.js') && existsSync(candidato));
-
-  if (!achado) {
-    throw new Error('npm-cli.js nao encontrado; rode por `npm run check:publicacao`.');
-  }
-
-  return achado;
-}
-
-function empacotar(pasta) {
-  const saida = execFileSync(
-    process.execPath,
-    [npmCli(), 'pack', '--ignore-scripts', '--json', '--pack-destination', pasta],
-    { cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
-  );
-
-  return join(pasta, JSON.parse(saida.slice(saida.search(/^\[$/m)))[0].filename);
 }
 
 const tarballArg = process.argv[2] && resolve(process.argv[2]);

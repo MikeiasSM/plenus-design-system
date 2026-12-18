@@ -1,9 +1,4 @@
 {
-  "scripts/check-exports.mjs": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "showcase/app/src/composicoes/Composicoes.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1

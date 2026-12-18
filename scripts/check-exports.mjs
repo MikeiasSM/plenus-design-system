@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
+import { empacotar } from './empacotar.mjs';
 
 /**
  * Snapshot da API publicada: o que um consumidor enxerga em cada entrada e em cada modo de resolucao,
@@ -40,21 +41,12 @@ const CODIGOS_DE_RESOLUCAO = new Set([2307, 2792, 2834, 2835]);
 const base = resolve(raiz, 'node_modules/.cache/check-exports');
 const pasta = resolve(base, `${process.pid}`);
 const destino = resolve(pasta, 'node_modules/@plenustech/design-system');
-let tarballTemporario;
 
 function descompactar() {
   let tarball = tarballArg && resolve(tarballArg);
 
   if (!tarball) {
-    mkdirSync(pasta, { recursive: true });
-    const saida = execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', pasta], {
-      cwd: raiz,
-      encoding: 'utf8',
-      shell: process.platform === 'win32',
-      stdio: ['ignore', 'pipe', 'inherit'],
-    });
-
-    tarball = tarballTemporario = resolve(pasta, JSON.parse(saida.slice(saida.search(/^\[$/m)))[0].filename);
+    tarball = empacotar(pasta);
   }
 
   // package.json proprio do consumidor: sem ele o TS acharia o do repositorio e resolveria o pacote por autorreferencia, ao `dist/` do repositorio.
