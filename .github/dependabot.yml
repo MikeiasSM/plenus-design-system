@@ -23,6 +23,8 @@ updates:
         patterns:
           - 'vitest'
           - '@vitest/*'
+          - '@testing-library/jest-dom'
+          - '@testing-library/dom'
       dependencias:
         update-types:
           - minor
