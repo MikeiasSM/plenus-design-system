@@ -335,7 +335,6 @@ function MenuList({
     if (focusedKey) {
       focusItem(focusedKey);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusedKey]);
 
   // O foco não rola a página nem os contêineres em volta, como o `scrollIntoView` faria: só o painel rola, o bastante

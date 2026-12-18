@@ -1,0 +1,440 @@
+{
+  "scripts/check-exports.mjs": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "showcase/app/src/composicoes/Composicoes.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "showcase/app/src/composicoes/telas/Produtos.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "showcase/app/src/paginas/AppShell.tsx": {
+    "jsx-a11y/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "showcase/app/src/paginas/Breadcrumb.tsx": {
+    "jsx-a11y/anchor-has-content": {
+      "count": 1
+    },
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "showcase/app/src/paginas/Dialog.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "showcase/app/src/paginas/InputText.tsx": {
+    "no-useless-escape": {
+      "count": 1
+    }
+  },
+  "showcase/app/src/paginas/LinkList.tsx": {
+    "jsx-a11y/anchor-has-content": {
+      "count": 1
+    },
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "showcase/app/src/paginas/PageHeader.tsx": {
+    "jsx-a11y/anchor-has-content": {
+      "count": 1
+    },
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "showcase/app/src/paginas/TabsNav.tsx": {
+    "jsx-a11y/anchor-has-content": {
+      "count": 1
+    },
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "showcase/app/src/paginas/Toolbar.tsx": {
+    "jsx-a11y/no-noninteractive-element-interactions": {
+      "count": 1
+    }
+  },
+  "showcase/app/src/patterns/exemplos/Assistente.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 4
+    }
+  },
+  "src/components/actions/Button/Button.test.tsx": {
+    "jsx-a11y/anchor-has-content": {
+      "count": 1
+    }
+  },
+  "src/components/actions/Toolbar/Toolbar.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/charts/ChartMap/ChartMap.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/charts/ChartMap/ChartMapTable.tsx": {
+    "jsx-a11y/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "src/components/charts/ChartTimeline/ChartTimelineTable.tsx": {
+    "jsx-a11y/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "src/components/charts/ChartTooltip/ChartTooltip.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/charts/Sparkline/Sparkline.test.tsx": {
+    "no-irregular-whitespace": {
+      "count": 1
+    }
+  },
+  "src/components/charts/core/ChartTable.tsx": {
+    "jsx-a11y/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "src/components/charts/core/useSliceRing.ts": {
+    "react-hooks/exhaustive-deps": {
+      "count": 2
+    }
+  },
+  "src/components/charts/core/useTweenedNumbers.ts": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/data-display/Card/Card.test.tsx": {
+    "no-control-regex": {
+      "count": 1
+    }
+  },
+  "src/components/data-display/CardMetric/CardMetricBar.tsx": {
+    "jsx-a11y/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "src/components/data-display/CardMetric/CardMetricChart.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    }
+  },
+  "src/components/data-display/DataGrid/DataGrid.tsx": {
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 3
+    }
+  },
+  "src/components/data-display/DataGrid/DataGridFilterPanel.tsx": {
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "src/components/data-display/DataGrid/DataGridGroupRow.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/components/data-display/DataGrid/DataGridHeaderCell.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    }
+  },
+  "src/components/data-display/DataGrid/DataGridRow.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/components/data-display/DataGrid/exportModel.ts": {
+    "no-irregular-whitespace": {
+      "count": 1
+    }
+  },
+  "src/components/data-display/List/ListingOptions.tsx": {
+    "jsx-a11y/aria-activedescendant-has-tabindex": {
+      "count": 1
+    },
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/components/data-display/SortableList/SortableList.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/components/data-display/Table/Table.tsx": {
+    "jsx-a11y/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "src/components/forms/Calendar/Calendar.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/components/forms/ColorField/ColorField.test.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/components/forms/ComboBox/ComboBox.tsx": {
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 2
+    }
+  },
+  "src/components/forms/DatePicker/Calendar.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 2
+    }
+  },
+  "src/components/forms/DatePicker/DatePicker.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/forms/DatePickerRange/DatePickerRange.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    },
+    "jsx-a11y/role-has-required-aria-props": {
+      "count": 1
+    }
+  },
+  "src/components/forms/DateTimePicker/DateTimePicker.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/forms/Rating/Rating.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/forms/Select/Select.tsx": {
+    "jsx-a11y/role-has-required-aria-props": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/forms/Slider/SliderBase.tsx": {
+    "jsx-a11y/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/components/forms/TimePicker/TimePicker.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/components/forms/TimePicker/TimeSlots.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/navigation/PageHeader/PageHeader.test.tsx": {
+    "jsx-a11y/anchor-has-content": {
+      "count": 1
+    }
+  },
+  "src/components/navigation/PageHeader/PageHeader.tsx": {
+    "jsx-a11y/heading-has-content": {
+      "count": 1
+    }
+  },
+  "src/components/navigation/Sidebar/Sidebar.test.tsx": {
+    "jsx-a11y/anchor-has-content": {
+      "count": 1
+    }
+  },
+  "src/components/navigation/Sidebar/Sidebar.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/navigation/Sidebar/SidebarAccount.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-noninteractive-element-interactions": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "src/components/navigation/Sidebar/SidebarBrand.test.tsx": {
+    "jsx-a11y/anchor-has-content": {
+      "count": 2
+    }
+  },
+  "src/components/navigation/Sidebar/SidebarPanel.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 4
+    }
+  },
+  "src/components/navigation/Sidebar/SidebarProvider.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 2
+    }
+  },
+  "src/components/navigation/SkipLink/SkipLink.test.tsx": {
+    "jsx-a11y/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "src/components/navigation/SkipLink/SkipLink.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "src/components/navigation/Tabs/Tabs.tsx": {
+    "jsx-a11y/interactive-supports-focus": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/navigation/TabsNav/TabsNav.test.tsx": {
+    "jsx-a11y/anchor-has-content": {
+      "count": 1
+    }
+  },
+  "src/components/overlays/Dialog/Dialog.test.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/components/overlays/Dialog/DialogFrame.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    },
+    "jsx-a11y/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "src/components/overlays/Menu/Menu.test.tsx": {
+    "jsx-a11y/anchor-has-content": {
+      "count": 1
+    },
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/components/overlays/Popover/Popover.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/components/overlays/SidePanel/SidePanel.tsx": {
+    "jsx-a11y/no-noninteractive-element-interactions": {
+      "count": 1
+    }
+  },
+  "src/components/overlays/Tooltip/Tooltip.test.tsx": {
+    "jsx-a11y/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "src/components/overlays/Tour/Tour.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/typography/Text/Text.test.tsx": {
+    "jsx-a11y/aria-role": {
+      "count": 2
+    }
+  },
+  "src/hooks/useCalendar/useCalendar.ts": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/hooks/useCalendar/usePeriodCalendar.ts": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/hooks/useFocusNeighborOnRemove.ts": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/hooks/useMergedRefs.ts": {
+    "react-hooks/exhaustive-deps": {
+      "count": 2
+    }
+  },
+  "src/hooks/useScrollFocusable.test.tsx": {
+    "jsx-a11y/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "src/utils/formatters/formatNumber.test.ts": {
+    "no-irregular-whitespace": {
+      "count": 1
+    }
+  }
+}
