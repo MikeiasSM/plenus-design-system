@@ -284,6 +284,7 @@ describe('Rating', () => {
       const daEntrada = {
         clearable: true,
         defaultValue: 2,
+        disabled: true,
         error: 'Erro',
         hint: 'Dica',
         label: 'Atendimento',

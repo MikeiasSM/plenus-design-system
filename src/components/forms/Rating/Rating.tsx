@@ -239,6 +239,7 @@ function RatingDisplay({
   compact = false,
   count,
   defaultValue: _defaultValue,
+  disabled: _disabled,
   error: _error,
   hint: _hint,
   icon,
