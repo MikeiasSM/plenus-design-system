@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Accordion, type AccordionItem } from './Accordion';
@@ -195,10 +195,7 @@ describe('Accordion', () => {
 
   it('o cabecalho compacto nao usa caixa alta nem espacamento entre letras', () => {
     const { container } = render(<Accordion headerStyle="compact" items={secoes} />);
-    const css = readFileSync(
-      resolve(process.cwd(), 'src/components/data-display/Accordion/Accordion.module.css'),
-      'utf8',
-    );
+    const css = lerCss(resolve(process.cwd(), 'src/components/data-display/Accordion/Accordion.module.css'));
 
     expect(container.firstElementChild).toHaveClass(styles.compact!);
     expect(css).not.toMatch(/text-transform|letter-spacing/);
@@ -242,10 +239,7 @@ describe('Accordion', () => {
   });
 
   it('le as variaveis de superficie com o valor do sistema de reserva, sem declara-las', () => {
-    const css = readFileSync(
-      resolve(process.cwd(), 'src/components/data-display/Accordion/Accordion.module.css'),
-      'utf8',
-    );
+    const css = lerCss(resolve(process.cwd(), 'src/components/data-display/Accordion/Accordion.module.css'));
 
     expect(css).toContain('var(--accordion-header-surface, var(--pl-color-surface))');
     expect(css).toContain('var(--accordion-panel-surface, var(--pl-color-surface))');

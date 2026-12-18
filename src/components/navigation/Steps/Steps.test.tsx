@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { Steps } from './Steps';
 
@@ -68,7 +68,7 @@ describe('Steps', () => {
     });
 
     it('em linha, o marcador tem 22px e a linha, 1px', () => {
-      const css = readFileSync(resolve(process.cwd(), 'src/components/navigation/Steps/Steps.module.css'), 'utf8');
+      const css = lerCss(resolve(process.cwd(), 'src/components/navigation/Steps/Steps.module.css'));
       const bloco = (seletor: string) => {
         const inicio = css.indexOf(`${seletor} {`);
         expect(inicio).toBeGreaterThanOrEqual(0);

@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../test/folha';
 import { resolve } from 'node:path';
 
-const lerTokens = (arquivo: string) => readFileSync(resolve(process.cwd(), 'src/tokens/semantic', arquivo), 'utf8');
+const lerTokens = (arquivo: string) => lerCss(resolve(process.cwd(), 'src/tokens/semantic', arquivo));
 const corCss = lerTokens('color.css');
 const graficoCss = lerTokens('chart.css');
 const codigoCss = lerTokens('code.css');
@@ -19,8 +19,8 @@ describe.each([
   ['chart.css', graficoCss],
   ['code.css', codigoCss],
 ])('tema escuro em %s', (_nome, css) => {
-  const claro = declaracoes(css, '[data-theme="light"]');
-  const escuro = declaracoes(css, '[data-theme="dark"]');
+  const claro = declaracoes(css, "[data-theme='light']");
+  const escuro = declaracoes(css, "[data-theme='dark']");
   const doSistema = declaracoes(css, ':root:not([data-theme])');
 
   it('so redeclara no escuro tokens que o claro declara', () => {
@@ -42,8 +42,8 @@ describe.each([
 
 describe('escopo do tema', () => {
   it('troca superficie e texto no escuro', () => {
-    const claro = declaracoes(corCss, '[data-theme="light"]');
-    const escuro = declaracoes(corCss, '[data-theme="dark"]');
+    const claro = declaracoes(corCss, "[data-theme='light']");
+    const escuro = declaracoes(corCss, "[data-theme='dark']");
 
     for (const token of ['--pl-color-background', '--pl-color-surface', '--pl-color-text', '--pl-color-border']) {
       expect(escuro.get(token)).toBeDefined();
@@ -52,9 +52,9 @@ describe('escopo do tema', () => {
   });
 
   it('acompanha o color-scheme em cada escopo', () => {
-    expect(declaracoes(corCss, '[data-theme="light"]').size).toBeGreaterThan(0);
-    expect(corCss).toMatch(/\[data-theme="light"\]\s*\{\s*color-scheme:\s*light;\s*\}/);
-    expect(corCss).toMatch(/\[data-theme="dark"\]\s*\{\s*color-scheme:\s*dark;\s*\}/);
+    expect(declaracoes(corCss, "[data-theme='light']").size).toBeGreaterThan(0);
+    expect(corCss).toMatch(/\[data-theme='light'\]\s*\{\s*color-scheme:\s*light;\s*\}/);
+    expect(corCss).toMatch(/\[data-theme='dark'\]\s*\{\s*color-scheme:\s*dark;\s*\}/);
     expect(corCss).toMatch(/:root\s*\{\s*color-scheme:\s*light dark;\s*\}/);
   });
 

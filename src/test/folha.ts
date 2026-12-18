@@ -37,3 +37,21 @@ export function regrasDaFolha(caminho: string) {
 
   return regras;
 }
+
+/**
+ * O texto de uma folha CSS ou de um script sem depender de como o Prettier o formata: espaços e quebras de linha viram
+ * um espaço só, as aspas duplas viram simples, e não sobra espaço dentro de parênteses e colchetes nem vírgula final
+ * antes de fechá-los. Seletores, propriedades e valores não mudam.
+ */
+export function normalizarCss(texto: string) {
+  return texto
+    .replace(/\s+/g, ' ')
+    .replace(/"/g, "'")
+    .replace(/([([]) /g, '$1')
+    .replace(/,? ?([)\]])/g, '$1')
+    .trim();
+}
+
+export function lerCss(caminho: string) {
+  return normalizarCss(readFileSync(caminho, 'utf8'));
+}

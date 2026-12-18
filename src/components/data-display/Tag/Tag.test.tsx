@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -143,7 +143,7 @@ describe('Tag', () => {
   });
 
   it('a area de clique do alternar cobre a pilula, com o botao de remover acima dela', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/Tag/Tag.module.css'), 'utf8');
+    const css = lerCss(resolve(process.cwd(), 'src/components/data-display/Tag/Tag.module.css'));
     const regra = (seletor: string) =>
       css
         .split('}')
@@ -158,7 +158,7 @@ describe('Tag', () => {
   });
 
   it('le as variaveis de aparencia com o valor do sistema de reserva, sem declara-las', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/Tag/Tag.module.css'), 'utf8');
+    const css = lerCss(resolve(process.cwd(), 'src/components/data-display/Tag/Tag.module.css'));
 
     expect(css).toContain('var(--pl-tag-radius, var(--pl-radius-sm))');
     expect(css).toContain('var(--pl-tag-bg, var(--pl-color-surface))');

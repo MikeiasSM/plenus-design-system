@@ -1,5 +1,5 @@
 import { createRef } from 'react';
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { IconFile } from '../../icons';
@@ -169,7 +169,7 @@ describe('ButtonTile hideLabel', () => {
   });
 
   it('o rotulo visivel hifeniza a palavra que nao cabe', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/components/actions/ButtonTile/ButtonTile.module.css'), 'utf8');
+    const css = lerCss(resolve(process.cwd(), 'src/components/actions/ButtonTile/ButtonTile.module.css'));
     const inicio = css.indexOf('.label {');
 
     expect(css.slice(inicio, css.indexOf('}', inicio))).toContain('hyphens: auto;');

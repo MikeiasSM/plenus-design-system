@@ -1,5 +1,5 @@
 import { createRef } from 'react';
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { IconClose } from '../../icons';
@@ -152,10 +152,10 @@ describe('ButtonIcon: dica, descricao e motivo', () => {
 });
 
 describe('ButtonIcon: tamanho xs e contagem', () => {
-  const css = readFileSync(
-    resolve(process.cwd(), 'src/components/actions/ButtonIcon/ButtonIcon.module.css'),
-    'utf8',
-  ).replace(/\r\n/g, '\n');
+  const css = lerCss(resolve(process.cwd(), 'src/components/actions/ButtonIcon/ButtonIcon.module.css')).replace(
+    /\r\n/g,
+    '\n',
+  );
 
   it('xs e um quadrado de 24px com icone de 14px, que cresce com o dedo como os demais', () => {
     render(<ButtonIcon icon={<IconClose />} label="Remover" size="xs" />);

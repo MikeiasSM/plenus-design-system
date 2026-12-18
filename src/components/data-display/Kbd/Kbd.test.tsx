@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
@@ -108,7 +108,7 @@ describe('Kbd', () => {
   });
 
   it('herda a cor do texto e acompanha o tamanho dele, com regra de alto contraste', () => {
-    const css = readFileSync(resolve(__dirname, 'Kbd.module.css'), 'utf8');
+    const css = lerCss(resolve(__dirname, 'Kbd.module.css'));
 
     expect(css).toMatch(/color-mix\(in srgb, currentColor 28%, transparent\)/);
     expect(css).toMatch(/font-size: 0\.8em/);

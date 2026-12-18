@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { Card } from '../../data-display/Card';
 import { CardMetric } from '../../data-display/CardMetric';
@@ -195,7 +195,7 @@ describe('Sparkline', () => {
 });
 
 describe('Sparkline.module.css', () => {
-  const css = readFileSync(resolve(process.cwd(), 'src/components/charts/Sparkline/Sparkline.module.css'), 'utf8');
+  const css = lerCss(resolve(process.cwd(), 'src/components/charts/Sparkline/Sparkline.module.css'));
 
   it('usa a cor da primeira serie e o traco de 1,75px', () => {
     expect(css).toMatch(/color: var\(--pl-chart-series-1\)/);

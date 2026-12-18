@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../test/folha';
 import { resolve } from 'node:path';
 
-const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
+const read = (path: string) => lerCss(resolve(process.cwd(), path));
 
 // Os controles que usam a borda de 3:1. O contraste em si é medido pelo laudo (`npm run check:contraste`), que resolve
 // as cores dos dois temas e das paletas; aqui só se garante que cada peça usa o token e que o laudo mede o par.

@@ -115,7 +115,10 @@
       "eslint --fix --no-warn-ignored",
       "prettier --write --ignore-unknown"
     ],
-    "*.css": "stylelint --allow-empty-input",
+    "*.css": [
+      "stylelint --allow-empty-input",
+      "prettier --write"
+    ],
     "!(*.{js,mjs,cjs,ts,tsx})": "prettier --write --ignore-unknown"
   },
   "devDependencies": {

@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { lerCss } from '../test/folha';
 import { join, relative, resolve, sep } from 'node:path';
 
 function folhas(dir: string): string[] {
@@ -13,7 +14,7 @@ const raiz = resolve(process.cwd(), 'src');
 const todas = folhas(raiz).map(
   (caminho) => [relative(raiz, caminho).split(sep).join('/'), readFileSync(caminho, 'utf8')] as const,
 );
-const ler = (caminho: string) => readFileSync(resolve(raiz, caminho), 'utf8');
+const ler = (caminho: string) => lerCss(resolve(raiz, caminho));
 
 describe('altura da janela', () => {
   it.each(todas)('%s não usa vh', (_nome, css) => {
@@ -239,7 +240,7 @@ describe('hover e pressão', () => {
   });
 
   it('o laudo de contraste mede o texto sobre o fundo pressionado', () => {
-    const laudo = readFileSync(resolve(process.cwd(), 'scripts/contraste-tokens.mjs'), 'utf8');
+    const laudo = lerCss(resolve(process.cwd(), 'scripts/contraste-tokens.mjs'));
 
     expect(laudo).toContain("'--pl-color-on-primary', '--pl-color-primary-fill-active', TEXTO_MINIMO");
     expect(laudo).toContain("'--pl-color-text', '--pl-color-border-strong', TEXTO_MINIMO");
@@ -273,7 +274,7 @@ describe('hover e pressão', () => {
   });
 
   it('o laudo de contraste mede o texto de apoio pressionado e sobre o container', () => {
-    const laudo = readFileSync(resolve(process.cwd(), 'scripts/contraste-tokens.mjs'), 'utf8');
+    const laudo = lerCss(resolve(process.cwd(), 'scripts/contraste-tokens.mjs'));
 
     expect(laudo).toContain(
       "['--pl-color-text-secondary', '--pl-color-surface-muted', TEXTO_MINIMO, 'resumo da linha pressionada']",

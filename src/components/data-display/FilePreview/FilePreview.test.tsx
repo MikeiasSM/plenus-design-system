@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
@@ -164,7 +164,7 @@ describe('FilePreview', () => {
   });
 
   it('desenha o play num disco de token e marca o erro em cores forcadas', () => {
-    const css = readFileSync(resolve(__dirname, 'FilePreview.module.css'), 'utf8');
+    const css = lerCss(resolve(__dirname, 'FilePreview.module.css'));
 
     expect(css).toMatch(/color-mix\(in srgb, var\(--pl-color-ink\) 80%, transparent\)/);
     expect(css).toMatch(/color: var\(--pl-color-on-ink\)/);

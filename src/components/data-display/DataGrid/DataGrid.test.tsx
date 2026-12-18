@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { DataGrid, type DataGridColumn, type DataGridColumnDefinition, type DataGridDetailContext } from '.';
@@ -118,10 +118,7 @@ describe('DataGrid, redimensionar a coluna', () => {
   });
 
   it('a borda não deixa o gesto virar rolagem nem seleção e, no toque, tem ao menos 24px', () => {
-    const css = readFileSync(
-      resolve(process.cwd(), 'src/components/data-display/DataGrid/DataGrid.module.css'),
-      'utf8',
-    );
+    const css = lerCss(resolve(process.cwd(), 'src/components/data-display/DataGrid/DataGrid.module.css'));
     const base = css.match(/\.resizer \{[^}]*\}/)![0];
     const toque = css.match(/@media \(pointer: coarse\) \{[\s\S]*?\.resizer \{[^}]*\}/)![0];
 
@@ -130,11 +127,8 @@ describe('DataGrid, redimensionar a coluna', () => {
   });
 
   it('no toque, os botões do título ficam fora da área da borda, dos dois lados', () => {
-    const css = readFileSync(
-      resolve(process.cwd(), 'src/components/data-display/DataGrid/DataGrid.module.css'),
-      'utf8',
-    );
-    const toque = css.match(/@media \(pointer: coarse\) \{[\s\S]*?\n\}/)![0];
+    const css = lerCss(resolve(process.cwd(), 'src/components/data-display/DataGrid/DataGrid.module.css'));
+    const toque = css.match(/@media \(pointer: coarse\) \{.*?\} \}/)![0];
 
     expect(toque).toMatch(/\.headerActions \{\s*right: var\(--pl-space-4\);/);
     expect(toque).toMatch(/\.end:not\(\.withControls\) > \.headerActions \{\s*left: var\(--pl-space-4\);/);

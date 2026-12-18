@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { Badge } from './Badge';
 
@@ -72,10 +72,10 @@ describe('Badge', () => {
 });
 
 describe('Badge variant count', () => {
-  const css = readFileSync(
-    resolve(process.cwd(), 'src/components/data-display/Badge/Badge.module.css'),
-    'utf8',
-  ).replace(/\r\n/g, '\n');
+  const css = lerCss(resolve(process.cwd(), 'src/components/data-display/Badge/Badge.module.css')).replace(
+    /\r\n/g,
+    '\n',
+  );
   const block = (selector: string) =>
     css.slice(css.indexOf(`${selector} {`), css.indexOf('}', css.indexOf(`${selector} {`)));
 

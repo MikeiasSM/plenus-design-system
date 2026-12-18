@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { lerCss } from '../../../test/folha';
 import { useState } from 'react';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Tabs, type TabItem } from './Tabs';
 
@@ -115,7 +115,7 @@ describe('Tabs', () => {
   });
 
   it('na vertical com fillHeight, o painel estica ate a altura da raiz para rolar', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/components/navigation/Tabs/Tabs.module.css'), 'utf8');
+    const css = lerCss(resolve(process.cwd(), 'src/components/navigation/Tabs/Tabs.module.css'));
     const inicio = css.indexOf('.vertical.fillHeight .panel {');
 
     expect(inicio).toBeGreaterThanOrEqual(0);

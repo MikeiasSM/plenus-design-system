@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
+import { lerCss } from '../../../test/folha';
 import { resolve } from 'node:path';
 import { Profiler } from 'react';
 import { Card } from './Card';
@@ -207,7 +207,7 @@ describe('Card.Media', () => {
 });
 
 describe('Card.Media: estilo', () => {
-  const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/Card/Card.module.css'), 'utf8');
+  const css = lerCss(resolve(process.cwd(), 'src/components/data-display/Card/Card.module.css'));
   const bloco = (seletor: string) => {
     const inicio = css.indexOf(`${seletor} {`);
 
