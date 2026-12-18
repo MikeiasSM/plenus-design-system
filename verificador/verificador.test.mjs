@@ -63,6 +63,60 @@ describe('pl-verificar', () => {
     expect(achados.map((a) => [a.regra, a.linha])).toEqual([['token-inexistente', 5]]);
   });
 
+  it('não acusa o nome em regex literal nem o prefixo citado ou montado, e acusa o vizinho que não existe', () => {
+    const comPrefixos = { ...regras, tokens: [...regras.tokens, '--pl-z-modal', '--pl-palette-50'] };
+    const arquivos = {
+      'src/App.tsx':
+        ESTILOS +
+        [
+          'const camadas = tokensDe(/^--pl-z-/), espacos = tokensDe(/^--pl-space-\\d$/), aspas = /[\'"]/, nome = /--pl-cor-que-nao-existe$/;',
+          "const papeis = tokensDe(/^--pl-type-[\\w-]+-size$/).map((n) => n.replace(/^--pl-type-|-size$/g, ''));",
+          'const a = <code>--pl-type-{papel}-*</code>;',
+          'const b = <p>Tokens <code>--pl-type-*</code> e <code>--pl-palette-*</code>.</p>;',
+          "const c = { padding: 'var(--pl-space-99)' };",
+          'const d = <code>--pl-tipe-*</code>;',
+          "const e = largura / 2 + 'var(--pl-spase-4)'.length / 3;",
+        ].join('\n'),
+    };
+    const achados = verificar(Object.keys(arquivos), comPrefixos, (a) => arquivos[a]);
+
+    expect(achados.map((a) => [a.regra, a.linha, a.mensagem.match(/`(--pl-[^`]+)`/)[1]])).toEqual([
+      ['token-inexistente', 7, '--pl-space-99'],
+      ['token-inexistente', 8, '--pl-tipe-'],
+      ['token-inexistente', 9, '--pl-spase-4'],
+    ]);
+  });
+
+  it('não acusa o marcador de documentação `-N` quando algum token começa pelo prefixo', () => {
+    const { achados } = rodar({
+      'src/App.tsx': `${ESTILOS}const gap = { descricao: 'O passo de --pl-space-N entre as células.' };\nconst p = <p>O passo de <code>--pl-space-N</code>.</p>;\nconst q = <p><code>--pl-spase-N</code> e <code>--pl-space-n</code></p>;`,
+    });
+
+    expect(achados.map((a) => [a.regra, a.linha, a.mensagem.match(/`(--pl-[^`]+)`/)[1]])).toEqual([
+      ['token-inexistente', 5, '--pl-spase-N'],
+      ['token-inexistente', 5, '--pl-space-n'],
+    ]);
+  });
+
+  it('reconhece a variável do createPalette que consta do catálogo, com a reserva necessária', () => {
+    const daPaleta = ['--pl-palette-fill-hover', '--pl-palette-solid'];
+    const comPaleta = {
+      ...regras,
+      tokens: [...regras.tokens, ...daPaleta],
+      definidasPeloProduto: daPaleta,
+    };
+    const arquivos = {
+      'src/App.tsx': `${ESTILOS}const proprio = variaveis['--pl-palette-fill-hover'] ? 'próprio' : 'rampa';`,
+      'a.css':
+        '.x { background: var(--pl-palette-fill-hover, var(--pl-color-surface)); color: var(--pl-palette-fill-hovr); } .y { --pl-foo-bar: 1px; }',
+    };
+
+    expect(verificar(Object.keys(arquivos), comPaleta, (a) => arquivos[a]).map((a) => [a.arquivo, a.regra])).toEqual([
+      ['a.css', 'token-inexistente'],
+      ['a.css', 'token-inexistente'],
+    ]);
+  });
+
   it('reconhece as variáveis definidas pelo produto que constam do catálogo', () => {
     const doProduto = ['--pl-sheet-border', '--pl-shell-border', '--pl-shell-height'];
     const comGanchos = { ...regras, tokens: [...regras.tokens, ...doProduto], definidasPeloProduto: doProduto };
@@ -101,6 +155,29 @@ describe('pl-verificar', () => {
       'src/App.tsx': `${ESTILOS}const aviso = 'Seu pedido #4821 saiu para entrega.';\nconst el = <ColorField label="Cor" defaultValue="#ff6600" />;\n// color: #fff`,
     });
     expect(r).toEqual([]);
+  });
+
+  it('não lê como cor o número de um dado, e acusa o mesmo valor em estilo, em constante e no CSS', () => {
+    const { achados } = rodar({
+      'src/App.tsx':
+        ESTILOS +
+        [
+          "const vendas = [{ id: 'v1', pedido: '#1042' }, { id: 'v2', pedido: '#1043' }];",
+          'const a = <Linha numero="#1044" />;',
+          "const b = <div style={{ color: '#1042' }} />;",
+          "const GRAFITE = '#373435';",
+          "const c = { total: '#000', corDeFundo: '#123456' };",
+        ].join('\n'),
+      'a.css': '.x { color: #1042; }',
+    });
+
+    expect(achados.map((a) => [a.arquivo, a.regra, a.linha])).toEqual([
+      ['a.css', 'cor-fixa', 1],
+      ['src/App.tsx', 'cor-fixa', 5],
+      ['src/App.tsx', 'cor-fixa', 6],
+      ['src/App.tsx', 'cor-fixa', 7],
+      ['src/App.tsx', 'cor-fixa', 7],
+    ]);
   });
 
   it('acusa cor em estilo inline e em bloco de CSS numa template string', () => {

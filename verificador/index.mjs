@@ -45,6 +45,10 @@ const CORES_COM_NOME = {
   darkgrey: '#a9a9a9',
   whitesmoke: '#f5f5f5',
 };
+/** Chaves de estilo ou de nome de cor, em que `#123` continua sendo cor mesmo so com digitos. */
+const CONTEXTO_DE_COR = new RegExp(
+  `${PROPRIEDADE_DE_COR.source}|(^|-)(cor|cores|bg|fg|hex|tint|shade|theme|tema)(-|$)`,
+);
 const PROPRIEDADE_DE_ESPACO = /^(padding|margin|gap|row-gap|column-gap)(-|$)/;
 /** Chaves e atributos cujo valor e dado, e nao estilo: a cor escolhida num `ColorField`, por exemplo. */
 const CONTEXTO_DE_DADO =
@@ -90,7 +94,38 @@ export function listarArquivos(caminhos, ignorar = []) {
   return arquivos;
 }
 
-/** Apaga comentarios (e, numa segunda copia, o conteudo das strings) sem mudar posicoes, e lista as strings. */
+const PALAVRAS_ANTES_DE_REGEX =
+  /(?:^|[^\w$])(?:return|typeof|instanceof|in|of|new|delete|void|throw|case|do|else|yield|await)$/;
+
+/** Fim da regex literal que abre em `i`, ou -1 quando a barra e divisao ou fecha uma tag de JSX. */
+function fimDaRegex(texto, i) {
+  const proxima = texto[i + 1];
+  if (proxima === '>' || proxima === ' ' || proxima === '\n') return -1;
+  let k = i - 1;
+  while (k >= 0 && /\s/.test(texto[k])) k--;
+  const anterior = texto[k];
+  const abre =
+    k < 0 ||
+    /[(,=:[!&|?{};+\-*%~^]/.test(anterior) ||
+    (anterior === '>' && texto[k - 1] === '=') ||
+    PALAVRAS_ANTES_DE_REGEX.test(texto.slice(Math.max(0, k - 10), k + 1));
+  if (!abre) return -1;
+  let classe = false;
+  for (let j = i + 1; j < texto.length; j++) {
+    const c = texto[j];
+    if (c === '\n') return -1;
+    if (c === '\\') j++;
+    else if (c === '[') classe = true;
+    else if (c === ']') classe = false;
+    else if (c === '/' && !classe) return j;
+  }
+  return -1;
+}
+
+/**
+ * Apaga comentarios e regex literais (e, numa segunda copia, o conteudo das strings) sem mudar posicoes, e lista as
+ * strings.
+ */
 function mascarar(texto, css) {
   const semComentario = texto.split('');
   const semString = texto.split('');
@@ -100,6 +135,7 @@ function mascarar(texto, css) {
   };
 
   let i = 0;
+  let regex;
   while (i < texto.length) {
     const c = texto[i];
     const d = texto[i + 1];
@@ -113,6 +149,9 @@ function mascarar(texto, css) {
       const ate = fim < 0 ? texto.length : fim + 2;
       apagar([semComentario, semString], i, ate);
       i = ate;
+    } else if (!css && c === '/' && (regex = fimDaRegex(texto, i)) > 0) {
+      apagar([semComentario, semString], i + 1, regex);
+      i = regex + 1;
     } else if (!css && (c === '"' || c === "'" || c === '`')) {
       let j = i + 1;
       while (j < texto.length && texto[j] !== c && (c === '`' || texto[j] !== '\n')) j += texto[j] === '\\' ? 2 : 1;
@@ -242,6 +281,28 @@ function pareceCss(texto) {
       /^(#[0-9a-fA-F]{3,8}|-?[\d.]+[a-z%]*|!important|[a-z-]+(\(.*)?|.*\)|\/|var\(--[\w-]+\)?|--[\w-]+)$/.test(parte),
     );
 }
+
+/**
+ * `#` seguido so de digitos, como `pedido: '#1042'`, e numero quando vem numa chave de objeto ou num atributo de JSX
+ * que nao e de estilo nem de cor. A constante (`const GRAFITE = '#373435'`) e o cinza de um digito repetido (`#333`,
+ * `#000000`) continuam cor.
+ */
+const numeroDeDado = (conteudo, antes) => {
+  const valor = conteudo.trim();
+  const chave = antes.match(/([\w$]+)['"]?\s*:\s*$|([\w$]+)=\{?\s*$/);
+  const nome = chave?.[1] ?? chave?.[2];
+  return (
+    !!nome &&
+    /^#(\d{3,4}|\d{6}|\d{8})$/.test(valor) &&
+    !/^#(\d)\1+$/.test(valor) &&
+    !CONTEXTO_DE_COR.test(
+      nome
+        .replace(/([a-z\d])([A-Z])/g, '$1-$2')
+        .replace(/_/g, '-')
+        .toLowerCase(),
+    )
+  );
+};
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Verificacao
@@ -473,11 +534,16 @@ export function verificar(
       continue;
     }
 
-    // Codigo: tokens em qualquer lugar, e o resto nas strings que sao estilo. O nome montado por concatenacao, como
-    // `--pl-palette-${degrau}` ou '--pl-palette-' + degrau, e so o comeco: vale quando algum token comeca por ele.
+    // Codigo: tokens em qualquer lugar, e o resto nas strings que sao estilo. O comeco de um nome, montado
+    // (`--pl-palette-${degrau}`, '--pl-palette-' + degrau, `--pl-type-{papel}-size` em JSX) ou citado em texto
+    // (`--pl-palette-*`, `--pl-space-N`), vale quando algum token comeca por ele.
     for (const { 0: nome, index } of codigo.matchAll(/--pl-[\w-]+/g)) {
-      const montado = nome.endsWith('-') && /^(\$\{|['"`]\s*\+)/.test(codigo.slice(index + nome.length));
-      if (montado && regras.tokens.some((token) => token.startsWith(nome))) continue;
+      const prefixo = nome.endsWith('-')
+        ? nome
+        : /^(\$?\{|\*)/.test(codigo.slice(index + nome.length))
+          ? nome
+          : nome.match(/^(.+-)N$/)?.[1];
+      if (prefixo && regras.tokens.some((token) => token.startsWith(prefixo))) continue;
       verificarToken(nome, index);
     }
 
@@ -493,7 +559,7 @@ export function verificar(
         )) {
           verificarDeclaracao(propriedade, valor, literal.inicio + index + trecho.length - 1 - valor.length);
         }
-      } else if (pareceCss(literal.conteudo)) {
+      } else if (!numeroDeDado(literal.conteudo, antes) && pareceCss(literal.conteudo)) {
         verificarDeclaracao(contexto ?? '', literal.conteudo, literal.inicio);
       }
     }
