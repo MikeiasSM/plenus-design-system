@@ -465,6 +465,15 @@ for (const nome of naFonte) {
   exigir(noCjs.has(nome), `${nome} esta em src/index.ts e falta na entrada CommonJS`);
 }
 
+/* Toda variável que o `createPalette` emite consta das regras do verificador. */
+if (typeof esm.createPalette === 'function' && arquivoComConteudo('dist/docs/regras.json', 1)) {
+  const publicos = new Set(JSON.parse(readFileSync(resolve(raiz, 'dist/docs/regras.json'), 'utf8')).tokens);
+  const emitidas = Object.keys(esm.createPalette('#67BD50').style);
+  exigir(emitidas.includes('--pl-palette-fill-hover'), 'createPalette: a amostra não emitiu `--pl-palette-fill-hover`');
+  for (const nome of emitidas)
+    exigir(publicos.has(nome), `dist/docs/regras.json: \`${nome}\`, do createPalette, ausente dos nomes públicos`);
+}
+
 // A suite de icones e o subcaminho `./icons`: um componente por arquivo do bootstrap-icons, nas duas entradas.
 const naSuite = new Set(
   [

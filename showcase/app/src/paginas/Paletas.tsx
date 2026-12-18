@@ -158,7 +158,6 @@ function TextoSobreACor() {
             <Button size="sm">Salvar</Button>
             <code>texto {variaveis['--pl-palette-on-solid']}</code>
             <code>
-              {/* pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028 */}
               {variaveis['--pl-palette-fill-hover'] ? 'hover e pressionado próprios' : 'hover e pressionado da rampa'}
             </code>
           </div>
@@ -270,7 +269,7 @@ export const pagina: Pagina = {
     },
   ],
   notaDaApi:
-    'createPalette devolve o atributo data-palette e as variáveis --pl-palette-*, para espalhar num elemento. useColorScheme guarda o esquema de cor e aplica data-theme no html.', // pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028
+    'createPalette devolve o atributo data-palette e as variáveis --pl-palette-*, para espalhar num elemento. useColorScheme guarda o esquema de cor e aplica data-theme no html.',
   api: [
     {
       nome: 'useColorScheme({ defaultColorScheme, storageKey })',

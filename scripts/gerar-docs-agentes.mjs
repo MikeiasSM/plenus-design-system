@@ -147,6 +147,12 @@ const definidasNoCss = new Set(ler('dist/design-system.css').match(/--pl-[\w-]+(
 for (const [nome] of ler('docs/COMPONENTS-CATALOG.md').matchAll(/--pl-[\w-]+/g))
   if (definidasNoCss.has(nome)) publicos.add(nome);
 
+// Variaveis que o `createPalette` emite. As que o CSS nao declara sempre, como `--pl-palette-fill-hover`, a biblioteca
+// le com reserva, que continua necessaria.
+const daPaleta = [...ler('src/utils/palette/createPalette.ts').matchAll(/'(--pl-[\w-]+)'/g)].map(([, nome]) => nome);
+const daPaletaSemDeclaracao = daPaleta.filter((nome) => !definidasNoCss.has(nome));
+for (const nome of daPaleta) publicos.add(nome);
+
 /** Nomes antigos, que a biblioteca ainda aceita como alias do token atual. */
 const aliases = Object.fromEntries(
   [...ler('src/styles/tokens.css').matchAll(/(--pl-[\w-]+)\s*:\s*var\((--pl-[\w-]+)\)\s*;/g)]
@@ -175,7 +181,7 @@ const regras = {
   tokens: [...publicos].sort(),
   // Lidas pela biblioteca e definidas pelo produto: a reserva em `var(--x, reserva)` e necessaria, porque a biblioteca
   // nao as declara.
-  definidasPeloProduto: Object.keys(tokens[GRUPO_DO_PRODUTO]).sort(),
+  definidasPeloProduto: [...Object.keys(tokens[GRUPO_DO_PRODUTO]), ...daPaletaSemDeclaracao].sort(),
   aliases,
   cores: comPrefixo('--pl-color-')
     .map((nome) => ({ nome, valor: normalizarCor(valorClaro(nome)) }))

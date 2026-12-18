@@ -16,24 +16,21 @@ const porNumero = (a: Token, b: Token) => a.nome.localeCompare(b.nome, undefined
 const CORES_SEMANTICAS = [
   {
     titulo: 'Fundo, superfícies, borda e texto',
-    padrao: /^--pl-color-(background|surface|border|text|ink|on-ink|scrim)/, // pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028
+    padrao: /^--pl-color-(background|surface|border|text|ink|on-ink|scrim)/,
   },
-  { titulo: 'Primária', padrao: /^--pl-color-(primary|on-primary)/ }, // pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028
+  { titulo: 'Primária', padrao: /^--pl-color-(primary|on-primary)/ },
   {
     titulo: 'Sucesso, atenção, perigo e informação',
-    padrao: /^--pl-color-(success|warning|danger|info|on-(success|warning|danger|info))/, // pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028
+    padrao: /^--pl-color-(success|warning|danger|info|on-(success|warning|danger|info))/,
   },
 ];
 
-// pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028
 const PAPEIS_TIPOGRAFICOS = tokensDe(/^--pl-type-[\w-]+-size$/).map(({ nome }) =>
-  // pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028
   nome.replace(/^--pl-type-|-size$/g, ''),
 );
 
 const usaFonteDeTitulo = (papel: string) => /^(display|headline|title)/.test(papel);
 
-// pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028
 const camadas = tokensDe(/^--pl-z-/).sort(
   (a, b) => Number(a.declarado) - Number(b.declarado) || a.nome.localeCompare(b.nome),
 );
@@ -66,12 +63,10 @@ function Cores() {
         <p className="section-sub">
           A rampa que alimenta a cor primária; <code>data-palette</code> troca a paleta em qualquer subárvore.
         </p>
-        {/* pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028 */}
         <GradeDeCores tokens={tokensDe(/^--pl-palette-/)} />
       </div>
       <div className="fundamentos-grupo">
         <h3>Séries dos gráficos</h3>
-        {/* pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028 */}
         <GradeDeCores tokens={tokensDe(/^--pl-chart-series-\d$/)} />
       </div>
       <div className="fundamentos-grupo">
@@ -88,7 +83,6 @@ function Tipografia() {
       <div className="fundamentos-grupo">
         <h3>Famílias</h3>
         <ul className="fundamentos-familias">
-          {/* pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028 */}
           {tokensDe(/^--pl-font-(heading|body|mono)$/).map(({ declarado, nome }) => (
             <li key={nome}>
               <code>{nome}</code>
@@ -110,7 +104,6 @@ function Tipografia() {
             return (
               <li key={papel}>
                 <span>
-                  {/* pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028 */}
                   <code>--pl-type-{papel}-*</code>
                   <small>
                     {valor('size')} / {valor('line-height')} · {valor('weight')}
@@ -141,7 +134,7 @@ function Tipografia() {
 }
 
 function Espacamento() {
-  const medidas = [...tokensDe(/^--pl-space-\d$/).sort(porNumero), ...tokensDe(/^--pl-shell-gap$/)]; // pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028
+  const medidas = [...tokensDe(/^--pl-space-\d$/).sort(porNumero), ...tokensDe(/^--pl-shell-gap$/)];
 
   return (
     <ul className="fundamentos-medidas">
@@ -159,7 +152,6 @@ function Espacamento() {
 function RaiosESombras() {
   return (
     <div className="fundamentos-formas">
-      {/* pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028 */}
       {tokensDe(/^--pl-radius-/).map(({ declarado, nome }) => (
         <figure key={nome}>
           <span className="fundamentos-forma" style={{ borderRadius: `var(${nome})` }} />
@@ -169,7 +161,6 @@ function RaiosESombras() {
           </figcaption>
         </figure>
       ))}
-      {/* pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028 */}
       {tokensDe(/^--pl-sh-\d$/)
         .sort(porNumero)
         .map(({ nome }) => (
@@ -313,7 +304,6 @@ const SECOES: readonly Secao[] = [
     titulo: 'Tipografia',
     subtitulo: (
       <>
-        {/* pl-verificar-ignorar token-inexistente falso positivo do verificador, T-028 */}
         Famílias, tamanhos, alturas de linha e pesos vêm dos tokens <code>--pl-type-*</code>. Papéis e regras:{' '}
         <code>TOKENS-REFERENCE-TYPOGRAPHY.md</code>.
       </>
