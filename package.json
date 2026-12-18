@@ -73,6 +73,7 @@
     "dev": "vite",
     "dev:showcase": "vite --config showcase/vite.config.ts",
     "build": "tsc -b && vite build && tsc -p tsconfig.build.json && node scripts/finaliza-pacote.mjs && node scripts/gerar-docs-agentes.mjs",
+    "check:changelog": "node scripts/check-changelog.mjs",
     "check:pacote": "node scripts/check-pacote.mjs",
     "check:publicacao": "node scripts/check-publicacao.mjs",
     "check:consumo": "node scripts/check-consumo.mjs",
