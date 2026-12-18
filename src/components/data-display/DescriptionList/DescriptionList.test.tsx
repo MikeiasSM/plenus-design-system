@@ -46,7 +46,9 @@ describe('DescriptionList', () => {
   // O item não sabe o layout; quem o decide é o seletor a partir da raiz, só nos filhos diretos, para não vazar para
   // uma lista aninhada na descrição.
   it('leva o layout da raiz aos itens pelo CSS, sem vazar para lista aninhada', () => {
-    const seletores = Array.from(regrasDaFolha('src/components/data-display/DescriptionList/DescriptionList.module.css').keys());
+    const seletores = Array.from(
+      regrasDaFolha('src/components/data-display/DescriptionList/DescriptionList.module.css').keys(),
+    );
 
     expect(seletores).toContain(".root[data-layout='inline'] > .item");
     expect(seletores).toContain(".root[data-layout='stacked'] > .item > .term");
@@ -58,7 +60,9 @@ describe('DescriptionList', () => {
     const { container } = render(
       <DescriptionList layout="inline">
         <DescriptionList.Item term="Subtotal">R$ 8</DescriptionList.Item>
-        <DescriptionList.Item emphasis term="Total">R$ 10</DescriptionList.Item>
+        <DescriptionList.Item emphasis term="Total">
+          R$ 10
+        </DescriptionList.Item>
       </DescriptionList>,
     );
 

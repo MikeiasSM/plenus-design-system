@@ -114,7 +114,13 @@ function classificar(periodos: readonly Periodo[], jornada: readonly Periodo[]) 
 }
 
 const DIAS_FIXOS: Record<string, { batidas?: number[]; periodos?: Periodo[] }> = {
-  '2026-10-02': { periodos: [[horas(6, 50), horas(11, 30)], [horas(12, 30), horas(15, 54)], [horas(19, 10), horas(21, 22)]] },
+  '2026-10-02': {
+    periodos: [
+      [horas(6, 50), horas(11, 30)],
+      [horas(12, 30), horas(15, 54)],
+      [horas(19, 10), horas(21, 22)],
+    ],
+  },
   '2026-10-03': { periodos: [] },
   '2026-10-04': { periodos: [[horas(9, 10), horas(13, 25)]] },
   '2026-10-07': { batidas: [horas(21, 47)] },
@@ -141,7 +147,12 @@ function jornadaDoMes(mes: number, ultimoDia = 31): DadosDaJornada {
     const feriado = FERIADOS[chave];
     const sorte = aleatorio(2026 * 1000 + mes * 40 + dia);
     const util = data.getDay() >= 1 && data.getDay() <= 5 && !feriado;
-    const jornada: Periodo[] = util ? [[8, 12], [13, 17.8]] : [];
+    const jornada: Periodo[] = util
+      ? [
+          [8, 12],
+          [13, 17.8],
+        ]
+      : [];
     let periodos: Periodo[] = [];
     let batidas: number[] = [];
 
@@ -150,7 +161,10 @@ function jornadaDoMes(mes: number, ultimoDia = 31): DadosDaJornada {
       const almoco = 11.9 + sorte() * 0.35;
       const volta = almoco + 0.6 + sorte() * 0.65;
       const saida = 17.5 + sorte() * (sorte() < 0.25 ? 2.5 : 1);
-      periodos = [[entrada, almoco], [volta, saida]];
+      periodos = [
+        [entrada, almoco],
+        [volta, saida],
+      ];
 
       if (sorte() < 0.12) {
         batidas = [21.5 + sorte() * 1.3];
@@ -164,7 +178,9 @@ function jornadaDoMes(mes: number, ultimoDia = 31): DadosDaJornada {
     batidas = DIAS_FIXOS[chave]?.batidas ?? batidas;
 
     dados.rows.push({ key: chave, label: rotuloDoDia(data), description: feriado });
-    jornada.forEach(([inicio, fim]) => dados.rowBands.push({ row: chave, series: 'Horário da jornada', start: inicio, end: fim }));
+    jornada.forEach(([inicio, fim]) =>
+      dados.rowBands.push({ row: chave, series: 'Horário da jornada', start: inicio, end: fim }),
+    );
     classificar(periodos, jornada).forEach((trecho) => dados.segments.push({ row: chave, ...trecho }));
     batidas.forEach((hora) =>
       dados.markers.push({ row: chave, series: 'Batida isolada', time: hora, label: 'Batida sem par' }),
@@ -256,7 +272,11 @@ function finsDeSemana(inicio: Date, fim: Date) {
 
   for (let dia = new Date(inicio); dia < fim; dia = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + 1)) {
     if (dia.getDay() === 6) {
-      faixas.push({ series: 'Fim de semana', start: dia, end: new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + 2) });
+      faixas.push({
+        series: 'Fim de semana',
+        start: dia,
+        end: new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + 2),
+      });
     }
   }
 
@@ -324,10 +344,19 @@ const SERVICOS: ChartTimelineRow[] = [
 ];
 
 const INCIDENTES: Record<string, [number, number, string][]> = {
-  pag: [[9, 10.5, 'Degradado'], [10.5, 11, 'Fora do ar']],
+  pag: [
+    [9, 10.5, 'Degradado'],
+    [10.5, 11, 'Fora do ar'],
+  ],
   por: [[13, 14, 'Degradado']],
-  nfe: [[2, 4, 'Manutenção'], [10, 10.5, 'Degradado']],
-  ban: [[6, 6.5, 'Fora do ar'], [6.5, 7.5, 'Degradado']],
+  nfe: [
+    [2, 4, 'Manutenção'],
+    [10, 10.5, 'Degradado'],
+  ],
+  ban: [
+    [6, 6.5, 'Fora do ar'],
+    [6.5, 7.5, 'Degradado'],
+  ],
 };
 
 /** Uma leitura a cada meia hora, ate agora. */
@@ -416,13 +445,21 @@ const PLANTOES: ChartTimelineProps = {
   formatTime: (data) => `${rotuloDoDia(data)} ${doisDigitos(data.getHours())}:${doisDigitos(data.getMinutes())}`,
   rowSummary: (_pessoa, turnos) => {
     const plantoes = turnos.filter((turno) => turno.series !== 'Sobreaviso').length;
-    return turnos.length ? { title: formatDuration(somaDasPontas(turnos)), subtitle: `${plantoes} plantões` } : undefined;
+    return turnos.length
+      ? { title: formatDuration(somaDasPontas(turnos)), subtitle: `${plantoes} plantões` }
+      : undefined;
   },
 };
 
 /* ---- Uso das salas: rotulo com o nome da reuniao ------------------------------------------------------------------ */
 
-const reuniao = (row: string, series: string, inicio: number, fim: number, label: string) => ({ row, series, start: inicio, end: fim, label });
+const reuniao = (row: string, series: string, inicio: number, fim: number, label: string) => ({
+  row,
+  series,
+  start: inicio,
+  end: fim,
+  label,
+});
 
 const SALAS: ChartTimelineProps = {
   title: 'Ocupação das salas, Sex 16/10/2026',
@@ -458,7 +495,9 @@ const SALAS: ChartTimelineProps = {
   showSegmentLabels: 'visible',
   rowSummary: (_sala, reunioes) => {
     const ocupado = duracaoEmHoras(reunioes);
-    return ocupado ? { title: formatDuration(ocupado), subtitle: `${formatPercent(ocupado / (13 * HORA))} do dia` } : undefined;
+    return ocupado
+      ? { title: formatDuration(ocupado), subtitle: `${formatPercent(ocupado / (13 * HORA))} do dia` }
+      : undefined;
   },
 };
 
@@ -481,14 +520,28 @@ const JORNADA_DA_QUINZENA: ChartTimelineProps = {
 /** Cada conjunto e as variaveis que o codigo gerado mostra no lugar dos dados. */
 const CONJUNTOS: Record<string, { dados: readonly Atributo[]; props: ChartTimelineProps }> = {
   jornada: {
-    dados: [['segments', expr('intervalos')], ['rowBands', expr('jornadas')], ['markers', expr('batidas')]],
+    dados: [
+      ['segments', expr('intervalos')],
+      ['rowBands', expr('jornadas')],
+      ['markers', expr('batidas')],
+    ],
     props: JORNADA_DA_QUINZENA,
   },
   cronograma: {
-    dados: [['groups', expr('equipes')], ['segments', expr('etapas')], ['markers', expr('marcos')]],
+    dados: [
+      ['groups', expr('equipes')],
+      ['segments', expr('etapas')],
+      ['markers', expr('marcos')],
+    ],
     props: CRONOGRAMA,
   },
-  servicos: { dados: [['states', expr('leituras')], ['statesEnd', expr('agora')]], props: SERVICOS_EM_ESTADOS },
+  servicos: {
+    dados: [
+      ['states', expr('leituras')],
+      ['statesEnd', expr('agora')],
+    ],
+    props: SERVICOS_EM_ESTADOS,
+  },
   plantoes: { dados: [['segments', expr('plantoes')]], props: PLANTOES },
 };
 
@@ -617,17 +670,30 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       titulo
         ? valores.onMarkClick
-          ? { nivel: 'ok', titulo: 'Grupo nomeado', detalhe: `O desenho é role="group" nomeado por "${titulo}", e cada intervalo é um botão.` }
+          ? {
+              nivel: 'ok',
+              titulo: 'Grupo nomeado',
+              detalhe: `O desenho é role="group" nomeado por "${titulo}", e cada intervalo é um botão.`,
+            }
           : { nivel: 'ok', titulo: 'Nome acessível', detalhe: `O desenho é role="img" nomeado por "${titulo}".` }
-        : { nivel: 'falha', titulo: 'Sem título', detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, o desenho fica sem nome.' },
-      { nivel: 'ok', titulo: 'Leitura medida a medida', detalhe: '"Ver como tabela" troca o desenho por uma tabela com uma seção por linha.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem título',
+            detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, o desenho fica sem nome.',
+          },
+      {
+        nivel: 'ok',
+        titulo: 'Leitura medida a medida',
+        detalhe: '"Ver como tabela" troca o desenho por uma tabela com uma seção por linha.',
+      },
     ];
 
     if (valores.onMarkClick) {
       verificacoes.push({
         nivel: 'ok',
         titulo: 'Teclado',
-        detalhe: 'Tab entra por um único intervalo; as setas, Home e End percorrem; Enter e Espaço disparam onMarkClick.',
+        detalhe:
+          'Tab entra por um único intervalo; as setas, Home e End percorrem; Enter e Espaço disparam onMarkClick.',
       });
     }
 
@@ -640,7 +706,11 @@ const playground = definirPlayground({
     }
 
     if (valores.conjunto !== 'servicos' && !valores.mergeConsecutive) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Só em estados', detalhe: 'mergeConsecutive vale para states; este conjunto usa segments.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Só em estados',
+        detalhe: 'mergeConsecutive vale para states; este conjunto usa segments.',
+      });
     }
 
     if (valores.overlap === 'overlay' && valores.conjunto === 'plantoes') {
@@ -747,34 +817,46 @@ function Modos() {
   return (
     <div className="stack">
       <dl className="modes">
-        <dt><code>timeScale</code></dt>
+        <dt>
+          <code>timeScale</code>
+        </dt>
         <dd>
-          Em <code>calendar</code>, datas contínuas: um <code>Date</code> ou milissegundos. Em <code>dayHours</code>, horas
-          do dia com cada linha sendo um dia: um <code>Date</code> vale pela hora, e um número é a hora decimal. O
+          Em <code>calendar</code>, datas contínuas: um <code>Date</code> ou milissegundos. Em <code>dayHours</code>,
+          horas do dia com cada linha sendo um dia: um <code>Date</code> vale pela hora, e um número é a hora decimal. O
           intervalo que cruza a meia-noite é cortado no fim do eixo, com a ponta marcada; dividi-lo entre o dia e o
           seguinte é do produto, que sabe que a linha é um dia.
         </dd>
-        <dt><code>states</code> e <code>mergeConsecutive</code></dt>
+        <dt>
+          <code>states</code> e <code>mergeConsecutive</code>
+        </dt>
         <dd>
-          Alternativa a <code>segments</code>: cada leitura vale até a seguinte, e a última até <code>statesEnd</code> ou
-          o fim do eixo. Juntando, leituras iguais seguidas viram uma região; sem juntar, uma célula por leitura.
+          Alternativa a <code>segments</code>: cada leitura vale até a seguinte, e a última até <code>statesEnd</code>{' '}
+          ou o fim do eixo. Juntando, leituras iguais seguidas viram uma região; sem juntar, uma célula por leitura.
         </dd>
-        <dt><code>showSegmentLabels</code></dt>
+        <dt>
+          <code>showSegmentLabels</code>
+        </dt>
         <dd>
           Em <code>auto</code>, o rótulo só entra na barra quando cabe inteiro; em <code>visible</code>, corta com
           reticências o que não cabe; em <code>hidden</code>, fica só o balão.
         </dd>
-        <dt><code>xAxis=&quot;onHover&quot;</code></dt>
+        <dt>
+          <code>xAxis=&quot;onHover&quot;</code>
+        </dt>
         <dd>
           O eixo guarda o lugar e aparece com o ponteiro ou o foco no gráfico. A altura é a lista de linhas: abrir a
           calha empurraria a página.
         </dd>
-        <dt><code>minPlotWidth</code> e <code>compactSummary</code></dt>
+        <dt>
+          <code>minPlotWidth</code> e <code>compactSummary</code>
+        </dt>
         <dd>
           Abaixo da largura mínima, o desenho rola de lado e rótulos e resumo ficam fixos. Em largura estreita, o resumo
           desce para baixo do rótulo, ou sai.
         </dd>
-        <dt><code>onMarkClick</code></dt>
+        <dt>
+          <code>onMarkClick</code>
+        </dt>
         <dd>
           Sem ele, o desenho é <code>role=&quot;img&quot;</code>. Com ele, <code>role=&quot;group&quot;</code>, e cada
           intervalo é um botão de tabulação móvel.
@@ -785,9 +867,7 @@ function Modos() {
         <div style={{ maxWidth: 358 }}>
           <ChartTimeline {...JORNADA_DA_QUINZENA} density="sm" legend="none" referenceLines={undefined} />
         </div>
-        <p className="note">
-          Em 358px o resumo desce para baixo do dia e o desenho rola de lado, com os dias fixos.
-        </p>
+        <p className="note">Em 358px o resumo desce para baixo do dia e o desenho rola de lado, com os dias fixos.</p>
         <VerCodigo
           codigo={`<ChartTimeline
   title="Jornada de trabalho, 01/10 a 12/10/2026"
@@ -833,10 +913,10 @@ function Modos() {
       <div className="subsection">
         <h3>Sem dados</h3>
         <ChartTimeline rows={[]} series={SERIES_DA_JORNADA} title="Jornada de trabalho" />
-        <p className="note">Sem intervalos, faixas ou instantes, o gráfico anuncia a ausência com <code>emptyMessage</code>.</p>
-        <VerCodigo
-          codigo={`<ChartTimeline title="Jornada de trabalho" rows={[]} series={series} />`}
-        />
+        <p className="note">
+          Sem intervalos, faixas ou instantes, o gráfico anuncia a ausência com <code>emptyMessage</code>.
+        </p>
+        <VerCodigo codigo={`<ChartTimeline title="Jornada de trabalho" rows={[]} series={series} />`} />
       </div>
     </div>
   );
@@ -858,7 +938,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'Decomposição por encaixe',
-      descricao: 'Arraste o canto da caixa. Sem espaço, o gráfico retira o resumo das linhas, que vai para baixo do rótulo, e depois o encurtamento dos rótulos, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
+      descricao:
+        'Arraste o canto da caixa. Sem espaço, o gráfico retira o resumo das linhas, que vai para baixo do rótulo, e depois o encurtamento dos rótulos, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
       largo: true,
       Previa: DecomposicaoDoTimeline,
       codigo: `<div style={{ height: 240, overflow: 'hidden', resize: 'both' }}>
@@ -911,7 +992,13 @@ const dias = jornadaDoMes(mes);
         'Gantt em datas: progresso, equipes como grupos recolhíveis, marcos em diamante, fim de semana hachurado e a linha de hoje.',
       Previa: () => (
         <div style={{ width: '100%' }}>
-          <ChartTimeline {...CRONOGRAMA} defaultCollapsedGroups={['operacoes']} density="sm" legend="bottom" segmentLabel="label" />
+          <ChartTimeline
+            {...CRONOGRAMA}
+            defaultCollapsedGroups={['operacoes']}
+            density="sm"
+            legend="bottom"
+            segmentLabel="label"
+          />
         </div>
       ),
       codigo: `<ChartTimeline
@@ -973,7 +1060,8 @@ const dias = jornadaDoMes(mes);
     {
       titulo: 'Escala de plantões',
       largo: true,
-      descricao: 'Uma semana em datas. Plantão e sobreaviso se cruzam na mesma pessoa e vão para sub-faixas automáticas.',
+      descricao:
+        'Uma semana em datas. Plantão e sobreaviso se cruzam na mesma pessoa e vão para sub-faixas automáticas.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <ChartTimeline {...PLANTOES} legend="bottom" rowGap={2} />
@@ -993,7 +1081,8 @@ const dias = jornadaDoMes(mes);
     {
       titulo: 'Uso das salas de reunião',
       largo: true,
-      descricao: 'Um dia, das 7h às 20h. O rótulo mostra o nome da reunião, cortado quando não cabe; o almoço é uma faixa global.',
+      descricao:
+        'Um dia, das 7h às 20h. O rótulo mostra o nome da reunião, cortado quando não cabe; o almoço é uma faixa global.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <ChartTimeline {...SALAS} legend="bottom" />
@@ -1015,7 +1104,8 @@ const dias = jornadaDoMes(mes);
     {
       titulo: 'Altura do contêiner',
       largo: true,
-      descricao: 'O mês inteiro numa caixa de 320px: as linhas rolam na vertical e o eixo fica fixo. Arraste o canto inferior da caixa.',
+      descricao:
+        'O mês inteiro numa caixa de 320px: as linhas rolam na vertical e o eixo fica fixo. Arraste o canto inferior da caixa.',
       Previa: () => (
         <div className="demo-box" style={{ height: 320, overflow: 'auto', resize: 'vertical', width: '100%' }}>
           <ChartTimeline
@@ -1092,74 +1182,378 @@ const dias = jornadaDoMes(mes);
   Variantes,
   Modos,
   teclado: [
-    { teclas: ['Tab'], acao: 'Com onMarkClick, entra no gráfico por um único intervalo: o último focado. Sem ele, o desenho não recebe foco.' },
+    {
+      teclas: ['Tab'],
+      acao: 'Com onMarkClick, entra no gráfico por um único intervalo: o último focado. Sem ele, o desenho não recebe foco.',
+    },
     { teclas: ['←', '→'], acao: 'Intervalo anterior e seguinte na mesma linha.' },
     { teclas: ['↑', '↓'], acao: 'Linha anterior e seguinte, no intervalo mais próximo no tempo.' },
     { teclas: ['Home', 'End'], acao: 'Primeiro e último intervalo da linha.' },
-    { teclas: ['Enter', 'Espaço'], acao: 'Dispara onMarkClick; na legenda, liga e desliga a série; no grupo, recolhe e expande.' },
+    {
+      teclas: ['Enter', 'Espaço'],
+      acao: 'Dispara onMarkClick; na legenda, liga e desliga a série; no grupo, recolhe e expande.',
+    },
   ],
   garantias: [
-    { garantia: 'Toque', como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.', teste: 'toque.test.tsx' },
-    { garantia: 'Decomposição por encaixe', como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.', teste: 'decomposicao.test.tsx' },
-    { garantia: 'Nome acessível', como: <>O desenho é <code>role=&quot;img&quot;</code> nomeado pelo <code>title</code>; com clique, <code>role=&quot;group&quot;</code>.</>, teste: 'ChartTimeline.test.tsx' },
-    { garantia: 'Descrição do intervalo', como: 'Cada intervalo tem aria-label com linha, série, início, fim e duração, e a ponta cortada quando houver.', teste: 'ChartTimeline.test.tsx' },
-    { garantia: 'Teclado', como: 'Tabulação móvel, setas, Home, End, Enter e Espaço, com o anel do foco.', teste: 'ChartTimeline.test.tsx' },
-    { garantia: 'Visão em tabela', como: <>Botão com <code>aria-pressed</code>; uma seção por linha, com <code>th scope=&quot;rowgroup&quot;</code>, sem as séries desligadas.</>, teste: 'ChartTimeline.test.tsx' },
-    { garantia: 'Legenda como filtro', como: 'A série desligada sai do desenho, do resumo e da tabela.', teste: 'ChartTimeline.test.tsx' },
-    { garantia: 'Instante inválido', como: 'NaN ou data inválida não vira geometria: o intervalo não é desenhado.', teste: 'ChartTimeline.test.tsx' },
-    { garantia: 'Eixo de tempo', como: 'Faixa automática arredondada à hora ou ao dia; marcas por hora, dia, semana ou mês, pelo espaço.', teste: 'timelineTime.test.ts' },
-    { garantia: 'Duração', como: <><code>formatDuration</code>: <code>10h16m</code>, <code>48m</code>, <code>12h</code>.</>, teste: 'formatDuration.test.ts' },
+    {
+      garantia: 'Toque',
+      como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.',
+      teste: 'toque.test.tsx',
+    },
+    {
+      garantia: 'Decomposição por encaixe',
+      como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.',
+      teste: 'decomposicao.test.tsx',
+    },
+    {
+      garantia: 'Nome acessível',
+      como: (
+        <>
+          O desenho é <code>role=&quot;img&quot;</code> nomeado pelo <code>title</code>; com clique,{' '}
+          <code>role=&quot;group&quot;</code>.
+        </>
+      ),
+      teste: 'ChartTimeline.test.tsx',
+    },
+    {
+      garantia: 'Descrição do intervalo',
+      como: 'Cada intervalo tem aria-label com linha, série, início, fim e duração, e a ponta cortada quando houver.',
+      teste: 'ChartTimeline.test.tsx',
+    },
+    {
+      garantia: 'Teclado',
+      como: 'Tabulação móvel, setas, Home, End, Enter e Espaço, com o anel do foco.',
+      teste: 'ChartTimeline.test.tsx',
+    },
+    {
+      garantia: 'Visão em tabela',
+      como: (
+        <>
+          Botão com <code>aria-pressed</code>; uma seção por linha, com <code>th scope=&quot;rowgroup&quot;</code>, sem
+          as séries desligadas.
+        </>
+      ),
+      teste: 'ChartTimeline.test.tsx',
+    },
+    {
+      garantia: 'Legenda como filtro',
+      como: 'A série desligada sai do desenho, do resumo e da tabela.',
+      teste: 'ChartTimeline.test.tsx',
+    },
+    {
+      garantia: 'Instante inválido',
+      como: 'NaN ou data inválida não vira geometria: o intervalo não é desenhado.',
+      teste: 'ChartTimeline.test.tsx',
+    },
+    {
+      garantia: 'Eixo de tempo',
+      como: 'Faixa automática arredondada à hora ou ao dia; marcas por hora, dia, semana ou mês, pelo espaço.',
+      teste: 'timelineTime.test.ts',
+    },
+    {
+      garantia: 'Duração',
+      como: (
+        <>
+          <code>formatDuration</code>: <code>10h16m</code>, <code>48m</code>, <code>12h</code>.
+        </>
+      ),
+      teste: 'formatDuration.test.ts',
+    },
   ],
   api: [
-    { nome: 'showTableToggle', tipo: 'boolean', padrao: 'true', descricao: 'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Com a tabela aberta, a legenda sai. Desligado, fica só o desenho.' },
+    {
+      nome: 'showTableToggle',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao:
+        'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Com a tabela aberta, a legenda sai. Desligado, fica só o desenho.',
+    },
     { nome: 'title', tipo: 'string', descricao: 'Título visível e nome acessível do desenho.' },
-    { nome: 'rows', tipo: 'readonly ChartTimelineRow[]', descricao: <><code>{'{ key, label, description?, group? }'}</code>, na ordem de exibição. A key identifica; o label pode repetir.</> },
-    { nome: 'series', tipo: 'readonly ChartTimelineSeries[]', descricao: <><code>{'{ label, color?, intent? }'}</code>. Servem a intervalos, faixas e marcas.</> },
+    {
+      nome: 'rows',
+      tipo: 'readonly ChartTimelineRow[]',
+      descricao: (
+        <>
+          <code>{'{ key, label, description?, group? }'}</code>, na ordem de exibição. A key identifica; o label pode
+          repetir.
+        </>
+      ),
+    },
+    {
+      nome: 'series',
+      tipo: 'readonly ChartTimelineSeries[]',
+      descricao: (
+        <>
+          <code>{'{ label, color?, intent? }'}</code>. Servem a intervalos, faixas e marcas.
+        </>
+      ),
+    },
     { nome: 'accent', tipo: 'string', descricao: 'Cor de tema que abre a paleta das séries sem cor nem intenção.' },
-    { nome: 'segments', tipo: 'readonly ChartTimelineSegment[]', descricao: <><code>{'{ row, series, start, end, label?, progress? }'}</code>.</> },
-    { nome: 'states', tipo: 'readonly ChartTimelineState[]', descricao: <>Alternativa a segments: <code>{'{ row, time, state }'}</code>, cada uma vale até a seguinte.</> },
-    { nome: 'mergeConsecutive', tipo: 'boolean', padrao: 'true', descricao: 'Em states, junta leituras iguais seguidas.' },
-    { nome: 'statesEnd', tipo: 'Date | number', padrao: 'fim do eixo', descricao: 'Onde termina o último estado de cada linha.' },
-    { nome: 'timeScale', tipo: "'calendar' | 'dayHours'", padrao: "'calendar'", descricao: 'Datas contínuas, ou horas do dia com cada linha sendo um dia.' },
-    { nome: 'domain', tipo: 'readonly [Date | number, Date | number]', padrao: 'automático', descricao: 'Faixa fixa do eixo. Automática: do primeiro ao último instante, arredondada à hora ou ao dia.' },
-    { nome: 'height', tipo: "number | 'fill'", descricao: 'Altura da área das linhas, com o eixo: elas rolam na vertical e o eixo fica fixo. fill a toma do contêiner. Sem ela, a altura vem das linhas.' },
-    { nome: 'xAxis', tipo: "'visible' | 'hidden' | 'onHover'", padrao: "'visible'", descricao: 'Visibilidade do eixo de tempo.' },
-    { nome: 'axisPosition', tipo: "'top' | 'bottom'", padrao: "'top'", descricao: 'No topo, o eixo fica à vista em listas longas.' },
+    {
+      nome: 'segments',
+      tipo: 'readonly ChartTimelineSegment[]',
+      descricao: (
+        <>
+          <code>{'{ row, series, start, end, label?, progress? }'}</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'states',
+      tipo: 'readonly ChartTimelineState[]',
+      descricao: (
+        <>
+          Alternativa a segments: <code>{'{ row, time, state }'}</code>, cada uma vale até a seguinte.
+        </>
+      ),
+    },
+    {
+      nome: 'mergeConsecutive',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao: 'Em states, junta leituras iguais seguidas.',
+    },
+    {
+      nome: 'statesEnd',
+      tipo: 'Date | number',
+      padrao: 'fim do eixo',
+      descricao: 'Onde termina o último estado de cada linha.',
+    },
+    {
+      nome: 'timeScale',
+      tipo: "'calendar' | 'dayHours'",
+      padrao: "'calendar'",
+      descricao: 'Datas contínuas, ou horas do dia com cada linha sendo um dia.',
+    },
+    {
+      nome: 'domain',
+      tipo: 'readonly [Date | number, Date | number]',
+      padrao: 'automático',
+      descricao: 'Faixa fixa do eixo. Automática: do primeiro ao último instante, arredondada à hora ou ao dia.',
+    },
+    {
+      nome: 'height',
+      tipo: "number | 'fill'",
+      descricao:
+        'Altura da área das linhas, com o eixo: elas rolam na vertical e o eixo fica fixo. fill a toma do contêiner. Sem ela, a altura vem das linhas.',
+    },
+    {
+      nome: 'xAxis',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible'",
+      descricao: 'Visibilidade do eixo de tempo.',
+    },
+    {
+      nome: 'axisPosition',
+      tipo: "'top' | 'bottom'",
+      padrao: "'top'",
+      descricao: 'No topo, o eixo fica à vista em listas longas.',
+    },
     { nome: 'showGrid', tipo: 'boolean', padrao: 'true', descricao: 'Linhas verticais nas marcas do eixo.' },
-    { nome: 'rowBands', tipo: 'readonly ChartTimelineRowBand[]', descricao: <>Faixas de referência de uma linha, ao fundo: <code>{'{ row, series, start, end }'}</code>.</> },
-    { nome: 'bands', tipo: 'readonly ChartTimelineBand[]', descricao: <>Faixas globais hachuradas: <code>{'{ series, start, end, label? }'}</code>.</> },
-    { nome: 'markers', tipo: 'readonly ChartTimelineMarker[]', descricao: <>Instantes numa linha: <code>{"{ row, series, time, shape?: 'line' | 'dot' | 'diamond', label? }"}</code>.</> },
-    { nome: 'referenceLines', tipo: 'readonly ChartTimelineReferenceLine[]', descricao: <>Linhas verticais com rótulo: <code>{'{ time, label, intent? }'}</code>.</> },
-    { nome: 'overlap', tipo: "'stack' | 'overlay'", padrao: "'stack'", descricao: 'Intervalos que se cruzam: sub-faixas automáticas, ou um sobre o outro.' },
-    { nome: 'showSegmentLabels', tipo: "'auto' | 'visible' | 'hidden'", padrao: "'auto'", descricao: 'Rótulo na barra: só quando cabe, cortado, ou nunca.' },
-    { nome: 'segmentLabel', tipo: "'duration' | 'label'", padrao: "'duration'", descricao: 'A duração, pelo formatValue, ou o label do intervalo (sem ele, o da série).' },
-    { nome: 'segmentLabelAlign', tipo: "'start' | 'center' | 'end'", padrao: "'center'", descricao: 'Alinhamento do rótulo na barra.' },
-    { nome: 'showProgress', tipo: 'boolean', padrao: 'true', descricao: 'Desenha o progress como preenchimento parcial.' },
-    { nome: 'rowSummary', tipo: '(row, segments) => ChartTimelineSummary | undefined', descricao: <>Resumo <code>{'{ title, subtitle? }'}</code> à direita, sobre os intervalos visíveis da linha.</> },
-    { nome: 'compactSummary', tipo: "'below' | 'hidden'", padrao: "'below'", descricao: 'Em largura estreita, o resumo desce para baixo do rótulo ou sai.' },
-    { nome: 'groups', tipo: 'readonly ChartTimelineGroup[]', descricao: <>Um nível de agrupamento, <code>{'{ key, label }'}</code>; a linha declara o seu em row.group.</> },
-    { nome: 'collapsibleGroups', tipo: 'boolean', padrao: 'true', descricao: 'O cabeçalho do grupo recolhe e expande; recolhido, mostra o período do grupo.' },
+    {
+      nome: 'rowBands',
+      tipo: 'readonly ChartTimelineRowBand[]',
+      descricao: (
+        <>
+          Faixas de referência de uma linha, ao fundo: <code>{'{ row, series, start, end }'}</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'bands',
+      tipo: 'readonly ChartTimelineBand[]',
+      descricao: (
+        <>
+          Faixas globais hachuradas: <code>{'{ series, start, end, label? }'}</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'markers',
+      tipo: 'readonly ChartTimelineMarker[]',
+      descricao: (
+        <>
+          Instantes numa linha: <code>{"{ row, series, time, shape?: 'line' | 'dot' | 'diamond', label? }"}</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'referenceLines',
+      tipo: 'readonly ChartTimelineReferenceLine[]',
+      descricao: (
+        <>
+          Linhas verticais com rótulo: <code>{'{ time, label, intent? }'}</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'overlap',
+      tipo: "'stack' | 'overlay'",
+      padrao: "'stack'",
+      descricao: 'Intervalos que se cruzam: sub-faixas automáticas, ou um sobre o outro.',
+    },
+    {
+      nome: 'showSegmentLabels',
+      tipo: "'auto' | 'visible' | 'hidden'",
+      padrao: "'auto'",
+      descricao: 'Rótulo na barra: só quando cabe, cortado, ou nunca.',
+    },
+    {
+      nome: 'segmentLabel',
+      tipo: "'duration' | 'label'",
+      padrao: "'duration'",
+      descricao: 'A duração, pelo formatValue, ou o label do intervalo (sem ele, o da série).',
+    },
+    {
+      nome: 'segmentLabelAlign',
+      tipo: "'start' | 'center' | 'end'",
+      padrao: "'center'",
+      descricao: 'Alinhamento do rótulo na barra.',
+    },
+    {
+      nome: 'showProgress',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao: 'Desenha o progress como preenchimento parcial.',
+    },
+    {
+      nome: 'rowSummary',
+      tipo: '(row, segments) => ChartTimelineSummary | undefined',
+      descricao: (
+        <>
+          Resumo <code>{'{ title, subtitle? }'}</code> à direita, sobre os intervalos visíveis da linha.
+        </>
+      ),
+    },
+    {
+      nome: 'compactSummary',
+      tipo: "'below' | 'hidden'",
+      padrao: "'below'",
+      descricao: 'Em largura estreita, o resumo desce para baixo do rótulo ou sai.',
+    },
+    {
+      nome: 'groups',
+      tipo: 'readonly ChartTimelineGroup[]',
+      descricao: (
+        <>
+          Um nível de agrupamento, <code>{'{ key, label }'}</code>; a linha declara o seu em row.group.
+        </>
+      ),
+    },
+    {
+      nome: 'collapsibleGroups',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao: 'O cabeçalho do grupo recolhe e expande; recolhido, mostra o período do grupo.',
+    },
     { nome: 'collapsedGroups', tipo: 'readonly string[]', descricao: 'Grupos recolhidos, no modo controlado.' },
-    { nome: 'defaultCollapsedGroups', tipo: 'readonly string[]', descricao: 'Grupos recolhidos de início, no modo não controlado.' },
-    { nome: 'onCollapsedGroupsChange', tipo: '(collapsed: readonly string[]) => void', descricao: 'Avisa cada grupo recolhido ou expandido.' },
-    { nome: 'density', tipo: "'sm' | 'md'", padrao: "'md'", descricao: 'Linha de 26px ou 36px; barra de 14px ou 20px.' },
+    {
+      nome: 'defaultCollapsedGroups',
+      tipo: 'readonly string[]',
+      descricao: 'Grupos recolhidos de início, no modo não controlado.',
+    },
+    {
+      nome: 'onCollapsedGroupsChange',
+      tipo: '(collapsed: readonly string[]) => void',
+      descricao: 'Avisa cada grupo recolhido ou expandido.',
+    },
+    {
+      nome: 'density',
+      tipo: "'sm' | 'md'",
+      padrao: "'md'",
+      descricao: 'Linha de 26px ou 36px; barra de 14px ou 20px.',
+    },
     { nome: 'rowGap', tipo: 'number', padrao: '4', descricao: 'Espaço entre linhas, em px.' },
-    { nome: 'rowLabelWidth', tipo: "number | 'auto'", padrao: "'auto'", descricao: 'Largura da coluna de rótulos; automática pelo maior, com teto.' },
-    { nome: 'minPlotWidth', tipo: 'number', padrao: '360', descricao: 'Abaixo dela, o desenho rola de lado com rótulos e resumo fixos.' },
+    {
+      nome: 'rowLabelWidth',
+      tipo: "number | 'auto'",
+      padrao: "'auto'",
+      descricao: 'Largura da coluna de rótulos; automática pelo maior, com teto.',
+    },
+    {
+      nome: 'minPlotWidth',
+      tipo: 'number',
+      padrao: '360',
+      descricao: 'Abaixo dela, o desenho rola de lado com rótulos e resumo fixos.',
+    },
     { nome: 'emptyRowLabel', tipo: 'string', padrao: "'Sem registro'", descricao: 'Texto da linha sem dado.' },
-    { nome: 'emptyMessage', tipo: 'string', padrao: "'Sem dados no período'", descricao: 'Estado vazio do gráfico inteiro.' },
-    { nome: 'legend', tipo: "'top' | 'bottom' | 'none'", padrao: "'top'", descricao: 'Posição da legenda, que aparece a partir de duas séries.' },
+    {
+      nome: 'emptyMessage',
+      tipo: 'string',
+      padrao: "'Sem dados no período'",
+      descricao: 'Estado vazio do gráfico inteiro.',
+    },
+    {
+      nome: 'legend',
+      tipo: "'top' | 'bottom' | 'none'",
+      padrao: "'top'",
+      descricao: 'Posição da legenda, que aparece a partir de duas séries.',
+    },
     { nome: 'legendAlign', tipo: "'left' | 'center' | 'right'", padrao: "'left'", descricao: 'Apoio da legenda.' },
     { nome: 'hidden', tipo: 'readonly string[]', descricao: 'Séries ocultas, pelo rótulo, no modo controlado.' },
-    { nome: 'defaultHidden', tipo: 'readonly string[]', descricao: 'Séries ocultas de início, no modo não controlado.' },
-    { nome: 'onHiddenChange', tipo: '(hidden: readonly string[]) => void', descricao: 'Avisa cada mudança feita pela legenda.' },
-    { nome: 'showTooltip', tipo: 'boolean', padrao: 'true', descricao: 'Balão: no intervalo, série, período e duração; na linha, os totais por série.' },
-    { nome: 'highlightOnHover', tipo: 'boolean', padrao: 'false', descricao: 'Esmaece as outras séries sob o ponteiro ou o foco.' },
-    { nome: 'formatValue', tipo: '(durationMs: number) => string', padrao: 'formatDuration', descricao: 'Formato das durações no rótulo, na descrição e na tabela.' },
-    { nome: 'formatTooltipValue', tipo: '(durationMs: number) => string', padrao: 'formatValue', descricao: 'Formato das durações só no balão.' },
-    { nome: 'formatTime', tipo: '(time: Date) => string', padrao: 'por escala', descricao: 'Instantes no balão, na descrição e na tabela: 07:12 ou 05/10 14:00.' },
-    { nome: 'formatTick', tipo: '(time: Date) => string', padrao: 'por escala', descricao: 'Marcas do eixo: 6h, 05/10 ou Seg 05/10.' },
-    { nome: 'onMarkClick', tipo: '(mark: ChartTimelineMark) => void', descricao: <>Clique, Enter ou Espaço num intervalo: <code>{'{ segment, row }'}</code>. Com ele, os intervalos viram botões.</> },
-    { nome: 'palette', tipo: 'ChartPalette', descricao: <>Lista de cores em rotação, ou <code>{'{ base }'}</code>, que gera os tons. Vence o <code>accent</code>.</> },
+    {
+      nome: 'defaultHidden',
+      tipo: 'readonly string[]',
+      descricao: 'Séries ocultas de início, no modo não controlado.',
+    },
+    {
+      nome: 'onHiddenChange',
+      tipo: '(hidden: readonly string[]) => void',
+      descricao: 'Avisa cada mudança feita pela legenda.',
+    },
+    {
+      nome: 'showTooltip',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao: 'Balão: no intervalo, série, período e duração; na linha, os totais por série.',
+    },
+    {
+      nome: 'highlightOnHover',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Esmaece as outras séries sob o ponteiro ou o foco.',
+    },
+    {
+      nome: 'formatValue',
+      tipo: '(durationMs: number) => string',
+      padrao: 'formatDuration',
+      descricao: 'Formato das durações no rótulo, na descrição e na tabela.',
+    },
+    {
+      nome: 'formatTooltipValue',
+      tipo: '(durationMs: number) => string',
+      padrao: 'formatValue',
+      descricao: 'Formato das durações só no balão.',
+    },
+    {
+      nome: 'formatTime',
+      tipo: '(time: Date) => string',
+      padrao: 'por escala',
+      descricao: 'Instantes no balão, na descrição e na tabela: 07:12 ou 05/10 14:00.',
+    },
+    {
+      nome: 'formatTick',
+      tipo: '(time: Date) => string',
+      padrao: 'por escala',
+      descricao: 'Marcas do eixo: 6h, 05/10 ou Seg 05/10.',
+    },
+    {
+      nome: 'onMarkClick',
+      tipo: '(mark: ChartTimelineMark) => void',
+      descricao: (
+        <>
+          Clique, Enter ou Espaço num intervalo: <code>{'{ segment, row }'}</code>. Com ele, os intervalos viram botões.
+        </>
+      ),
+    },
+    {
+      nome: 'palette',
+      tipo: 'ChartPalette',
+      descricao: (
+        <>
+          Lista de cores em rotação, ou <code>{'{ base }'}</code>, que gera os tons. Vence o <code>accent</code>.
+        </>
+      ),
+    },
   ],
 };

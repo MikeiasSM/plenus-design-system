@@ -28,12 +28,7 @@ export function centerTextRadius(value: string, font: LabelFont) {
  * Valor e rotulo do centro, no maior degrau da escala oficial em que o texto ainda cabe dentro do anel: o valor e um
  * KPI, e anel pequeno desce na escala em vez de sair dela. O degrau tambem precisa caber em altura, na proporcao do furo. O SVG nao corta o que transborda; no ultimo degrau, corta-se.
  */
-export function fitCenterText(
-  value: string,
-  label: string,
-  font: LabelFont,
-  innerDiameter: number,
-): CenterText {
+export function fitCenterText(value: string, label: string, font: LabelFont, innerDiameter: number): CenterText {
   // A largura util e a corda do circulo interno na altura do texto, e nao o
   // diametro: no centro do anel o texto tem o diametro inteiro, mas o rotulo,
   // logo abaixo, tem menos.

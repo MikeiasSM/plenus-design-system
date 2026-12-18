@@ -12,12 +12,19 @@ describe('gaugeReading', () => {
     const options = { base: 95, formatValue: percent };
 
     expect(gaugeReading({ ...options, segmentUnit: 'value', valueDisplay: 'value' }).againstTarget).toBe(false);
-    expect(gaugeReading({ ...options, segmentUnit: 'percentOfTarget', valueDisplay: 'value' }).againstTarget).toBe(true);
+    expect(gaugeReading({ ...options, segmentUnit: 'percentOfTarget', valueDisplay: 'value' }).againstTarget).toBe(
+      true,
+    );
     expect(gaugeReading({ ...options, segmentUnit: 'value', valueDisplay: 'percentOfTarget' }).showsPercent).toBe(true);
   });
 
   it('volta ao valor quando nao ha meta', () => {
-    const reading = gaugeReading({ base: null, formatValue: percent, segmentUnit: 'percentOfTarget', valueDisplay: 'percentOfTarget' });
+    const reading = gaugeReading({
+      base: null,
+      formatValue: percent,
+      segmentUnit: 'percentOfTarget',
+      valueDisplay: 'percentOfTarget',
+    });
 
     expect(reading.againstTarget).toBe(false);
     expect(reading.showsPercent).toBe(false);
@@ -36,7 +43,11 @@ describe('deltaText', () => {
 
 describe('gaugeValueText', () => {
   const domain = { min: 0, max: 100 };
-  const segments = gaugeSegments([{ to: 80, label: 'Crítico' }, { to: 90, label: 'Atenção' }, { label: 'Bom' }], domain, { unit: 1 });
+  const segments = gaugeSegments(
+    [{ to: 80, label: 'Crítico' }, { to: 90, label: 'Atenção' }, { label: 'Bom' }],
+    domain,
+    { unit: 1 },
+  );
   const reading = gaugeReading({ base: 95, formatValue: percent, segmentUnit: 'value', valueDisplay: 'value' });
 
   it('diz o valor, a faixa, a meta e a variacao', () => {
@@ -70,7 +81,13 @@ describe('gaugeCenter', () => {
   const common = { compact: false, domain, emptyMessage: 'Sem dados', showCenter: true, status: 'value' as const };
 
   it('mostra o atingimento e a outra leitura na exibicao em percentual', () => {
-    const reading = gaugeReading({ base: 2_000_000, formatTooltipValue: exactCurrency, formatValue: currency, segmentUnit: 'value', valueDisplay: 'percentOfTarget' });
+    const reading = gaugeReading({
+      base: 2_000_000,
+      formatTooltipValue: exactCurrency,
+      formatValue: currency,
+      segmentUnit: 'value',
+      valueDisplay: 'percentOfTarget',
+    });
     const center = gaugeCenter({ ...common, reading, value: 1_840_000 });
 
     expect(center.value).toBe('92%');

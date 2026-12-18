@@ -68,7 +68,10 @@ describe('ChartBar', () => {
       <ChartBar
         accent="#6E2A92"
         categories={periodos}
-        series={[{ label: 'Serviços', values: [10, 20] }, { label: 'Produtos', values: [30, 40] }]}
+        series={[
+          { label: 'Serviços', values: [10, 20] },
+          { label: 'Produtos', values: [30, 40] },
+        ]}
         title="Evolução"
       />,
     );
@@ -137,7 +140,13 @@ describe('ChartBar', () => {
   });
 
   it('deriva a calha do eixo do rotulo mais largo, em vez de uma constante', () => {
-    const larguraDoDesenho = () => Number(document.querySelector('svg g')?.getAttribute('transform')?.match(/translate\(([\d.]+)/)?.[1]);
+    const larguraDoDesenho = () =>
+      Number(
+        document
+          .querySelector('svg g')
+          ?.getAttribute('transform')
+          ?.match(/translate\(([\d.]+)/)?.[1],
+      );
 
     const { rerender } = render(
       <ChartBar categories={periodos} formatValue={(valor) => String(valor)} series={dre} title="DRE" />,
@@ -170,7 +179,13 @@ describe('ChartBar', () => {
     const area = document.querySelector('figure svg')!.parentElement!;
     const eixo = () => document.querySelector(`.${chartStyles.dynamicAxis}`)!;
     // O desenho comeca na margem esquerda: ela cresce quando o eixo da esquerda abre a calha.
-    const margemEsquerda = () => Number(document.querySelector('figure svg g')!.getAttribute('transform')!.match(/translate\(([\d.]+)/)![1]);
+    const margemEsquerda = () =>
+      Number(
+        document
+          .querySelector('figure svg g')!
+          .getAttribute('transform')!
+          .match(/translate\(([\d.]+)/)![1],
+      );
     const recolhida = margemEsquerda();
 
     fireEvent.pointerEnter(area);
@@ -255,15 +270,7 @@ describe('ChartBar', () => {
   });
 
   it('espelha na direita o eixo da esquerda, e nao o de baixo', () => {
-    render(
-      <ChartBar
-        categories={periodos}
-        orientation="horizontal"
-        series={dre}
-        title="DRE"
-        yAxisRight="visible"
-      />,
-    );
+    render(<ChartBar categories={periodos} orientation="horizontal" series={dre} title="DRE" yAxisRight="visible" />);
 
     const vezesQueAparece = rotulosDoEixo().filter((texto) => texto === '08/2026').length;
 
@@ -290,9 +297,7 @@ describe('ChartBar', () => {
     const { rerender } = render(<ChartBar categories={periodos} legend="right" series={dre} title="DRE" />);
     expect(lateral()).toBeInTheDocument();
 
-    rerender(
-      <ChartBar categories={periodos} legend="right" orientation="horizontal" series={dre} title="DRE" />,
-    );
+    rerender(<ChartBar categories={periodos} legend="right" orientation="horizontal" series={dre} title="DRE" />);
     expect(lateral()).not.toBeInTheDocument();
   });
 
@@ -328,7 +333,10 @@ describe('ChartBar', () => {
     render(
       <ChartBar
         categories={['jan']}
-        series={[{ label: 'Entrada', values: [10] }, { label: 'Saida', values: [-5] }]}
+        series={[
+          { label: 'Entrada', values: [10] },
+          { label: 'Saida', values: [-5] },
+        ]}
         stacked
         title="Caixa"
       />,
@@ -410,11 +418,18 @@ describe('ChartBar', () => {
 
   it('escreve o rotulo do negativo alem da ponta, e nao dentro da barra', () => {
     render(
-      <ChartBar categories={['jan']} series={[{ label: 'Saldo', values: [-50] }]} showDataLabels="visible" title="Caixa" />,
+      <ChartBar
+        categories={['jan']}
+        series={[{ label: 'Saldo', values: [-50] }]}
+        showDataLabels="visible"
+        title="Caixa"
+      />,
     );
 
     const barra = caixaDe(document.querySelector('[aria-label^="Saldo"]')!);
-    const rotulo = [...document.querySelectorAll('text')].find((no) => no.getAttribute('dominant-baseline') === 'hanging');
+    const rotulo = [...document.querySelectorAll('text')].find(
+      (no) => no.getAttribute('dominant-baseline') === 'hanging',
+    );
 
     expect(Number(rotulo?.getAttribute('y'))).toBeGreaterThan(barra.y + barra.altura);
   });
@@ -465,7 +480,13 @@ describe('ChartBar', () => {
 
     it('reserva a direita a largura do maior rotulo de dado, para a ponta nao ser cortada', () => {
       render(
-        <ChartBar categories={regioes} orientation="horizontal" series={vendas} showDataLabels="visible" title="Vendas" />,
+        <ChartBar
+          categories={regioes}
+          orientation="horizontal"
+          series={vendas}
+          showDataLabels="visible"
+          title="Vendas"
+        />,
       );
       const maior = [...document.querySelectorAll('text')].find((no) => no.textContent === '200.000');
       const fimDoRotulo = Number(maior?.getAttribute('x')) + measureLabel('200.000', labelFontOf(null));
@@ -475,11 +496,19 @@ describe('ChartBar', () => {
 
     it('sem rotulos de dado visiveis, o desenho vai ate a borda de sempre', () => {
       const larguraDaBarra = () => caixaDe(barras()[0]).largura;
-      const { rerender } = render(<ChartBar categories={regioes} orientation="horizontal" series={vendas} title="Vendas" />);
+      const { rerender } = render(
+        <ChartBar categories={regioes} orientation="horizontal" series={vendas} title="Vendas" />,
+      );
       const semRotulo = larguraDaBarra();
 
       rerender(
-        <ChartBar categories={regioes} orientation="horizontal" series={vendas} showDataLabels="visible" title="Vendas" />,
+        <ChartBar
+          categories={regioes}
+          orientation="horizontal"
+          series={vendas}
+          showDataLabels="visible"
+          title="Vendas"
+        />,
       );
 
       expect(larguraDaBarra()).toBeLessThan(semRotulo);
@@ -488,7 +517,12 @@ describe('ChartBar', () => {
     it('corta com reticencias o nome longo da coluna, que a marca mantem inteiro', () => {
       const longo = 'Distribuidora Nacional de Alimentos e Bebidas do Centro-Oeste Ltda.';
       render(
-        <ChartBar categories={[longo, 'Sul']} orientation="horizontal" series={[{ label: 'Vendas', values: [3, 2] }]} title="Vendas" />,
+        <ChartBar
+          categories={[longo, 'Sul']}
+          orientation="horizontal"
+          series={[{ label: 'Vendas', values: [3, 2] }]}
+          title="Vendas"
+        />,
       );
       const nomeNoEixo = rotulosDoEixo().find((texto) => texto?.startsWith('Distribuidora'));
 
@@ -505,7 +539,14 @@ describe('ChartBar', () => {
 
     it('em grafico estreito, o teto da coluna nao corta nomes curtos', () => {
       fixarLargura(320);
-      render(<ChartBar categories={['Rio de Janeiro', 'Minas Gerais']} orientation="horizontal" series={vendas} title="Vendas" />);
+      render(
+        <ChartBar
+          categories={['Rio de Janeiro', 'Minas Gerais']}
+          orientation="horizontal"
+          series={vendas}
+          title="Vendas"
+        />,
+      );
 
       expect(rotulosDoEixo()).toEqual(expect.arrayContaining(['Rio de Janeiro', 'Minas Gerais']));
     });
@@ -513,11 +554,25 @@ describe('ChartBar', () => {
     it('com rotulos so ao passar, reserva a ponta como com eles visiveis', () => {
       const larguraDaBarra = () => caixaDe(barras()[0]).largura;
       const { rerender } = render(
-        <ChartBar categories={regioes} orientation="horizontal" series={vendas} showDataLabels="visible" title="Vendas" />,
+        <ChartBar
+          categories={regioes}
+          orientation="horizontal"
+          series={vendas}
+          showDataLabels="visible"
+          title="Vendas"
+        />,
       );
       const visiveis = larguraDaBarra();
 
-      rerender(<ChartBar categories={regioes} orientation="horizontal" series={vendas} showDataLabels="onHover" title="Vendas" />);
+      rerender(
+        <ChartBar
+          categories={regioes}
+          orientation="horizontal"
+          series={vendas}
+          showDataLabels="onHover"
+          title="Vendas"
+        />,
+      );
 
       expect(larguraDaBarra()).toBe(visiveis);
     });
@@ -536,7 +591,13 @@ describe('ChartBar', () => {
 
     it('desenha o titulo de cada eixo no lado da tela do proprio eixo, como o xAxis e o yAxis', () => {
       const { container, rerender } = render(
-        <ChartBar categories={['jan', 'fev']} series={contagem} title="Pedidos" xAxisTitle="Região" yAxisTitle="Unidades" />,
+        <ChartBar
+          categories={['jan', 'fev']}
+          series={contagem}
+          title="Pedidos"
+          xAxisTitle="Região"
+          yAxisTitle="Unidades"
+        />,
       );
       const gira = (texto: string) =>
         [...container.querySelectorAll('text')].find((no) => no.textContent === texto)?.getAttribute('transform') ?? '';
@@ -545,7 +606,14 @@ describe('ChartBar', () => {
       expect(gira('Região')).toContain('rotate(0)');
 
       rerender(
-        <ChartBar categories={['jan', 'fev']} orientation="horizontal" series={contagem} title="Pedidos" xAxisTitle="Unidades" yAxisTitle="Região" />,
+        <ChartBar
+          categories={['jan', 'fev']}
+          orientation="horizontal"
+          series={contagem}
+          title="Pedidos"
+          xAxisTitle="Unidades"
+          yAxisTitle="Região"
+        />,
       );
       expect(gira('Unidades')).toContain('rotate(0)');
       expect(gira('Região')).toContain('rotate(-90)');
@@ -626,7 +694,9 @@ describe('ChartBar', () => {
 
     it('ignora axis na horizontal e avisa uma vez no console', () => {
       const aviso = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-      const { rerender } = render(<ChartBar categories={periodos} orientation="horizontal" series={duasEscalas} title="Faturamento" />);
+      const { rerender } = render(
+        <ChartBar categories={periodos} orientation="horizontal" series={duasEscalas} title="Faturamento" />,
+      );
 
       rerender(<ChartBar categories={periodos} orientation="horizontal" series={duasEscalas} title="Faturamento" />);
 
@@ -639,7 +709,9 @@ describe('ChartBar', () => {
       const { container, rerender } = render(<ChartBar categories={periodos} series={dre} title="DRE" />);
       const semEixo = container.innerHTML;
 
-      rerender(<ChartBar categories={periodos} series={dre.map((item) => ({ ...item, axis: 'left' as const }))} title="DRE" />);
+      rerender(
+        <ChartBar categories={periodos} series={dre.map((item) => ({ ...item, axis: 'left' as const }))} title="DRE" />,
+      );
 
       expect(container.innerHTML).toBe(semEixo);
     });

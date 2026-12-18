@@ -25,7 +25,11 @@ export function AnnotatedSection({
   const Heading = `h${headingLevel}` as const;
 
   return (
-    <section {...props} aria-labelledby={titleId} className={[styles.annotatedSection, className].filter(Boolean).join(' ')}>
+    <section
+      {...props}
+      aria-labelledby={titleId}
+      className={[styles.annotatedSection, className].filter(Boolean).join(' ')}
+    >
       <div className={styles.layout}>
         <div className={styles.note}>
           <Heading className={styles.title} id={titleId}>

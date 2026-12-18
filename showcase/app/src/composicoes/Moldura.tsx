@@ -17,7 +17,14 @@ function ContaDoUsuario() {
 }
 
 function ItemDoModulo({ atual, modulo }: { atual: boolean; modulo: Modulo }) {
-  return <Sidebar.RailItem current={atual} href={hrefDe(modulo.grupos[0].itens[0].rota)} icon={modulo.icone} label={modulo.nome} />;
+  return (
+    <Sidebar.RailItem
+      current={atual}
+      href={hrefDe(modulo.grupos[0].itens[0].rota)}
+      icon={modulo.icone}
+      label={modulo.nome}
+    />
+  );
 }
 
 interface MolduraProps {
@@ -49,7 +56,11 @@ export function Moldura({ children, item, modulo }: MolduraProps) {
             <ItemDoModulo atual={candidato.id === atual.id} key={candidato.id} modulo={candidato} />
           ))}
         </Sidebar.Rail>
-        <Sidebar.Panel account={<ContaDoUsuario />} brand={<Sidebar.Brand description="by Plenustech" name="Gestor" />} label={atual.nome}>
+        <Sidebar.Panel
+          account={<ContaDoUsuario />}
+          brand={<Sidebar.Brand description="by Plenustech" name="Gestor" />}
+          label={atual.nome}
+        >
           {atual.grupos.map((grupo) => {
             const itens = grupo.itens.map((entrada) => (
               <Sidebar.Item

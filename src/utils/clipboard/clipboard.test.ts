@@ -12,7 +12,9 @@ describe('copyText', () => {
   });
 
   it('devolve falso, sem rejeitar, quando o navegador recusa a cópia', async () => {
-    vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new DOMException('negado', 'NotAllowedError')) } });
+    vi.stubGlobal('navigator', {
+      clipboard: { writeText: vi.fn().mockRejectedValue(new DOMException('negado', 'NotAllowedError')) },
+    });
 
     await expect(copyText('chave_exemplo_123')).resolves.toBe(false);
   });

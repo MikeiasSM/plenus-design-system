@@ -12,9 +12,7 @@ export type TemaDoDocumento = 'light' | 'dark' | 'system';
 /** Mensagens entre a pagina e a previa em janela, sempre na mesma origem. */
 export type MensagemParaAPrevia = { tipo: 'estado'; tema: TemaDoDocumento; valores: Valores };
 export type MensagemDaPrevia =
-  | { tipo: 'pronto' }
-  | { tipo: 'evento'; nome: string }
-  | { tipo: 'altura'; altura: number };
+  { tipo: 'pronto' } | { tipo: 'evento'; nome: string } | { tipo: 'altura'; altura: number };
 
 export function lerTemaDoDocumento(): TemaDoDocumento {
   const tema = document.documentElement.dataset.theme;

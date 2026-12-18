@@ -25,7 +25,9 @@ describe('SaveStatus', () => {
   });
 
   it('dentro da situacao do rodape da pagina, nao cria uma segunda regiao', () => {
-    const { rerender } = render(<AppShell.PageFooter status={<SaveStatus data-testid="situacao">Nenhuma alteracao ainda</SaveStatus>} />);
+    const { rerender } = render(
+      <AppShell.PageFooter status={<SaveStatus data-testid="situacao">Nenhuma alteracao ainda</SaveStatus>} />,
+    );
 
     const regiao = screen.getByRole('status');
     expect(screen.getAllByRole('status')).toHaveLength(1);
@@ -68,7 +70,13 @@ describe('SaveStatus', () => {
   });
 
   it('em saved e error, mostra um icone decorativo; em idle e dirty, nenhum indicador', () => {
-    const comIndicador: Record<SaveStatusValue, boolean> = { idle: false, dirty: false, saving: true, saved: true, error: true };
+    const comIndicador: Record<SaveStatusValue, boolean> = {
+      idle: false,
+      dirty: false,
+      saving: true,
+      saved: true,
+      error: true,
+    };
 
     (Object.keys(comIndicador) as SaveStatusValue[]).forEach((status) => {
       const { container, unmount } = render(<SaveStatus status={status}>Texto</SaveStatus>);

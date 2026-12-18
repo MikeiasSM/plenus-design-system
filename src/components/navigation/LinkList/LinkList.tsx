@@ -56,7 +56,13 @@ function LinkListItem({
 
   return (
     <li className={styles.item}>
-      <Link {...props} {...linkProps} className={[styles.link, className].filter(Boolean).join(' ')} data-tone={tone} href={href}>
+      <Link
+        {...props}
+        {...linkProps}
+        className={[styles.link, className].filter(Boolean).join(' ')}
+        data-tone={tone}
+        href={href}
+      >
         {icon && (
           <span className={styles.icon} aria-hidden="true">
             {icon}

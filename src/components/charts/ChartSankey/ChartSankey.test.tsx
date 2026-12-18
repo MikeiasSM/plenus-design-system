@@ -94,8 +94,7 @@ describe('ChartSankey', () => {
 
   it('acende a ligacao sob o ponteiro e apaga as demais', () => {
     render(<ChartSankey flows={caixa} title="Fluxo" />);
-    const com = (classe: string) =>
-      ligacoes().filter((no) => no.getAttribute('class')?.includes(classe)).length;
+    const com = (classe: string) => ligacoes().filter((no) => no.getAttribute('class')?.includes(classe)).length;
 
     expect(com('linkOn')).toBe(0);
     expect(com('linkDim')).toBe(0);
@@ -152,15 +151,9 @@ describe('ChartSankey', () => {
 
   it('escreve o valor no comeco, no meio ou no fim da ligacao', () => {
     const posicaoDe = (texto: string) =>
-      Number(
-        [...document.querySelectorAll('text')]
-          .find((no) => no.textContent === texto)
-          ?.getAttribute('x'),
-      );
+      Number([...document.querySelectorAll('text')].find((no) => no.textContent === texto)?.getAttribute('x'));
 
-    const { rerender } = render(
-      <ChartSankey flowValuePosition="start" flows={caixa} showFlowValues title="Fluxo" />,
-    );
+    const { rerender } = render(<ChartSankey flowValuePosition="start" flows={caixa} showFlowValues title="Fluxo" />);
     const noComeco = posicaoDe('400');
 
     rerender(<ChartSankey flowValuePosition="end" flows={caixa} showFlowValues title="Fluxo" />);
@@ -224,12 +217,8 @@ describe('ChartSankey', () => {
       />,
     );
 
-    const aprovado = nos().find(
-      (no) => no.getAttribute('aria-label') === 'Aprovado',
-    );
-    const recusado = nos().find(
-      (no) => no.getAttribute('aria-label') === 'Recusado',
-    );
+    const aprovado = nos().find((no) => no.getAttribute('aria-label') === 'Aprovado');
+    const recusado = nos().find((no) => no.getAttribute('aria-label') === 'Recusado');
 
     // Um no so, com a altura das duas chegadas somadas: 420 contra 80.
     expect(nos()).toHaveLength(4);

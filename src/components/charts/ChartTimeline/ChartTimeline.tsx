@@ -1,5 +1,15 @@
 import { group as groupBy, least, max, min, sum } from 'd3-array';
-import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref, type UIEvent } from 'react';
+import {
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type Ref,
+  type UIEvent,
+} from 'react';
 import { Button } from '../../actions/Button';
 import { EmptyState } from '../../feedback/EmptyState';
 import { IconChartBar, IconChevronDown } from '../../icons';
@@ -24,7 +34,14 @@ import {
   type CornerRadii,
   type LabelFont,
 } from '../core';
-import { INTENT_TOKENS, resolveSeriesColors, textColorOn, type ChartPalette, type SeriesAppearance, type SeriesIntent } from '../palette';
+import {
+  INTENT_TOKENS,
+  resolveSeriesColors,
+  textColorOn,
+  type ChartPalette,
+  type SeriesAppearance,
+  type SeriesIntent,
+} from '../palette';
 import { linearScale } from '../scales';
 import { useMergedRefs } from '../../../hooks/useMergedRefs';
 import { formatPercent } from '../../../utils/formatters';
@@ -450,14 +467,28 @@ export function ChartTimeline({
   const orderedRows = rowsInDisplayOrder(rows, groups);
   const summaries = new Map(
     rowSummary
-      ? orderedRows.map((row) => [row.key, rowSummary(row, rowSegments(row).map((segment) => segment.source))])
+      ? orderedRows.map((row) => [
+          row.key,
+          rowSummary(
+            row,
+            rowSegments(row).map((segment) => segment.source),
+          ),
+        ])
       : [],
   );
 
   // As colunas ao lado do desenho saem pela medida do texto delas, na ordem: o resumo vai para baixo do rotulo, depois o rotulo encurta.
-  const labelsRoom = widestLabel(rows.flatMap((row) => [row.label, row.description ?? '']), outer.font) + LABEL_PADDING * 2;
+  const labelsRoom =
+    widestLabel(
+      rows.flatMap((row) => [row.label, row.description ?? '']),
+      outer.font,
+    ) +
+    LABEL_PADDING * 2;
   const summaryRoom =
-    widestLabel([...summaries.values()].flatMap((summary) => (summary ? [summary.title, summary.subtitle ?? ''] : [])), outer.font) +
+    widestLabel(
+      [...summaries.values()].flatMap((summary) => (summary ? [summary.title, summary.subtitle ?? ''] : [])),
+      outer.font,
+    ) +
     LABEL_PADDING * 2;
   const measured = outer.width > 0;
   const compact = measured && outer.width < minPlotWidth + labelsRoom;
@@ -477,7 +508,6 @@ export function ChartTimeline({
     rows,
     segments: visibleSegments,
   });
-
 
   const axisHeight = xAxis === 'hidden' ? 0 : AXIS_HEIGHT;
   const axisOnTop = axisPosition === 'top';
@@ -1102,7 +1132,9 @@ export function ChartTimeline({
       />
 
       <div
-        aria-label={scrolls && !interactive ? `${title}, ${scrollsDown ? 'área rolável' : 'área rolável de lado'}` : undefined}
+        aria-label={
+          scrolls && !interactive ? `${title}, ${scrollsDown ? 'área rolável' : 'área rolável de lado'}` : undefined
+        }
         className={`${styles.scroll} ${thinScrollbar} ${sized ? styles.scrollSized : ''}`}
         {...touch.props}
         onScroll={sized ? scrollAlongside : undefined}
@@ -1179,7 +1211,10 @@ export function ChartTimeline({
       position={legend}
     />
   );
-  const { figureProps, titleClassName } = chartRoot(root, { figure: `${styles.figure} ${chartStyles.figure} ${fillHeight ? chartStyles.figureFill : ''}`, title: `${styles.title} ${chartStyles.title}` });
+  const { figureProps, titleClassName } = chartRoot(root, {
+    figure: `${styles.figure} ${chartStyles.figure} ${fillHeight ? chartStyles.figureFill : ''}`,
+    title: `${styles.title} ${chartStyles.title}`,
+  });
 
   return (
     <figure {...figureProps}>
@@ -1242,7 +1277,15 @@ interface TimelineLabelsProps {
 }
 
 /** Coluna dos rotulos, em texto, cada item na altura da sua linha no desenho. O cabecalho do grupo recolhe o grupo. */
-function TimelineLabels({ className, collapsibleGroups, columnRef, items, onToggleGroup, style, summaries }: TimelineLabelsProps) {
+function TimelineLabels({
+  className,
+  collapsibleGroups,
+  columnRef,
+  items,
+  onToggleGroup,
+  style,
+  summaries,
+}: TimelineLabelsProps) {
   return (
     <div className={`${styles.labels} ${className}`} ref={columnRef} style={style}>
       {items.map((item) => {

@@ -1,11 +1,4 @@
-import {
-  gaugeDomain,
-  gaugeOrigin,
-  gaugeSegments,
-  majorTicks,
-  segmentAt,
-  tickLabelPriority,
-} from './gaugeScale';
+import { gaugeDomain, gaugeOrigin, gaugeSegments, majorTicks, segmentAt, tickLabelPriority } from './gaugeScale';
 
 describe('gaugeDomain', () => {
   it('vai de 0 a 100 sem escala nem meta', () => {
@@ -52,9 +45,15 @@ describe('gaugeSegments', () => {
   });
 
   it('pinta pela regra da familia: cor, intencao e paleta', () => {
-    const segments = gaugeSegments([{ to: 30, color: '#123456' }, { to: 60, intent: 'warning' }, {}], domain, { unit: 1 });
+    const segments = gaugeSegments([{ to: 30, color: '#123456' }, { to: 60, intent: 'warning' }, {}], domain, {
+      unit: 1,
+    });
 
-    expect(segments.map(({ color }) => color)).toEqual(['#123456', 'var(--pl-chart-warning)', 'var(--pl-chart-series-1)']);
+    expect(segments.map(({ color }) => color)).toEqual([
+      '#123456',
+      'var(--pl-chart-warning)',
+      'var(--pl-chart-series-1)',
+    ]);
   });
 });
 

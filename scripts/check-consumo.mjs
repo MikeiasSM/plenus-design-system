@@ -43,7 +43,10 @@ function criarApp(nome, arquivos, dependencias) {
     writeFileSync(destino, conteudo);
   }
 
-  writeFileSync(join(pasta, 'package.json'), JSON.stringify({ name: `consumo-${nome}`, private: true, type: 'module' }));
+  writeFileSync(
+    join(pasta, 'package.json'),
+    JSON.stringify({ name: `consumo-${nome}`, private: true, type: 'module' }),
+  );
   executar('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error', `"${tarball}"`, ...dependencias], pasta);
 
   return pasta;
@@ -173,7 +176,11 @@ async function consumoVite() {
   const puppeteer = requireDoApp('puppeteer-core');
   const caminhoAxe = requireDoApp.resolve('axe-core/axe.min.js');
   const servidor = await servirPasta(join(pasta, 'dist'));
-  const navegador = await puppeteer.launch({ executablePath: caminhoDoChrome(), headless: true, args: ['--no-sandbox'] });
+  const navegador = await puppeteer.launch({
+    executablePath: caminhoDoChrome(),
+    headless: true,
+    args: ['--no-sandbox'],
+  });
   const problemas = [];
 
   try {
@@ -201,7 +208,8 @@ async function consumoVite() {
 
     if (tema.raiz.scheme !== 'light') problemas.push(`color-scheme da raiz clara: ${tema.raiz.scheme}`);
     if (tema.subarvore.scheme !== 'dark') problemas.push(`color-scheme da subarvore escura: ${tema.subarvore.scheme}`);
-    if (tema.subarvore.superficie === tema.raiz.superficie) problemas.push('--pl-color-surface igual no claro e no escuro');
+    if (tema.subarvore.superficie === tema.raiz.superficie)
+      problemas.push('--pl-color-surface igual no claro e no escuro');
     if (tema.subarvore.texto === tema.raiz.texto) problemas.push('--pl-color-text igual no claro e no escuro');
     if (tema.subarvore.primaria === tema.raiz.primaria) {
       problemas.push('--pl-color-primary (light-dark) nao mudou na subarvore escura');
@@ -209,7 +217,12 @@ async function consumoVite() {
 
     const varrer = async (cenario, escolhido) => {
       await pagina.evaluate(() =>
-        Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition || a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a instanceof CSSTransition || a.effect?.getTiming().iterations !== Infinity)
+            .map((a) => a.finished.catch(() => {})),
+        ),
       );
       const { violations } = await pagina.evaluate(() => axe.run(document, { resultTypes: ['violations'] }));
 
@@ -220,7 +233,10 @@ async function consumoVite() {
           ({ data }) =>
             data &&
             excecoes.some(
-              (e) => e.frente === data.fgColor?.toLowerCase() && e.fundo === data.bgColor?.toLowerCase() && Math.abs(e.medida - data.contrastRatio) <= 0.01,
+              (e) =>
+                e.frente === data.fgColor?.toLowerCase() &&
+                e.fundo === data.bgColor?.toLowerCase() &&
+                Math.abs(e.medida - data.contrastRatio) <= 0.01,
             ),
         );
 
@@ -230,7 +246,13 @@ async function consumoVite() {
         omitidosPorExcecao += v.nodes.length - nos.length;
 
         if (nos.length > 0) {
-          violacoesAxe.push({ cenario, regra: v.id, impacto: v.impact, ocorrencias: nos.length, alvo: nos[0].target.join(' ') });
+          violacoesAxe.push({
+            cenario,
+            regra: v.id,
+            impacto: v.impact,
+            ocorrencias: nos.length,
+            alvo: nos[0].target.join(' '),
+          });
         }
       }
     };
@@ -238,9 +260,13 @@ async function consumoVite() {
     for (const escolhido of ['light', 'dark']) {
       await pagina.reload({ waitUntil: 'networkidle0' });
       await pagina.addScriptTag({ path: caminhoAxe });
-      await pagina.evaluate((t) => { document.documentElement.dataset.theme = t; }, escolhido);
+      await pagina.evaluate((t) => {
+        document.documentElement.dataset.theme = t;
+      }, escolhido);
       await varrer(`pagina, tema ${escolhido}`, escolhido);
-      await pagina.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Abrir dialogo').click());
+      await pagina.evaluate(() =>
+        [...document.querySelectorAll('button')].find((b) => b.textContent === 'Abrir dialogo').click(),
+      );
       await pagina.waitForSelector('[role=dialog]');
       await varrer(`dialogo aberto, tema ${escolhido}`, escolhido);
     }
@@ -285,17 +311,25 @@ async function consumoViteComponentes() {
 
   executar('npx', ['vite', 'build'], pasta);
 
-  const css = readdirSync(join(pasta, 'dist/assets')).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(pasta, 'dist/assets', f), 'utf8')).join('');
+  const css = readdirSync(join(pasta, 'dist/assets'))
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => readFileSync(join(pasta, 'dist/assets', f), 'utf8'))
+    .join('');
   const inteira = readFileSync(join(pasta, 'node_modules', pacote, 'dist/design-system.css'), 'utf8');
   const problemas = [];
 
-  if (css.length >= inteira.length / 2) problemas.push(`o CSS da tela (${css.length} bytes) nao ficou bem menor que a folha inteira (${inteira.length})`);
+  if (css.length >= inteira.length / 2)
+    problemas.push(`o CSS da tela (${css.length} bytes) nao ficou bem menor que a folha inteira (${inteira.length})`);
   if (!css.includes('--pl-color-primary')) problemas.push('os tokens da base nao chegaram ao CSS');
   if (css.includes('_bar_')) problemas.push('CSS de um componente que a tela nao usa foi junto');
 
   const requireDoApp = createRequire(join(pasta, 'package.json'));
   const servidor = await servirPasta(join(pasta, 'dist'));
-  const navegador = await requireDoApp('puppeteer-core').launch({ executablePath: caminhoDoChrome(), headless: true, args: ['--no-sandbox'] });
+  const navegador = await requireDoApp('puppeteer-core').launch({
+    executablePath: caminhoDoChrome(),
+    headless: true,
+    args: ['--no-sandbox'],
+  });
 
   try {
     const pagina = await navegador.newPage();
@@ -314,7 +348,10 @@ async function consumoViteComponentes() {
     servidor.close();
   }
 
-  return { problemas, detalhe: `base e folhas por componente: ${css.length} bytes de CSS contra ${inteira.length} da folha inteira; Button e Select estilizados` };
+  return {
+    problemas,
+    detalhe: `base e folhas por componente: ${css.length} bytes de CSS contra ${inteira.length} da folha inteira; Button e Select estilizados`,
+  };
 }
 
 function consumoNext() {
@@ -332,7 +369,9 @@ function consumoNext() {
   executar('npx', ['next', 'build'], pasta);
 
   const html = readFileSync(join(pasta, '.next/server/app/index.html'), 'utf8');
-  const problemas = ['Servidor', 'Cliente'].filter((texto) => !html.includes(texto)).map((t) => `"${t}" ausente do HTML pre-renderizado`);
+  const problemas = ['Servidor', 'Cliente']
+    .filter((texto) => !html.includes(texto))
+    .map((t) => `"${t}" ausente do HTML pre-renderizado`);
 
   return { problemas, detalhe: 'next build passou; Badge no servidor e Button no cliente pre-renderizados' };
 }
@@ -400,7 +439,9 @@ for (const r of resultados) {
 }
 
 if (omitidosPorExcecao > 0) {
-  console.log(`\n${omitidosPorExcecao} aviso(s) de color-contrast omitido(s) por ja serem excecao aceita em check-contraste.mjs.`);
+  console.log(
+    `\n${omitidosPorExcecao} aviso(s) de color-contrast omitido(s) por ja serem excecao aceita em check-contraste.mjs.`,
+  );
 }
 
 if (violacoesAxe.length > 0) {

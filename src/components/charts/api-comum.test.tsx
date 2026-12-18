@@ -31,7 +31,18 @@ const itens = [
 const quadrado = {
   features: [
     {
-      geometry: { coordinates: [[[0, 0], [0, 10], [10, 10], [10, 0], [0, 0]]], type: 'Polygon' as const },
+      geometry: {
+        coordinates: [
+          [
+            [0, 0],
+            [0, 10],
+            [10, 10],
+            [10, 0],
+            [0, 0],
+          ],
+        ],
+        type: 'Polygon' as const,
+      },
       id: 'AA',
       properties: { name: 'Região' },
       type: 'Feature' as const,
@@ -44,7 +55,12 @@ const montarBar: Montar = (props) => <ChartBar categories={categorias} series={s
 const montarLine: Montar = (props) => <ChartLine categories={categorias} series={serie} title="Gráfico" {...props} />;
 const montarArea: Montar = (props) => <ChartArea categories={categorias} series={serie} title="Gráfico" {...props} />;
 const montarCombo: Montar = (props) => (
-  <ChartCombo categories={categorias} series={serie.map((item) => ({ ...item, kind: 'bar' as const }))} title="Gráfico" {...props} />
+  <ChartCombo
+    categories={categorias}
+    series={serie.map((item) => ({ ...item, kind: 'bar' as const }))}
+    title="Gráfico"
+    {...props}
+  />
 );
 const montarScatter: Montar = (props) => (
   <ChartScatter
@@ -181,7 +197,10 @@ const marcas: CasoDeMarca[] = [
   },
   { esperadoClique: celula, esperadoHover: celula, montar: montarHeatmap, nome: 'ChartHeatmap' },
   {
-    esperadoClique: { row: expect.objectContaining({ key: 'a' }), segment: expect.objectContaining({ series: 'Receita' }) },
+    esperadoClique: {
+      row: expect.objectContaining({ key: 'a' }),
+      segment: expect.objectContaining({ series: 'Receita' }),
+    },
     montar: montarTimeline,
     nome: 'ChartTimeline',
   },

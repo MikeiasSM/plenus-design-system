@@ -120,11 +120,19 @@ const playground = definirPlayground({
   verificar: (valores) => {
     const duasColunas = valores.colunas === 'quantidade e valor';
     const verificacoes: Verificacao[] = [
-      { nivel: 'ok', titulo: 'Decorativo', detalhe: 'O balão é aria-hidden; a leitura acessível é o aria-label de cada marca.' },
+      {
+        nivel: 'ok',
+        titulo: 'Decorativo',
+        detalhe: 'O balão é aria-hidden; a leitura acessível é o aria-label de cada marca.',
+      },
     ];
 
     if (!valores.title.trim()) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Sem título', detalhe: 'O balão mostra só o mês, sem dizer o que as medidas distribuem.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Sem título',
+        detalhe: 'O balão mostra só o mês, sem dizer o que as medidas distribuem.',
+      });
     }
 
     if (valores.computed === 'percentual') {
@@ -138,11 +146,19 @@ const playground = definirPlayground({
     }
 
     if (valores.showTotal && !valores.totalLabel.trim()) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Total sem rótulo', detalhe: 'A linha de total fica sem dizer o que soma.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Total sem rótulo',
+        detalhe: 'A linha de total fica sem dizer o que soma.',
+      });
     }
 
     if (valores.showTotal && duasColunas && valores.totalDaQuantidade === 'average') {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Operadores diferentes', detalhe: `Média na quantidade e soma no valor, sob o mesmo "${valores.totalLabel}".` });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Operadores diferentes',
+        detalhe: `Média na quantidade e soma no valor, sob o mesmo "${valores.totalLabel}".`,
+      });
     }
 
     return verificacoes;
@@ -158,12 +174,27 @@ function MediaNoTotal() {
       <ChartTooltip
         columns={[{ format: formatCurrency, total: 'average' }]}
         computed="none"
-        rows={faixa === null ? [] : COMPOSICAO.map((serie, indice) => ({ color: cores[indice], label: serie.label, values: [serie.values[faixa]] }))}
+        rows={
+          faixa === null
+            ? []
+            : COMPOSICAO.map((serie, indice) => ({
+                color: cores[indice],
+                label: serie.label,
+                values: [serie.values[faixa]],
+              }))
+        }
         showTotal
         title={faixa === null ? '' : MESES[faixa]}
         totalLabel="Média por linha"
       >
-        <ChartBar showTooltip={false} categories={MESES} formatValue={formatarCompacto} onHover={(categoria) => setFaixa(categoria?.index ?? null)} series={COMPOSICAO} title="Faturamento por linha" />
+        <ChartBar
+          showTooltip={false}
+          categories={MESES}
+          formatValue={formatarCompacto}
+          onHover={(categoria) => setFaixa(categoria?.index ?? null)}
+          series={COMPOSICAO}
+          title="Faturamento por linha"
+        />
       </ChartTooltip>
     </div>
   );
@@ -185,7 +216,14 @@ function CaminhoNoAnel() {
         subtitle="Valor e fatia do total de despesas"
         title={caminho?.at(-1)?.label}
       >
-        <ChartSunburst showTooltip={false} formatValue={formatarCompacto} height={300} nodes={DESPESAS} onHover={setCaminho} title="Estrutura de despesas" />
+        <ChartSunburst
+          showTooltip={false}
+          formatValue={formatarCompacto}
+          height={300}
+          nodes={DESPESAS}
+          onHover={setCaminho}
+          title="Estrutura de despesas"
+        />
       </ChartTooltip>
     </div>
   );
@@ -213,38 +251,46 @@ function Modos() {
       <dl className="modes">
         <dt>Abertura</dt>
         <dd>
-          Abre com o ponteiro sobre a área e ao menos uma linha. Acompanha o cursor, adiante dele, e vira para o lado oposto
-          ao encostar na borda da janela.
+          Abre com o ponteiro sobre a área e ao menos uma linha. Acompanha o cursor, adiante dele, e vira para o lado
+          oposto ao encostar na borda da janela.
         </dd>
         <dt>Saída</dt>
         <dd>Sai a qualquer outra interação: ponteiro fora da área, rolagem, tecla ou a janela mudando de tamanho.</dd>
-        <dt><code>computed</code></dt>
+        <dt>
+          <code>computed</code>
+        </dt>
         <dd>
-          Coluna ao fim. Por padrão é o percentual de cada linha sobre o total da última coluna, a de valor. <code>column</code>{' '}
-          troca a base, <code>compute</code> troca o cálculo, <code>format</code> o formato, e <code>none</code> a dispensa.
-          Sem coluna de onde derivar, ela não aparece.
+          Coluna ao fim. Por padrão é o percentual de cada linha sobre o total da última coluna, a de valor.{' '}
+          <code>column</code> troca a base, <code>compute</code> troca o cálculo, <code>format</code> o formato, e{' '}
+          <code>none</code> a dispensa. Sem coluna de onde derivar, ela não aparece.
         </dd>
-        <dt><code>total</code> da coluna</dt>
+        <dt>
+          <code>total</code> da coluna
+        </dt>
         <dd>
           Cada coluna declara o próprio operador, porque somar quantidade faz sentido e somar um percentual médio não:{' '}
           <code>sum</code>, <code>average</code>, uma função própria ou <code>none</code>, que deixa a célula vazia.
         </dd>
-        <dt><code>emphasis</code></dt>
+        <dt>
+          <code>emphasis</code>
+        </dt>
         <dd>Realça a linha, como a de maior valor ou a do nó sob o ponteiro; as demais continuam legíveis.</dd>
-        <dt><code>content</code></dt>
+        <dt>
+          <code>content</code>
+        </dt>
         <dd>
           Conteúdo próprio no lugar da grade de linhas, para leituras que não são tabela, como o balão de comparações do{' '}
           <code>CardMetric.Trend</code>. Posição, portal e fechamento continuam os do balão.
         </dd>
         <dt>Lado e posição</dt>
         <dd>
-          Junto do ponteiro, sobre o desenho e sobre a legenda. O lado em que o balão abriu vale enquanto couber, então ele
-          não troca de lado a cada marca. No foco pelo teclado, encosta na marca ou na entrada da legenda.
+          Junto do ponteiro, sobre o desenho e sobre a legenda. O lado em que o balão abriu vale enquanto couber, então
+          ele não troca de lado a cada marca. No foco pelo teclado, encosta na marca ou na entrada da legenda.
         </dd>
         <dt>Cor da linha</dt>
         <dd>
-          Para o marcador bater com a marca desenhada, a cor sai de <code>resolveSeriesColors</code>, o mesmo utilitário que o
-          gráfico usa, com a mesma cor de tema.
+          Para o marcador bater com a marca desenhada, a cor sai de <code>resolveSeriesColors</code>, o mesmo utilitário
+          que o gráfico usa, com a mesma cor de tema.
         </dd>
       </dl>
     </div>
@@ -307,7 +353,8 @@ export const pagina: Pagina = {
   ],
   faca: {
     Previa: ForaDoGrafico,
-    texto: 'Várias medidas em grade, como apoio visual ao ponteiro. A leitura acessível continua na marca e no texto da página.',
+    texto:
+      'Várias medidas em grade, como apoio visual ao ponteiro. A leitura acessível continua na marca e no texto da página.',
     codigo: `<ChartTooltip
   title="Faturamento por mês"
   columns={[{ format: formatCurrency }]}
@@ -324,7 +371,8 @@ export const pagina: Pagina = {
         <div className="demo-box">Excluir</div>
       </ChartTooltip>
     ),
-    texto: 'Uma frase curta que descreve um elemento: isso é Tooltip, que nomeia o elemento para o leitor de tela. O ChartTooltip é decorativo.',
+    texto:
+      'Uma frase curta que descreve um elemento: isso é Tooltip, que nomeia o elemento para o leitor de tela. O ChartTooltip é decorativo.',
     codigo: `<ChartTooltip rows={[{ label: 'Excluir o registro selecionado', values: [] }]}>
   <div>Excluir</div>
 </ChartTooltip>`,
@@ -332,29 +380,97 @@ export const pagina: Pagina = {
   Modos,
   teclado: [{ teclas: ['Qualquer tecla'], acao: 'Fecha o balão, que não recebe foco nem é anunciado.' }],
   garantias: [
-    { garantia: 'Decorativo', como: <>O balão é <code>aria-hidden</code>: uma grade que some a qualquer interação não é leitura acessível.</>, teste: 'ChartTooltip.test.tsx' },
-    { garantia: 'Saída previsível', como: 'Sai com o ponteiro fora da área, na rolagem e no teclado.', teste: 'ChartTooltip.test.tsx' },
+    {
+      garantia: 'Decorativo',
+      como: (
+        <>
+          O balão é <code>aria-hidden</code>: uma grade que some a qualquer interação não é leitura acessível.
+        </>
+      ),
+      teste: 'ChartTooltip.test.tsx',
+    },
+    {
+      garantia: 'Saída previsível',
+      como: 'Sai com o ponteiro fora da área, na rolagem e no teclado.',
+      teste: 'ChartTooltip.test.tsx',
+    },
     { garantia: 'Sem balão vazio', como: 'Sem linha alguma, não abre.', teste: 'ChartTooltip.test.tsx' },
-    { garantia: 'Cursor livre', como: 'Abre adiante do ponteiro e vira ao encostar na borda da janela.', teste: 'ChartTooltip.test.tsx' },
-    { garantia: 'Percentual correto', como: 'Calculado sobre a última coluna, e não sobre a primeira.', teste: 'ChartTooltip.test.tsx' },
-    { garantia: 'Total por coluna', como: 'Cada coluna é totalizada pelo próprio operador, ou fica de fora.', teste: 'ChartTooltip.test.tsx' },
+    {
+      garantia: 'Cursor livre',
+      como: 'Abre adiante do ponteiro e vira ao encostar na borda da janela.',
+      teste: 'ChartTooltip.test.tsx',
+    },
+    {
+      garantia: 'Percentual correto',
+      como: 'Calculado sobre a última coluna, e não sobre a primeira.',
+      teste: 'ChartTooltip.test.tsx',
+    },
+    {
+      garantia: 'Total por coluna',
+      como: 'Cada coluna é totalizada pelo próprio operador, ou fica de fora.',
+      teste: 'ChartTooltip.test.tsx',
+    },
   ],
   api: [
-    { nome: 'children', tipo: 'ReactNode', descricao: <>A área que o ponteiro percorre, em geral o gráfico. Envolvendo o gráfico inteiro, ela não entra no leiaute, e <code>height="fill"</code> continua tomando a altura do contêiner.</> },
-    { nome: 'rows', tipo: 'readonly ChartTooltipRow[]', descricao: <><code>{'{ label, values, color?, emphasis?, format? }'}</code>, uma por medida.</> },
-    { nome: 'columns', tipo: 'readonly ChartTooltipColumn[]', descricao: <><code>{'{ format?, total? }'}</code> por coluna. Sem ela, uma por valor, em <code>formatNumber</code>.</> },
+    {
+      nome: 'children',
+      tipo: 'ReactNode',
+      descricao: (
+        <>
+          A área que o ponteiro percorre, em geral o gráfico. Envolvendo o gráfico inteiro, ela não entra no leiaute, e{' '}
+          <code>height="fill"</code> continua tomando a altura do contêiner.
+        </>
+      ),
+    },
+    {
+      nome: 'rows',
+      tipo: 'readonly ChartTooltipRow[]',
+      descricao: (
+        <>
+          <code>{'{ label, values, color?, emphasis?, format? }'}</code>, uma por medida.
+        </>
+      ),
+    },
+    {
+      nome: 'columns',
+      tipo: 'readonly ChartTooltipColumn[]',
+      descricao: (
+        <>
+          <code>{'{ format?, total? }'}</code> por coluna. Sem ela, uma por valor, em <code>formatNumber</code>.
+        </>
+      ),
+    },
     {
       nome: 'computed',
       tipo: "ChartTooltipComputed | 'none'",
       padrao: 'percentual',
-      descricao: <><code>{'{ column?, compute?, format? }'}</code> da coluna calculada; <code>none</code> a dispensa.</>,
+      descricao: (
+        <>
+          <code>{'{ column?, compute?, format? }'}</code> da coluna calculada; <code>none</code> a dispensa.
+        </>
+      ),
     },
     { nome: 'content', tipo: 'ReactNode', descricao: 'Conteúdo próprio do balão, no lugar da grade de rows.' },
-    { nome: 'maxWidth', tipo: 'number', padrao: '360', descricao: 'Largura máxima do balão, em pixels. Nunca passa da janela.' },
-    { nome: 'showTotal', tipo: 'boolean', padrao: 'false', descricao: 'Linha de total, com o operador de cada coluna.' },
+    {
+      nome: 'maxWidth',
+      tipo: 'number',
+      padrao: '360',
+      descricao: 'Largura máxima do balão, em pixels. Nunca passa da janela.',
+    },
+    {
+      nome: 'showTotal',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Linha de total, com o operador de cada coluna.',
+    },
     { nome: 'totalLabel', tipo: 'string', padrao: "'Total'", descricao: 'Rótulo da linha de total.' },
     { nome: 'title', tipo: 'string', descricao: 'Título do balão, como a categoria sob o ponteiro.' },
     { nome: 'subtitle', tipo: 'string', descricao: 'Linha de apoio sob o título.' },
-    { nome: 'portalContainer', tipo: 'HTMLElement | null', descricao: 'Elemento que recebe o balão, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.' },
+    {
+      nome: 'portalContainer',
+      tipo: 'HTMLElement | null',
+      descricao:
+        'Elemento que recebe o balão, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.',
+    },
   ],
 };

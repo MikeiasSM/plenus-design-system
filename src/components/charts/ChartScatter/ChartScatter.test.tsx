@@ -20,9 +20,7 @@ function bolhas() {
 }
 
 function guias() {
-  return [...document.querySelectorAll('line')].filter((no) =>
-    no.getAttribute('class')?.includes('guide'),
-  );
+  return [...document.querySelectorAll('line')].filter((no) => no.getAttribute('class')?.includes('guide'));
 }
 
 describe('ChartScatter', () => {
@@ -52,7 +50,15 @@ describe('ChartScatter', () => {
   it('mantem as bolhas do mesmo tamanho quando nao existe eixo Z', () => {
     render(
       <ChartScatter
-        series={[{ label: 'Clientes', points: [{ x: 10, y: 40 }, { x: 30, y: 80 }] }]}
+        series={[
+          {
+            label: 'Clientes',
+            points: [
+              { x: 10, y: 40 },
+              { x: 30, y: 80 },
+            ],
+          },
+        ]}
         title="Carteira"
       />,
     );
@@ -73,9 +79,7 @@ describe('ChartScatter', () => {
       />,
     );
 
-    expect(bolhas()[0].getAttribute('aria-label')).toBe(
-      'Clientes, Aurora: 10% × 40 dias (R$ 25)',
-    );
+    expect(bolhas()[0].getAttribute('aria-label')).toBe('Clientes, Aurora: 10% × 40 dias (R$ 25)');
   });
 
   it('desenha as guias ate os eixos somente no ponto sob o ponteiro', () => {
@@ -128,7 +132,15 @@ describe('ChartScatter', () => {
   });
 
   it('desenha os titulos dos eixos fora da arvore de acessibilidade e respeita o passo minimo', () => {
-    const contagem = [{ label: 'Clientes', points: [{ x: 1, y: 0 }, { x: 2, y: 2 }] }];
+    const contagem = [
+      {
+        label: 'Clientes',
+        points: [
+          { x: 1, y: 0 },
+          { x: 2, y: 2 },
+        ],
+      },
+    ];
     const { container } = render(
       <ChartScatter
         minXTickStep={1}

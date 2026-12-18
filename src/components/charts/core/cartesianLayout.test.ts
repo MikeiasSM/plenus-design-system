@@ -187,8 +187,24 @@ describe('rotulos de medida', () => {
 });
 
 describe('folga das pontas na escala de banda', () => {
-  const nomes = ['FRANCIELI', 'JHENIFER', 'MAXIMILIANO', 'ROSEMEIRE', 'VALDECIR', 'ANTÔNIO', 'BERNADETE', 'CLEUSA', 'DORIVAL', 'EDINALDO'];
-  const eixoNoHover = { bottomLabels: nomes, leftLabels: ['0', '5K', '10K', '15K'], width: 1700, yAxis: 'onHover' } as const;
+  const nomes = [
+    'FRANCIELI',
+    'JHENIFER',
+    'MAXIMILIANO',
+    'ROSEMEIRE',
+    'VALDECIR',
+    'ANTÔNIO',
+    'BERNADETE',
+    'CLEUSA',
+    'DORIVAL',
+    'EDINALDO',
+  ];
+  const eixoNoHover = {
+    bottomLabels: nomes,
+    leftLabels: ['0', '5K', '10K', '15K'],
+    width: 1700,
+    yAxis: 'onHover',
+  } as const;
 
   it('com faixas largas, o eixo oculto deixa so o vao da borda, e o revelado so a largura do eixo', () => {
     const oculto = layout({ ...eixoNoHover, bottomBand: true });

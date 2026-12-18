@@ -174,21 +174,29 @@ export function ChartBar({
     labels: series.map((serie) => serie.label),
     onHiddenChange,
   });
-  const hoverDaCategoria =
-    onHover
-      ? (index: number | null) => onHover(index === null ? null : { category: categories[index], index })
-      : undefined;
+  const hoverDaCategoria = onHover
+    ? (index: number | null) => onHover(index === null ? null : { category: categories[index], index })
+    : undefined;
   const { hover: focarFaixa, hovered: faixaEmFoco } = useHoveredBand(hoverDaCategoria);
   const [serieEmFoco, setSerieEmFoco] = useState<number | null>(null);
   const marcas = useMarkNavigation({
-    onActivate: onMarkClick && (({ column, row }) =>
-      onMarkClick({ category: categories[column], index: column, series: series[row].label, value: series[row].values[column] })),
+    onActivate:
+      onMarkClick &&
+      (({ column, row }) =>
+        onMarkClick({
+          category: categories[column],
+          index: column,
+          series: series[row].label,
+          value: series[row].values[column],
+        })),
     onFocusMark: (posicao) => {
       focarFaixa(posicao?.column ?? null);
       setSerieEmFoco(posicao?.row ?? null);
     },
     present: series.flatMap((serie, row) =>
-      isHidden(serie.label) ? [] : categories.flatMap((_, column) => (Number.isFinite(serie.values[column]) ? [{ column, row }] : [])),
+      isHidden(serie.label)
+        ? []
+        : categories.flatMap((_, column) => (Number.isFinite(serie.values[column]) ? [{ column, row }] : [])),
     ),
   });
   const vertical = orientation === 'vertical';
@@ -214,7 +222,9 @@ export function ChartBar({
 
   useEffect(() => {
     if (ignoraEixo && isDevelopment()) {
-      console.warn(`ChartBar "${title}": \`axis\` só vale na orientação vertical; na horizontal as séries dividem um eixo de valor.`);
+      console.warn(
+        `ChartBar "${title}": \`axis\` só vale na orientação vertical; na horizontal as séries dividem um eixo de valor.`,
+      );
     }
   }, [ignoraEixo, title]);
 
@@ -227,7 +237,11 @@ export function ChartBar({
         references: referenceValues(referencias),
         domainOfSeries: (grupo) =>
           stacked
-            ? domainOf(categories.flatMap((_, indice) => stackDiverging(grupo.map((serie) => serie.values[indice] ?? 0)).flat()))
+            ? domainOf(
+                categories.flatMap((_, indice) =>
+                  stackDiverging(grupo.map((serie) => serie.values[indice] ?? 0)).flat(),
+                ),
+              )
             : mergeDomains(grupo.map((serie) => domainOf([...serie.values]))),
         isOutOfScale,
         series,
@@ -277,7 +291,12 @@ export function ChartBar({
 
   const { axisReveal, margins, plot, removed, rotation } = useCartesianLayout({
     axisTitles: { x: xAxisTitle, y: yAxisTitle, yRight: vertical ? yAxisRightTitle : undefined },
-    decomposition: { fillHeight, legend: entradasDaLegenda, legendPosition: posicaoDaLegenda, valueAxes: vertical ? ['yRight', 'y'] : ['x'] },
+    decomposition: {
+      fillHeight,
+      legend: entradasDaLegenda,
+      legendPosition: posicaoDaLegenda,
+      valueAxes: vertical ? ['yRight', 'y'] : ['x'],
+    },
     bottomBand: vertical,
     bottomLabels: vertical ? categories : rotulosEsquerda,
     font,
@@ -331,7 +350,9 @@ export function ChartBar({
       return faixas[indiceSerie] ?? NO_BAR_SLOT;
     }
 
-    return temEixoDireito ? (faixasDasPilhas[eixos[indiceSerie] === 'right' ? 1 : 0] ?? NO_BAR_SLOT) : { offset: 0, thickness: vao };
+    return temEixoDireito
+      ? (faixasDasPilhas[eixos[indiceSerie] === 'right' ? 1 : 0] ?? NO_BAR_SLOT)
+      : { offset: 0, thickness: vao };
   }
 
   function espessuraDa(indiceSerie: number) {
@@ -351,7 +372,12 @@ export function ChartBar({
   }
 
   const pilhas = categories.map((_, indiceCategoria) =>
-    stacked ? stackByAxis(series.map((_, indiceSerie) => contribuicao(indiceSerie, indiceCategoria)), eixos) : [],
+    stacked
+      ? stackByAxis(
+          series.map((_, indiceSerie) => contribuicao(indiceSerie, indiceCategoria)),
+          eixos,
+        )
+      : [],
   );
 
   function segmentoDa(indiceSerie: number, indiceCategoria: number): [number, number] {
@@ -409,11 +435,18 @@ export function ChartBar({
     position: (escalaCategorias(categoria) ?? 0) + vao / 2,
   }));
 
-  const marcasDeValor = (valores: readonly number[], escala: (valor: number) => number, formatar: (valor: number) => string): AxisTick[] =>
-    valores.map((valor) => ({ label: formatar(valor), position: escala(valor) }));
+  const marcasDeValor = (
+    valores: readonly number[],
+    escala: (valor: number) => number,
+    formatar: (valor: number) => string,
+  ): AxisTick[] => valores.map((valor) => ({ label: formatar(valor), position: escala(valor) }));
 
   const eixoDeCategoria = { labelRotation: rotation, ticks: marcasCategoria, title: categoryAxisTitle };
-  const eixoDeValor = { hideLine: true, ticks: marcasDeValor(marcasEsquerda, escalaEsquerda, formatValue), title: valueAxisTitle };
+  const eixoDeValor = {
+    hideLine: true,
+    ticks: marcasDeValor(marcasEsquerda, escalaEsquerda, formatValue),
+    title: valueAxisTitle,
+  };
   const eixoDeValorDireito = {
     hideLine: true,
     ticks: marcasDeValor(marcasDireita, escalaDireita, formatarDireita),
@@ -452,7 +485,11 @@ export function ChartBar({
           {...withReferenceColumns(
             categoryTable(categories, series, (valor, indice) => formatoDa(indice)(valor)),
             referencias,
-            referenceComparisons(vertical ? series : series.map(({ label, values }) => ({ label, values })), categories.length, stacked),
+            referenceComparisons(
+              vertical ? series : series.map(({ label, values }) => ({ label, values })),
+              categories.length,
+              stacked,
+            ),
             formatValue,
           )}
           title={title}
@@ -467,7 +504,10 @@ export function ChartBar({
               format: formatTooltipValue ?? formatValue,
               index: faixaEmFoco,
               isHidden,
-              series: series.map((serie, indice) => ({ ...serie, format: eixos[indice] === 'right' ? formatarDireita : undefined })),
+              series: series.map((serie, indice) => ({
+                ...serie,
+                format: eixos[indice] === 'right' ? formatarDireita : undefined,
+              })),
               showTotal: stacked && !temEixoDireito,
             })
           : undefined
@@ -476,7 +516,11 @@ export function ChartBar({
       width={width}
       xAxis={{ ...(vertical ? eixoDeCategoria : eixoDeValor), visibility: xAxis }}
       yAxis={{ ...(vertical ? eixoDeValor : eixoDeCategoria), visibility: yAxis }}
-      yAxisRight={{ ...(vertical ? eixoDeValorDireito : { ...eixoDeCategoria, title: undefined }), hideLine: true, visibility: visibilidadeDireita }}
+      yAxisRight={{
+        ...(vertical ? eixoDeValorDireito : { ...eixoDeCategoria, title: undefined }),
+        hideLine: true,
+        visibility: visibilidadeDireita,
+      }}
     >
       {faixaEmFoco !== null && (
         <BandCursor
@@ -498,71 +542,78 @@ export function ChartBar({
       />
 
       <g {...marcas.groupProps}>
-      {series.map((serie, indiceSerie) => {
-        const oculta = isHidden(serie.label);
+        {series.map((serie, indiceSerie) => {
+          const oculta = isHidden(serie.label);
 
-        return (
-          <g
-            aria-hidden={oculta || undefined}
-            className={`${chartStyles.series} ${oculta ? chartStyles.seriesOff : ''}`}
-            key={indiceSerie}
-          >
-            {categories.map((categoria, indiceCategoria) => {
-              if (!Number.isFinite(serie.values[indiceCategoria])) {
-                return null;
-              }
-
-              const inicioCategoria = escalaCategorias(categoria) ?? 0;
-              const [de, ate] = segmentoDa(indiceSerie, indiceCategoria);
-              const escala = escalaDa(indiceSerie);
-              const comeco = escala(de);
-              const fim = escala(ate);
-              const tamanho = Math.abs(fim - comeco);
-              const espessura = espessuraDa(indiceSerie);
-              const deslocamento = deslocamentoDa(indiceSerie);
-
-              return (
-                <path
-                  {...marcas.markProps({ column: indiceCategoria, row: indiceSerie }, styles.bar)}
-                  aria-label={`${serie.label}, ${categoria}: ${formatoDa(indiceSerie)(serie.values[indiceCategoria])}`}
-                  d={roundedBarPath(
-                    vertical ? inicioCategoria + deslocamento : Math.min(comeco, fim),
-                    vertical ? Math.min(comeco, fim) : inicioCategoria + deslocamento,
-                    vertical ? espessura : tamanho,
-                    vertical ? tamanho : espessura,
-                    cantosDa(indiceSerie, indiceCategoria),
-                  )}
-                  fill={cores[indiceSerie]}
-                  key={indiceCategoria}
-                  onMouseEnter={() => {
-                    focarFaixa(indiceCategoria);
-                    setSerieEmFoco(indiceSerie);
-                  }}
-                  onMouseLeave={() => {
-                    focarFaixa(null);
-                    setSerieEmFoco(null);
-                  }}
-                />
-              );
-            })}
-
-            {rotulosDeDado !== 'hidden' &&
-              !stacked &&
-              categories.map((categoria, indiceCategoria) => {
-                const valor = serie.values[indiceCategoria];
-
-                if (!Number.isFinite(valor)) {
+          return (
+            <g
+              aria-hidden={oculta || undefined}
+              className={`${chartStyles.series} ${oculta ? chartStyles.seriesOff : ''}`}
+              key={indiceSerie}
+            >
+              {categories.map((categoria, indiceCategoria) => {
+                if (!Number.isFinite(serie.values[indiceCategoria])) {
                   return null;
                 }
 
-                const centro =
-                  (escalaCategorias(categoria) ?? 0) + deslocamentoDa(indiceSerie) + espessuraDa(indiceSerie) / 2;
+                const inicioCategoria = escalaCategorias(categoria) ?? 0;
+                const [de, ate] = segmentoDa(indiceSerie, indiceCategoria);
+                const escala = escalaDa(indiceSerie);
+                const comeco = escala(de);
+                const fim = escala(ate);
+                const tamanho = Math.abs(fim - comeco);
+                const espessura = espessuraDa(indiceSerie);
+                const deslocamento = deslocamentoDa(indiceSerie);
 
-                return rotuloAlemDaPonta(valor, escalaDa(indiceSerie)(valor), centro, indiceCategoria, indiceSerie === serieEmFoco, formatoDa(indiceSerie));
+                return (
+                  <path
+                    {...marcas.markProps({ column: indiceCategoria, row: indiceSerie }, styles.bar)}
+                    aria-label={`${serie.label}, ${categoria}: ${formatoDa(indiceSerie)(serie.values[indiceCategoria])}`}
+                    d={roundedBarPath(
+                      vertical ? inicioCategoria + deslocamento : Math.min(comeco, fim),
+                      vertical ? Math.min(comeco, fim) : inicioCategoria + deslocamento,
+                      vertical ? espessura : tamanho,
+                      vertical ? tamanho : espessura,
+                      cantosDa(indiceSerie, indiceCategoria),
+                    )}
+                    fill={cores[indiceSerie]}
+                    key={indiceCategoria}
+                    onMouseEnter={() => {
+                      focarFaixa(indiceCategoria);
+                      setSerieEmFoco(indiceSerie);
+                    }}
+                    onMouseLeave={() => {
+                      focarFaixa(null);
+                      setSerieEmFoco(null);
+                    }}
+                  />
+                );
               })}
-          </g>
-        );
-      })}
+
+              {rotulosDeDado !== 'hidden' &&
+                !stacked &&
+                categories.map((categoria, indiceCategoria) => {
+                  const valor = serie.values[indiceCategoria];
+
+                  if (!Number.isFinite(valor)) {
+                    return null;
+                  }
+
+                  const centro =
+                    (escalaCategorias(categoria) ?? 0) + deslocamentoDa(indiceSerie) + espessuraDa(indiceSerie) / 2;
+
+                  return rotuloAlemDaPonta(
+                    valor,
+                    escalaDa(indiceSerie)(valor),
+                    centro,
+                    indiceCategoria,
+                    indiceSerie === serieEmFoco,
+                    formatoDa(indiceSerie),
+                  );
+                })}
+            </g>
+          );
+        })}
       </g>
 
       {rotulosDeDado !== 'hidden' &&
@@ -570,7 +621,9 @@ export function ChartBar({
         categories.flatMap((categoria, indiceCategoria) =>
           (['left', 'right'] as const).map((eixo) => {
             const indices = series.flatMap((serie, indice) =>
-              eixos[indice] === eixo && !isHidden(serie.label) && Number.isFinite(serie.values[indiceCategoria]) ? [indice] : [],
+              eixos[indice] === eixo && !isHidden(serie.label) && Number.isFinite(serie.values[indiceCategoria])
+                ? [indice]
+                : [],
             );
 
             if (indices.length === 0) {

@@ -55,7 +55,11 @@ describe('Button', () => {
 
   it('ignores clicks while loading', () => {
     const handleClick = vi.fn();
-    render(<Button loading onClick={handleClick}>Salvando</Button>);
+    render(
+      <Button loading onClick={handleClick}>
+        Salvando
+      </Button>,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Salvando' }));
 
@@ -74,7 +78,8 @@ describe('Button', () => {
 
 describe('icone do Button num espaco apertado', () => {
   const ler = (caminho: string) => readFileSync(resolve(process.cwd(), caminho), 'utf8');
-  const bloco = (css: string, seletor: string) => css.slice(css.indexOf(`${seletor} {`), css.indexOf('}', css.indexOf(`${seletor} {`)));
+  const bloco = (css: string, seletor: string) =>
+    css.slice(css.indexOf(`${seletor} {`), css.indexOf('}', css.indexOf(`${seletor} {`)));
 
   it('o svg do botao nao encolhe, qualquer que seja o reset do hospedeiro', () => {
     const regra = bloco(ler('src/components/actions/Button/Button.module.css'), '.button > svg');
@@ -84,7 +89,9 @@ describe('icone do Button num espaco apertado', () => {
   });
 
   it('o reset so poe teto percentual em imagem e video', () => {
-    const tetos = [...ler('src/styles/reset.css').matchAll(/([^{}]+)\{[^}]*max-width:\s*100%/g)].map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, '').trim());
+    const tetos = [...ler('src/styles/reset.css').matchAll(/([^{}]+)\{[^}]*max-width:\s*100%/g)].map((m) =>
+      m[1].replace(/\/\*[\s\S]*?\*\//g, '').trim(),
+    );
 
     expect(tetos).toEqual(['img, video']);
   });
@@ -108,7 +115,9 @@ describe('hover do Button ghost', () => {
   it('com foco visivel e o ponteiro em cima, guarda o anel de foco em todas as variantes', () => {
     const geral = ".button:not(:disabled):not([aria-disabled='true']):hover:focus-visible";
 
-    expect(bloco(geral)).toContain('box-shadow: var(--pl-control-focus-halo), 0 0 0 1px var(--pl-color-primary-strong);');
+    expect(bloco(geral)).toContain(
+      'box-shadow: var(--pl-control-focus-halo), 0 0 0 1px var(--pl-color-primary-strong);',
+    );
     // Uma regra so, mais especifica que o hover de cada variante (inclusive o `none` do ghost).
     expect(css.split(geral).length - 1).toBe(1);
     expect(css).not.toContain(".ghost:not(:disabled):not([aria-disabled='true']):hover:focus-visible");
@@ -130,14 +139,20 @@ describe('hover do Button ghost', () => {
 
   it('as outras variantes seguem com a sombra no hover', () => {
     for (const variante of ['primary', 'secondary', 'soft', 'danger']) {
-      expect(css.slice(css.indexOf(`.${variante} {`), css.indexOf('}', css.indexOf(`.${variante} {`)))).toContain('--button-hover-shadow');
+      expect(css.slice(css.indexOf(`.${variante} {`), css.indexOf('}', css.indexOf(`.${variante} {`)))).toContain(
+        '--button-hover-shadow',
+      );
     }
   });
 });
 
 describe('Button como link', () => {
   it('com href renderiza um link com o destino, as variantes e os tamanhos do botao', () => {
-    render(<Button href="/pedidos/novo" size="lg" variant="secondary">Novo pedido</Button>);
+    render(
+      <Button href="/pedidos/novo" size="lg" variant="secondary">
+        Novo pedido
+      </Button>,
+    );
 
     const link = screen.getByRole('link', { name: 'Novo pedido' });
     expect(link.tagName).toBe('A');
@@ -152,7 +167,11 @@ describe('Button como link', () => {
     function Rota({ to, ...props }: { to?: string; children?: ReactNode }) {
       return <a {...props} data-rota={to} href={to} />;
     }
-    render(<Button as={Rota} linkProps={{ to: '/pedidos' }}>Ver tudo</Button>);
+    render(
+      <Button as={Rota} linkProps={{ to: '/pedidos' }}>
+        Ver tudo
+      </Button>,
+    );
 
     const link = screen.getByRole('link', { name: 'Ver tudo' });
     expect(link).toHaveAttribute('data-rota', '/pedidos');
@@ -161,7 +180,11 @@ describe('Button como link', () => {
 
   it('desabilitado perde o destino, fica anunciado como link desabilitado e nao responde ao clique', () => {
     const onClick = vi.fn();
-    render(<Button disabled href="/pedidos" onClick={onClick}>Ver tudo</Button>);
+    render(
+      <Button disabled href="/pedidos" onClick={onClick}>
+        Ver tudo
+      </Button>,
+    );
 
     const link = screen.getByRole('link', { name: 'Ver tudo' });
     expect(link).not.toHaveAttribute('href');
@@ -171,7 +194,11 @@ describe('Button como link', () => {
   });
 
   it('desabilitado, nao entrega o link ao componente da aplicacao', () => {
-    render(<Button as="span" disabled linkProps={{ to: '/x' }}>Ver tudo</Button>);
+    render(
+      <Button as="span" disabled linkProps={{ to: '/x' }}>
+        Ver tudo
+      </Button>,
+    );
 
     const link = screen.getByRole('link', { name: 'Ver tudo' });
     expect(link.tagName).toBe('A');
@@ -180,7 +207,11 @@ describe('Button como link', () => {
 
   it('carregando mantem o destino, marca ocupado e nao navega nem chama o clique', () => {
     const onClick = vi.fn();
-    render(<Button href="/pedidos" loading onClick={onClick}>Ver tudo</Button>);
+    render(
+      <Button href="/pedidos" loading onClick={onClick}>
+        Ver tudo
+      </Button>,
+    );
 
     const link = screen.getByRole('link', { name: 'Ver tudo' });
     expect(link).toHaveAttribute('href', '/pedidos');
@@ -194,7 +225,11 @@ describe('Button como link', () => {
   it('chama o clique e leva a ref ao elemento do link', () => {
     const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     const ref = createRef<HTMLAnchorElement>();
-    render(<Button href="/pedidos" onClick={onClick} ref={ref}>Ver tudo</Button>);
+    render(
+      <Button href="/pedidos" onClick={onClick} ref={ref}>
+        Ver tudo
+      </Button>,
+    );
 
     fireEvent.click(screen.getByRole('link', { name: 'Ver tudo' }));
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -235,7 +270,11 @@ describe('Button: cliques repetidos', () => {
 
     it('como link, cancela o Enter repetido, que repetiria a navegação, e deixa o Espaço com o navegador', () => {
       const onKeyDown = vi.fn();
-      render(<Button href="/pedidos" onKeyDown={onKeyDown}>Ver tudo</Button>);
+      render(
+        <Button href="/pedidos" onKeyDown={onKeyDown}>
+          Ver tudo
+        </Button>,
+      );
       const link = screen.getByRole('link', { name: 'Ver tudo' });
 
       expect(fireEvent.keyDown(link, { key: 'Enter', repeat: true })).toBe(false);
@@ -264,7 +303,10 @@ describe('Button: cliques repetidos', () => {
 });
 
 describe('Button: variantes neutral e link', () => {
-  const css = readFileSync(resolve(process.cwd(), 'src/components/actions/Button/Button.module.css'), 'utf8').replace(/\r\n/g, '\n');
+  const css = readFileSync(resolve(process.cwd(), 'src/components/actions/Button/Button.module.css'), 'utf8').replace(
+    /\r\n/g,
+    '\n',
+  );
   const bloco = (seletor: string) => {
     const inicio = css.indexOf(`${seletor} {`);
 
@@ -276,9 +318,13 @@ describe('Button: variantes neutral e link', () => {
     render(
       <>
         <Button variant="neutral">Arquivar</Button>
-        <Button href="/ajuda" variant="neutral">Ajuda</Button>
+        <Button href="/ajuda" variant="neutral">
+          Ajuda
+        </Button>
         <Button variant="link">Ver detalhes</Button>
-        <Button href="/termos" variant="link">Termos</Button>
+        <Button href="/termos" variant="link">
+          Termos
+        </Button>
       </>,
     );
 
@@ -295,7 +341,9 @@ describe('Button: variantes neutral e link', () => {
     expect(bloco(".neutral:not(:disabled):not([aria-disabled='true']):hover")).toContain(
       'color-mix(in srgb, var(--pl-color-surface-muted) 55%, var(--pl-color-border-strong))',
     );
-    expect(bloco(".neutral:not(:disabled):not([aria-disabled='true']):active")).toContain('var(--pl-color-border-strong)');
+    expect(bloco(".neutral:not(:disabled):not([aria-disabled='true']):active")).toContain(
+      'var(--pl-color-border-strong)',
+    );
   });
 
   it('link: em linha, sem caixa, com a fonte de quem o cerca e sublinhado sempre', () => {
@@ -353,7 +401,11 @@ describe('Button: pressionado e ganchos de aparencia', () => {
 
 describe('Button: disabledReason', () => {
   it('desabilitado com motivo, fica focavel, com aria-disabled e o motivo como descricao', () => {
-    render(<Button disabled disabledReason="Preencha o nome antes de salvar">Salvar</Button>);
+    render(
+      <Button disabled disabledReason="Preencha o nome antes de salvar">
+        Salvar
+      </Button>,
+    );
 
     const button = screen.getByRole('button', { name: 'Salvar' });
     expect(button).not.toBeDisabled();
@@ -369,7 +421,9 @@ describe('Button: disabledReason', () => {
     const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     render(
       <form onSubmit={onSubmit}>
-        <Button disabled disabledReason="Sem permissao" onClick={onClick} type="submit">Enviar</Button>
+        <Button disabled disabledReason="Sem permissao" onClick={onClick} type="submit">
+          Enviar
+        </Button>
       </form>,
     );
     const button = screen.getByRole('button', { name: 'Enviar' });
@@ -387,7 +441,9 @@ describe('Button: disabledReason', () => {
     render(
       <>
         <p id="ajuda">Ajuda do formulario</p>
-        <Button aria-describedby="ajuda" disabled disabledReason="Sem permissao" onKeyDown={onKeyDown}>Enviar</Button>
+        <Button aria-describedby="ajuda" disabled disabledReason="Sem permissao" onKeyDown={onKeyDown}>
+          Enviar
+        </Button>
       </>,
     );
     const button = screen.getByRole('button', { name: 'Enviar' });
@@ -399,7 +455,11 @@ describe('Button: disabledReason', () => {
 
   it('o texto do motivo fica montado enquanto houver disabledReason, e so descreve desabilitado', () => {
     const onClick = vi.fn();
-    const { rerender } = render(<Button disabledReason="Sem permissao" onClick={onClick}>Enviar</Button>);
+    const { rerender } = render(
+      <Button disabledReason="Sem permissao" onClick={onClick}>
+        Enviar
+      </Button>,
+    );
     const button = screen.getByRole('button', { name: 'Enviar' });
     const motivo = screen.getByText('Sem permissao');
 
@@ -408,7 +468,11 @@ describe('Button: disabledReason', () => {
     fireEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
 
-    rerender(<Button disabled disabledReason="Sem permissao" onClick={onClick}>Enviar</Button>);
+    rerender(
+      <Button disabled disabledReason="Sem permissao" onClick={onClick}>
+        Enviar
+      </Button>,
+    );
     expect(screen.getByText('Sem permissao')).toBe(motivo);
     expect(screen.getByRole('button', { name: 'Enviar' })).toBe(button);
     expect(button).toHaveAccessibleDescription('Sem permissao');
@@ -423,7 +487,11 @@ describe('Button: disabledReason', () => {
 
   it('como link, desabilitado com motivo fica sem destino, mas na tabulacao e descrito', () => {
     const onClick = vi.fn();
-    render(<Button disabled disabledReason="Relatorio ainda em geracao" href="/relatorio" onClick={onClick}>Abrir</Button>);
+    render(
+      <Button disabled disabledReason="Relatorio ainda em geracao" href="/relatorio" onClick={onClick}>
+        Abrir
+      </Button>,
+    );
 
     const link = screen.getByRole('link', { name: 'Abrir' });
     expect(link).not.toHaveAttribute('href');

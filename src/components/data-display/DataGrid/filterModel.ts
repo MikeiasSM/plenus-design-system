@@ -78,7 +78,9 @@ function clockOf(value: unknown) {
   }
 
   const date = new Date(value as Date | string);
-  return Number.isNaN(date.getTime()) ? '' : `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  return Number.isNaN(date.getTime())
+    ? ''
+    : `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
 function momentOf(value: unknown) {
@@ -153,12 +155,42 @@ function sequentialOperators(read: (value: unknown) => string, equalsLabel: stri
 /** Operadores de fábrica por tipo. Para estender, a coluna recebe `filterOperators` com a lista do tipo e os seus. */
 export const dataGridFilterOperators: Record<DataGridFilterKind, readonly DataGridFilterOperator[]> = {
   text: [
-    { id: 'contains', label: 'Contém', operand: 'single', test: (_, operand, text) => containsTerm(text, String(operand)) },
-    { id: 'notContains', label: 'Não contém', operand: 'single', test: (_, operand, text) => !containsTerm(text, String(operand)) },
-    { id: 'equals', label: 'Igual a', operand: 'single', test: (_, operand, text) => equalsTerm(text, String(operand)) },
-    { id: 'notEquals', label: 'Diferente de', operand: 'single', test: (_, operand, text) => !equalsTerm(text, String(operand)) },
-    { id: 'startsWith', label: 'Começa com', operand: 'single', test: (_, operand, text) => startsWithTerm(text, String(operand)) },
-    { id: 'endsWith', label: 'Termina com', operand: 'single', test: (_, operand, text) => endsWithTerm(text, String(operand)) },
+    {
+      id: 'contains',
+      label: 'Contém',
+      operand: 'single',
+      test: (_, operand, text) => containsTerm(text, String(operand)),
+    },
+    {
+      id: 'notContains',
+      label: 'Não contém',
+      operand: 'single',
+      test: (_, operand, text) => !containsTerm(text, String(operand)),
+    },
+    {
+      id: 'equals',
+      label: 'Igual a',
+      operand: 'single',
+      test: (_, operand, text) => equalsTerm(text, String(operand)),
+    },
+    {
+      id: 'notEquals',
+      label: 'Diferente de',
+      operand: 'single',
+      test: (_, operand, text) => !equalsTerm(text, String(operand)),
+    },
+    {
+      id: 'startsWith',
+      label: 'Começa com',
+      operand: 'single',
+      test: (_, operand, text) => startsWithTerm(text, String(operand)),
+    },
+    {
+      id: 'endsWith',
+      label: 'Termina com',
+      operand: 'single',
+      test: (_, operand, text) => endsWithTerm(text, String(operand)),
+    },
     ...EMPTY_OPERATORS,
   ],
   number: [
@@ -201,7 +233,9 @@ export const dataGridFilterOperators: Record<DataGridFilterKind, readonly DataGr
     { id: 'true', label: 'Sim', operand: 'none', test: filled((value) => Boolean(value)) },
     { id: 'false', label: 'Não', operand: 'none', test: filled((value) => !value) },
   ],
-  set: [{ id: 'in', label: 'Está entre', operand: 'list', test: (_, operand, text) => rangeOf(operand).includes(text) }],
+  set: [
+    { id: 'in', label: 'Está entre', operand: 'list', test: (_, operand, text) => rangeOf(operand).includes(text) },
+  ],
 };
 
 const KIND_OF_TYPE: Record<string, DataGridFilterKind> = {
@@ -317,7 +351,8 @@ export function normalizeFilter(saved: unknown, columns: readonly DataGridFilter
 
 function targetsOnly(item: DataGridFilterCondition | DataGridFilter, columnId: string): boolean {
   return isFilterGroup(item)
-    ? item.conditions.length > 0 && item.conditions.every((child) => !isFilterGroup(child) && child.columnId === columnId)
+    ? item.conditions.length > 0 &&
+        item.conditions.every((child) => !isFilterGroup(child) && child.columnId === columnId)
     : item.columnId === columnId;
 }
 

@@ -38,7 +38,9 @@ function desenho(svg, arquivo) {
   });
 }
 
-const arquivos = readdirSync(pasta).filter((arquivo) => arquivo.endsWith('.svg')).sort();
+const arquivos = readdirSync(pasta)
+  .filter((arquivo) => arquivo.endsWith('.svg'))
+  .sort();
 const componentes = arquivos.map((arquivo) => {
   const nome = nomeDoComponente(arquivo);
   const filhos = desenho(readFileSync(resolve(pasta, arquivo), 'utf8'), arquivo).join('');

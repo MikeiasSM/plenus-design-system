@@ -1,4 +1,19 @@
-import { ActivityFeed, Badge, Button, Card, CardMetric, ChartBar, Columns, IconClock, IconExclamationTriangle, LinkList, PageHeader, formatCurrency, formatPercent, Stack } from '@plenustech/design-system';
+import {
+  ActivityFeed,
+  Badge,
+  Button,
+  Card,
+  CardMetric,
+  ChartBar,
+  Columns,
+  IconClock,
+  IconExclamationTriangle,
+  LinkList,
+  PageHeader,
+  formatCurrency,
+  formatPercent,
+  Stack,
+} from '@plenustech/design-system';
 import { CAMINHO_DAS_COMPOSICOES } from '../menu';
 import { DIAS_DO_GRAFICO, LANCAMENTOS, PEDIDOS, PEDIDOS_POR_DIA, PRODUTOS } from '../dados';
 import { Coluna, Pagina } from '../Pagina';
@@ -19,7 +34,13 @@ const pendencias = [
     rota: 'pedidos',
     urgente: true,
   },
-  { id: 'conciliar', titulo: 'Lançamentos para conciliar', detalhe: 'Extrato de outubro, Banco Horizonte', quantidade: LANCAMENTOS.length, rota: 'conciliacao' },
+  {
+    id: 'conciliar',
+    titulo: 'Lançamentos para conciliar',
+    detalhe: 'Extrato de outubro, Banco Horizonte',
+    quantidade: LANCAMENTOS.length,
+    rota: 'conciliacao',
+  },
   {
     id: 'estoque',
     titulo: 'Produtos abaixo do estoque mínimo',
@@ -27,8 +48,21 @@ const pendencias = [
     quantidade: PRODUTOS.filter((produto) => produto.estoque < produto.minimo).length,
     rota: 'produtos',
   },
-  { id: 'cadastros', titulo: 'Cadastros de clientes incompletos', detalhe: 'Sem documento, endereço ou telefone', quantidade: 319, rota: 'clientes-base' },
-  { id: 'certificado', titulo: 'Certificado digital vence em 18 dias', detalhe: 'Renove para não parar a emissão de notas', quantidade: 1, rota: 'configuracoes', urgente: true },
+  {
+    id: 'cadastros',
+    titulo: 'Cadastros de clientes incompletos',
+    detalhe: 'Sem documento, endereço ou telefone',
+    quantidade: 319,
+    rota: 'clientes-base',
+  },
+  {
+    id: 'certificado',
+    titulo: 'Certificado digital vence em 18 dias',
+    detalhe: 'Renove para não parar a emissão de notas',
+    quantidade: 1,
+    rota: 'configuracoes',
+    urgente: true,
+  },
 ];
 
 const atividades = [
@@ -44,14 +78,20 @@ export function Inicio() {
     <Pagina caminho={['Início', 'Tela inicial']}>
       <PageHeader maxWidth="1120px">
         <PageHeader.Title>Bom dia, Suporte</PageHeader.Title>
-        <PageHeader.Description>{urgentes} pendências são urgentes hoje. As demais podem esperar o fim do dia.</PageHeader.Description>
+        <PageHeader.Description>
+          {urgentes} pendências são urgentes hoje. As demais podem esperar o fim do dia.
+        </PageHeader.Description>
       </PageHeader>
       <Coluna largura={1120}>
         <Columns>
           <Columns.Main>
             <Stack>
               <Card>
-                <Card.Header description="Cada linha leva à tela onde a pendência se resolve." headingLevel={2} title="O que pede ação hoje" />
+                <Card.Header
+                  description="Cada linha leva à tela onde a pendência se resolve."
+                  headingLevel={2}
+                  title="O que pede ação hoje"
+                />
                 <Card.Body flush>
                   <LinkList aria-label="Pendências">
                     {pendencias.map((pendencia) => (
@@ -69,7 +109,11 @@ export function Inicio() {
                 </Card.Body>
               </Card>
               <Card>
-                <Card.Header description="Últimos 14 dias. O fim de semana pesa pouco." headingLevel={2} title="Pedidos por dia" />
+                <Card.Header
+                  description="Últimos 14 dias. O fim de semana pesa pouco."
+                  headingLevel={2}
+                  title="Pedidos por dia"
+                />
                 <Card.Body>
                   <ChartBar
                     categories={DIAS_DO_GRAFICO}
@@ -88,9 +132,20 @@ export function Inicio() {
               <CardMetric>
                 <Card.Header description="Novembro, até hoje." headingLevel={2} title="Como o negócio está" />
                 <CardMetric.Body>
-                  <CardMetric.Value formatValue={(valor) => formatCurrency(valor)} label="Vendas do mês" value={412380} />
+                  <CardMetric.Value
+                    formatValue={(valor) => formatCurrency(valor)}
+                    label="Vendas do mês"
+                    value={412380}
+                  />
                   <CardMetric.Trend
-                    comparisons={[{ label: 'vs. outubro', change: 0.082, value: 31240, formatValue: (valor) => formatCurrency(valor, { compact: 'symbol' }) }]}
+                    comparisons={[
+                      {
+                        label: 'vs. outubro',
+                        change: 0.082,
+                        value: 31240,
+                        formatValue: (valor) => formatCurrency(valor, { compact: 'symbol' }),
+                      },
+                    ]}
                     formatPercent={(razao) => formatPercent(razao, { decimals: 1 })}
                   />
                 </CardMetric.Body>
@@ -98,7 +153,11 @@ export function Inicio() {
                   <CardMetric.Value formatValue={(valor) => formatCurrency(valor)} label="Ticket médio" value={187.4} />
                 </CardMetric.Body>
                 <CardMetric.Body>
-                  <CardMetric.Value formatValue={(valor) => formatCurrency(valor)} label="Contas a receber vencidas" value={38950} />
+                  <CardMetric.Value
+                    formatValue={(valor) => formatCurrency(valor)}
+                    label="Contas a receber vencidas"
+                    value={38950}
+                  />
                 </CardMetric.Body>
               </CardMetric>
               <Card>
@@ -113,7 +172,9 @@ export function Inicio() {
                   </ActivityFeed>
                 </Card.Body>
                 <Card.Footer>
-                  <Button href={`${CAMINHO_DAS_COMPOSICOES}/pedidos`} size="sm" variant="ghost">Ver tudo</Button>
+                  <Button href={`${CAMINHO_DAS_COMPOSICOES}/pedidos`} size="sm" variant="ghost">
+                    Ver tudo
+                  </Button>
                 </Card.Footer>
               </Card>
             </Stack>

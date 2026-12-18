@@ -27,7 +27,9 @@ export function ColumnsIndex({ className, items, label = 'Nesta página', ...pro
     function update() {
       frame = 0;
       const reference = (labelRef.current?.getBoundingClientRect().top ?? 0) + REFERENCE_OFFSET;
-      const passed = items.filter(({ id }) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= reference);
+      const passed = items.filter(
+        ({ id }) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= reference,
+      );
       setCurrent((passed.at(-1) ?? items[0])?.id);
     }
 

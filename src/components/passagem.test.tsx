@@ -67,11 +67,13 @@ describe('passagem de propriedades nativas', () => {
           <Table.Header>
             <Table.Column id="a">A</Table.Column>
           </Table.Header>
-          <Table.Body items={[]}>{() => (
+          <Table.Body items={[]}>
+            {() => (
               <Table.Row id="x">
                 <Table.Cell>A</Table.Cell>
               </Table.Row>
-            )}</Table.Body>
+            )}
+          </Table.Body>
         </Table>
         <Field data-testid="campo" label="Campo">
           {({ id }) => <input id={id} />}

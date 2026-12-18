@@ -46,13 +46,7 @@ describe('ChartDonut', () => {
   });
 
   it('exibe o total no centro, com o rotulo abaixo', () => {
-    render(
-      <ChartDonut
-        formatValue={(valor) => `${(valor / 1000).toFixed(1)}M`}
-        slices={custos}
-        title="Custos"
-      />,
-    );
+    render(<ChartDonut formatValue={(valor) => `${(valor / 1000).toFixed(1)}M`} slices={custos} title="Custos" />);
 
     expect(textosDoCentro()).toEqual(['6.7M', 'Total']);
   });
@@ -95,13 +89,7 @@ describe('ChartDonut', () => {
 
   it('avisa o produto quando o conjunto de ocultas muda', () => {
     const avisado: string[][] = [];
-    render(
-      <ChartDonut
-        onHiddenChange={(ocultas) => avisado.push([...ocultas])}
-        slices={custos}
-        title="Custos"
-      />,
-    );
+    render(<ChartDonut onHiddenChange={(ocultas) => avisado.push([...ocultas])} slices={custos} title="Custos" />);
 
     fireEvent.click(screen.getByRole('button', { name: /CMV/ }));
 
@@ -171,7 +159,15 @@ describe('ChartDonut: legenda e costura', () => {
 
   function posicionarLegenda() {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
-      bottom: 70, height: 20, left: 100, right: 160, top: 50, width: 60, x: 100, y: 50, toJSON: () => ({}),
+      bottom: 70,
+      height: 20,
+      left: 100,
+      right: 160,
+      top: 50,
+      width: 60,
+      x: 100,
+      y: 50,
+      toJSON: () => ({}),
     });
   }
 
@@ -204,12 +200,20 @@ describe('ChartDonut: legenda e costura', () => {
     render(<ChartDonut onHover={aoPassar} palette={{ base: '#00A3A3' }} slices={custos} title="Custos" />);
 
     fireEvent.focus(entradaDe(/CMV/));
-    expect(aoPassar).toHaveBeenLastCalledWith(custos[1], { anchor: { height: 20, width: 60, x: 160, y: 60 }, color: fatias()[1].getAttribute('fill') });
+    expect(aoPassar).toHaveBeenLastCalledWith(custos[1], {
+      anchor: { height: 20, width: 60, x: 160, y: 60 },
+      color: fatias()[1].getAttribute('fill'),
+    });
 
     fireEvent.blur(entradaDe(/CMV/));
     fireEvent.focus(screen.getByRole('button', { name: /Devoluções/ }).closest('li')!);
     fireEvent.blur(screen.getByRole('button', { name: /Devoluções/ }).closest('li')!);
-    expect(aoPassar.mock.calls.map(([fatia]) => fatia?.label ?? null)).toEqual(['CMV', null, 'Devoluções de vendas', null]);
+    expect(aoPassar.mock.calls.map(([fatia]) => fatia?.label ?? null)).toEqual([
+      'CMV',
+      null,
+      'Devoluções de vendas',
+      null,
+    ]);
   });
 
   it('no ponteiro, no teclado e no clique o aviso segue com a fatia informada e um argumento so', () => {
@@ -264,7 +268,10 @@ describe('ChartDonut: legenda e costura', () => {
       });
 
     ponteiro('pointerover', 100, 40);
-    expect(aoPassar).toHaveBeenLastCalledWith(custos[1], { anchor: { x: 100, y: 40 }, color: fatias()[1].getAttribute('fill') });
+    expect(aoPassar).toHaveBeenLastCalledWith(custos[1], {
+      anchor: { x: 100, y: 40 },
+      color: fatias()[1].getAttribute('fill'),
+    });
 
     const balao = () => document.querySelector<HTMLElement>('[class*="tooltip"]')!;
     expect(balao().style.left).toBe('116px');

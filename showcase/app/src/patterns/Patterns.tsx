@@ -6,7 +6,9 @@ import { CAMINHO_DOS_PATTERNS, patterns } from './catalogo';
 import type { ExemploDoPattern, Pattern } from './tipos';
 import './patterns.css';
 
-const COMPONENTES_DO_CATALOGO = new Set(familias.flatMap((familia) => familia.componentes.map((componente) => componente.nome)));
+const COMPONENTES_DO_CATALOGO = new Set(
+  familias.flatMap((familia) => familia.componentes.map((componente) => componente.nome)),
+);
 
 /** `AppShell.Page` leva à página do `AppShell`: o que vem antes do ponto é o componente. */
 function paginaDoComponente(nome: string) {
@@ -23,15 +25,21 @@ function IndiceDosPatterns() {
         <h1>Patterns</h1>
       </div>
       <p className="page-lead">
-        Um pattern é a forma recomendada de montar um aspecto comum da interface com os componentes que já existem, como o painel de filtros, o
-        menu de ações de uma página ou o controle do usuário. Não é componente: não tem API, não é exportado pelo pacote e muda junto com os
-        componentes que combina. O produto copia a montagem e a adapta ao seu caso.
+        Um pattern é a forma recomendada de montar um aspecto comum da interface com os componentes que já existem, como
+        o painel de filtros, o menu de ações de uma página ou o controle do usuário. Não é componente: não tem API, não
+        é exportado pelo pacote e muda junto com os componentes que combina. O produto copia a montagem e a adapta ao
+        seu caso.
       </p>
       <Card>
         <Card.Body flush>
           <LinkList aria-label="Patterns" layout="grid">
             {patterns.map((pattern) => (
-              <LinkList.Item description={pattern.resumo} href={`${CAMINHO_DOS_PATTERNS}/${pattern.id}`} key={pattern.id} title={pattern.nome} />
+              <LinkList.Item
+                description={pattern.resumo}
+                href={`${CAMINHO_DOS_PATTERNS}/${pattern.id}`}
+                key={pattern.id}
+                title={pattern.nome}
+              />
             ))}
           </LinkList>
         </Card.Body>
@@ -56,7 +64,11 @@ function CartaoDoExemplo({ exemplo }: { exemplo: ExemploDoPattern }) {
 
   return (
     <article className="example example-wide">
-      <div className={exemplo.altura ? 'example-preview pattern-preview pattern-preview-moldura' : 'example-preview pattern-preview'}>
+      <div
+        className={
+          exemplo.altura ? 'example-preview pattern-preview pattern-preview-moldura' : 'example-preview pattern-preview'
+        }
+      >
         {exemplo.altura ? (
           <div className="pattern-moldura" style={{ height: exemplo.altura }}>
             <Componente />
@@ -83,7 +95,9 @@ function TabelaDosComponentes({ pattern }: { pattern: Pattern }) {
       <Card.Body flush>
         <Table label="Componentes do pattern">
           <Table.Header>
-            <Table.Column id="nome" width="260px">Componente</Table.Column>
+            <Table.Column id="nome" width="260px">
+              Componente
+            </Table.Column>
             <Table.Column id="papel">Papel na montagem</Table.Column>
           </Table.Header>
           <Table.Body items={linhas}>
@@ -92,7 +106,15 @@ function TabelaDosComponentes({ pattern }: { pattern: Pattern }) {
 
               return (
                 <Table.Row id={linha.id}>
-                  <Table.Cell>{href ? <a href={href}><code>{linha.nome}</code></a> : <code>{linha.nome}</code>}</Table.Cell>
+                  <Table.Cell>
+                    {href ? (
+                      <a href={href}>
+                        <code>{linha.nome}</code>
+                      </a>
+                    ) : (
+                      <code>{linha.nome}</code>
+                    )}
+                  </Table.Cell>
                   <Table.Cell>{linha.papel}</Table.Cell>
                 </Table.Row>
               );
@@ -142,7 +164,8 @@ function secoesDe(pattern: Pattern): Secao[] {
           </div>
           {pattern.tela && (
             <p className="note">
-              A mesma montagem, numa tela inteira, em <a href={`#/composicoes/${pattern.tela.id}`}>Composições: {pattern.tela.nome}</a>.
+              A mesma montagem, numa tela inteira, em{' '}
+              <a href={`#/composicoes/${pattern.tela.id}`}>Composições: {pattern.tela.nome}</a>.
             </p>
           )}
         </>

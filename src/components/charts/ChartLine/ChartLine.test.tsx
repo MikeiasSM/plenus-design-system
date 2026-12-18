@@ -39,11 +39,7 @@ describe('ChartLine', () => {
 
   it('interrompe a curva onde o valor nao existe, em vez de emendar sobre o buraco', () => {
     render(
-      <ChartLine
-        categories={meses}
-        series={[{ label: 'Serviços', values: [42000, null, 39000] }]}
-        title="Evolução"
-      />,
+      <ChartLine categories={meses} series={[{ label: 'Serviços', values: [42000, null, 39000] }]} title="Evolução" />,
     );
 
     const trechos = curvas()[0].getAttribute('d')?.match(/M/g);
@@ -77,11 +73,7 @@ describe('ChartLine', () => {
 
   it('marca um ponto por valor presente, e nenhum onde o valor falta', () => {
     render(
-      <ChartLine
-        categories={meses}
-        series={[{ label: 'Serviços', values: [42000, null, 39000] }]}
-        title="Evolução"
-      />,
+      <ChartLine categories={meses} series={[{ label: 'Serviços', values: [42000, null, 39000] }]} title="Evolução" />,
     );
 
     expect(marcadores()).toHaveLength(2);
@@ -127,7 +119,10 @@ describe('ChartLine', () => {
     render(<ChartLine categories={meses} series={series} showDataLabels="onHover" title="Faturamento" />);
     const faixa = document.querySelectorAll(`.${chartStyles.hoverBand}`)[1];
     const visiveisDe = (rotulo: string) =>
-      marcadores().filter((ponto) => ponto.getAttribute('aria-label')?.startsWith(rotulo) && ponto.getAttribute('class')?.includes('dotVisible'));
+      marcadores().filter(
+        (ponto) =>
+          ponto.getAttribute('aria-label')?.startsWith(rotulo) && ponto.getAttribute('class')?.includes('dotVisible'),
+      );
     // Em 05/26, Produtos (62000) fica acima de Servicos (58000): o ponteiro no topo esta mais perto dele.
     vi.spyOn(faixa, 'getBoundingClientRect').mockReturnValue({ top: 0 } as DOMRect);
 
@@ -153,7 +148,12 @@ describe('ChartLine', () => {
     expect(screen.getByRole('button', { name: /^Produtos, 05\/26/ })).toHaveFocus();
 
     fireEvent.keyDown(document.activeElement!, { key: 'Enter' });
-    expect(aoClicar).toHaveBeenCalledWith({ category: '05/26', index: 1, series: 'Produtos', value: series[1].values[1] });
+    expect(aoClicar).toHaveBeenCalledWith({
+      category: '05/26',
+      index: 1,
+      series: 'Produtos',
+      value: series[1].values[1],
+    });
   });
 
   it('aceita passo minimo das marcas e titulos nos tres eixos de valor e de categoria', () => {

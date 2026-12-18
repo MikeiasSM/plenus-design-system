@@ -79,7 +79,7 @@ describe('InputPassword', () => {
     render(
       <InputPassword
         label="Senha"
-        validate={(password) => password.length < 8 ? 'Use ao menos 8 caracteres.' : undefined}
+        validate={(password) => (password.length < 8 ? 'Use ao menos 8 caracteres.' : undefined)}
         onValidationChange={onValidationChange}
       />,
     );

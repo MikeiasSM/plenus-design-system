@@ -85,14 +85,16 @@ export function useCartesianLayout({ decomposition, ...options }: CartesianLayou
   useEffect(() => () => clearTimeout(relogio.current), []);
 
   const measured = options.width > 0 && options.height > 0;
-  const legend = decomposition.legendRoom ?? legendRoom(
-    decomposition.legend,
-    decomposition.legendPosition,
-    options.font,
-    options.width,
-    decomposition.fillHeight,
-    MIN_LEGEND_ENTRIES,
-  );
+  const legend =
+    decomposition.legendRoom ??
+    legendRoom(
+      decomposition.legend,
+      decomposition.legendPosition,
+      options.font,
+      options.width,
+      decomposition.fillHeight,
+      MIN_LEGEND_ENTRIES,
+    );
   const order: readonly CartesianPart[] = measured
     ? ['legend', 'titles', ...decomposition.valueAxes.map((side) => `labels:${side}` as const), 'axes']
     : [];

@@ -41,7 +41,7 @@ export interface PaletteFillMeasure extends Omit<PaletteMeasure, 'role'> {
 /** Opcoes de `measurePalette` com a cor fraca aceita: o laudo traz tambem a medida do preenchimento. */
 export type FaintFillPaletteOptions = CreatePaletteOptions & { acceptFaintFill: true };
 
-const lightOf =(value: string | undefined) => value?.match(/#[0-9A-F]{6}/i)?.[0]?.toUpperCase();
+const lightOf = (value: string | undefined) => value?.match(/#[0-9A-F]{6}/i)?.[0]?.toUpperCase();
 
 interface MeasureFlags {
   adjusted?: boolean;
@@ -86,9 +86,15 @@ function measure(
  * Com `acceptFaintFill`, aceita a cor abaixo de 1,5:1 e abre o laudo com a medida do preenchimento contra a
  * superficie clara (`fill`), reprovada e `imposed` quando a cor fica abaixo do piso.
  */
-export function measurePalette(color: string, options: FaintFillPaletteOptions): (PaletteFillMeasure | PaletteMeasure)[];
+export function measurePalette(
+  color: string,
+  options: FaintFillPaletteOptions,
+): (PaletteFillMeasure | PaletteMeasure)[];
 export function measurePalette(color: string, options?: CreatePaletteOptions): PaletteMeasure[];
-export function measurePalette(color: string, options: CreatePaletteOptions = {}): (PaletteFillMeasure | PaletteMeasure)[] {
+export function measurePalette(
+  color: string,
+  options: CreatePaletteOptions = {},
+): (PaletteFillMeasure | PaletteMeasure)[] {
   const style = paletteTokens(color, options, { caller: 'measurePalette', warn: false });
   const step = (value: number) => style[`--pl-palette-${value}`];
   const solid = style['--pl-palette-solid'];

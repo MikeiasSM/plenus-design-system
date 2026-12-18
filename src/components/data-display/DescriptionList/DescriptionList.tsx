@@ -24,7 +24,11 @@ function DescriptionListRoot({ className, layout = 'stacked', ...props }: Descri
 
 function DescriptionListItem({ children, className, emphasis = false, term, ...props }: DescriptionListItemProps) {
   return (
-    <div {...props} className={[styles.item, className].filter(Boolean).join(' ')} data-emphasis={emphasis || undefined}>
+    <div
+      {...props}
+      className={[styles.item, className].filter(Boolean).join(' ')}
+      data-emphasis={emphasis || undefined}
+    >
       <dt className={styles.term}>{term}</dt>
       <dd className={styles.description}>{children}</dd>
     </div>

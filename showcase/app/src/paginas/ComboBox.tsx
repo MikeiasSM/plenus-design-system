@@ -88,7 +88,11 @@ const playground = definirPlayground({
             selectionMode="multiple"
           />
         ) : (
-          <ComboBox {...comuns} key="single" onValueChange={(valor) => registrar('onValueChange: ' + JSON.stringify(valor))} />
+          <ComboBox
+            {...comuns}
+            key="single"
+            onValueChange={(valor) => registrar('onValueChange: ' + JSON.stringify(valor))}
+          />
         )}
       </div>
     );
@@ -124,7 +128,8 @@ const playground = definirPlayground({
       verificacoes.push({
         nivel: 'atencao',
         titulo: 'Busca externa',
-        detalhe: 'Com onSearch, o componente não filtra: digite e veja o termo nos eventos. As opções filtradas vêm do produto.',
+        detalhe:
+          'Com onSearch, o componente não filtra: digite e veja o termo nos eventos. As opções filtradas vêm do produto.',
       });
     }
 
@@ -145,7 +150,11 @@ const playground = definirPlayground({
     }
 
     if (valores.error && valores.hint) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Ajuda escondida pelo erro', detalhe: 'Só uma mensagem aparece: com erro, a ajuda sai.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Ajuda escondida pelo erro',
+        detalhe: 'Só uma mensagem aparece: com erro, a ajuda sai.',
+      });
     }
 
     return verificacoes;
@@ -271,10 +280,12 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>selectionMode</code></dt>
+      <dt>
+        <code>selectionMode</code>
+      </dt>
       <dd>
-        <code>single</code> preenche o campo com o texto da escolha e fecha a lista. <code>multiple</code> mantém a lista
-        aberta, mostra as escolhas em etiquetas e usa o campo só para a busca. Os tipos de <code>value</code> e{' '}
+        <code>single</code> preenche o campo com o texto da escolha e fecha a lista. <code>multiple</code> mantém a
+        lista aberta, mostra as escolhas em etiquetas e usa o campo só para a busca. Os tipos de <code>value</code> e{' '}
         <code>onValueChange</code> acompanham o modo: <code>string</code> ou <code>string[]</code>.
       </dd>
       <dt>Etiquetas</dt>
@@ -284,8 +295,8 @@ function Modos() {
       </dd>
       <dt>Filtro local</dt>
       <dd>
-        Sem <code>onSearch</code>, a lista filtra pelo texto em qualquer posição, ignorando caixa e acento: "sao" encontra
-        São Paulo. Sem correspondência, mostra <code>emptyMessage</code> em vez de sumir.
+        Sem <code>onSearch</code>, a lista filtra pelo texto em qualquer posição, ignorando caixa e acento: "sao"
+        encontra São Paulo. Sem correspondência, mostra <code>emptyMessage</code> em vez de sumir.
       </dd>
       <dt>Busca externa</dt>
       <dd>
@@ -306,7 +317,9 @@ function Modos() {
       </dd>
       <dt>Saída do campo</dt>
       <dd>Perder o foco no meio de uma busca a desfaz: o texto volta a dizer o que está escolhido.</dd>
-      <dt><code>name</code></dt>
+      <dt>
+        <code>name</code>
+      </dt>
       <dd>Leva ao formulário um valor por escolha, volta ao inicial no reset e não é enviado desabilitado.</dd>
     </dl>
   );
@@ -323,14 +336,16 @@ export const pagina: Pagina = {
           <ComboBox label="Estado" options={ESTADOS} placeholder="Digite para filtrar" />
         </div>
       ),
-      codigo: '<ComboBox\n  label="Estado"\n  placeholder="Digite para filtrar"\n  options={estados}\n  onValueChange={setEstado}\n/>',
+      codigo:
+        '<ComboBox\n  label="Estado"\n  placeholder="Digite para filtrar"\n  options={estados}\n  onValueChange={setEstado}\n/>',
     },
     {
       titulo: 'Abertura controlada',
-      descricao: 'O produto abre e fecha a lista por open. Digitar, setas, clique, Escape, Tab, clique fora, rolagem e escolha pedem a mudança por onOpenChange; o foco fica no campo.',
+      descricao:
+        'O produto abre e fecha a lista por open. Digitar, setas, clique, Escape, Tab, clique fora, rolagem e escolha pedem a mudança por onOpenChange; o foco fica no campo.',
       Previa: AberturaControlada,
       codigo:
-        "const [aberto, setAberto] = useState(false);\n\n<ComboBox label=\"Estado\" options={estados} open={aberto} onOpenChange={setAberto} />",
+        'const [aberto, setAberto] = useState(false);\n\n<ComboBox label="Estado" options={estados} open={aberto} onOpenChange={setAberto} />',
     },
     {
       titulo: 'Escolha múltipla',
@@ -347,14 +362,15 @@ export const pagina: Pagina = {
         </div>
       ),
       codigo:
-        "<ComboBox\n  label=\"Estados atendidos\"\n  placeholder=\"Digite para filtrar\"\n  selectionMode=\"multiple\"\n  options={estados}\n  defaultValue={['sp', 'rj', 'mg']}\n  onValueChange={setEstados}\n/>",
+        '<ComboBox\n  label="Estados atendidos"\n  placeholder="Digite para filtrar"\n  selectionMode="multiple"\n  options={estados}\n  defaultValue={[\'sp\', \'rj\', \'mg\']}\n  onValueChange={setEstados}\n/>',
     },
     {
       titulo: 'Selecionar todos, limpar e aplicar',
-      descricao: 'Na escolha múltipla, o rodapé do painel marca os itens do resultado, limpa e só valida ao aplicar. Cancelar, Escape ou sair do campo descartam o rascunho. Tab leva do campo aos botões.',
+      descricao:
+        'Na escolha múltipla, o rodapé do painel marca os itens do resultado, limpa e só valida ao aplicar. Cancelar, Escape ou sair do campo descartam o rascunho. Tab leva do campo aos botões.',
       Previa: EstadosComAplicar,
       codigo:
-        "<ComboBox\n  label=\"Estados do relatório\"\n  selectionMode=\"multiple\"\n  options={estados}\n  selectAll\n  clearable\n  confirmSelection\n  value={aplicados}\n  onValueChange={setAplicados}\n  labels={{ apply: 'Aplicar', cancel: 'Cancelar' }}\n/>",
+        '<ComboBox\n  label="Estados do relatório"\n  selectionMode="multiple"\n  options={estados}\n  selectAll\n  clearable\n  confirmSelection\n  value={aplicados}\n  onValueChange={setAplicados}\n  labels={{ apply: \'Aplicar\', cancel: \'Cancelar\' }}\n/>',
     },
     {
       titulo: 'Opção composta e grupos',
@@ -379,24 +395,27 @@ export const pagina: Pagina = {
       descricao: 'Dez mil registros: o produto consulta a cada termo e o campo anuncia a espera.',
       Previa: BuscaNoServidor,
       codigo:
-        "function buscar(termo: string) {\n  setCarregando(true);\n  consultar(termo).then((encontrados) => {\n    setOpcoes(encontrados);\n    setCarregando(false);\n  });\n}\n\n<ComboBox\n  label=\"Registro\"\n  options={opcoes}\n  onSearch={buscar}\n  loading={carregando}\n/>",
+        'function buscar(termo: string) {\n  setCarregando(true);\n  consultar(termo).then((encontrados) => {\n    setOpcoes(encontrados);\n    setCarregando(false);\n  });\n}\n\n<ComboBox\n  label="Registro"\n  options={opcoes}\n  onSearch={buscar}\n  loading={carregando}\n/>',
     },
     {
       titulo: 'Páginas sob demanda',
-      descricao: 'Páginas de 20. Digite para ver o Carregando no lugar da lista; role até perto do fim, ou desça da última opção pela seta, para pedir a próxima. A contagem é anunciada quando a página chega.',
+      descricao:
+        'Páginas de 20. Digite para ver o Carregando no lugar da lista; role até perto do fim, ou desça da última opção pela seta, para pedir a próxima. A contagem é anunciada quando a página chega.',
       Previa: PaginasSobDemanda,
       codigo:
-        "function buscar(termo: string) {\n  setCarregando(true);\n  consultar(termo, 0).then((pagina) => {\n    setOpcoes(pagina.itens);\n    setTotal(pagina.total);\n    setCarregando(false);\n  });\n}\n\nfunction proximaPagina() {\n  consultar(termo, opcoes.length).then((pagina) => setOpcoes([...opcoes, ...pagina.itens]));\n}\n\n<ComboBox\n  label=\"Registro\"\n  options={opcoes}\n  onSearch={buscar}\n  loading={carregando}\n  onLoadMore={proximaPagina}\n  hasMore={opcoes.length < total}\n/>",
+        'function buscar(termo: string) {\n  setCarregando(true);\n  consultar(termo, 0).then((pagina) => {\n    setOpcoes(pagina.itens);\n    setTotal(pagina.total);\n    setCarregando(false);\n  });\n}\n\nfunction proximaPagina() {\n  consultar(termo, opcoes.length).then((pagina) => setOpcoes([...opcoes, ...pagina.itens]));\n}\n\n<ComboBox\n  label="Registro"\n  options={opcoes}\n  onSearch={buscar}\n  loading={carregando}\n  onLoadMore={proximaPagina}\n  hasMore={opcoes.length < total}\n/>',
     },
     {
       titulo: 'Cinco mil opções',
-      descricao: 'Sem propriedade a ligar: acima de 200 opções, só as linhas visíveis são desenhadas, e cada uma diz a posição no total.',
+      descricao:
+        'Sem propriedade a ligar: acima de 200 opções, só as linhas visíveis são desenhadas, e cada uma diz a posição no total.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <ComboBox label="Registro" options={CINCO_MIL} placeholder="Digite para filtrar" />
         </div>
       ),
-      codigo: '// 5.000 opções: a lista desenha só as visíveis\n<ComboBox label="Registro" options={registros} placeholder="Digite para filtrar" />',
+      codigo:
+        '// 5.000 opções: a lista desenha só as visíveis\n<ComboBox label="Registro" options={registros} placeholder="Digite para filtrar" />',
     },
   ],
   faca: {
@@ -452,7 +471,10 @@ export const pagina: Pagina = {
   teclado: [
     { teclas: ['↓'], acao: 'Com a lista fechada, abre e ativa a primeira opção.' },
     { teclas: ['↑', '↓'], acao: 'Opção anterior ou seguinte, com o foco sempre no campo.' },
-    { teclas: ['↓'], acao: 'Na última opção, com onLoadMore e hasMore, pede a próxima página; a opção ativa continua a mesma.' },
+    {
+      teclas: ['↓'],
+      acao: 'Na última opção, com onLoadMore e hasMore, pede a próxima página; a opção ativa continua a mesma.',
+    },
     { teclas: ['Enter'], acao: 'Escolhe a opção ativa. Na escolha simples, fecha a lista.' },
     { teclas: ['Escape'], acao: 'Fecha a lista e desfaz a busca.' },
     { teclas: ['Backspace'], acao: 'Na escolha múltipla, com o campo vazio, remove a última escolha.' },
@@ -461,18 +483,34 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Autocompletar por lista',
-      como: <>Campo com <code>role="combobox"</code>, <code>aria-autocomplete="list"</code> e <code>aria-expanded</code>.</>,
+      como: (
+        <>
+          Campo com <code>role="combobox"</code>, <code>aria-autocomplete="list"</code> e <code>aria-expanded</code>.
+        </>
+      ),
       teste: 'ComboBox.test.tsx',
     },
     {
       garantia: 'Opção ativa',
-      como: <>O foco fica no campo, e a opção ativa em <code>aria-activedescendant</code>.</>,
+      como: (
+        <>
+          O foco fica no campo, e a opção ativa em <code>aria-activedescendant</code>.
+        </>
+      ),
       teste: 'ComboBox.test.tsx',
     },
-    { garantia: 'Lista vazia', como: 'Sem correspondência, a mensagem de vazio aparece no painel.', teste: 'ComboBox.test.tsx' },
+    {
+      garantia: 'Lista vazia',
+      como: 'Sem correspondência, a mensagem de vazio aparece no painel.',
+      teste: 'ComboBox.test.tsx',
+    },
     {
       garantia: 'Carregamento',
-      como: <><code>aria-busy</code> na lista, a linha de espera no lugar das opções e o anúncio numa região de status.</>,
+      como: (
+        <>
+          <code>aria-busy</code> na lista, a linha de espera no lugar das opções e o anúncio numa região de status.
+        </>
+      ),
       teste: 'carregando.test.tsx',
     },
     {
@@ -482,7 +520,11 @@ export const pagina: Pagina = {
     },
     {
       garantia: 'Lista longa',
-      como: <>Acima de 200 opções, só as visíveis no DOM, com <code>aria-setsize</code> e <code>aria-posinset</code>.</>,
+      como: (
+        <>
+          Acima de 200 opções, só as visíveis no DOM, com <code>aria-setsize</code> e <code>aria-posinset</code>.
+        </>
+      ),
       teste: 'carregando.test.tsx',
     },
     {
@@ -506,27 +548,115 @@ export const pagina: Pagina = {
   api: [
     { nome: 'labelAddon', tipo: 'ReactNode', descricao: 'Ao lado do rótulo e fora dele. Não entra no nome do campo.' },
     { nome: 'aside', tipo: 'ReactNode', descricao: 'Ao lado do campo, na mesma linha, fora da descrição.' },
-    { nome: 'portalContainer', tipo: 'HTMLElement | null', descricao: 'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.' },
-    { nome: 'options', tipo: 'readonly ComboBoxOption[]', descricao: <>Cada opção: <code>label</code>, <code>value</code>, <code>disabled</code>, <code>description</code>, <code>icon</code> e <code>group</code>.</> },
-    { nome: 'options[].description', tipo: 'string', descricao: 'Segunda linha, ligada como descrição acessível. A busca local procura só no rótulo.' },
+    {
+      nome: 'portalContainer',
+      tipo: 'HTMLElement | null',
+      descricao:
+        'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.',
+    },
+    {
+      nome: 'options',
+      tipo: 'readonly ComboBoxOption[]',
+      descricao: (
+        <>
+          Cada opção: <code>label</code>, <code>value</code>, <code>disabled</code>, <code>description</code>,{' '}
+          <code>icon</code> e <code>group</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'options[].description',
+      tipo: 'string',
+      descricao: 'Segunda linha, ligada como descrição acessível. A busca local procura só no rótulo.',
+    },
     { nome: 'options[].icon', tipo: 'ReactNode', descricao: 'Decorativo, à frente do rótulo.' },
-    { nome: 'options[].group', tipo: 'string', descricao: 'Título do grupo. As opções seguidas de um mesmo grupo aparecem juntas, sob ele.' },
-    { nome: 'selectionMode', tipo: "'single' | 'multiple'", padrao: "'single'", descricao: 'Escolha simples ou múltipla.' },
-    { nome: 'selectAll', tipo: 'boolean', padrao: 'false', descricao: 'Só no modo múltiplo. Botão que marca os itens habilitados do resultado da busca, sem desmarcar o resto.' },
-    { nome: 'clearable', tipo: 'boolean', padrao: 'false', descricao: 'Só no modo múltiplo. Botão que desmarca tudo, inclusive o que a busca esconde.' },
-    { nome: 'confirmSelection', tipo: 'boolean', padrao: 'false', descricao: 'Só no modo múltiplo. A marcação é rascunho: onValueChange é chamado uma vez, em Aplicar. Cancelar, Escape e sair do campo descartam.' },
-    { nome: 'labels', tipo: 'Partial<ComboBoxLabels>', descricao: "ComboBoxLabels é { selectAll, clear, apply, cancel, loading, loadingMore, results }; results é (count: number) => string, os demais string. Textos do painel, nos dois modos. Padrões: 'Selecionar todos', 'Limpar', 'Aplicar', 'Cancelar', 'Carregando', 'Carregando mais' e '20 resultados'." },
+    {
+      nome: 'options[].group',
+      tipo: 'string',
+      descricao: 'Título do grupo. As opções seguidas de um mesmo grupo aparecem juntas, sob ele.',
+    },
+    {
+      nome: 'selectionMode',
+      tipo: "'single' | 'multiple'",
+      padrao: "'single'",
+      descricao: 'Escolha simples ou múltipla.',
+    },
+    {
+      nome: 'selectAll',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao:
+        'Só no modo múltiplo. Botão que marca os itens habilitados do resultado da busca, sem desmarcar o resto.',
+    },
+    {
+      nome: 'clearable',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Só no modo múltiplo. Botão que desmarca tudo, inclusive o que a busca esconde.',
+    },
+    {
+      nome: 'confirmSelection',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao:
+        'Só no modo múltiplo. A marcação é rascunho: onValueChange é chamado uma vez, em Aplicar. Cancelar, Escape e sair do campo descartam.',
+    },
+    {
+      nome: 'labels',
+      tipo: 'Partial<ComboBoxLabels>',
+      descricao:
+        "ComboBoxLabels é { selectAll, clear, apply, cancel, loading, loadingMore, results }; results é (count: number) => string, os demais string. Textos do painel, nos dois modos. Padrões: 'Selecionar todos', 'Limpar', 'Aplicar', 'Cancelar', 'Carregando', 'Carregando mais' e '20 resultados'.",
+    },
     { nome: 'value', tipo: 'string | string[]', descricao: 'Chave ou chaves escolhidas, no modo controlado.' },
     { nome: 'defaultValue', tipo: 'string | string[]', descricao: 'Escolha inicial, no modo não controlado.' },
-    { nome: 'onValueChange', tipo: '(value: string) => void | (values: string[]) => void', descricao: 'Avisa a escolha, conforme o modo.' },
+    {
+      nome: 'onValueChange',
+      tipo: '(value: string) => void | (values: string[]) => void',
+      descricao: 'Avisa a escolha, conforme o modo.',
+    },
     { nome: 'open', tipo: 'boolean', descricao: 'Abre ou fecha a lista, no modo controlado.' },
-    { nome: 'defaultOpen', tipo: 'boolean', padrao: 'false', descricao: 'Lista aberta de início, no modo não controlado.' },
-    { nome: 'onOpenChange', tipo: '(open: boolean) => void', descricao: 'Avisa cada abertura e fechamento, por qualquer via; no modo controlado, só muda se o produto atualizar open.' },
-    { nome: 'onSearch', tipo: '(term: string) => void', descricao: 'Busca externa: avisa o termo e desliga o filtro local.' },
-    { nome: 'loading', tipo: 'boolean', padrao: 'false', descricao: 'Espera da busca externa: a linha "Carregando" toma o lugar das opções, anunciada uma vez, e a lista fica com aria-busy. Ao chegar, a contagem é anunciada.' },
-    { nome: 'onLoadMore', tipo: '() => void', descricao: 'Pede a próxima página quando a rolagem chega a três opções do fim ou a seta desce da última. Uma vez por página: o pedido vale até as opções mudarem de tamanho.' },
-    { nome: 'hasMore', tipo: 'boolean', padrao: 'false', descricao: 'Há mais páginas. Sem ele, onLoadMore não é chamado.' },
-    { nome: 'emptyMessage', tipo: 'string', padrao: "'Nenhum resultado'", descricao: 'Mensagem da lista sem correspondência.' },
+    {
+      nome: 'defaultOpen',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Lista aberta de início, no modo não controlado.',
+    },
+    {
+      nome: 'onOpenChange',
+      tipo: '(open: boolean) => void',
+      descricao:
+        'Avisa cada abertura e fechamento, por qualquer via; no modo controlado, só muda se o produto atualizar open.',
+    },
+    {
+      nome: 'onSearch',
+      tipo: '(term: string) => void',
+      descricao: 'Busca externa: avisa o termo e desliga o filtro local.',
+    },
+    {
+      nome: 'loading',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao:
+        'Espera da busca externa: a linha "Carregando" toma o lugar das opções, anunciada uma vez, e a lista fica com aria-busy. Ao chegar, a contagem é anunciada.',
+    },
+    {
+      nome: 'onLoadMore',
+      tipo: '() => void',
+      descricao:
+        'Pede a próxima página quando a rolagem chega a três opções do fim ou a seta desce da última. Uma vez por página: o pedido vale até as opções mudarem de tamanho.',
+    },
+    {
+      nome: 'hasMore',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Há mais páginas. Sem ele, onLoadMore não é chamado.',
+    },
+    {
+      nome: 'emptyMessage',
+      tipo: 'string',
+      padrao: "'Nenhum resultado'",
+      descricao: 'Mensagem da lista sem correspondência.',
+    },
     { nome: 'label', tipo: 'string', descricao: 'Rótulo do campo.' },
     { nome: 'placeholder', tipo: 'string', descricao: 'Texto do campo vazio.' },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do campo.' },

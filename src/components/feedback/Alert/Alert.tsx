@@ -25,7 +25,13 @@ function liveRole(tone: AlertTone) {
 export function Alert({ action, children, className, icon, title, tone = 'info', ...props }: AlertProps) {
   const hasIcon = icon !== undefined && icon !== false && icon !== null;
   const hasAction = action !== undefined && action !== null && action !== false;
-  const classes = [styles.alert, styles[tone], (hasIcon || hasAction) && styles.withSlots, hasAction && styles.withAction, className]
+  const classes = [
+    styles.alert,
+    styles[tone],
+    (hasIcon || hasAction) && styles.withSlots,
+    hasAction && styles.withAction,
+    className,
+  ]
     .filter(Boolean)
     .join(' ');
   const text = (

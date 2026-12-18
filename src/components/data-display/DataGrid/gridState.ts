@@ -43,7 +43,8 @@ export function normalizeSort(sort: readonly DataGridSortItemInput[]): readonly 
 
   return sort.map((item) => ({
     columnId: item.columnId,
-    direction: item.direction === 'asc' || item.direction === 'desc' ? LEGACY_DIRECTIONS[item.direction] : item.direction,
+    direction:
+      item.direction === 'asc' || item.direction === 'desc' ? LEGACY_DIRECTIONS[item.direction] : item.direction,
   }));
 }
 
@@ -145,8 +146,16 @@ const columnTypes: Record<DataGridColumnType, ColumnTypeDefinition> = {
   text: { align: 'start', compare: (a, b) => collator.compare(String(a), String(b)), format: String },
   number: { align: 'end', compare: compareNumbers, format: (value) => formatNumber(Number(value)) },
   currency: { align: 'end', compare: compareNumbers, format: (value) => formatCurrency(Number(value)) },
-  date: { align: 'start', compare: (a, b) => compareMeasures(timeOf(a), timeOf(b)), format: (value) => formatDate(value as Date | string) },
-  time: { align: 'start', compare: (a, b) => compareMeasures(minutesOf(a), minutesOf(b)), format: (value) => formatTime(value as Date | string) },
+  date: {
+    align: 'start',
+    compare: (a, b) => compareMeasures(timeOf(a), timeOf(b)),
+    format: (value) => formatDate(value as Date | string),
+  },
+  time: {
+    align: 'start',
+    compare: (a, b) => compareMeasures(minutesOf(a), minutesOf(b)),
+    format: (value) => formatTime(value as Date | string),
+  },
   datetime: {
     align: 'start',
     compare: (a, b) => compareMeasures(timeOf(a), timeOf(b)),
@@ -189,7 +198,10 @@ export function exportCell<Row>(column: DataGridColumnModel<Row>, row: Row): { t
     return { text: '', value };
   }
   if (value instanceof Date) {
-    return { text: columnTypes[column.type === 'time' || column.type === 'datetime' ? column.type : 'date'].format(value), value };
+    return {
+      text: columnTypes[column.type === 'time' || column.type === 'datetime' ? column.type : 'date'].format(value),
+      value,
+    };
   }
   if (typeof value === 'number') {
     return { text: columnTypes[column.type === 'currency' ? 'currency' : 'number'].format(value), value };
@@ -216,7 +228,11 @@ export function searchRows<Row>(rows: readonly Row[], columns: readonly DataGrid
 }
 
 /** Cada condição lê o valor cru e o texto exibido da sua coluna; a de coluna desconhecida ou incompleta sai antes, também do OU. */
-export function filterRows<Row>(rows: readonly Row[], columns: readonly DataGridColumnModel<Row>[], filter: DataGridFilter) {
+export function filterRows<Row>(
+  rows: readonly Row[],
+  columns: readonly DataGridColumnModel<Row>[],
+  filter: DataGridFilter,
+) {
   const active = activeFilterOf(filter, columns);
 
   if (active.conditions.length === 0) {
@@ -260,7 +276,9 @@ export function summarize<Row>(rows: readonly Row[], columns: readonly DataGridC
   columns.forEach((column) => {
     const aggregator = aggregatorOf(column.summary);
     if (aggregator) {
-      values[column.id] = aggregator.aggregate(rows.map((row) => cellValue(column, row)).filter((value) => !isEmpty(value)));
+      values[column.id] = aggregator.aggregate(
+        rows.map((row) => cellValue(column, row)).filter((value) => !isEmpty(value)),
+      );
     }
   });
 
@@ -290,7 +308,9 @@ export function sortRows<Row>(
       return [];
     }
 
-    return [{ column, compare: column.compare ?? typeOf(column).compare, sign: item.direction === 'ascending' ? 1 : -1 }];
+    return [
+      { column, compare: column.compare ?? typeOf(column).compare, sign: item.direction === 'ascending' ? 1 : -1 },
+    ];
   });
 
   if (criteria.length === 0) {
@@ -367,7 +387,8 @@ export function snapshotOf(
 
 /** Colunas e densidade de um retrato reconhecido; o retrato de antes delas, ou de outra versão, fica com o padrão. */
 export function snapshotLayoutOf(snapshot: unknown): { columns?: unknown; density?: unknown } {
-  const versioned = typeof snapshot === 'object' && snapshot !== null && (snapshot as { version?: unknown }).version === 1;
+  const versioned =
+    typeof snapshot === 'object' && snapshot !== null && (snapshot as { version?: unknown }).version === 1;
   return versioned ? (snapshot as { columns?: unknown; density?: unknown }) : {};
 }
 
@@ -429,16 +450,7 @@ export interface DataGridFocus {
 }
 
 export type DataGridFocusMove =
-  | 'up'
-  | 'down'
-  | 'left'
-  | 'right'
-  | 'rowStart'
-  | 'rowEnd'
-  | 'gridStart'
-  | 'gridEnd'
-  | 'pageUp'
-  | 'pageDown';
+  'up' | 'down' | 'left' | 'right' | 'rowStart' | 'rowEnd' | 'gridStart' | 'gridEnd' | 'pageUp' | 'pageDown';
 
 export interface DataGridFocusBounds {
   columnIds: readonly string[];

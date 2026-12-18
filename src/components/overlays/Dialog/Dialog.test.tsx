@@ -5,13 +5,16 @@ import { Dialog } from './Dialog';
 import styles from './Dialog.module.css';
 
 function transbordar() {
-  vi.stubGlobal('ResizeObserver', class {
-    constructor(private aviso: () => void) {}
-    observe() {
-      this.aviso();
-    }
-    disconnect() {}
-  });
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(private aviso: () => void) {}
+      observe() {
+        this.aviso();
+      }
+      disconnect() {}
+    },
+  );
   Object.defineProperty(HTMLElement.prototype, 'scrollHeight', { configurable: true, value: 400 });
   Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, value: 100 });
 }
@@ -99,9 +102,7 @@ describe('Dialog', () => {
   });
 
   it('leva id, data-* e classe ao elemento do dialogo', () => {
-    render(
-      <Dialog className="largo" data-origem="cadastro" id="dialogo-cadastro" open title="Cadastro" />,
-    );
+    render(<Dialog className="largo" data-origem="cadastro" id="dialogo-cadastro" open title="Cadastro" />);
 
     const dialogo = screen.getByRole('dialog', { name: 'Cadastro' });
 
@@ -209,7 +210,9 @@ describe('Dialog', () => {
       let responder: (permitir: boolean) => void = () => {};
       const onBeforeClose = vi.fn(() => new Promise<boolean>((resolve) => (responder = resolve)));
       const onOpenChange = vi.fn();
-      const { rerender } = render(<Dialog onBeforeClose={onBeforeClose} onOpenChange={onOpenChange} open title="Editar" />);
+      const { rerender } = render(
+        <Dialog onBeforeClose={onBeforeClose} onOpenChange={onOpenChange} open title="Editar" />,
+      );
 
       fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
       const antiga = responder;
@@ -339,7 +342,15 @@ describe('Dialog', () => {
     const onBlur = vi.fn();
     const onOpenChange = vi.fn();
     render(
-      <Dialog onBlur={onBlur} onFocus={onFocus} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onOpenChange={onOpenChange} open title="Editar">
+      <Dialog
+        onBlur={onBlur}
+        onFocus={onFocus}
+        onKeyDown={onKeyDown}
+        onKeyUp={onKeyUp}
+        onOpenChange={onOpenChange}
+        open
+        title="Editar"
+      >
         <input aria-label="Nome" />
       </Dialog>,
     );
@@ -362,9 +373,17 @@ describe('Dialog', () => {
       transbordar();
       render(
         <Dialog
-          description={<>O pedido <strong>12</strong> sai da lista.</>}
+          description={
+            <>
+              O pedido <strong>12</strong> sai da lista.
+            </>
+          }
           open
-          title={<>Excluir <em>Pedido 12</em></>}
+          title={
+            <>
+              Excluir <em>Pedido 12</em>
+            </>
+          }
         >
           Texto longo.
         </Dialog>,
@@ -378,17 +397,29 @@ describe('Dialog', () => {
 
     it('sem titulo, o corpo que rola continua nomeado pelo aria-label', () => {
       transbordar();
-      render(<Dialog aria-label="Buscar no sistema" open>Texto longo.</Dialog>);
+      render(
+        <Dialog aria-label="Buscar no sistema" open>
+          Texto longo.
+        </Dialog>,
+      );
 
       expect(screen.getByRole('region', { name: 'Conteúdo de Buscar no sistema' })).toBeInTheDocument();
     });
   });
 
   it('com flush, o corpo perde o respiro interno', () => {
-    const { rerender } = render(<Dialog open title="Itens">Corpo</Dialog>);
+    const { rerender } = render(
+      <Dialog open title="Itens">
+        Corpo
+      </Dialog>,
+    );
     expect(screen.getByText('Corpo')).not.toHaveClass(styles.bodyFlush!);
 
-    rerender(<Dialog flush open title="Itens">Corpo</Dialog>);
+    rerender(
+      <Dialog flush open title="Itens">
+        Corpo
+      </Dialog>,
+    );
     expect(screen.getByText('Corpo')).toHaveClass(styles.bodyFlush!);
   });
 
@@ -444,7 +475,11 @@ describe('Dialog', () => {
   describe('corpo que rola', () => {
     it('fica focável e nomeado quando transborda, sem tirar o foco inicial do botão de fechar', () => {
       transbordar();
-      render(<Dialog open title="Termos">Texto longo.</Dialog>);
+      render(
+        <Dialog open title="Termos">
+          Texto longo.
+        </Dialog>,
+      );
 
       const corpo = screen.getByRole('region', { name: 'Conteúdo de Termos' });
 
@@ -453,14 +488,22 @@ describe('Dialog', () => {
     });
 
     it('não ganha tabindex quando o conteúdo cabe', () => {
-      render(<Dialog open title="Termos">Texto curto.</Dialog>);
+      render(
+        <Dialog open title="Termos">
+          Texto curto.
+        </Dialog>,
+      );
 
       expect(screen.queryByRole('region')).not.toBeInTheDocument();
     });
 
     it('não ganha tabindex quando há algo focável dentro', () => {
       transbordar();
-      render(<Dialog open title="Termos"><input aria-label="Nome" /></Dialog>);
+      render(
+        <Dialog open title="Termos">
+          <input aria-label="Nome" />
+        </Dialog>,
+      );
 
       expect(screen.queryByRole('region')).not.toBeInTheDocument();
     });

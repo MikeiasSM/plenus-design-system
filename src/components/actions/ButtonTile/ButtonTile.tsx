@@ -1,4 +1,12 @@
-import { useId, useState, type ButtonHTMLAttributes, type ComponentPropsWithRef, type MouseEvent, type ReactNode, type Ref } from 'react';
+import {
+  useId,
+  useState,
+  type ButtonHTMLAttributes,
+  type ComponentPropsWithRef,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { withoutRepeat } from '../../../utils/press/press';
 import { VisuallyHidden } from '../../accessibility/VisuallyHidden';
 import { Tooltip } from '../../overlays/Tooltip';
@@ -6,8 +14,10 @@ import styles from './ButtonTile.module.css';
 
 export type ButtonTileSize = 'sm' | 'md';
 
-export interface ButtonTileProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'aria-pressed' | 'children'> {
+export interface ButtonTileProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'aria-label' | 'aria-pressed' | 'children'
+> {
   defaultSelected?: boolean;
   /** Mostrada como dica no foco e no ponteiro, e ligada ao botão por `aria-describedby`. */
   description?: string;
@@ -27,7 +37,10 @@ export interface ButtonTileProps
  * Gatilho da dica com o rótulo escondido. A dica começa pelo nome, e o Tooltip a liga por `aria-describedby`: o
  * leitor ouviria o nome duas vezes. O gatilho descarta essa descrição e fica com a do consumidor e a da `description`.
  */
-function HiddenLabelTrigger({ ownDescribedBy, ...props }: ComponentPropsWithRef<'button'> & { ownDescribedBy?: string }) {
+function HiddenLabelTrigger({
+  ownDescribedBy,
+  ...props
+}: ComponentPropsWithRef<'button'> & { ownDescribedBy?: string }) {
   return <button {...props} aria-describedby={ownDescribedBy} />;
 }
 

@@ -224,7 +224,13 @@ describe('Table', () => {
             Nome
           </Table.Column>
         </Table.Header>
-        <Table.Body items={membros}>{(membro) => <Table.Row id={membro.id}><Table.Cell>{membro.nome}</Table.Cell></Table.Row>}</Table.Body>
+        <Table.Body items={membros}>
+          {(membro) => (
+            <Table.Row id={membro.id}>
+              <Table.Cell>{membro.nome}</Table.Cell>
+            </Table.Row>
+          )}
+        </Table.Body>
       </Table>,
     );
 
@@ -443,7 +449,11 @@ describe('Table', () => {
       const regras = regrasDaFolha('src/components/data-display/Table/Table.module.css');
 
       it('quebra de linha e espaca os filhos', () => {
-        expect(regras.get('.toolbar')).toMatchObject({ display: 'flex', 'flex-wrap': 'wrap', gap: 'var(--pl-space-2)' });
+        expect(regras.get('.toolbar')).toMatchObject({
+          display: 'flex',
+          'flex-wrap': 'wrap',
+          gap: 'var(--pl-space-2)',
+        });
       });
 
       it('alinha os itens pela base, para o campo com rotulo nao esticar os controles', () => {
@@ -517,7 +527,10 @@ describe('CSS da Table', () => {
 
     function transbordar(transborda: boolean) {
       vi.stubGlobal('ResizeObserver', Observador);
-      Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, value: transborda ? 800 : 100 });
+      Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
+        configurable: true,
+        value: transborda ? 800 : 100,
+      });
       Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 100 });
     }
 
@@ -569,7 +582,9 @@ describe('Table surface', () => {
 
   it('com stickyHeader, o cabecalho do inherit fica sobre a cor de --table-surface, lida sem ser declarada', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/Table/Table.module.css'), 'utf8');
-    const fundo = regrasDaFolha('src/components/data-display/Table/Table.module.css').get('.inherit.sticky .head')?.background;
+    const fundo = regrasDaFolha('src/components/data-display/Table/Table.module.css').get(
+      '.inherit.sticky .head',
+    )?.background;
 
     expect(fundo).toMatch(/^linear-gradient\(.+\), var\(--table-surface, transparent\)$/);
     expect(css).not.toMatch(/--table-surface\s*:/);

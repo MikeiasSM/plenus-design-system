@@ -77,7 +77,8 @@ const playground = definirPlayground({
       {
         nivel: 'atencao',
         titulo: 'Contorno em repouso 1,33:1',
-        detalhe: 'Exceção aceita, registrada na conferência de contraste. No hover e no foco a borda chega a 3,03:1 e 5,57:1.',
+        detalhe:
+          'Exceção aceita, registrada na conferência de contraste. No hover e no foco a borda chega a 3,03:1 e 5,57:1.',
       },
     ];
 
@@ -90,7 +91,11 @@ const playground = definirPlayground({
     }
 
     if (valores.showCharacterCount && !valores.maxLength) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Contador sem limite', detalhe: 'Sem maxLength, mostra só o total.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Contador sem limite',
+        detalhe: 'Sem maxLength, mostra só o total.',
+      });
     }
 
     return verificacoes;
@@ -145,7 +150,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'Complemento do rótulo e botão ao lado',
-      descricao: 'labelAddon fica ao lado do rótulo, fora do nome; aside divide a linha com o campo, alinhado ao topo dele, e o contador desce para baixo dos dois.',
+      descricao:
+        'labelAddon fica ao lado do rótulo, fora do nome; aside divide a linha com o campo, alinhado ao topo dele, e o contador desce para baixo dos dois.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <Textarea
@@ -165,7 +171,12 @@ export const pagina: Pagina = {
       descricao: 'O contador mostra o total contra o limite e entra na descrição do campo.',
       Previa: () => (
         <div style={{ width: '100%' }}>
-          <Textarea hint="Aparece no comprovante do cliente." label="Observações do pedido" maxLength={240} showCharacterCount />
+          <Textarea
+            hint="Aparece no comprovante do cliente."
+            label="Observações do pedido"
+            maxLength={240}
+            showCharacterCount
+          />
         </div>
       ),
       codigo:
@@ -185,9 +196,33 @@ export const pagina: Pagina = {
   Variantes,
   Modos,
   garantias: [
-    { garantia: 'Rótulo associado', como: <>O <code>label</code> nomeia o <code>&lt;textarea&gt;</code> nativo.</>, teste: 'Textarea.test.tsx' },
-    { garantia: 'Erro acessível', como: <>Marca <code>aria-invalid</code> e descreve o campo.</>, teste: 'Textarea.test.tsx' },
-    { garantia: 'Erro anunciado', como: <>O erro que aparece depois sai com <code>role=&quot;alert&quot;</code>.</>, teste: 'Field.test.tsx' },
+    {
+      garantia: 'Rótulo associado',
+      como: (
+        <>
+          O <code>label</code> nomeia o <code>&lt;textarea&gt;</code> nativo.
+        </>
+      ),
+      teste: 'Textarea.test.tsx',
+    },
+    {
+      garantia: 'Erro acessível',
+      como: (
+        <>
+          Marca <code>aria-invalid</code> e descreve o campo.
+        </>
+      ),
+      teste: 'Textarea.test.tsx',
+    },
+    {
+      garantia: 'Erro anunciado',
+      como: (
+        <>
+          O erro que aparece depois sai com <code>role=&quot;alert&quot;</code>.
+        </>
+      ),
+      teste: 'Field.test.tsx',
+    },
     { garantia: 'Contador', como: 'Acompanha a digitação, contra o maxLength.', teste: 'Textarea.test.tsx' },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <textarea>, exceto size, e o ref.',
@@ -198,9 +233,23 @@ export const pagina: Pagina = {
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do campo.' },
     { nome: 'error', tipo: 'string', descricao: 'Mensagem de erro: substitui a ajuda e marca o campo como inválido.' },
     { nome: 'rows', tipo: 'number', padrao: '4', descricao: 'Linhas visíveis.' },
-    { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Altura mínima e tamanho da fonte: 64, 88 ou 120px.' },
-    { nome: 'onValueChange', tipo: '(value: string) => void', descricao: 'O texto a cada mudança, ao lado do onChange nativo.' },
-    { nome: 'showCharacterCount', tipo: 'boolean', padrao: 'false', descricao: 'Mostra o contador, contra o maxLength quando houver.' },
+    {
+      nome: 'size',
+      tipo: "'sm' | 'md' | 'lg'",
+      padrao: "'md'",
+      descricao: 'Altura mínima e tamanho da fonte: 64, 88 ou 120px.',
+    },
+    {
+      nome: 'onValueChange',
+      tipo: '(value: string) => void',
+      descricao: 'O texto a cada mudança, ao lado do onChange nativo.',
+    },
+    {
+      nome: 'showCharacterCount',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Mostra o contador, contra o maxLength quando houver.',
+    },
     { nome: 'maxLength', tipo: 'number', descricao: 'Limite nativo de caracteres.' },
     { nome: 'required', tipo: 'boolean', padrao: 'false', descricao: 'Obrigatório nativo, com asterisco no rótulo.' },
   ],

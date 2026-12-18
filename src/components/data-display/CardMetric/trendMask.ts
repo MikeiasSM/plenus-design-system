@@ -78,7 +78,9 @@ export function unknownTrendParts(lines: readonly TrendMaskLine[]): string[] {
 export function resolveTrendLine(line: TrendMaskLine, present: (part: CardMetricTrendPart) => boolean): TrendSegment[] {
   const has = (part: string) => isTrendPart(part) && present(part);
   const complete = (items: readonly TrendMaskItem[]): boolean =>
-    items.every((item) => (item.kind === 'part' ? has(item.part) : item.kind === 'optional' ? complete(item.items) : true));
+    items.every((item) =>
+      item.kind === 'part' ? has(item.part) : item.kind === 'optional' ? complete(item.items) : true,
+    );
 
   const pieces = line.map((item) => {
     if (item.kind === 'text') {
@@ -104,8 +106,12 @@ export function resolveTrendLine(line: TrendMaskLine, present: (part: CardMetric
 
     const before = pieces.slice(0, index).filter((other) => other.kind === 'group');
     const after = pieces.slice(index + 1).filter((other) => other.kind === 'group');
-    const anyPresent = (groups: typeof before) => groups.some((group) => group.kind === 'group' && group.segments.length > 0);
-    const kept = before.length > 0 && after.length > 0 ? anyPresent(before) && anyPresent(after) : anyPresent(before) || anyPresent(after);
+    const anyPresent = (groups: typeof before) =>
+      groups.some((group) => group.kind === 'group' && group.segments.length > 0);
+    const kept =
+      before.length > 0 && after.length > 0
+        ? anyPresent(before) && anyPresent(after)
+        : anyPresent(before) || anyPresent(after);
 
     return kept ? [{ kind: 'text' as const, text: piece.text }] : [];
   });

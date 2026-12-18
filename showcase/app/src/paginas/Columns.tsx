@@ -11,7 +11,9 @@ function CartaoDeTexto({ id, titulo }: { id?: string; titulo: string }) {
   return (
     <Card id={id}>
       <Card.Header headingLevel={3} title={titulo} />
-      <Card.Body>Doze pessoas com acesso, três delas administradoras. Cada uma vê só o que a carteira permite.</Card.Body>
+      <Card.Body>
+        Doze pessoas com acesso, três delas administradoras. Cada uma vê só o que a carteira permite.
+      </Card.Body>
     </Card>
   );
 }
@@ -86,7 +88,13 @@ const playground = definirPlayground({
       : gerarJsx('Columns', [], '<Columns.Main>…</Columns.Main>\n<Columns.Aside>…</Columns.Aside>'),
   verificar: (valores) => {
     if (valores.parte === 'coluna lateral') {
-      return [{ nivel: 'ok', titulo: 'Complemento', detalhe: 'O Columns.Aside é um aside, a coluna de complemento do conteúdo.' }] satisfies Verificacao[];
+      return [
+        {
+          nivel: 'ok',
+          titulo: 'Complemento',
+          detalhe: 'O Columns.Aside é um aside, a coluna de complemento do conteúdo.',
+        },
+      ] satisfies Verificacao[];
     }
 
     return [
@@ -125,7 +133,8 @@ function Modos() {
           <PrincipalComLateral />
         </div>
         <p className="note">
-          A medida é a do próprio Columns, e não a da janela: abaixo de 900px, a coluna lateral desce para baixo do conteúdo e o índice some.
+          A medida é a do próprio Columns, e não a da janela: abaixo de 900px, a coluna lateral desce para baixo do
+          conteúdo e o índice some.
         </p>
         <VerCodigo
           codigo={`<Columns>
@@ -143,8 +152,8 @@ function Modos() {
         <h3>Índice acompanhando a rolagem</h3>
         <PrincipalComIndice prefixo="modo" />
         <p className="note">
-          O índice acompanha a rolagem do corpo da página, não a da janela: a seção que cruza a linha, um pouco abaixo do topo do índice, fica
-          marcada. Em uma coluna, o índice some.
+          O índice acompanha a rolagem do corpo da página, não a da janela: a seção que cruza a linha, um pouco abaixo
+          do topo do índice, fica marcada. Em uma coluna, o índice some.
         </p>
         <VerCodigo
           codigo={`<Columns>
@@ -183,7 +192,8 @@ export const pagina: Pagina = {
   ],
   faca: {
     Previa: PrincipalComLateral,
-    texto: 'Uma coluna lateral para o que complementa o conteúdo, como um resumo, ou o índice para uma página longa em seções.',
+    texto:
+      'Uma coluna lateral para o que complementa o conteúdo, como um resumo, ou o índice para uma página longa em seções.',
     codigo: `<Columns>
   <Columns.Main>
     <Card>…Itens do pedido…</Card>
@@ -209,7 +219,8 @@ export const pagina: Pagina = {
     ),
     texto: (
       <>
-        Usar a coluna lateral como navegação da aplicação. Isso é da <code>Sidebar</code>; o <code>Columns</code> arranja o conteúdo da página.
+        Usar a coluna lateral como navegação da aplicação. Isso é da <code>Sidebar</code>; o <code>Columns</code>{' '}
+        arranja o conteúdo da página.
       </>
     ),
     codigo: `<Columns>
@@ -227,26 +238,83 @@ export const pagina: Pagina = {
     { teclas: ['Enter'], acao: 'Rola até a seção, leva o foco para ela e não altera o endereço.' },
   ],
   garantias: [
-    { garantia: 'Coluna lateral', como: <><code>Columns.Aside</code> é um <code>aside</code>, e <code>Columns.Main</code> leva o conteúdo.</>, teste: 'Columns.test.tsx' },
-    { garantia: 'Índice nomeado', como: <>A <code>nav</code> se chama “Nesta página”, ou pelo <code>label</code>.</>, teste: 'Columns.test.tsx' },
-    { garantia: 'Links por id', como: <>Cada link aponta para <code>#id</code> da seção; o primeiro começa marcado.</>, teste: 'Columns.test.tsx' },
-    { garantia: 'Rolar e focar', como: <>Escolher um link rola até a seção, leva o foco para ela e não altera o endereço.</>, teste: 'Columns.test.tsx' },
-    { garantia: 'Menos movimento', como: <>Com <code>prefers-reduced-motion</code>, a rolagem é sem animação.</>, teste: 'Columns.test.tsx' },
-    { garantia: 'Seção à vista', como: <>A seção que cruza a linha de referência fica com <code>aria-current</code>.</>, teste: 'Columns.test.tsx' },
+    {
+      garantia: 'Coluna lateral',
+      como: (
+        <>
+          <code>Columns.Aside</code> é um <code>aside</code>, e <code>Columns.Main</code> leva o conteúdo.
+        </>
+      ),
+      teste: 'Columns.test.tsx',
+    },
+    {
+      garantia: 'Índice nomeado',
+      como: (
+        <>
+          A <code>nav</code> se chama “Nesta página”, ou pelo <code>label</code>.
+        </>
+      ),
+      teste: 'Columns.test.tsx',
+    },
+    {
+      garantia: 'Links por id',
+      como: (
+        <>
+          Cada link aponta para <code>#id</code> da seção; o primeiro começa marcado.
+        </>
+      ),
+      teste: 'Columns.test.tsx',
+    },
+    {
+      garantia: 'Rolar e focar',
+      como: <>Escolher um link rola até a seção, leva o foco para ela e não altera o endereço.</>,
+      teste: 'Columns.test.tsx',
+    },
+    {
+      garantia: 'Menos movimento',
+      como: (
+        <>
+          Com <code>prefers-reduced-motion</code>, a rolagem é sem animação.
+        </>
+      ),
+      teste: 'Columns.test.tsx',
+    },
+    {
+      garantia: 'Seção à vista',
+      como: (
+        <>
+          A seção que cruza a linha de referência fica com <code>aria-current</code>.
+        </>
+      ),
+      teste: 'Columns.test.tsx',
+    },
   ],
   notaDaApi: (
     <>
-      <code>Columns</code> e <code>Columns.Main</code> recebem as propriedades nativas de <code>div</code>; <code>Columns.Aside</code>, as de{' '}
-      <code>aside</code>; <code>Columns.Index</code>, as de <code>nav</code>. Todos recebem o ref. Ao lado do <code>Columns.Main</code> vai o{' '}
-      <code>Columns.Aside</code> ou o <code>Columns.Index</code>.
+      <code>Columns</code> e <code>Columns.Main</code> recebem as propriedades nativas de <code>div</code>;{' '}
+      <code>Columns.Aside</code>, as de <code>aside</code>; <code>Columns.Index</code>, as de <code>nav</code>. Todos
+      recebem o ref. Ao lado do <code>Columns.Main</code> vai o <code>Columns.Aside</code> ou o{' '}
+      <code>Columns.Index</code>.
     </>
   ),
   api: [
     { nome: 'Columns', tipo: "ComponentPropsWithRef<'div'>", descricao: 'A raiz, que mede a própria largura.' },
     { nome: 'Columns.Main', tipo: "ComponentPropsWithRef<'div'>", descricao: 'O conteúdo principal.' },
-    { nome: 'Columns.Aside', tipo: "ComponentPropsWithRef<'aside'>", descricao: 'A coluna de complemento, como um resumo.' },
-    { nome: 'Columns.Index', tipo: 'items: readonly ColumnsIndexItem[]; label?: string', descricao: 'O índice da página: um link por seção, pelo id dela.' },
-    { nome: 'ColumnsIndexItem', tipo: '{ id: string; label: string }', descricao: 'Uma seção do índice: o id do elemento e o texto do link.' },
+    {
+      nome: 'Columns.Aside',
+      tipo: "ComponentPropsWithRef<'aside'>",
+      descricao: 'A coluna de complemento, como um resumo.',
+    },
+    {
+      nome: 'Columns.Index',
+      tipo: 'items: readonly ColumnsIndexItem[]; label?: string',
+      descricao: 'O índice da página: um link por seção, pelo id dela.',
+    },
+    {
+      nome: 'ColumnsIndexItem',
+      tipo: '{ id: string; label: string }',
+      descricao: 'Uma seção do índice: o id do elemento e o texto do link.',
+    },
     { nome: 'label', tipo: 'string', padrao: "'Nesta página'", descricao: 'Nome visível do índice.' },
   ],
 };

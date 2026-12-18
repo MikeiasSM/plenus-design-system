@@ -143,7 +143,10 @@ describe('TabsNav', () => {
       act(() => pendentes.forEach((quadro) => quadro(0)));
     }
 
-    function definirRolagem(elemento: Element, medidas: { clientHeight: number; scrollHeight: number; scrollTop: number }) {
+    function definirRolagem(
+      elemento: Element,
+      medidas: { clientHeight: number; scrollHeight: number; scrollTop: number },
+    ) {
       for (const [nome, valor] of Object.entries(medidas)) {
         Object.defineProperty(elemento, nome, { configurable: true, value: valor, writable: true });
       }
@@ -183,7 +186,16 @@ describe('TabsNav', () => {
       montarSecoes({ geral: -400, avisos: 80, acesso: 600 });
       const onCurrentChange = vi.fn();
 
-      render(<TabsNav current="geral" followScroll items={secoes} label="Seções" onCurrentChange={onCurrentChange} stickyOffset={56} />);
+      render(
+        <TabsNav
+          current="geral"
+          followScroll
+          items={secoes}
+          label="Seções"
+          onCurrentChange={onCurrentChange}
+          stickyOffset={56}
+        />,
+      );
 
       expect(onCurrentChange).toHaveBeenCalledWith('avisos');
     });
@@ -193,7 +205,16 @@ describe('TabsNav', () => {
       montarSecoes({ geral: -400, avisos: 120, acesso: 600 });
       const onCurrentChange = vi.fn();
 
-      render(<TabsNav current="geral" followScroll items={secoes} label="Seções" onCurrentChange={onCurrentChange} stickyOffset={56} />);
+      render(
+        <TabsNav
+          current="geral"
+          followScroll
+          items={secoes}
+          label="Seções"
+          onCurrentChange={onCurrentChange}
+          stickyOffset={56}
+        />,
+      );
 
       expect(onCurrentChange).not.toHaveBeenCalled();
     });
@@ -272,7 +293,9 @@ describe('TabsNav', () => {
       definirRolagem(corpo, { clientHeight: 600, scrollHeight: 1800, scrollTop: 0 });
       const onCurrentChange = vi.fn();
 
-      render(<TabsNav current="geral" followScroll items={secoes} label="Seções" onCurrentChange={onCurrentChange} />, { container: raiz });
+      render(<TabsNav current="geral" followScroll items={secoes} label="Seções" onCurrentChange={onCurrentChange} />, {
+        container: raiz,
+      });
       expect(onCurrentChange).not.toHaveBeenCalled();
 
       posicoes.secoes = { geral: -300, avisos: 90, acesso: 600 };
@@ -294,7 +317,13 @@ describe('TabsNav', () => {
       const adicionar = vi.spyOn(window, 'addEventListener');
       const onCurrentChange = vi.fn();
       const montar = () => (
-        <TabsNav current="geral" followScroll items={secoes.map((secao) => ({ ...secao }))} label="Seções" onCurrentChange={onCurrentChange} />
+        <TabsNav
+          current="geral"
+          followScroll
+          items={secoes.map((secao) => ({ ...secao }))}
+          label="Seções"
+          onCurrentChange={onCurrentChange}
+        />
       );
 
       const { rerender } = render(montar());
@@ -320,10 +349,21 @@ describe('TabsNav', () => {
     });
 
     it('o top do sticky vem do stickyOffset, e o top de style vence', () => {
-      const { rerender } = render(<TabsNav current="geral" followScroll items={secoes} label="Seções" stickyOffset={56} />);
+      const { rerender } = render(
+        <TabsNav current="geral" followScroll items={secoes} label="Seções" stickyOffset={56} />,
+      );
       expect(screen.getByRole('navigation')).toHaveStyle({ top: '56px' });
 
-      rerender(<TabsNav current="geral" followScroll items={secoes} label="Seções" stickyOffset={56} style={{ top: 'var(--topo)' }} />);
+      rerender(
+        <TabsNav
+          current="geral"
+          followScroll
+          items={secoes}
+          label="Seções"
+          stickyOffset={56}
+          style={{ top: 'var(--topo)' }}
+        />,
+      );
       expect(screen.getByRole('navigation').style.top).toBe('var(--topo)');
     });
 
@@ -350,7 +390,10 @@ describe('TabsNav', () => {
     it('centraliza a aba atual na faixa, sem animacao com movimento reduzido', () => {
       const scrollTo = vi.fn();
       Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: scrollTo });
-      vi.stubGlobal('matchMedia', (consulta: string) => ({ matches: consulta.includes('reduce'), media: consulta }) as MediaQueryList);
+      vi.stubGlobal(
+        'matchMedia',
+        (consulta: string) => ({ matches: consulta.includes('reduce'), media: consulta }) as MediaQueryList,
+      );
 
       try {
         const { rerender } = render(<TabsNav current="geral" followScroll items={secoes} label="Seções" />);
@@ -367,7 +410,9 @@ describe('TabsNav', () => {
       posicoes.barra = 48;
       montarSecoes({ geral: 48, avisos: 400, acesso: 900 });
       const onCurrentChange = vi.fn();
-      render(<TabsNav defaultCurrent="geral" followScroll items={secoes} label="Seções" onCurrentChange={onCurrentChange} />);
+      render(
+        <TabsNav defaultCurrent="geral" followScroll items={secoes} label="Seções" onCurrentChange={onCurrentChange} />,
+      );
       expect(screen.getByRole('link', { name: 'Geral' })).toHaveAttribute('aria-current', 'location');
 
       posicoes.secoes = { geral: -600, avisos: 10, acesso: 300 };

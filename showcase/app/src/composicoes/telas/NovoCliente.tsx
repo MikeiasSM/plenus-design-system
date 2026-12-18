@@ -118,12 +118,16 @@ export function NovoCliente() {
           <Button href={`${CAMINHO_DAS_COMPOSICOES}/clientes-base`} variant="secondary">
             Cancelar
           </Button>
-          <Button onClick={salvarCliente} variant="primary">Salvar cliente</Button>
+          <Button onClick={salvarCliente} variant="primary">
+            Salvar cliente
+          </Button>
         </AppShell.PageFooter>
       }
     >
       <PageHeader maxWidth="1120px">
-        <PageHeader.Back href={`${CAMINHO_DAS_COMPOSICOES}/clientes-base`} label="Voltar para Base de clientes">Base de clientes</PageHeader.Back>
+        <PageHeader.Back href={`${CAMINHO_DAS_COMPOSICOES}/clientes-base`} label="Voltar para Base de clientes">
+          Base de clientes
+        </PageHeader.Back>
         <PageHeader.Title>Novo cliente</PageHeader.Title>
         <PageHeader.Badges>
           <Badge tone="neutral">Rascunho</Badge>
@@ -134,65 +138,107 @@ export function NovoCliente() {
         <AnnotatedSection description="Como o cliente aparece nos pedidos e nas notas fiscais." title="Identificação">
           <Card>
             <Card.Body>
-            <Grid columns={2} minColumnWidth={252}>
-              <RadioGroup label="Tipo de pessoa" onValueChange={(tipo) => alterar({ ...cliente, tipo })} orientation="horizontal" value={cliente.tipo}>
-                <Radio label="Jurídica" value="PJ" />
-                <Radio label="Física" value="PF" />
-              </RadioGroup>
-              <InputText inputMode="numeric" label={pessoaJuridica ? 'CNPJ' : 'CPF'} required {...texto('documento')} />
-              <InputText error={erroDaRazao} label={pessoaJuridica ? 'Razão social' : 'Nome completo'} required {...texto('razao')} />
-            </Grid>
+              <Grid columns={2} minColumnWidth={252}>
+                <RadioGroup
+                  label="Tipo de pessoa"
+                  onValueChange={(tipo) => alterar({ ...cliente, tipo })}
+                  orientation="horizontal"
+                  value={cliente.tipo}
+                >
+                  <Radio label="Jurídica" value="PJ" />
+                  <Radio label="Física" value="PF" />
+                </RadioGroup>
+                <InputText
+                  inputMode="numeric"
+                  label={pessoaJuridica ? 'CNPJ' : 'CPF'}
+                  required
+                  {...texto('documento')}
+                />
+                <InputText
+                  error={erroDaRazao}
+                  label={pessoaJuridica ? 'Razão social' : 'Nome completo'}
+                  required
+                  {...texto('razao')}
+                />
+              </Grid>
             </Card.Body>
           </Card>
         </AnnotatedSection>
         <AnnotatedSection description="Quem recebe orçamentos, boletos e avisos de entrega." title="Contato">
           <Card>
             <Card.Body>
-            <Grid columns={2} minColumnWidth={252}>
-              <InputText label="E-mail" type="email" {...texto('email')} />
-              <InputText inputMode="tel" label="Telefone" {...texto('telefone')} />
-              <InputText label="Pessoa de contato" {...texto('contato')} />
-              <InputText label="Cargo" {...texto('cargo')} />
-            </Grid>
+              <Grid columns={2} minColumnWidth={252}>
+                <InputText label="E-mail" type="email" {...texto('email')} />
+                <InputText inputMode="tel" label="Telefone" {...texto('telefone')} />
+                <InputText label="Pessoa de contato" {...texto('contato')} />
+                <InputText label="Cargo" {...texto('cargo')} />
+              </Grid>
             </Card.Body>
           </Card>
         </AnnotatedSection>
         <AnnotatedSection description="Usado na entrega e na emissão da nota fiscal." title="Endereço">
           <Card>
             <Card.Body>
-            <Grid columns={2} minColumnWidth={252}>
-              <InputText inputMode="numeric" label="CEP" {...texto('cep')} />
-              <InputText label="Logradouro" {...texto('logradouro')} />
-              <InputText label="Número" {...texto('numero')} />
-              <InputText label="Bairro" {...texto('bairro')} />
-              <InputText label="Cidade" {...texto('cidade')} />
-              <Select label="UF" onValueChange={(uf) => alterar({ ...cliente, uf })} options={opcoes(['BA', 'GO', 'MG', 'PR', 'SP'])} value={cliente.uf} />
-            </Grid>
+              <Grid columns={2} minColumnWidth={252}>
+                <InputText inputMode="numeric" label="CEP" {...texto('cep')} />
+                <InputText label="Logradouro" {...texto('logradouro')} />
+                <InputText label="Número" {...texto('numero')} />
+                <InputText label="Bairro" {...texto('bairro')} />
+                <InputText label="Cidade" {...texto('cidade')} />
+                <Select
+                  label="UF"
+                  onValueChange={(uf) => alterar({ ...cliente, uf })}
+                  options={opcoes(['BA', 'GO', 'MG', 'PR', 'SP'])}
+                  value={cliente.uf}
+                />
+              </Grid>
             </Card.Body>
           </Card>
         </AnnotatedSection>
-        <AnnotatedSection description="Limite, prazo e tabela de preço que valem para os próximos pedidos." title="Condições comerciais">
+        <AnnotatedSection
+          description="Limite, prazo e tabela de preço que valem para os próximos pedidos."
+          title="Condições comerciais"
+        >
           <Card>
             <Card.Body>
-            <Grid columns={2} minColumnWidth={252}>
-              <InputCurrency label="Limite de crédito" onValueChange={(limite) => alterar({ ...cliente, limite })} value={cliente.limite} />
-              <Select label="Prazo padrão" onValueChange={(prazo) => alterar({ ...cliente, prazo })} options={opcoes(['À vista', '14 dias', '28 dias', '28/56 dias'])} value={cliente.prazo} />
-              <Select label="Tabela de preço" onValueChange={(tabela) => alterar({ ...cliente, tabela })} options={opcoes(['Varejo', 'Atacado', 'Frotista'])} value={cliente.tabela} />
-              <Select label="Vendedor responsável" onValueChange={(vendedor) => alterar({ ...cliente, vendedor })} options={opcoes(VENDEDORES)} value={cliente.vendedor} />
-              <Switch
-                checked={cliente.bloquear}
-                hint="Recomendado"
-                label="Bloquear venda com atraso"
-                onCheckedChange={(bloquear) => alterar({ ...cliente, bloquear })}
-              />
-            </Grid>
+              <Grid columns={2} minColumnWidth={252}>
+                <InputCurrency
+                  label="Limite de crédito"
+                  onValueChange={(limite) => alterar({ ...cliente, limite })}
+                  value={cliente.limite}
+                />
+                <Select
+                  label="Prazo padrão"
+                  onValueChange={(prazo) => alterar({ ...cliente, prazo })}
+                  options={opcoes(['À vista', '14 dias', '28 dias', '28/56 dias'])}
+                  value={cliente.prazo}
+                />
+                <Select
+                  label="Tabela de preço"
+                  onValueChange={(tabela) => alterar({ ...cliente, tabela })}
+                  options={opcoes(['Varejo', 'Atacado', 'Frotista'])}
+                  value={cliente.tabela}
+                />
+                <Select
+                  label="Vendedor responsável"
+                  onValueChange={(vendedor) => alterar({ ...cliente, vendedor })}
+                  options={opcoes(VENDEDORES)}
+                  value={cliente.vendedor}
+                />
+                <Switch
+                  checked={cliente.bloquear}
+                  hint="Recomendado"
+                  label="Bloquear venda com atraso"
+                  onCheckedChange={(bloquear) => alterar({ ...cliente, bloquear })}
+                />
+              </Grid>
             </Card.Body>
           </Card>
         </AnnotatedSection>
         <AnnotatedSection description="Anotações internas. O cliente não vê." title="Observações">
           <Card>
             <Card.Body>
-            <Textarea label="Observações" {...texto('observacoes')} />
+              <Textarea label="Observações" {...texto('observacoes')} />
             </Card.Body>
           </Card>
         </AnnotatedSection>

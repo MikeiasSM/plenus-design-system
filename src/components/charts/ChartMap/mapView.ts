@@ -86,10 +86,7 @@ export function initialView(frame: ViewFrame): ChartMapView {
 export function isInitialView(frame: ViewFrame, view: ChartMapView) {
   const [x, y] = pixelsOf(frame, view);
 
-  return (
-    Math.abs(view.scale - 1) < 1e-6 &&
-    Math.hypot(x - frame.width / 2, y - frame.height / 2) < CENTER_TOLERANCE
-  );
+  return Math.abs(view.scale - 1) < 1e-6 && Math.hypot(x - frame.width / 2, y - frame.height / 2) < CENTER_TOLERANCE;
 }
 
 /** As duas vistas desenham o mesmo mapa, a menos de uma fracao de pixel. */
@@ -113,7 +110,13 @@ export function clampView(frame: ViewFrame, view: ChartMapView): ChartMapView {
  * Multiplica a escala por `factor` e leva o ponto da area que estava em `from` para `to`, ambos em pixels da area
  * de desenho. Com `from` igual a `to`, aproxima ancorado nele; com `factor` 1, desloca.
  */
-export function transformView(frame: ViewFrame, view: ChartMapView, factor: number, from: Point, to: Point): ChartMapView {
+export function transformView(
+  frame: ViewFrame,
+  view: ChartMapView,
+  factor: number,
+  from: Point,
+  to: Point,
+): ChartMapView {
   const [x, y] = pixelsOf(frame, view);
   const scale = Math.min(Math.max(view.scale * factor, 1), frame.maxScale);
   const anchorX = x + (from[0] - frame.width / 2) / view.scale;

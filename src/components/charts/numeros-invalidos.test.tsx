@@ -32,22 +32,14 @@ describe('numero invalido nos dados', () => {
   });
 
   it('interrompe a curva em vez de desenhar o invalido no topo do eixo', () => {
-    render(
-      <ChartLine
-        categories={['a', 'b', 'c']}
-        series={[{ label: 'A', values: [10, NaN, 30] }]}
-        title="x"
-      />,
-    );
+    render(<ChartLine categories={['a', 'b', 'c']} series={[{ label: 'A', values: [10, NaN, 30] }]} title="x" />);
 
     // Dois trechos: o invalido rompe a curva, como o ausente ja rompia.
     expect(caminhos()[0].match(/M/g)).toHaveLength(2);
   });
 
   it('interrompe a faixa da area pelo mesmo motivo', () => {
-    render(
-      <ChartArea categories={['a', 'b', 'c']} series={[{ label: 'A', values: [10, NaN, 30] }]} title="x" />,
-    );
+    render(<ChartArea categories={['a', 'b', 'c']} series={[{ label: 'A', values: [10, NaN, 30] }]} title="x" />);
 
     expect(caminhos().some((d) => d.includes('NaN'))).toBe(false);
   });
@@ -55,7 +47,10 @@ describe('numero invalido nos dados', () => {
   it('nao zera o anel inteiro por causa de uma fatia', () => {
     render(
       <ChartDonut
-        slices={[{ label: 'Boa', value: 60 }, { label: 'Ruim', value: NaN }]}
+        slices={[
+          { label: 'Boa', value: 60 },
+          { label: 'Ruim', value: NaN },
+        ]}
         title="x"
       />,
     );
@@ -109,7 +104,15 @@ describe('numero invalido nos dados', () => {
   it('nao desenha o ponto invalido da dispersao em cima do eixo', () => {
     render(
       <ChartScatter
-        series={[{ label: 'S', points: [{ x: NaN, y: 4 }, { x: 2, y: 3 }] }]}
+        series={[
+          {
+            label: 'S',
+            points: [
+              { x: NaN, y: 4 },
+              { x: 2, y: 3 },
+            ],
+          },
+        ]}
         title="x"
       />,
     );
@@ -131,7 +134,9 @@ describe('numero invalido nos dados', () => {
       />,
     );
 
-    const preenchidos = [...document.querySelectorAll('path')].filter((no) => no.getAttribute('class')?.includes('fill'));
+    const preenchidos = [...document.querySelectorAll('path')].filter((no) =>
+      no.getAttribute('class')?.includes('fill'),
+    );
 
     expect(preenchidos).toHaveLength(1);
   });
@@ -151,14 +156,27 @@ describe('numero invalido nos dados', () => {
   });
 
   it('anuncia vazio quando todas as fatias sao invalidas', () => {
-    render(<ChartPie slices={[{ label: 'A', value: NaN }, { label: 'B', value: NaN }]} title="x" />);
+    render(
+      <ChartPie
+        slices={[
+          { label: 'A', value: NaN },
+          { label: 'B', value: NaN },
+        ]}
+        title="x"
+      />,
+    );
 
     expect(screen.getByText('Sem dados no período')).toBeInTheDocument();
   });
 
   it('nao escreve rotulo nem barra para o valor invalido', () => {
     render(
-      <ChartBar categories={['jan', 'fev']} series={[{ label: 'Receita', values: [10, NaN] }]} showDataLabels="visible" title="x" />,
+      <ChartBar
+        categories={['jan', 'fev']}
+        series={[{ label: 'Receita', values: [10, NaN] }]}
+        showDataLabels="visible"
+        title="x"
+      />,
     );
 
     expect([...document.querySelectorAll('text')].some((no) => no.getAttribute('y') === 'NaN')).toBe(false);
@@ -188,7 +206,9 @@ describe('aneis desligados', () => {
     fireEvent.click(screen.getByRole('button', { name: /Vendas/ }));
     fireEvent.click(screen.getByRole('button', { name: /Servicos/ }));
 
-    const centro = [...document.querySelectorAll('text')].filter((no) => no.getAttribute('class')?.includes('centerValue'));
+    const centro = [...document.querySelectorAll('text')].filter((no) =>
+      no.getAttribute('class')?.includes('centerValue'),
+    );
 
     expect(centro).toHaveLength(0);
   });

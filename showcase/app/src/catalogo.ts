@@ -45,19 +45,33 @@ export const familias: readonly Familia[] = [
       componente('InputCurrency', 'Entrada monetária.'),
       componente('Textarea', 'Entrada de texto de múltiplas linhas.'),
       componente('Checkbox', 'Escolha binária independente.'),
-      componente('CheckboxGroup', 'Escolha múltipla entre opções sempre visíveis.', { importa: 'CheckboxGroup, Checkbox' }),
+      componente('CheckboxGroup', 'Escolha múltipla entre opções sempre visíveis.', {
+        importa: 'CheckboxGroup, Checkbox',
+      }),
       componente('RadioGroup', 'Escolha única entre opções sempre visíveis.', { importa: 'RadioGroup, Radio' }),
-      componente('Rating', 'Avaliação em estrelas: a exibição de uma nota, com meia estrela e contagem, e a entrada num formulário.'),
+      componente(
+        'Rating',
+        'Avaliação em estrelas: a exibição de uma nota, com meia estrela e contagem, e a entrada num formulário.',
+      ),
       componente('Switch', 'Alternância de um estado ativo.'),
       componente('SegmentedControl', 'Escolha única entre poucos segmentos lado a lado.'),
       componente('Slider', 'Ajuste de um valor num intervalo, por arrasto ou teclado.'),
       componente('RangeSlider', 'Ajuste de uma faixa com dois polegares, que não se cruzam.'),
       componente('DatePicker', 'Entrada de data, digitada ou escolhida em calendário.'),
-      componente('DatePickerRange', 'Escolha de um intervalo de datas em calendário, com atalhos definidos pelo produto.'),
-      componente('Calendar', 'Calendário solto na página, para ver a disponibilidade e escolher uma data ou um intervalo.'),
+      componente(
+        'DatePickerRange',
+        'Escolha de um intervalo de datas em calendário, com atalhos definidos pelo produto.',
+      ),
+      componente(
+        'Calendar',
+        'Calendário solto na página, para ver a disponibilidade e escolher uma data ou um intervalo.',
+      ),
       componente('TimePicker', 'Entrada de hora.'),
       componente('DateTimePicker', 'Entrada de data e hora combinadas.'),
-      componente('ColorField', 'Cor livre: código hexadecimal, amostras sugeridas pelo produto e conta-gotas onde o navegador tiver.'),
+      componente(
+        'ColorField',
+        'Cor livre: código hexadecimal, amostras sugeridas pelo produto e conta-gotas onde o navegador tiver.',
+      ),
       componente('ColorPicker', 'Escolha de cor entre amostras definidas pelo produto.'),
       componente('FileUpload', 'Seleção de arquivos, por clique ou arrasto, com a lista dos envios.'),
       componente('FieldRow', 'Linha de ajuste: rótulo e explicação de um lado, o controle do outro.'),
@@ -80,14 +94,25 @@ export const familias: readonly Familia[] = [
       componente('AvatarItem', 'Avatar ao lado de um título e uma descrição, numa linha que não estoura a largura.'),
       componente('AvatarGroup', 'Avatares sobrepostos de quem participa, com o "+N" dos que não couberam.'),
       componente('Card', 'Superfície que agrupa conteúdo, com cabeçalho, rodapé e imagem próprios.'),
-      componente('CardMetric', 'Indicador num cartão: valor, tendência, composição ou evolução, com ativação para o detalhe.'),
+      componente(
+        'CardMetric',
+        'Indicador num cartão: valor, tendência, composição ou evolução, com ativação para o detalhe.',
+      ),
       componente('Badge', 'Rótulo curto de estado ou categoria.'),
-      componente('FilePreview', 'Quadro de prévia de arquivo: imagem ou pôster, ícone de reserva, play no vídeo, estado em borda e ícone, progresso e selo.'),
+      componente(
+        'FilePreview',
+        'Quadro de prévia de arquivo: imagem ou pôster, ícone de reserva, play no vídeo, estado em borda e ícone, progresso e selo.',
+      ),
       componente('Tag', 'Etiqueta operada: removível, como o filtro ativo, ou de alternar.'),
-      componente('Kbd', 'Tecla ou combinação de teclas, no texto, na dica, no botão ou no menu.', { importa: 'Kbd, formatShortcut' }),
+      componente('Kbd', 'Tecla ou combinação de teclas, no texto, na dica, no botão ou no menu.', {
+        importa: 'Kbd, formatShortcut',
+      }),
       componente('Accordion', 'Seções expansíveis de conteúdo.'),
       componente('CodeBlock', 'Trecho de código para leitura, com cópia, numeração e destaque de linhas.'),
-      componente('CopyField', 'Valor copiável: rótulo, valor em fonte mono, "Copiar" e, se pedido, o valor oculto com "Mostrar".'),
+      componente(
+        'CopyField',
+        'Valor copiável: rótulo, valor em fonte mono, "Copiar" e, se pedido, o valor oculto com "Mostrar".',
+      ),
       componente('Timeline', 'Histórico de estados de um registro, com datas e o estado atual destacado.'),
       componente('ActivityFeed', 'Registro do que aconteceu, do mais recente ao mais antigo, com comentários.'),
       componente('NumberedList', 'Sequência numerada de passos que explica como algo funciona, sem etapa atual.'),
@@ -112,9 +137,15 @@ export const familias: readonly Familia[] = [
       componente('ChartTreemap', 'Composição hierárquica por área.'),
       componente('ChartSunburst', 'Composição hierárquica por anéis concêntricos.'),
       componente('ChartSankey', 'Fluxo entre origens e destinos.'),
-      componente('ChartTimeline', 'Intervalos de tempo dispostos em linhas, como a jornada de cada dia ou as tarefas de um projeto.'),
+      componente(
+        'ChartTimeline',
+        'Intervalos de tempo dispostos em linhas, como a jornada de cada dia ou as tarefas de um projeto.',
+      ),
       componente('ChartHeatmap', 'Uma medida no cruzamento de duas categorias, pintada pela cor.'),
-      componente('ChartMap', 'Regiões pintadas pelo valor e marcadores por coordenada, sobre a geometria que o produto fornece.'),
+      componente(
+        'ChartMap',
+        'Regiões pintadas pelo valor e marcadores por coordenada, sobre a geometria que o produto fornece.',
+      ),
       componente('ChartGauge', 'Um valor numa escala com faixas de significado, como o atingimento de uma meta.'),
       componente('Sparkline', 'Tendência compacta ao lado de um número, sem eixo, numa linha de texto.'),
       componente('ChartTooltip', 'Leitura das medidas sob o ponteiro, em lista.'),
@@ -127,7 +158,10 @@ export const familias: readonly Familia[] = [
       componente('Progress', 'Progresso de uma operação, determinado ou não.'),
       componente('Meter', 'Medida dentro de uma faixa conhecida, com o tom pela faixa em que o valor cai.'),
       componente('Spinner', 'Indicação de atividade em curso.'),
-      componente('EmptyState', 'Ocupa o lugar do conteúdo que não há: sem registros, sem resultado ou falha ao carregar.'),
+      componente(
+        'EmptyState',
+        'Ocupa o lugar do conteúdo que não há: sem registros, sem resultado ou falha ao carregar.',
+      ),
       componente('Skeleton', 'Lugar de um conteúdo que ainda carrega, na forma do que vai chegar.'),
       componente('Toast', 'Aviso flutuante sobre uma operação que acabou de acontecer.', {
         importa: 'ToastProvider, ToastRegion, showToast, useToast',
@@ -138,13 +172,21 @@ export const familias: readonly Familia[] = [
     nome: 'Navegação',
     componentes: [
       componente('Breadcrumb', 'Caminho percorrido até a posição atual.'),
-      componente('PageHeader', 'Cabeçalho de página: título, descrição, selos de situação e ações.', { importa: 'PageHeader' }),
+      componente('PageHeader', 'Cabeçalho de página: título, descrição, selos de situação e ações.', {
+        importa: 'PageHeader',
+      }),
       componente('Pagination', 'Navegação entre páginas de um conjunto.'),
       componente('Tabs', 'Alternância entre painéis de conteúdo.'),
-      componente('TabsNav', 'Faixa de abas em que cada aba é um endereço, ou uma seção da página que a barra acompanha.'),
+      componente(
+        'TabsNav',
+        'Faixa de abas em que cada aba é um endereço, ou uma seção da página que a barra acompanha.',
+      ),
       componente('Steps', 'Etapas de um processo, com a atual destacada e as anteriores concluídas.'),
       componente('AppShell', 'Moldura de tela em camadas: a navegação da Sidebar e a página.'),
-      componente('Sidebar', 'Navegação da aplicação: trilho de módulos, submenu do módulo com grupos e níveis, conta e gaveta no celular.'),
+      componente(
+        'Sidebar',
+        'Navegação da aplicação: trilho de módulos, submenu do módulo com grupos e níveis, conta e gaveta no celular.',
+      ),
       componente('LinkList', 'Lista de links em que cada item leva a uma página, em linhas ou em grade.'),
     ],
   },
@@ -157,12 +199,20 @@ export const familias: readonly Familia[] = [
       componente('Popover', 'Conteúdo ancorado a um gatilho, sem bloquear a página.'),
       componente('Tooltip', 'Descrição curta de um elemento, exibida no ponteiro ou no foco.'),
       componente('Menu', 'Lista de ações disparada por um gatilho.'),
-      componente('Tour', 'Tour guiado de uma tela, em passos curtos que apontam seus elementos.', { importa: 'Tour, TourProvider, useTour' }),
+      componente('Tour', 'Tour guiado de uma tela, em passos curtos que apontam seus elementos.', {
+        importa: 'Tour, TourProvider, useTour',
+      }),
     ],
   },
   {
     nome: 'Fundamentos',
-    componentes: [componente('Paletas', 'Paletas de marca prontas e próprias, por data-palette e createPalette, e o esquema de cor, por useColorScheme.', { importa: 'createPalette' })],
+    componentes: [
+      componente(
+        'Paletas',
+        'Paletas de marca prontas e próprias, por data-palette e createPalette, e o esquema de cor, por useColorScheme.',
+        { importa: 'createPalette' },
+      ),
+    ],
   },
   {
     nome: 'Ícones',
@@ -170,14 +220,15 @@ export const familias: readonly Familia[] = [
   },
   {
     nome: 'Tipografia',
-    componentes: [
-      componente('Text', 'Texto com papel tipográfico e tom, em uma linha ou truncado.'),
-    ],
+    componentes: [componente('Text', 'Texto com papel tipográfico e tom, em uma linha ou truncado.')],
   },
   {
     nome: 'Acessibilidade',
     componentes: [
-      componente('VisuallyHidden', 'Acessibilidade: texto que só o leitor de tela lê, para dar nome ao que a tela mostra só por ícone, cor ou posição, como uma coluna de ações sem título.'),
+      componente(
+        'VisuallyHidden',
+        'Acessibilidade: texto que só o leitor de tela lê, para dar nome ao que a tela mostra só por ícone, cor ou posição, como uma coluna de ações sem título.',
+      ),
       componente('SkipLink', 'Atalho para o conteúdo principal, para quem navega por teclado.'),
     ],
   },

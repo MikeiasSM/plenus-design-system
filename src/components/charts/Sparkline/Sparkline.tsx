@@ -7,8 +7,10 @@ import styles from './Sparkline.module.css';
 
 export type SparklineVariant = 'line' | 'bar';
 
-export interface SparklineProps
-  extends Omit<ComponentPropsWithRef<'svg'>, 'children' | 'format' | 'height' | 'role' | 'width'> {
+export interface SparklineProps extends Omit<
+  ComponentPropsWithRef<'svg'>,
+  'children' | 'format' | 'height' | 'role' | 'width'
+> {
   /** Os valores, na ordem do tempo. Um valor que nao e numero abre um vao na linha e fica sem barra. */
   data: readonly number[];
   variant?: SparklineVariant;
@@ -108,7 +110,12 @@ export function Sparkline({
       style={{ width, ...style }}
       viewBox={`0 0 ${LARGURA} ${height}`}
     >
-      {validos.length > 0 && (variant === 'bar' ? <Barras data={data} height={height} indices={indices} /> : <Linha data={data} height={height} indices={indices} />)}
+      {validos.length > 0 &&
+        (variant === 'bar' ? (
+          <Barras data={data} height={height} indices={indices} />
+        ) : (
+          <Linha data={data} height={height} indices={indices} />
+        ))}
     </svg>
   );
 }

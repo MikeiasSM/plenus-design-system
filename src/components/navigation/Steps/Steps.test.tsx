@@ -99,7 +99,16 @@ describe('Steps', () => {
 
     it('formatPosition troca o texto e acompanha a etapa atual', () => {
       const formatPosition = vi.fn((atual: number, total: number) => `Passo ${atual}/${total}`);
-      render(<Steps defaultCurrent="conta" formatPosition={formatPosition} items={items} label="Etapas" onCurrentChange={() => undefined} showPosition />);
+      render(
+        <Steps
+          defaultCurrent="conta"
+          formatPosition={formatPosition}
+          items={items}
+          label="Etapas"
+          onCurrentChange={() => undefined}
+          showPosition
+        />,
+      );
 
       expect(screen.getByText('Passo 1/3')).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: /Teste/ }));
@@ -108,4 +117,3 @@ describe('Steps', () => {
     });
   });
 });
-

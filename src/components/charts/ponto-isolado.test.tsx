@@ -21,24 +21,14 @@ afterEach(() => Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth'));
 describe('ponto sem vizinho', () => {
   it('aparece sempre na linha, porque a curva ali nao desenha nada', () => {
     render(
-      <ChartLine
-        categories={['a', 'b', 'c']}
-        series={[{ label: 'Servicos', values: [null, 40, null] }]}
-        title="x"
-      />,
+      <ChartLine categories={['a', 'b', 'c']} series={[{ label: 'Servicos', values: [null, 40, null] }]} title="x" />,
     );
 
     expect(visiveis()).toHaveLength(1);
   });
 
   it('nao aparece quando ha vizinho para ligar', () => {
-    render(
-      <ChartLine
-        categories={['a', 'b', 'c']}
-        series={[{ label: 'Servicos', values: [10, 40, 30] }]}
-        title="x"
-      />,
-    );
+    render(<ChartLine categories={['a', 'b', 'c']} series={[{ label: 'Servicos', values: [10, 40, 30] }]} title="x" />);
 
     expect(visiveis()).toHaveLength(0);
   });
@@ -63,7 +53,10 @@ describe('cascata', () => {
   it('nao poe sinal no zero, que nao sobe nem desce', () => {
     render(
       <ChartWaterfall
-        steps={[{ label: 'Abertura', value: 100 }, { label: 'Parado', value: 0 }]}
+        steps={[
+          { label: 'Abertura', value: 100 },
+          { label: 'Parado', value: 0 },
+        ]}
         showDataLabels="visible"
         title="x"
       />,

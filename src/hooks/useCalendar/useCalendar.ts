@@ -1,6 +1,14 @@
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { endOfMonth, getLocalTimeZone, startOfMonth, today, type CalendarDate } from '@internationalized/date';
-import { buildMonth, clamp, isUnavailable, moveFocus, sameDay, type CalendarDay, type CalendarLimits } from './calendar';
+import {
+  buildMonth,
+  clamp,
+  isUnavailable,
+  moveFocus,
+  sameDay,
+  type CalendarDay,
+  type CalendarLimits,
+} from './calendar';
 import { blockRepeatedPress } from '../../utils/press/press';
 
 export interface UseCalendarOptions extends CalendarLimits {
@@ -45,12 +53,18 @@ export function useCalendar({
     setFocusedDate(clamp(value, limits));
   }
 
-  const weeks = useMemo(() => buildMonth(visibleMonth, locale, limits), [locale, visibleMonth, max, min, isDateUnavailable]);
+  const weeks = useMemo(
+    () => buildMonth(visibleMonth, locale, limits),
+    [locale, visibleMonth, max, min, isDateUnavailable],
+  );
 
   function focus(date: CalendarDate) {
     setFocusedDate(date);
 
-    if (date.compare(startOfMonth(visibleMonth)) < 0 || date.compare(startOfMonth(visibleMonth).add({ months: 1 })) >= 0) {
+    if (
+      date.compare(startOfMonth(visibleMonth)) < 0 ||
+      date.compare(startOfMonth(visibleMonth).add({ months: 1 })) >= 0
+    ) {
       setVisibleMonth(startOfMonth(date));
     }
   }
@@ -73,9 +87,7 @@ export function useCalendar({
       setVisibleMonth(destino);
       // O foco acompanha o mes; parado, a proxima seta devolvia a grade ao mes
       // anterior no quadro seguinte.
-      setFocusedDate(
-        clamp(destino.set({ day: Math.min(focusedDate.day, endOfMonth(destino).day) }), limits),
-      );
+      setFocusedDate(clamp(destino.set({ day: Math.min(focusedDate.day, endOfMonth(destino).day) }), limits));
     },
     handleKeyDown: (event) => {
       if (blockRepeatedPress(event)) {

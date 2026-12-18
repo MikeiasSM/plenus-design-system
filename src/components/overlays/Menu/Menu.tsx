@@ -243,7 +243,10 @@ function MenuList({
   const submenuList = useRef<HTMLDivElement>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   // O teclado percorre os itens de todos os grupos como uma lista so.
-  const items = useMemo(() => entradas.flatMap((entrada) => (ehSecao(entrada) ? entrada.items : [entrada])), [entradas]);
+  const items = useMemo(
+    () => entradas.flatMap((entrada) => (ehSecao(entrada) ? entrada.items : [entrada])),
+    [entradas],
+  );
   const collection = useMemo<SelectionItem[]>(
     () => items.map((item) => ({ key: item.key, disabled: item.disabled, textValue: item.label })),
     [items],
@@ -585,7 +588,12 @@ function MenuList({
         <div className={styles.header} id={headerId}>
           {header}
         </div>
-        <div {...listProps} aria-describedby={headerId} className={[styles.list, thinScrollbar].join(' ')} ref={scrollRef}>
+        <div
+          {...listProps}
+          aria-describedby={headerId}
+          className={[styles.list, thinScrollbar].join(' ')}
+          ref={scrollRef}
+        >
           {lista}
         </div>
         {submenuPortal}
@@ -603,5 +611,10 @@ function MenuList({
 
 /** O item com `href` ou `linkProps` é link, desde que não abra submenu, não seja de marcar nem esteja desabilitado. */
 function isLink(item: MenuItem) {
-  return (item.href !== undefined || item.linkProps !== undefined) && !item.items && item.checked === undefined && !item.disabled;
+  return (
+    (item.href !== undefined || item.linkProps !== undefined) &&
+    !item.items &&
+    item.checked === undefined &&
+    !item.disabled
+  );
 }

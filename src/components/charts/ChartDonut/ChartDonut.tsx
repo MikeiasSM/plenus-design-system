@@ -121,7 +121,9 @@ export function ChartDonut({
     value: showLegendValues ? formatPercent(anel.ratioOf(indice)) : undefined,
   }));
   const removed = useRingFit({
-    center: showCenter ? { innerShare: 1 - Math.min(Math.max(thickness, 0), 1), value: formatValue(anel.total) } : undefined,
+    center: showCenter
+      ? { innerShare: 1 - Math.min(Math.max(thickness, 0), 1), value: formatValue(anel.total) }
+      : undefined,
     fillHeight,
     font,
     height: alturaDoDesenho,
@@ -162,9 +164,7 @@ export function ChartDonut({
       onToggleSeries={anel.toggle}
       root={root}
       showTableToggle={showTableToggle}
-      table={
-        <ChartTable {...shareTable(anel.slices, formatValue, formatPercent)} title={title} />
-      }
+      table={<ChartTable {...shareTable(anel.slices, formatValue, formatPercent)} title={title} />}
       swatch="dot"
       title={title}
       tooltip={
@@ -183,22 +183,22 @@ export function ChartDonut({
       width={width}
     >
       <g {...anel.marks.groupProps}>
-      {anel.slices.map((fatia, indice) => (
-        <path
-          {...anel.marks.markProps({ column: indice, row: 0 }, destaqueDe(indice))}
-          aria-label={`${fatia.label}: ${formatValue(Math.max(fatia.value, 0))} (${formatPercent(anel.ratioOf(indice))})`}
-          d={arcPath({
-            ...anel.angles[indice],
-            cornerRadius: canto,
-            innerRadius: raioInterno,
-            outerRadius: raio,
-          })}
-          fill={anel.colors[indice]}
-          key={indice}
-          onMouseEnter={() => anel.focus(indice)}
-          onMouseLeave={() => anel.release(indice)}
-        />
-      ))}
+        {anel.slices.map((fatia, indice) => (
+          <path
+            {...anel.marks.markProps({ column: indice, row: 0 }, destaqueDe(indice))}
+            aria-label={`${fatia.label}: ${formatValue(Math.max(fatia.value, 0))} (${formatPercent(anel.ratioOf(indice))})`}
+            d={arcPath({
+              ...anel.angles[indice],
+              cornerRadius: canto,
+              innerRadius: raioInterno,
+              outerRadius: raio,
+            })}
+            fill={anel.colors[indice]}
+            key={indice}
+            onMouseEnter={() => anel.focus(indice)}
+            onMouseLeave={() => anel.release(indice)}
+          />
+        ))}
       </g>
 
       {showCenter && !removed.has('centerText') && (

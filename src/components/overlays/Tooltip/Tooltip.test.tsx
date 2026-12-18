@@ -16,7 +16,11 @@ function focusByPointer(element: HTMLElement) {
 
 describe('Tooltip', () => {
   it('não abre com o foco que vem do clique', () => {
-    render(<Tooltip content="Ajuda"><Button>Salvar</Button></Tooltip>);
+    render(
+      <Tooltip content="Ajuda">
+        <Button>Salvar</Button>
+      </Tooltip>,
+    );
     const gatilho = screen.getByRole('button', { name: 'Salvar' });
 
     focusByPointer(gatilho);
@@ -26,7 +30,11 @@ describe('Tooltip', () => {
 
   it('o hover continua abrindo mesmo com o foco vindo do clique', () => {
     vi.useFakeTimers();
-    render(<Tooltip content="Ajuda"><Button>Salvar</Button></Tooltip>);
+    render(
+      <Tooltip content="Ajuda">
+        <Button>Salvar</Button>
+      </Tooltip>,
+    );
     const gatilho = screen.getByRole('button', { name: 'Salvar' });
 
     focusByPointer(gatilho);
@@ -38,7 +46,11 @@ describe('Tooltip', () => {
   });
 
   it('aparece no foco e descreve o gatilho', () => {
-    render(<Tooltip content="Salva e mantem na tela"><Button>Salvar</Button></Tooltip>);
+    render(
+      <Tooltip content="Salva e mantem na tela">
+        <Button>Salvar</Button>
+      </Tooltip>,
+    );
 
     const gatilho = screen.getByRole('button', { name: 'Salvar' });
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
@@ -50,7 +62,11 @@ describe('Tooltip', () => {
   });
 
   it('some no blur e no Escape', () => {
-    render(<Tooltip content="Ajuda"><Button>Salvar</Button></Tooltip>);
+    render(
+      <Tooltip content="Ajuda">
+        <Button>Salvar</Button>
+      </Tooltip>,
+    );
     const gatilho = screen.getByRole('button', { name: 'Salvar' });
 
     focusByKeyboard(gatilho);
@@ -63,7 +79,11 @@ describe('Tooltip', () => {
   });
 
   it('o Escape com o tooltip aberto o fecha e marca o evento; fechado, segue sem marca', () => {
-    render(<Tooltip content="Ajuda"><Button>Salvar</Button></Tooltip>);
+    render(
+      <Tooltip content="Ajuda">
+        <Button>Salvar</Button>
+      </Tooltip>,
+    );
     const gatilho = screen.getByRole('button', { name: 'Salvar' });
 
     expect(fireEvent.keyDown(gatilho, { key: 'Escape' })).toBe(true);
@@ -76,7 +96,9 @@ describe('Tooltip', () => {
   it('dentro de um SidePanel, o primeiro Escape fecha só o tooltip e o segundo fecha o painel', () => {
     render(
       <SidePanel defaultOpen title="Filtros">
-        <Tooltip content="Ajuda"><Button>Salvar</Button></Tooltip>
+        <Tooltip content="Ajuda">
+          <Button>Salvar</Button>
+        </Tooltip>
       </SidePanel>,
     );
     const gatilho = screen.getByRole('button', { name: 'Salvar' });
@@ -93,7 +115,11 @@ describe('Tooltip', () => {
 
   it('espera o atraso antes de aparecer no hover', () => {
     vi.useFakeTimers();
-    render(<Tooltip content="Ajuda" delay={400}><Button>Salvar</Button></Tooltip>);
+    render(
+      <Tooltip content="Ajuda" delay={400}>
+        <Button>Salvar</Button>
+      </Tooltip>,
+    );
     const gatilho = screen.getByRole('button', { name: 'Salvar' });
 
     fireEvent.mouseEnter(gatilho);
@@ -107,7 +133,11 @@ describe('Tooltip', () => {
 
   it('preserva os manipuladores do proprio gatilho', () => {
     const onFocus = vi.fn();
-    render(<Tooltip content="Ajuda"><Button onFocus={onFocus}>Salvar</Button></Tooltip>);
+    render(
+      <Tooltip content="Ajuda">
+        <Button onFocus={onFocus}>Salvar</Button>
+      </Tooltip>,
+    );
 
     focusByKeyboard(screen.getByRole('button', { name: 'Salvar' }));
 
@@ -141,7 +171,11 @@ describe('Tooltip', () => {
 
   it('avisa cada pedido de abrir e fechar, também sem controlar', () => {
     const mudou = vi.fn();
-    render(<Tooltip content="Ajuda" onOpenChange={mudou}><Button>Salvar</Button></Tooltip>);
+    render(
+      <Tooltip content="Ajuda" onOpenChange={mudou}>
+        <Button>Salvar</Button>
+      </Tooltip>,
+    );
     const gatilho = screen.getByRole('button', { name: 'Salvar' });
 
     focusByKeyboard(gatilho);
@@ -152,7 +186,11 @@ describe('Tooltip', () => {
   });
 
   it('sem controle, abre pelo defaultOpen e fecha sozinho no Escape', () => {
-    render(<Tooltip content="Ajuda" defaultOpen><Button>Salvar</Button></Tooltip>);
+    render(
+      <Tooltip content="Ajuda" defaultOpen>
+        <Button>Salvar</Button>
+      </Tooltip>,
+    );
     const gatilho = screen.getByRole('button', { name: 'Salvar' });
 
     expect(gatilho).toHaveAccessibleDescription('Ajuda');
@@ -164,7 +202,11 @@ describe('Tooltip', () => {
 
   it('controlado, abre pelo produto e o Escape só pede para fechar', () => {
     const mudou = vi.fn();
-    render(<Tooltip content="Valor inválido" onOpenChange={mudou} open><Button>Célula</Button></Tooltip>);
+    render(
+      <Tooltip content="Valor inválido" onOpenChange={mudou} open>
+        <Button>Célula</Button>
+      </Tooltip>,
+    );
     const gatilho = screen.getByRole('button', { name: 'Célula' });
 
     expect(gatilho).toHaveAccessibleDescription('Valor inválido');
@@ -179,7 +221,9 @@ describe('Tooltip', () => {
     it('aberto pelo foco de teclado, o balão não aceita o ponteiro e fecha no primeiro pointerdown fora do gatilho', () => {
       render(
         <>
-          <Tooltip content="Ajuda"><Button>Salvar</Button></Tooltip>
+          <Tooltip content="Ajuda">
+            <Button>Salvar</Button>
+          </Tooltip>
           <button type="button">Outro</button>
         </>,
       );
@@ -199,7 +243,9 @@ describe('Tooltip', () => {
       vi.useFakeTimers();
       render(
         <>
-          <Tooltip content="Ajuda" delay={0}><Button>Salvar</Button></Tooltip>
+          <Tooltip content="Ajuda" delay={0}>
+            <Button>Salvar</Button>
+          </Tooltip>
           <button type="button">Outro</button>
         </>,
       );
@@ -225,7 +271,13 @@ describe('Tooltip', () => {
           <span aria-describedby={open ? 'dica-da-celula' : undefined} data-testid="celula" ref={celula} tabIndex={0}>
             abc
           </span>
-          <Tooltip anchorRef={celula} content="Esperava um número" id="dica-da-celula" onOpenChange={onOpenChange} open={open} />
+          <Tooltip
+            anchorRef={celula}
+            content="Esperava um número"
+            id="dica-da-celula"
+            onOpenChange={onOpenChange}
+            open={open}
+          />
         </>
       );
     }

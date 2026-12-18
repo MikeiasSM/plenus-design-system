@@ -42,7 +42,8 @@ const RESPONSAVEIS = [
 
 const SEM_FILTROS = { situacao: 'todas', responsavel: 'todos' };
 
-const rotuloDe = (opcoes: { label: string; value: string }[], valor: string) => opcoes.find((opcao) => opcao.value === valor)?.label ?? valor;
+const rotuloDe = (opcoes: { label: string; value: string }[], valor: string) =>
+  opcoes.find((opcao) => opcao.value === valor)?.label ?? valor;
 
 export function PainelDeFiltros() {
   const [filtros, setFiltros] = useState(SEM_FILTROS);
@@ -53,7 +54,9 @@ export function PainelDeFiltros() {
   const responsavelAtivo = filtros.responsavel !== SEM_FILTROS.responsavel;
   const ativos = Number(situacaoAtiva) + Number(responsavelAtivo);
   const chamados = CHAMADOS.filter(
-    (chamado) => (!situacaoAtiva || chamado.situacao === filtros.situacao) && (!responsavelAtivo || chamado.responsavel === filtros.responsavel),
+    (chamado) =>
+      (!situacaoAtiva || chamado.situacao === filtros.situacao) &&
+      (!responsavelAtivo || chamado.responsavel === filtros.responsavel),
   );
 
   // A Tag removida some: o foco vai ao botão Filtros, e não para o começo da página.
@@ -80,7 +83,12 @@ export function PainelDeFiltros() {
           <Container style={{ paddingBlock: 'var(--pl-space-5)' }}>
             <Stack>
               <Stack align="center" direction="horizontal" gap={2} wrap>
-                <Button aria-expanded={painelAberto} onClick={() => setPainelAberto(!painelAberto)} ref={gatilho} variant="secondary">
+                <Button
+                  aria-expanded={painelAberto}
+                  onClick={() => setPainelAberto(!painelAberto)}
+                  ref={gatilho}
+                  variant="secondary"
+                >
                   <IconFilter />
                   Filtros
                   {ativos > 0 && (
@@ -96,14 +104,20 @@ export function PainelDeFiltros() {
                   </Tag>
                 )}
                 {responsavelAtivo && (
-                  <Tag onRemove={() => remover({ responsavel: SEM_FILTROS.responsavel })}>Responsável: {filtros.responsavel}</Tag>
+                  <Tag onRemove={() => remover({ responsavel: SEM_FILTROS.responsavel })}>
+                    Responsável: {filtros.responsavel}
+                  </Tag>
                 )}
               </Stack>
               <Card>
                 <Card.Body flush>
                   {chamados.length === 0 ? (
                     <EmptyState
-                      actions={<Button onClick={() => setFiltros(SEM_FILTROS)} variant="secondary">Limpar filtros</Button>}
+                      actions={
+                        <Button onClick={() => setFiltros(SEM_FILTROS)} variant="secondary">
+                          Limpar filtros
+                        </Button>
+                      }
                       description="Nenhum chamado com esses filtros."
                       size="sm"
                       title="Nada encontrado"
@@ -112,8 +126,12 @@ export function PainelDeFiltros() {
                     <Table label="Chamados">
                       <Table.Header>
                         <Table.Column id="titulo">Chamado</Table.Column>
-                        <Table.Column hideBelow="sm" id="situacao" width="160px">Situação</Table.Column>
-                        <Table.Column hideBelow="md" id="responsavel" width="160px">Responsável</Table.Column>
+                        <Table.Column hideBelow="sm" id="situacao" width="160px">
+                          Situação
+                        </Table.Column>
+                        <Table.Column hideBelow="md" id="responsavel" width="160px">
+                          Responsável
+                        </Table.Column>
                       </Table.Header>
                       <Table.Body items={chamados}>
                         {(chamado) => (
@@ -136,7 +154,9 @@ export function PainelDeFiltros() {
       <SidePanel
         footer={
           <>
-            <Button onClick={() => setFiltros(SEM_FILTROS)} variant="secondary">Limpar</Button>
+            <Button onClick={() => setFiltros(SEM_FILTROS)} variant="secondary">
+              Limpar
+            </Button>
             <Button
               onClick={() => {
                 setPainelAberto(false);
@@ -153,8 +173,18 @@ export function PainelDeFiltros() {
         title="Filtros"
       >
         <Stack>
-          <Select label="Situação" onValueChange={(situacao) => setFiltros({ ...filtros, situacao })} options={SITUACOES} value={filtros.situacao} />
-          <Select label="Responsável" onValueChange={(responsavel) => setFiltros({ ...filtros, responsavel })} options={RESPONSAVEIS} value={filtros.responsavel} />
+          <Select
+            label="Situação"
+            onValueChange={(situacao) => setFiltros({ ...filtros, situacao })}
+            options={SITUACOES}
+            value={filtros.situacao}
+          />
+          <Select
+            label="Responsável"
+            onValueChange={(responsavel) => setFiltros({ ...filtros, responsavel })}
+            options={RESPONSAVEIS}
+            value={filtros.responsavel}
+          />
         </Stack>
       </SidePanel>
     </AppShell>

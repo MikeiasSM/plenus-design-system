@@ -15,7 +15,10 @@ vi.mock('./SidebarBrand.theme', async (importOriginal) => ({
 }));
 
 const logo = <svg data-testid="logo" />;
-const wordmark = { dark: <img alt="" data-testid="wordmark-escuro" src="escuro.svg" />, light: <img alt="" data-testid="wordmark-claro" src="claro.svg" /> };
+const wordmark = {
+  dark: <img alt="" data-testid="wordmark-escuro" src="escuro.svg" />,
+  light: <img alt="" data-testid="wordmark-claro" src="claro.svg" />,
+};
 
 function noTrilho(brand: ReactNode) {
   return render(
@@ -187,7 +190,9 @@ describe('Sidebar.Brand', () => {
 
   describe('propriedades repassadas', () => {
     it('leva className e propriedades nativas ao elemento raiz, no trilho e no submenu', () => {
-      const { unmount } = noTrilho(marca({ className: 'minha-marca', 'data-teste': 'raiz' } as Partial<SidebarBrandProps>));
+      const { unmount } = noTrilho(
+        marca({ className: 'minha-marca', 'data-teste': 'raiz' } as Partial<SidebarBrandProps>),
+      );
       expect(screen.getByRole('img', { name: 'Gestor' })).toHaveClass('minha-marca');
       expect(screen.getByRole('img', { name: 'Gestor' })).toHaveAttribute('data-teste', 'raiz');
       unmount();

@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { Button, Card, Dialog, FieldRow, IconUndo, InputNumber, Stack, Switch, showToast } from '@plenustech/design-system';
+import {
+  Button,
+  Card,
+  Dialog,
+  FieldRow,
+  IconUndo,
+  InputNumber,
+  Stack,
+  Switch,
+  showToast,
+} from '@plenustech/design-system';
 
 const PADRAO = { limite: 10, aviso: true, resumo: false };
 
@@ -36,12 +46,25 @@ export function BlocoDeAjustes() {
           </FieldRow>
           <FieldRow description="Assim que o pedido entra na fila de aprovação." label="Avisar o aprovador por e-mail">
             {({ describedBy, id }) => (
-              <Switch aria-describedby={describedBy} checked={ajustes.aviso} id={id} onCheckedChange={(aviso) => setAjustes({ ...ajustes, aviso })} />
+              <Switch
+                aria-describedby={describedBy}
+                checked={ajustes.aviso}
+                id={id}
+                onCheckedChange={(aviso) => setAjustes({ ...ajustes, aviso })}
+              />
             )}
           </FieldRow>
-          <FieldRow description="Às 18h, os pedidos aprovados e recusados no dia." label="Resumo diário para a gerência">
+          <FieldRow
+            description="Às 18h, os pedidos aprovados e recusados no dia."
+            label="Resumo diário para a gerência"
+          >
             {({ describedBy, id }) => (
-              <Switch aria-describedby={describedBy} checked={ajustes.resumo} id={id} onCheckedChange={(resumo) => setAjustes({ ...ajustes, resumo })} />
+              <Switch
+                aria-describedby={describedBy}
+                checked={ajustes.resumo}
+                id={id}
+                onCheckedChange={(resumo) => setAjustes({ ...ajustes, resumo })}
+              />
             )}
           </FieldRow>
         </Card.Body>
@@ -64,7 +87,9 @@ export function BlocoDeAjustes() {
         description="Todos os pedidos e ajustes do espaço serão apagados."
         footer={
           <>
-            <Button onClick={() => setConfirmando(false)} variant="secondary">Cancelar</Button>
+            <Button onClick={() => setConfirmando(false)} variant="secondary">
+              Cancelar
+            </Button>
             <Button
               onClick={() => {
                 setConfirmando(false);

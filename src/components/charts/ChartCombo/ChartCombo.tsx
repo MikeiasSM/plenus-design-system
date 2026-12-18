@@ -59,7 +59,6 @@ function isolado(pontos: readonly (ChartPoint | null)[], indice: number) {
   return pontos[indice] !== null && !pontos[indice - 1] && !pontos[indice + 1];
 }
 
-
 export type ChartComboKind = 'bar' | 'line';
 
 export type ChartComboAxis = ChartValueAxis;
@@ -189,15 +188,21 @@ export function ChartCombo({
     labels: series.map((serie) => serie.label),
     onHiddenChange,
   });
-  const hoverDaCategoria =
-    onHover
-      ? (index: number | null) => onHover(index === null ? null : { category: categories[index], index })
-      : undefined;
+  const hoverDaCategoria = onHover
+    ? (index: number | null) => onHover(index === null ? null : { category: categories[index], index })
+    : undefined;
   const { hover: focarFaixa, hovered: faixaEmFoco } = useHoveredBand(hoverDaCategoria);
   const [serieEmFoco, setSerieEmFoco] = useState<number | null>(null);
   const marcas = useMarkNavigation({
-    onActivate: onMarkClick && (({ column, row }) =>
-      onMarkClick({ category: categories[column], index: column, series: series[row].label, value: series[row].values[column] ?? 0 })),
+    onActivate:
+      onMarkClick &&
+      (({ column, row }) =>
+        onMarkClick({
+          category: categories[column],
+          index: column,
+          series: series[row].label,
+          value: series[row].values[column] ?? 0,
+        })),
     onFocusMark: (posicao) => {
       focarFaixa(posicao?.column ?? null);
       setSerieEmFoco(posicao?.row ?? null);
@@ -205,7 +210,9 @@ export function ChartCombo({
     present: series.flatMap((serie, row) =>
       isHidden(serie.label)
         ? []
-        : categories.flatMap((_, column) => (Number.isFinite(serie.values[column] ?? Number.NaN) ? [{ column, row }] : [])),
+        : categories.flatMap((_, column) =>
+            Number.isFinite(serie.values[column] ?? Number.NaN) ? [{ column, row }] : [],
+          ),
     ),
   });
 
@@ -229,7 +236,8 @@ export function ChartCombo({
       valueAxisDomains({
         references: referenceValues(referencias),
         axes: eixos,
-        domainOfSeries: (grupo) => mergeDomains(grupo.map((serie) => domainOf(serie.values.filter((valor) => valor !== null)))),
+        domainOfSeries: (grupo) =>
+          mergeDomains(grupo.map((serie) => domainOf(serie.values.filter((valor) => valor !== null)))),
         isOutOfScale,
         series,
       }),
@@ -281,10 +289,8 @@ export function ChartCombo({
     targetRight: alvoDireita,
   } = useValueScales(dominios, plot.height, 0);
 
-  const escalaDa = (serie: ChartComboSeries) =>
-    axisOf(serie) === 'right' ? escalaDireita : escalaEsquerda;
-  const formatoDa = (serie: ChartComboSeries) =>
-    axisOf(serie) === 'right' ? formatarDireita : formatValue;
+  const escalaDa = (serie: ChartComboSeries) => (axisOf(serie) === 'right' ? escalaDireita : escalaEsquerda);
+  const formatoDa = (serie: ChartComboSeries) => (axisOf(serie) === 'right' ? formatarDireita : formatValue);
 
   const marcasEsquerda = ticksFor(alvoEsquerda, plot.height, undefined, minTickStep);
   const marcasDireita = ticksFor(alvoDireita, plot.height, undefined, minRightTickStep);
@@ -295,7 +301,7 @@ export function ChartCombo({
   // entra na conta com presenca zero.
   const faixas = barSlots(
     vao,
-    series.map((serie, indice) => (serie.kind === 'bar' ? presencas[indice] ?? 0 : 0)),
+    series.map((serie, indice) => (serie.kind === 'bar' ? (presencas[indice] ?? 0) : 0)),
   );
   const faixaDa = (indice: number) => faixas[indice] ?? NO_BAR_SLOT;
 
@@ -357,7 +363,10 @@ export function ChartCombo({
               format: formatTooltipValue ?? formatValue,
               index: faixaEmFoco,
               isHidden,
-              series: series.map((serie) => ({ ...serie, format: axisOf(serie) === 'right' ? formatarDireita : undefined })),
+              series: series.map((serie) => ({
+                ...serie,
+                format: axisOf(serie) === 'right' ? formatarDireita : undefined,
+              })),
             })
           : undefined
       }
@@ -508,7 +517,10 @@ export function ChartCombo({
                     aria-label={`${serie.label}, ${categories[indice]}: ${formatar(serie.values[indice] ?? 0)}`}
                     {...marcas.markProps(
                       { column: indice, row: indiceSerie },
-                      markShown(removed.has('detail') ? 'hidden' : showDots, indice === faixaEmFoco) || isolado(pontos, indice) ? chartStyles.dotVisible : chartStyles.dot,
+                      markShown(removed.has('detail') ? 'hidden' : showDots, indice === faixaEmFoco) ||
+                        isolado(pontos, indice)
+                        ? chartStyles.dotVisible
+                        : chartStyles.dot,
                     )}
                     cx={ponto.x}
                     cy={ponto.y}
@@ -546,7 +558,6 @@ export function ChartCombo({
         references={referencias}
         scale={escalaEsquerda}
       />
-
     </CartesianFrame>
   );
 }

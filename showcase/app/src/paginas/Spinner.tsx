@@ -54,12 +54,25 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt>Com <code>label</code></dt>
-      <dd>Sai com <code>role=&quot;status&quot;</code> e o rótulo como nome: o leitor de tela anuncia a atividade.</dd>
-      <dt>Sem <code>label</code></dt>
-      <dd>Decorativo, com <code>aria-hidden</code>. Serve quando outro elemento já diz o que acontece.</dd>
-      <dt>No <code>Button</code></dt>
-      <dd>O <code>loading</code> do botão usa o Spinner decorativo; quem anuncia o estado é o próprio botão, com <code>aria-busy</code>.</dd>
+      <dt>
+        Com <code>label</code>
+      </dt>
+      <dd>
+        Sai com <code>role=&quot;status&quot;</code> e o rótulo como nome: o leitor de tela anuncia a atividade.
+      </dd>
+      <dt>
+        Sem <code>label</code>
+      </dt>
+      <dd>
+        Decorativo, com <code>aria-hidden</code>. Serve quando outro elemento já diz o que acontece.
+      </dd>
+      <dt>
+        No <code>Button</code>
+      </dt>
+      <dd>
+        O <code>loading</code> do botão usa o Spinner decorativo; quem anuncia o estado é o próprio botão, com{' '}
+        <code>aria-busy</code>.
+      </dd>
     </dl>
   );
 }
@@ -94,8 +107,24 @@ export const pagina: Pagina = {
   Variantes,
   Modos,
   garantias: [
-    { garantia: 'Decorativo por padrão', como: <>Sem <code>label</code>, <code>aria-hidden=&quot;true&quot;</code>.</>, teste: 'Spinner.test.tsx' },
-    { garantia: 'Anúncio com nome', como: <>Com <code>label</code>, <code>role=&quot;status&quot;</code> e <code>aria-label</code>.</>, teste: 'Spinner.test.tsx' },
+    {
+      garantia: 'Decorativo por padrão',
+      como: (
+        <>
+          Sem <code>label</code>, <code>aria-hidden=&quot;true&quot;</code>.
+        </>
+      ),
+      teste: 'Spinner.test.tsx',
+    },
+    {
+      garantia: 'Anúncio com nome',
+      como: (
+        <>
+          Com <code>label</code>, <code>role=&quot;status&quot;</code> e <code>aria-label</code>.
+        </>
+      ),
+      teste: 'Spinner.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, todas as propriedades nativas de <span>.',
   api: [

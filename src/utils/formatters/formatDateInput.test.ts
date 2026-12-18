@@ -9,7 +9,14 @@ import {
   parseMonthInput,
   parseYearInput,
 } from './formatDateInput';
-import { closeDateTimeInput, closeTimeInput, formatDateTimeInput, formatTimeInput, parseDateTimeInput, parseTimeInput } from './formatTimeInput';
+import {
+  closeDateTimeInput,
+  closeTimeInput,
+  formatDateTimeInput,
+  formatTimeInput,
+  parseDateTimeInput,
+  parseTimeInput,
+} from './formatTimeInput';
 
 describe('formatDateInput', () => {
   it('aplica a mascara conforme a digitacao avanca', () => {

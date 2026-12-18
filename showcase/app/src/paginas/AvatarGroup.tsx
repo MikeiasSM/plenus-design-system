@@ -58,16 +58,32 @@ const playground = definirPlayground({
     const sobra = total > valores.max ? total - Math.max(1, valores.max) + 1 : 0;
     const verificacoes: Verificacao[] = [
       valores.label.trim()
-        ? { nivel: 'ok', titulo: 'Nome do grupo', detalhe: `"${valores.label.trim()}, ${total} ${total === 1 ? 'pessoa' : 'pessoas'}", com o total.` }
-        : { nivel: 'falha', titulo: 'Sem nome', detalhe: 'O grupo fica sem dizer quem são essas pessoas. label é obrigatório.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome do grupo',
+            detalhe: `"${valores.label.trim()}, ${total} ${total === 1 ? 'pessoa' : 'pessoas'}", com o total.`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome',
+            detalhe: 'O grupo fica sem dizer quem são essas pessoas. label é obrigatório.',
+          },
     ];
 
     if (sobra === 0) {
       verificacoes.push({ nivel: 'ok', titulo: 'Todos à vista', detalhe: 'Cabem todos em max: não há "+N".' });
     } else if (valores.overflow === 'popover') {
-      verificacoes.push({ nivel: 'ok', titulo: 'Lista dos que não couberam', detalhe: `Botão "Ver mais ${sobra} ${sobra === 1 ? 'pessoa' : 'pessoas'}", que abre a lista com os nomes.` });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Lista dos que não couberam',
+        detalhe: `Botão "Ver mais ${sobra} ${sobra === 1 ? 'pessoa' : 'pessoas'}", que abre a lista com os nomes.`,
+      });
     } else {
-      verificacoes.push({ nivel: 'ok', titulo: 'Só a contagem', detalhe: `"+${sobra}" é texto, lido como "e mais ${sobra}", fora da ordem do Tab. Os nomes de quem sobrou não aparecem.` });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Só a contagem',
+        detalhe: `"+${sobra}" é texto, lido como "e mais ${sobra}", fora da ordem do Tab. Os nomes de quem sobrou não aparecem.`,
+      });
     }
 
     return verificacoes;
@@ -112,8 +128,8 @@ function Modos() {
         <code>overflow=&quot;count&quot;</code>
       </dt>
       <dd>
-        O padrão. O &quot;+N&quot; é texto, com <code>role=&quot;img&quot;</code> e o nome &quot;e mais 4&quot;, fora
-        da ordem do Tab.
+        O padrão. O &quot;+N&quot; é texto, com <code>role=&quot;img&quot;</code> e o nome &quot;e mais 4&quot;, fora da
+        ordem do Tab.
       </dd>
       <dt>
         <code>overflow=&quot;popover&quot;</code>
@@ -123,9 +139,7 @@ function Modos() {
         que não couberam, cada um com avatar e nome. O foco entra no painel; o Esc o fecha e devolve o foco ao botão.
       </dd>
       <dt>Ordem</dt>
-      <dd>
-        A da lista. Destacar quem está online ou quem é o dono fica com o produto, que ordena antes de passar.
-      </dd>
+      <dd>A da lista. Destacar quem está online ou quem é o dono fica com o produto, que ordena antes de passar.</dd>
     </dl>
   );
 }
@@ -147,7 +161,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Sobre outro fundo',
-      descricao: 'O anel tem a cor da superfície. Sobre outro fundo, --pl-avatar-group-ring, em qualquer ancestral, troca a cor.',
+      descricao:
+        'O anel tem a cor da superfície. Sobre outro fundo, --pl-avatar-group-ring, em qualquer ancestral, troca a cor.',
       Previa: () => (
         <div style={{ ...SOBRE_O_FUNDO, background: 'var(--pl-color-surface-muted)', padding: 16, borderRadius: 8 }}>
           <AvatarGroup label="Editando agora" people={EQUIPE.slice(0, 3)} size="sm" />
@@ -180,18 +195,67 @@ export const pagina: Pagina = {
   Variantes,
   Modos,
   garantias: [
-    { garantia: 'Nome do grupo', como: <><code>role=&quot;group&quot;</code> com o <code>label</code> e o total: &quot;Responsáveis, 7 pessoas&quot;. Cada avatar visível mantém o nome próprio.</>, teste: 'AvatarGroup.test.tsx' },
-    { garantia: '"+N" sem parada à toa', como: <>Sem <code>overflow=&quot;popover&quot;</code>, é texto com o nome &quot;e mais N&quot;, fora da ordem do Tab.</>, teste: 'AvatarGroup.test.tsx' },
-    { garantia: 'Lista dos que não couberam', como: <>Botão com <code>aria-haspopup=&quot;dialog&quot;</code> e <code>aria-expanded</code>; o foco entra no painel, e o Esc o devolve ao botão.</>, teste: 'AvatarGroup.test.tsx' },
+    {
+      garantia: 'Nome do grupo',
+      como: (
+        <>
+          <code>role=&quot;group&quot;</code> com o <code>label</code> e o total: &quot;Responsáveis, 7 pessoas&quot;.
+          Cada avatar visível mantém o nome próprio.
+        </>
+      ),
+      teste: 'AvatarGroup.test.tsx',
+    },
+    {
+      garantia: '"+N" sem parada à toa',
+      como: (
+        <>
+          Sem <code>overflow=&quot;popover&quot;</code>, é texto com o nome &quot;e mais N&quot;, fora da ordem do Tab.
+        </>
+      ),
+      teste: 'AvatarGroup.test.tsx',
+    },
+    {
+      garantia: 'Lista dos que não couberam',
+      como: (
+        <>
+          Botão com <code>aria-haspopup=&quot;dialog&quot;</code> e <code>aria-expanded</code>; o foco entra no painel,
+          e o Esc o devolve ao botão.
+        </>
+      ),
+      teste: 'AvatarGroup.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, os atributos HTML válidos em <div>.',
   api: [
     { nome: 'label', tipo: 'string', descricao: 'Obrigatório. Nome do grupo; o total de pessoas entra depois dele.' },
-    { nome: 'people', tipo: '{ name: string; src?: string; initials?: string }[]', descricao: 'Obrigatório. As pessoas, na ordem em que aparecem, com os mesmos dados do Avatar.' },
+    {
+      nome: 'people',
+      tipo: '{ name: string; src?: string; initials?: string }[]',
+      descricao: 'Obrigatório. As pessoas, na ordem em que aparecem, com os mesmos dados do Avatar.',
+    },
     { nome: 'max', tipo: 'number', descricao: 'Quantos círculos cabem, contando o "+N". Sem ele, todos aparecem.' },
-    { nome: 'overflow', tipo: "'count' | 'popover'", padrao: "'count'", descricao: 'popover faz do "+N" um botão que abre a lista dos que não couberam.' },
-    { nome: 'size', tipo: "'xs' | 'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Os tamanhos do Avatar. A sobreposição é um quarto do tamanho.' },
-    { nome: 'labels', tipo: 'Partial<AvatarGroupLabels>', descricao: 'count, more, showMore e list: funções da quantidade, que devolvem "7 pessoas", "e mais 4", "Ver mais 4 pessoas" e "Mais 4 pessoas".' },
-    { nome: '--pl-avatar-group-ring', tipo: 'variável CSS', descricao: 'Cor do anel entre os círculos, lida com a cor da superfície de reserva.' },
+    {
+      nome: 'overflow',
+      tipo: "'count' | 'popover'",
+      padrao: "'count'",
+      descricao: 'popover faz do "+N" um botão que abre a lista dos que não couberam.',
+    },
+    {
+      nome: 'size',
+      tipo: "'xs' | 'sm' | 'md' | 'lg'",
+      padrao: "'md'",
+      descricao: 'Os tamanhos do Avatar. A sobreposição é um quarto do tamanho.',
+    },
+    {
+      nome: 'labels',
+      tipo: 'Partial<AvatarGroupLabels>',
+      descricao:
+        'count, more, showMore e list: funções da quantidade, que devolvem "7 pessoas", "e mais 4", "Ver mais 4 pessoas" e "Mais 4 pessoas".',
+    },
+    {
+      nome: '--pl-avatar-group-ring',
+      tipo: 'variável CSS',
+      descricao: 'Cor do anel entre os círculos, lida com a cor da superfície de reserva.',
+    },
   ],
 };

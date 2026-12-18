@@ -52,7 +52,15 @@ const PROPRIEDADES = [
 ] as const;
 
 /** Atributos que so servem a tela: classes de folha que o arquivo nao tem, foco e marcas internas. */
-const ATRIBUTOS_DA_TELA = ['class', 'tabindex', 'role', 'aria-labelledby', 'aria-describedby', 'data-chart-canvas', 'style'];
+const ATRIBUTOS_DA_TELA = [
+  'class',
+  'tabindex',
+  'role',
+  'aria-labelledby',
+  'aria-describedby',
+  'data-chart-canvas',
+  'style',
+];
 
 /** Nome do arquivo a partir do titulo, sem acento nem espaco: `Receita por canal` vira `receita-por-canal.png`. */
 export function chartFileName(title: string, format: ChartExportFormat) {
@@ -74,7 +82,9 @@ function localizarDesenho(element: Element) {
   const desenho = element.matches('[data-chart-canvas]') ? element : element.querySelector('[data-chart-canvas]');
 
   if (!(desenho instanceof SVGSVGElement)) {
-    throw new Error('exportChart: o elemento não tem um gráfico desenhado. Na visão em tabela ou sem dados, não há o que exportar.');
+    throw new Error(
+      'exportChart: o elemento não tem um gráfico desenhado. Na visão em tabela ou sem dados, não há o que exportar.',
+    );
   }
 
   return { desenho, figura: desenho.closest('figure') ?? element };
@@ -185,7 +195,8 @@ function entradasDaLegenda(figura: Element): EntradaDaLegenda[] {
       return [];
     }
 
-    const rotulo = item.getElementsByClassName(styles.legendLabel)[0]?.textContent?.trim() ?? item.textContent?.trim() ?? '';
+    const rotulo =
+      item.getElementsByClassName(styles.legendLabel)[0]?.textContent?.trim() ?? item.textContent?.trim() ?? '';
     const amostra = item.querySelector('[aria-hidden="true"]');
     const tipo = item.getAttribute('data-reference');
     const kind = tipo === 'line' || tipo === 'band' ? tipo : 'series';
@@ -201,7 +212,13 @@ function entradasDaLegenda(figura: Element): EntradaDaLegenda[] {
 }
 
 /** Legenda em linhas que quebram na largura do desenho. Devolve a altura ocupada. */
-function desenharLegenda(destino: Element, entradas: readonly EntradaDaLegenda[], topo: number, largura: number, tipo: Tipo) {
+function desenharLegenda(
+  destino: Element,
+  entradas: readonly EntradaDaLegenda[],
+  topo: number,
+  largura: number,
+  tipo: Tipo,
+) {
   const fonte: LabelFont = {
     centerSteps: [],
     family: tipo.family,
@@ -305,9 +322,19 @@ export function renderChartSvg(element: Element): ChartSvgRender {
     const subtitulo = elementoDoSubtitulo?.textContent?.trim() ?? '';
     const tipoDoTitulo = tipoDe(elementoDoTitulo, { color: '#373435', family: 'sans-serif', size: 14, weight: '600' });
     // O titulo escondido da tela continua sendo o nome do arquivo: le-se o peso e o tamanho do titulo visivel.
-    const tipoDoSubtitulo = tipoDe(elementoDoSubtitulo, { color: '#606062', family: tipoDoTitulo.family, size: 12, weight: '400' });
+    const tipoDoSubtitulo = tipoDe(elementoDoSubtitulo, {
+      color: '#606062',
+      family: tipoDoTitulo.family,
+      size: 12,
+      weight: '400',
+    });
     const primeiroRotulo = copia.querySelector(`[data-chart-legend] .${styles.legendItem}`);
-    const tipoDaLegenda = tipoDe(primeiroRotulo, { color: '#606062', family: tipoDoTitulo.family, size: 12, weight: '400' });
+    const tipoDaLegenda = tipoDe(primeiroRotulo, {
+      color: '#606062',
+      family: tipoDoTitulo.family,
+      size: 12,
+      weight: '400',
+    });
     const legenda = entradasDaLegenda(copia);
 
     // O realce do ponteiro e da tela, nao do dado: a faixa ou a linha sob o cursor fica fora do arquivo.
@@ -400,7 +427,10 @@ function pngDe({ height, markup, width }: ChartSvgRender): Promise<Blob> {
       contexto.fillStyle = FUNDO;
       contexto.fillRect(0, 0, width, height);
       contexto.drawImage(imagem, 0, 0, width, height);
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('exportChart: o PNG não pôde ser gerado.'))), 'image/png');
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error('exportChart: o PNG não pôde ser gerado.'))),
+        'image/png',
+      );
     };
     imagem.onerror = () => reject(new Error('exportChart: o desenho não pôde ser lido como imagem.'));
     imagem.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;

@@ -120,12 +120,19 @@ export function linearScale({ clamp = false, domain, nice = true, range }: Conti
 
 /** Faixas de largura igual, uma por categoria. Serve barras. */
 export function bandScale({ domain, padding = 0.2, range }: CategoricalScaleOptions) {
-  return scaleBand().domain([...domain]).range(range).paddingInner(padding).paddingOuter(padding / 2);
+  return scaleBand()
+    .domain([...domain])
+    .range(range)
+    .paddingInner(padding)
+    .paddingOuter(padding / 2);
 }
 
 /** Pontos sem largura, um por categoria. Serve linhas e dispersao. */
 export function pointScale({ domain, padding = 0.5, range }: CategoricalScaleOptions) {
-  return scalePoint().domain([...domain]).range(range).padding(padding);
+  return scalePoint()
+    .domain([...domain])
+    .range(range)
+    .padding(padding);
 }
 
 /**
@@ -134,7 +141,9 @@ export function pointScale({ domain, padding = 0.5, range }: CategoricalScaleOpt
  * exageraria a diferenca.
  */
 export function radiusScale(maxValue: number, range: [number, number]) {
-  return scaleSqrt().domain([0, maxValue > 0 ? maxValue : 1]).range(range);
+  return scaleSqrt()
+    .domain([0, maxValue > 0 ? maxValue : 1])
+    .range(range);
 }
 
 /**

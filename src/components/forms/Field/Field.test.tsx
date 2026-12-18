@@ -61,11 +61,7 @@ describe('Field', () => {
   });
 
   it('dispensa o rotulo, para o campo que se nomeia por conta propria', () => {
-    render(
-      <Field>
-        {({ id }) => <input aria-label="Busca" id={id} />}
-      </Field>,
-    );
+    render(<Field>{({ id }) => <input aria-label="Busca" id={id} />}</Field>);
 
     expect(screen.getByLabelText('Busca')).toBeInTheDocument();
     expect(screen.queryByText('CPF')).toBeNull();

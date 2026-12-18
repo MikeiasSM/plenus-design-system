@@ -21,7 +21,9 @@ describe('ActivityFeed', () => {
   it('mostra o momento em time quando ha dateTime e em texto simples quando nao ha', () => {
     render(
       <ActivityFeed>
-        <ActivityFeed.Item dateTime="2026-11-09T10:00" time="há 12 min">A</ActivityFeed.Item>
+        <ActivityFeed.Item dateTime="2026-11-09T10:00" time="há 12 min">
+          A
+        </ActivityFeed.Item>
         <ActivityFeed.Item time="ontem">B</ActivityFeed.Item>
       </ActivityFeed>,
     );
@@ -34,7 +36,9 @@ describe('ActivityFeed', () => {
   it('cita o comentario e marca o item que o tem', () => {
     render(
       <ActivityFeed>
-        <ActivityFeed.Item comment="Pode liberar." time="há 1 h">Com comentário</ActivityFeed.Item>
+        <ActivityFeed.Item comment="Pode liberar." time="há 1 h">
+          Com comentário
+        </ActivityFeed.Item>
         <ActivityFeed.Item time="ontem">Sem comentário</ActivityFeed.Item>
       </ActivityFeed>,
     );
@@ -63,7 +67,9 @@ describe('ActivityFeed', () => {
 
     render(
       <ActivityFeed className="externa" data-teste="lista" ref={listRef}>
-        <ActivityFeed.Item className="interna" data-teste="item" ref={itemRef} time="ontem">A</ActivityFeed.Item>
+        <ActivityFeed.Item className="interna" data-teste="item" ref={itemRef} time="ontem">
+          A
+        </ActivityFeed.Item>
       </ActivityFeed>,
     );
 

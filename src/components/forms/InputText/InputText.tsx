@@ -175,13 +175,20 @@ export function InputText({
         if (framed) {
           return (
             <>
-              <div className={[styles.control, styles.frame, sizeClass, invalid && styles.invalid].filter(Boolean).join(' ')}>
+              <div
+                className={[styles.control, styles.frame, sizeClass, invalid && styles.invalid]
+                  .filter(Boolean)
+                  .join(' ')}
+              >
                 {icon && (
                   <span aria-hidden="true" className={styles.icon}>
                     {icon}
                   </span>
                 )}
-                <input {...inputProps} className={[styles.inner, icon && styles.withIcon, className].filter(Boolean).join(' ')} />
+                <input
+                  {...inputProps}
+                  className={[styles.inner, icon && styles.withIcon, className].filter(Boolean).join(' ')}
+                />
                 {unit && (
                   <span aria-hidden="true" className={styles.frameUnit} id={unitId}>
                     {unit}
@@ -210,7 +217,9 @@ export function InputText({
                 )}
               </div>
               {loading !== undefined && (
-                <VisuallyHidden role={insideLiveRegion ? undefined : 'status'}>{loading ? loadingLabel : ''}</VisuallyHidden>
+                <VisuallyHidden role={insideLiveRegion ? undefined : 'status'}>
+                  {loading ? loadingLabel : ''}
+                </VisuallyHidden>
               )}
             </>
           );
@@ -219,8 +228,10 @@ export function InputText({
         const input = (
           <input
             {...inputProps}
-            className={[controlClassName, icon && styles.withIcon, unit && styles.withUnit, className].filter(Boolean).join(' ')}
-            style={unit ? { ...props.style, '--unit-chars': unit.length } as CSSProperties : props.style}
+            className={[controlClassName, icon && styles.withIcon, unit && styles.withUnit, className]
+              .filter(Boolean)
+              .join(' ')}
+            style={unit ? ({ ...props.style, '--unit-chars': unit.length } as CSSProperties) : props.style}
           />
         );
 

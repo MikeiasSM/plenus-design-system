@@ -176,15 +176,16 @@ export function CartesianFrame({
       width={width}
     >
       <g transform={`translate(${margins.left} ${margins.top})`}>
-        {!without('detail') && grid?.map((linhas) => (
-          <Grid
-            baseline={linhas.baseline}
-            key={linhas.orientation}
-            length={linhas.orientation === 'horizontal' ? plot.width : plot.height}
-            lines={linhas.lines}
-            orientation={linhas.orientation}
-          />
-        ))}
+        {!without('detail') &&
+          grid?.map((linhas) => (
+            <Grid
+              baseline={linhas.baseline}
+              key={linhas.orientation}
+              length={linhas.orientation === 'horizontal' ? plot.width : plot.height}
+              lines={linhas.lines}
+              orientation={linhas.orientation}
+            />
+          ))}
 
         {children}
 
@@ -208,14 +209,25 @@ export function CartesianFrame({
               rotation={0}
               text={xAxis.title}
               x={plot.width / 2}
-              y={xAxis.position === 'top' ? font.lineHeight / 2 - margins.top : plot.height + margins.bottom - font.lineHeight / 2}
+              y={
+                xAxis.position === 'top'
+                  ? font.lineHeight / 2 - margins.top
+                  : plot.height + margins.bottom - font.lineHeight / 2
+              }
             />
           </TituloDoEixo>
         )}
 
         {font && yAxis.title && (
           <TituloDoEixo axis={yAxis} revealed={revealed}>
-            <AxisTitle font={font} length={plot.height} rotation={-90} text={yAxis.title} x={font.lineHeight / 2 - margins.left} y={plot.height / 2} />
+            <AxisTitle
+              font={font}
+              length={plot.height}
+              rotation={-90}
+              text={yAxis.title}
+              x={font.lineHeight / 2 - margins.left}
+              y={plot.height / 2}
+            />
           </TituloDoEixo>
         )}
 

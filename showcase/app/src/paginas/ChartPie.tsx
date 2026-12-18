@@ -11,7 +11,14 @@ import {
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
-import { DESPESAS_POR_TIPO, OPCOES_DE_ACCENT, RECEITA, accentDa, formatarCompacto, FORMATOS } from '../dadosDosGraficos';
+import {
+  DESPESAS_POR_TIPO,
+  OPCOES_DE_ACCENT,
+  RECEITA,
+  accentDa,
+  formatarCompacto,
+  FORMATOS,
+} from '../dadosDosGraficos';
 import { DecomposicaoDoPie } from '../estrutura/decomposicao';
 
 const TOTAL_DESPESAS_POR_TIPO = DESPESAS_POR_TIPO.reduce((soma, fatia) => soma + fatia.value, 0);
@@ -77,11 +84,21 @@ const playground = definirPlayground({
       ['onHover', expr('setFatia')],
     ]),
   verificar: (valores) => {
-    const pequenas = DESPESAS_POR_TIPO.filter((fatia) => fatia.value / TOTAL_DESPESAS_POR_TIPO < valores.smallSliceThreshold);
+    const pequenas = DESPESAS_POR_TIPO.filter(
+      (fatia) => fatia.value / TOTAL_DESPESAS_POR_TIPO < valores.smallSliceThreshold,
+    );
     const verificacoes: Verificacao[] = [
       valores.title.trim()
-        ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `O desenho é role="img" nomeado por "${valores.title.trim()}".` }
-        : { nivel: 'falha', titulo: 'Sem título', detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, a imagem fica sem nome.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome acessível',
+            detalhe: `O desenho é role="img" nomeado por "${valores.title.trim()}".`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Sem título',
+            detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, a imagem fica sem nome.',
+          },
     ];
 
     if (pequenas.length >= 2) {
@@ -94,16 +111,25 @@ const playground = definirPlayground({
       verificacoes.push({
         nivel: 'atencao',
         titulo: 'Fatias finas',
-        detalhe: 'Abaixo de 2% a fatia deixa de ser legível e ainda ocupa uma linha da legenda. Só duas ou mais pequenas são reunidas.',
+        detalhe:
+          'Abaixo de 2% a fatia deixa de ser legível e ainda ocupa uma linha da legenda. Só duas ou mais pequenas são reunidas.',
       });
     }
 
     if (!valores.otherLabel.trim() && pequenas.length >= 2) {
-      verificacoes.push({ nivel: 'falha', titulo: 'Fatia sem nome', detalhe: 'A fatia reunida fica sem rótulo na legenda e na descrição.' });
+      verificacoes.push({
+        nivel: 'falha',
+        titulo: 'Fatia sem nome',
+        detalhe: 'A fatia reunida fica sem rótulo na legenda e na descrição.',
+      });
     }
 
     if (valores.showDataLabels) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Rótulo onde cabe', detalhe: 'O percentual só entra na fatia que o comporta, na cor de texto medida para ela.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Rótulo onde cabe',
+        detalhe: 'O percentual só entra na fatia que o comporta, na cor de texto medida para ela.',
+      });
     }
 
     return verificacoes;
@@ -124,7 +150,14 @@ function FatiaNoPonteiro() {
         subtitle="Valor e fatia da receita"
         title={fatia?.label}
       >
-        <ChartPie showTooltip={false} formatValue={formatarCompacto} height={240} onHover={setFatia} slices={RECEITA} title="Composição da receita" />
+        <ChartPie
+          showTooltip={false}
+          formatValue={formatarCompacto}
+          height={240}
+          onHover={setFatia}
+          slices={RECEITA}
+          title="Composição da receita"
+        />
       </ChartTooltip>
     </div>
   );
@@ -134,12 +167,16 @@ function Modos() {
   return (
     <div className="stack">
       <dl className="modes">
-        <dt><code>showDataLabels</code></dt>
+        <dt>
+          <code>showDataLabels</code>
+        </dt>
         <dd>
           O percentual só entra quando a fatia o comporta: até meia volta a largura disponível é a corda no centro do
           arco, dali em diante é o raio. Fatia estreita fica sem rótulo em vez de receber um texto que não cabe.
         </dd>
-        <dt><code>smallSliceThreshold</code></dt>
+        <dt>
+          <code>smallSliceThreshold</code>
+        </dt>
         <dd>
           Duas ou mais fatias abaixo do limiar viram uma, com o rótulo de <code>otherLabel</code> e intenção neutra. Ela
           entra no lugar da primeira pequena, para a ordem das demais não mudar.
@@ -151,17 +188,15 @@ function Modos() {
         </dd>
         <dt>Pizza ou anel</dt>
         <dd>
-          ChartPie e ChartDonut são a mesma composição com papéis distintos: o anel existe para abrigar um valor no centro.
-          Sem valor central a mostrar, a pizza.
+          ChartPie e ChartDonut são a mesma composição com papéis distintos: o anel existe para abrigar um valor no
+          centro. Sem valor central a mostrar, a pizza.
         </dd>
       </dl>
       <div className="subsection">
         <h3>Sem dados</h3>
         <ChartPie slices={[]} title="Composição da receita" />
         <p className="note">Sem fatia positiva, o gráfico anuncia a ausência em vez de desenhar uma pizza vazia.</p>
-        <VerCodigo
-          codigo={`<ChartPie title="Composição da receita" slices={[]} />`}
-        />
+        <VerCodigo codigo={`<ChartPie title="Composição da receita" slices={[]} />`} />
       </div>
     </div>
   );
@@ -172,7 +207,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'Decomposição por encaixe',
-      descricao: 'Arraste o canto da caixa. Sem espaço, o gráfico retira a legenda e, depois, só a forma, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
+      descricao:
+        'Arraste o canto da caixa. Sem espaço, o gráfico retira a legenda e, depois, só a forma, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
       largo: true,
       Previa: DecomposicaoDoPie,
       codigo: `<div style={{ height: 240, overflow: 'hidden', resize: 'both' }}>
@@ -184,7 +220,13 @@ export const pagina: Pagina = {
       descricao: 'O texto sobre a fatia usa o token de texto daquela cor, medido nos dois temas.',
       Previa: () => (
         <div style={{ width: '100%' }}>
-          <ChartPie formatValue={formatarCompacto} height={260} showDataLabels slices={RECEITA} title="Composição da receita" />
+          <ChartPie
+            formatValue={formatarCompacto}
+            height={260}
+            showDataLabels
+            slices={RECEITA}
+            title="Composição da receita"
+          />
         </div>
       ),
       codigo: `<ChartPie
@@ -225,10 +267,18 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Paleta do gráfico',
-      descricao: 'Uma cor base gera os tons da mesma matiz, do mais escuro ao mais claro; uma lista gira entre as fatias.',
+      descricao:
+        'Uma cor base gera os tons da mesma matiz, do mais escuro ao mais claro; uma lista gira entre as fatias.',
       Previa: () => (
         <div style={{ width: '100%' }}>
-          <ChartPie formatValue={formatarCompacto} height={240} palette={{ base: '#1F6FB2' }} showDataLabels slices={DESPESAS_POR_TIPO} title="Estrutura de despesas" />
+          <ChartPie
+            formatValue={formatarCompacto}
+            height={240}
+            palette={{ base: '#1F6FB2' }}
+            showDataLabels
+            slices={DESPESAS_POR_TIPO}
+            title="Estrutura de despesas"
+          />
         </div>
       ),
       codigo: `<ChartPie
@@ -262,42 +312,181 @@ const cores = resolveSeriesColors(receita);
   ],
   Modos,
   teclado: [
-    { teclas: ['Tab'], acao: 'Percorre as entradas da legenda, que são botões. O desenho não recebe foco. Ponteiro ou foco numa entrada realça a fatia e abre o balão junto dela.' },
+    {
+      teclas: ['Tab'],
+      acao: 'Percorre as entradas da legenda, que são botões. O desenho não recebe foco. Ponteiro ou foco numa entrada realça a fatia e abre o balão junto dela.',
+    },
     { teclas: ['Enter', 'Espaço'], acao: 'Liga ou desliga a fatia da entrada focada; aria-pressed acompanha.' },
   ],
   garantias: [
-    { garantia: 'Visão em tabela', como: <>O botão <code>Ver como tabela</code> troca o desenho pela leitura completa; <code>showTableToggle={'{false}'}</code> o tira.</>, teste: 'visao-em-tabela.test.tsx' },
-    { garantia: 'Toque', como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.', teste: 'toque.test.tsx' },
-    { garantia: 'Decomposição por encaixe', como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.', teste: 'decomposicao.test.tsx' },
-    { garantia: 'Nome acessível', como: <>O desenho é <code>role=&quot;img&quot;</code>, nomeado pelo <code>title</code>.</>, teste: 'ChartPie.test.tsx' },
-    { garantia: 'Descrição da fatia', como: <><code>aria-label</code> com rótulo, valor e percentual.</>, teste: 'ChartPie.test.tsx' },
-    { garantia: 'Legenda como controle', como: <>Botão com <code>aria-pressed</code> que desliga a fatia.</>, teste: 'ChartPie.test.tsx' },
-    { garantia: 'Contraste do rótulo', como: <>O percentual usa o token <code>chart.on-*</code> da cor da fatia.</>, teste: 'check:contraste' },
-    { garantia: 'Número inválido', como: 'Uma fatia inválida não zera o círculo nem impede o agrupamento.', teste: 'numeros-invalidos.test.tsx' },
-    { garantia: 'Ausência anunciada', como: 'Sem fatia positiva, um EmptyState no lugar do desenho.', teste: 'ChartPie.test.tsx' },
+    {
+      garantia: 'Visão em tabela',
+      como: (
+        <>
+          O botão <code>Ver como tabela</code> troca o desenho pela leitura completa;{' '}
+          <code>showTableToggle={'{false}'}</code> o tira.
+        </>
+      ),
+      teste: 'visao-em-tabela.test.tsx',
+    },
+    {
+      garantia: 'Toque',
+      como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.',
+      teste: 'toque.test.tsx',
+    },
+    {
+      garantia: 'Decomposição por encaixe',
+      como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.',
+      teste: 'decomposicao.test.tsx',
+    },
+    {
+      garantia: 'Nome acessível',
+      como: (
+        <>
+          O desenho é <code>role=&quot;img&quot;</code>, nomeado pelo <code>title</code>.
+        </>
+      ),
+      teste: 'ChartPie.test.tsx',
+    },
+    {
+      garantia: 'Descrição da fatia',
+      como: (
+        <>
+          <code>aria-label</code> com rótulo, valor e percentual.
+        </>
+      ),
+      teste: 'ChartPie.test.tsx',
+    },
+    {
+      garantia: 'Legenda como controle',
+      como: (
+        <>
+          Botão com <code>aria-pressed</code> que desliga a fatia.
+        </>
+      ),
+      teste: 'ChartPie.test.tsx',
+    },
+    {
+      garantia: 'Contraste do rótulo',
+      como: (
+        <>
+          O percentual usa o token <code>chart.on-*</code> da cor da fatia.
+        </>
+      ),
+      teste: 'check:contraste',
+    },
+    {
+      garantia: 'Número inválido',
+      como: 'Uma fatia inválida não zera o círculo nem impede o agrupamento.',
+      teste: 'numeros-invalidos.test.tsx',
+    },
+    {
+      garantia: 'Ausência anunciada',
+      como: 'Sem fatia positiva, um EmptyState no lugar do desenho.',
+      teste: 'ChartPie.test.tsx',
+    },
   ],
   api: [
-    { nome: 'showTableToggle', tipo: 'boolean', padrao: 'true', descricao: 'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Com a tabela aberta, a legenda sai. Desligado, fica só o desenho.' },
+    {
+      nome: 'showTableToggle',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao:
+        'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Com a tabela aberta, a legenda sai. Desligado, fica só o desenho.',
+    },
     { nome: 'title', tipo: 'string', descricao: 'Título visível e nome acessível do gráfico.' },
-    { nome: 'slices', tipo: 'readonly ChartPieSlice[]', descricao: <><code>{'{ label, value, color?, intent? }'}</code>, uma por fatia.</> },
+    {
+      nome: 'slices',
+      tipo: 'readonly ChartPieSlice[]',
+      descricao: (
+        <>
+          <code>{'{ label, value, color?, intent? }'}</code>, uma por fatia.
+        </>
+      ),
+    },
     { nome: 'showDataLabels', tipo: 'boolean', padrao: 'false', descricao: 'Percentual dentro da fatia, onde couber.' },
     { nome: 'showLegendValues', tipo: 'boolean', padrao: 'false', descricao: 'Percentual em cada entrada da legenda.' },
-    { nome: 'smallSliceThreshold', tipo: 'number', padrao: '0.02', descricao: 'Fração do total abaixo da qual a fatia é reunida.' },
+    {
+      nome: 'smallSliceThreshold',
+      tipo: 'number',
+      padrao: '0.02',
+      descricao: 'Fração do total abaixo da qual a fatia é reunida.',
+    },
     { nome: 'otherLabel', tipo: 'string', padrao: "'Outros'", descricao: 'Rótulo da fatia que reúne as pequenas.' },
-    { nome: 'formatValue', tipo: '(value: number) => string', padrao: 'formatNumber', descricao: 'Formato do valor nas descrições.' },
-    { nome: 'formatTooltipValue', tipo: '(value: number) => string', padrao: 'formatValue', descricao: 'Formato dos valores no balão: o eixo pode sair compacto e o balão, exato.' },
-    { nome: 'formatPercent', tipo: '(ratio: number) => string', descricao: 'Formato do percentual, a partir da fração. O padrão arredonda ao inteiro, como 42%.' },
+    {
+      nome: 'formatValue',
+      tipo: '(value: number) => string',
+      padrao: 'formatNumber',
+      descricao: 'Formato do valor nas descrições.',
+    },
+    {
+      nome: 'formatTooltipValue',
+      tipo: '(value: number) => string',
+      padrao: 'formatValue',
+      descricao: 'Formato dos valores no balão: o eixo pode sair compacto e o balão, exato.',
+    },
+    {
+      nome: 'formatPercent',
+      tipo: '(ratio: number) => string',
+      descricao: 'Formato do percentual, a partir da fração. O padrão arredonda ao inteiro, como 42%.',
+    },
     { nome: 'accent', tipo: 'string', descricao: 'Cor de tema que abre a paleta categórica.' },
-    { nome: 'palette', tipo: 'ChartPalette', descricao: <>Lista de cores em rotação, ou <code>{'{ base }'}</code>, que gera os tons. Vence o <code>accent</code>.</> },
+    {
+      nome: 'palette',
+      tipo: 'ChartPalette',
+      descricao: (
+        <>
+          Lista de cores em rotação, ou <code>{'{ base }'}</code>, que gera os tons. Vence o <code>accent</code>.
+        </>
+      ),
+    },
     { nome: 'sliceRadius', tipo: 'number', descricao: 'Raio dos cantos da fatia. Sem valor, o token de raio pequeno.' },
-    { nome: 'height', tipo: "number | 'fill'", padrao: '260', descricao: 'Altura do desenho; fill a toma do contêiner.' },
-    { nome: 'legend', tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'", padrao: "'bottom'", descricao: 'Posição da legenda.' },
-    { nome: 'legendAlign', tipo: "'left' | 'center' | 'right'", padrao: "'center'", descricao: 'Apoio da legenda horizontal.' },
+    {
+      nome: 'height',
+      tipo: "number | 'fill'",
+      padrao: '260',
+      descricao: 'Altura do desenho; fill a toma do contêiner.',
+    },
+    {
+      nome: 'legend',
+      tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
+      padrao: "'bottom'",
+      descricao: 'Posição da legenda.',
+    },
+    {
+      nome: 'legendAlign',
+      tipo: "'left' | 'center' | 'right'",
+      padrao: "'center'",
+      descricao: 'Apoio da legenda horizontal.',
+    },
     { nome: 'hidden', tipo: 'readonly string[]', descricao: 'Fatias ocultas, pelo rótulo, no modo controlado.' },
-    { nome: 'defaultHidden', tipo: 'readonly string[]', descricao: 'Fatias ocultas de início, no modo não controlado.' },
-    { nome: 'onHiddenChange', tipo: '(hidden: readonly string[]) => void', descricao: 'Avisa cada mudança feita pela legenda.' },
-    { nome: 'onHover', tipo: '(slice: ChartPieSlice | null, details?: ChartHoverDetails) => void', descricao: <>Fatia sob o ponteiro, o foco ou a entrada da legenda, já agrupada; costura para o ChartTooltip. Da legenda vem o segundo argumento: <code>color</code>, a cor desenhada, e <code>anchor</code>, o ponto da janela onde ancorar o balão.</> },
+    {
+      nome: 'defaultHidden',
+      tipo: 'readonly string[]',
+      descricao: 'Fatias ocultas de início, no modo não controlado.',
+    },
+    {
+      nome: 'onHiddenChange',
+      tipo: '(hidden: readonly string[]) => void',
+      descricao: 'Avisa cada mudança feita pela legenda.',
+    },
+    {
+      nome: 'onHover',
+      tipo: '(slice: ChartPieSlice | null, details?: ChartHoverDetails) => void',
+      descricao: (
+        <>
+          Fatia sob o ponteiro, o foco ou a entrada da legenda, já agrupada; costura para o ChartTooltip. Da legenda vem
+          o segundo argumento: <code>color</code>, a cor desenhada, e <code>anchor</code>, o ponto da janela onde
+          ancorar o balão.
+        </>
+      ),
+    },
     { nome: 'emptyMessage', tipo: 'string', padrao: "'Sem dados no período'", descricao: 'Texto do estado vazio.' },
-    { nome: 'onMarkClick', tipo: '(slice: ChartPieSlice) => void', descricao: 'Torna as fatias botões, percorridos pelas setas; o balão abre no foco. Em Outros, grouped traz as fatias reunidas.' },
+    {
+      nome: 'onMarkClick',
+      tipo: '(slice: ChartPieSlice) => void',
+      descricao:
+        'Torna as fatias botões, percorridos pelas setas; o balão abre no foco. Em Outros, grouped traz as fatias reunidas.',
+    },
   ],
 };

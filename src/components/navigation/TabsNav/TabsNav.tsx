@@ -204,7 +204,8 @@ export function TabsNav({
       return;
     }
 
-    const calmo = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const calmo =
+      typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     barra.scrollTo({
       behavior: calmo ? 'auto' : 'smooth',
       left: aba.offsetLeft - (barra.clientWidth - aba.offsetWidth) / 2,
@@ -228,12 +229,20 @@ export function TabsNav({
   }
 
   const lista = (
-    <ul className={[styles.list, segmentado && tabsStyles.rail, thinScrollbar].filter(Boolean).join(' ')} ref={listaRef}>
+    <ul
+      className={[styles.list, segmentado && tabsStyles.rail, thinScrollbar].filter(Boolean).join(' ')}
+      ref={listaRef}
+    >
       {items.map((item) => {
         const atual = item.key === current;
         // A classe e o `aria-current` do item somam aos da biblioteca: o link continua com o desenho da aba, e a
         // aba atual continua anunciada como a página.
-        const { 'aria-current': ariaCurrent, className: classeDoItem, onClick: aoClicar, ...linkProps } = item.linkProps ?? {};
+        const {
+          'aria-current': ariaCurrent,
+          className: classeDoItem,
+          onClick: aoClicar,
+          ...linkProps
+        } = item.linkProps ?? {};
 
         return (
           <li className={styles.item} key={item.key} ref={atual ? abaAtualRef : undefined}>

@@ -80,7 +80,13 @@ describe('escalas do mapa', () => {
 
   it('na categorica, a cor sai da categoria e a regiao sem ela fica sem dado', () => {
     const scale = buildColorScale(
-      { categories: [{ id: 'n', label: 'Norte' }, { id: 's', label: 'Sul', intent: 'positive' }], type: 'categorical' },
+      {
+        categories: [
+          { id: 'n', label: 'Norte' },
+          { id: 's', label: 'Sul', intent: 'positive' },
+        ],
+        type: 'categorical',
+      },
       [],
       format,
     );
@@ -93,7 +99,11 @@ describe('escalas do mapa', () => {
 
   it('troca o azul pela cor informada, do mais claro ao mais escuro', () => {
     const ramp = rampFrom('#6E2A92');
-    const classes = buildColorScale({ color: '#6E2A92', method: 'equalInterval', type: 'classes' }, [0, 25, 50, 75, 100], format);
+    const classes = buildColorScale(
+      { color: '#6E2A92', method: 'equalInterval', type: 'classes' },
+      [0, 25, 50, 75, 100],
+      format,
+    );
 
     expect(ramp).toHaveLength(7);
     expect(ramp[4]).toBe('#6E2A92');
@@ -102,14 +112,29 @@ describe('escalas do mapa', () => {
   });
 
   it('abre as categorias com a cor de tema', () => {
-    const scale = buildColorScale({ categories: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], type: 'categorical' }, [], format, '#6E2A92');
+    const scale = buildColorScale(
+      {
+        categories: [
+          { id: 'a', label: 'A' },
+          { id: 'b', label: 'B' },
+        ],
+        type: 'categorical',
+      },
+      [],
+      format,
+      '#6E2A92',
+    );
 
     expect(scale.entries.map((entry) => entry.color)).toEqual(['#6E2A92', 'var(--pl-chart-series-1)']);
   });
 
   it('escreve em branco so sobre os passos escuros da rampa, e so onde o contraste foi medido', () => {
     const datum = (value: number) => ({ category: null, value });
-    const classes = buildColorScale({ count: 4, method: 'equalInterval', type: 'classes' }, [0, 25, 50, 75, 100], format);
+    const classes = buildColorScale(
+      { count: 4, method: 'equalInterval', type: 'classes' },
+      [0, 25, 50, 75, 100],
+      format,
+    );
     const classesDeCorPropria = buildColorScale(
       { color: '#F79009', count: 4, method: 'equalInterval', type: 'classes' },
       [0, 25, 50, 75, 100],
@@ -122,7 +147,11 @@ describe('escalas do mapa', () => {
     expect(classes.textColorOf(datum(100))).toBe('var(--pl-chart-on-dark)');
     expect(classes.textColorOf({ category: null, value: null })).toBeUndefined();
     expect(classesDeCorPropria.textColorOf(datum(100))).toBeUndefined();
-    expect([0, 60, 100].map((value) => sequencial.textColorOf(datum(value)))).toEqual([undefined, undefined, undefined]);
+    expect([0, 60, 100].map((value) => sequencial.textColorOf(datum(value)))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
     expect(divergente.textColorOf(datum(-100))).toBeUndefined();
   });
 

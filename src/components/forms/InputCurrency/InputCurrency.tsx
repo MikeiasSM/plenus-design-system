@@ -4,7 +4,10 @@ import { useMergedRefs } from '../../../hooks/useMergedRefs';
 import { InputText, type InputTextProps } from '../InputText';
 import { formatCurrencyInput } from '../../../utils/formatters';
 
-export interface InputCurrencyProps extends Omit<InputTextProps, 'defaultValue' | 'onChange' | 'onValueChange' | 'showCharacterCount' | 'type' | 'unit' | 'value'> {
+export interface InputCurrencyProps extends Omit<
+  InputTextProps,
+  'defaultValue' | 'onChange' | 'onValueChange' | 'showCharacterCount' | 'type' | 'unit' | 'value'
+> {
   currency?: string;
   defaultValue?: number | null;
   decimalScale?: number;
@@ -27,7 +30,9 @@ export function InputCurrency({
   const mergedRef = useMergedRefs(decimalInput.ref, props.ref as Ref<HTMLInputElement>);
   const [focused, setFocused] = useState(false);
   const displayValue =
-    focused || decimalInput.value === null ? decimalInput.text : formatCurrencyInput(decimalInput.value, currency, decimalScale);
+    focused || decimalInput.value === null
+      ? decimalInput.text
+      : formatCurrencyInput(decimalInput.value, currency, decimalScale);
 
   function handleFocus(event: FocusEvent<HTMLInputElement>) {
     setFocused(true);
@@ -52,7 +57,9 @@ export function InputCurrency({
         type="text"
         value={displayValue}
       />
-      {name && <input disabled={props.disabled} form={props.form} name={name} type="hidden" value={decimalInput.formValue} />}
+      {name && (
+        <input disabled={props.disabled} form={props.form} name={name} type="hidden" value={decimalInput.formValue} />
+      )}
     </>
   );
 }

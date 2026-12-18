@@ -42,8 +42,10 @@ export interface SelectOption {
 }
 
 /** As propriedades nativas vao ao gatilho, que e o controle; o `className` soma ao do sistema. */
-export interface SelectProps
-  extends Omit<ComponentPropsWithRef<'button'>, 'children' | 'defaultValue' | 'name' | 'onChange' | 'type' | 'value'> {
+export interface SelectProps extends Omit<
+  ComponentPropsWithRef<'button'>,
+  'children' | 'defaultValue' | 'name' | 'onChange' | 'type' | 'value'
+> {
   /** Ao lado do campo, na mesma linha, como o botão que o completa. Fica fora da descrição do campo. */
   aside?: ReactNode;
   defaultOpen?: boolean;

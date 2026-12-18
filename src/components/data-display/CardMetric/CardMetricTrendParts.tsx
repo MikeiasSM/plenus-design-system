@@ -22,7 +22,11 @@ export function signedValue(value: number, format: (value: number) => string = f
 }
 
 /** O que cada parte mostra numa comparacao; `null` quando ela nao existe ali, como a diferenca nao informada. */
-function partContent(part: CardMetricTrendPart, comparison: CardMetricComparison, { formatPercent, iconSize }: PartOptions): ReactNode {
+function partContent(
+  part: CardMetricTrendPart,
+  comparison: CardMetricComparison,
+  { formatPercent, iconSize }: PartOptions,
+): ReactNode {
   const change = comparison.change as number;
 
   switch (part) {
@@ -48,7 +52,15 @@ const segmentsOf = (line: TrendMaskLine, comparison: CardMetricComparison, optio
   resolveTrendLine(line, (part) => partContent(part, comparison, options) !== null);
 
 /** Uma linha da mascara desenhada para uma comparacao. */
-export function TrendLine({ comparison, line, options }: { comparison: CardMetricComparison; line: TrendMaskLine; options: PartOptions }) {
+export function TrendLine({
+  comparison,
+  line,
+  options,
+}: {
+  comparison: CardMetricComparison;
+  line: TrendMaskLine;
+  options: PartOptions;
+}) {
   const { tone } = comparisonTone(comparison);
 
   return segmentsOf(line, comparison, options).map((segment, index) =>
@@ -58,7 +70,9 @@ export function TrendLine({ comparison, line, options }: { comparison: CardMetri
       </span>
     ) : (
       <span
-        className={[styles[segment.part], options.tonedParts.includes(segment.part) && TONE_CLASS[tone]].filter(Boolean).join(' ')}
+        className={[styles[segment.part], options.tonedParts.includes(segment.part) && TONE_CLASS[tone]]
+          .filter(Boolean)
+          .join(' ')}
         key={index}
       >
         {partContent(segment.part, comparison, options)}
@@ -102,7 +116,10 @@ export function TrendComparisons({ comparisons, layout, lines, options }: TrendC
   const cells = trendCells(first);
 
   return (
-    <div className={styles.table} style={{ gridTemplateColumns: cells.map((cell) => (isTextCell(cell) ? 'minmax(0, 1fr)' : 'auto')).join(' ') }}>
+    <div
+      className={styles.table}
+      style={{ gridTemplateColumns: cells.map((cell) => (isTextCell(cell) ? 'minmax(0, 1fr)' : 'auto')).join(' ') }}
+    >
       {comparisons.map((comparison, index) => [
         index > 0 && <span aria-hidden="true" className={styles.rowDivider} key={`divisor-${index}`} />,
         ...cells.map((cell, column) => (

@@ -1,4 +1,12 @@
-import { useContext, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type ElementType, type ReactNode } from 'react';
+import {
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type ElementType,
+  type ReactNode,
+} from 'react';
 import { VisuallyHidden } from '../../accessibility/VisuallyHidden';
 import { Tooltip } from '../../overlays/Tooltip';
 import { Text } from '../../typography/Text';
@@ -93,7 +101,9 @@ export function SidebarBrand({
     </>
   );
 
-  const classes = [isRail ? styles.railBrand : styles.panelBrand, isLink && styles.link, className].filter(Boolean).join(' ');
+  const classes = [isRail ? styles.railBrand : styles.panelBrand, isLink && styles.link, className]
+    .filter(Boolean)
+    .join(' ');
 
   if (!isLink) {
     return (
@@ -109,7 +119,14 @@ export function SidebarBrand({
   }
 
   const link = (
-    <SidebarAction {...props} aria-label={isRail ? name : undefined} as={as} className={classes} href={href} linkProps={linkProps}>
+    <SidebarAction
+      {...props}
+      aria-label={isRail ? name : undefined}
+      as={as}
+      className={classes}
+      href={href}
+      linkProps={linkProps}
+    >
       {content}
     </SidebarAction>
   );

@@ -71,7 +71,8 @@ export function useVirtualWindow(total: number, height?: number) {
       }
 
       // A conta parte do primeiro item montado, e nao do topo: antes dele pode haver o grupo de selecionados.
-      const topoDoPrimeiro = primeiro.getBoundingClientRect().top - element.getBoundingClientRect().top + element.scrollTop;
+      const topoDoPrimeiro =
+        primeiro.getBoundingClientRect().top - element.getBoundingClientRect().top + element.scrollTop;
       const top = topoDoPrimeiro + (index - firstIndex.current) * passo;
       const bottom = top + passo;
 

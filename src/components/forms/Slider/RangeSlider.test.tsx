@@ -62,17 +62,24 @@ describe('RangeSlider', () => {
 
   it('formata o aria-valuetext de cada polegar e a faixa ao lado do rotulo', () => {
     const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-    render(<RangeSlider defaultValue={[300, 1200]} format={{ style: 'currency', currency: 'BRL' }} label="Preço" max={2000} step={50} />);
+    render(
+      <RangeSlider
+        defaultValue={[300, 1200]}
+        format={{ style: 'currency', currency: 'BRL' }}
+        label="Preço"
+        max={2000}
+        step={50}
+      />,
+    );
 
     const { inicio, fim } = polegares('Preço');
 
     expect(inicio).toHaveAttribute('aria-valuetext', brl.format(300));
     expect(fim).toHaveAttribute('aria-valuetext', brl.format(1200));
     // O espaco depois do simbolo e o nao separavel do `Intl`: o normalizador padrao o trocaria.
-    expect(screen.getByText(`${brl.format(300)} a ${brl.format(1200)}`, { normalizer: (valor) => valor })).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    );
+    expect(
+      screen.getByText(`${brl.format(300)} a ${brl.format(1200)}`, { normalizer: (valor) => valor }),
+    ).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('troca os textos pelos labels', () => {
@@ -180,7 +187,15 @@ describe('RangeSlider', () => {
     trilhoDe100px();
     const onValueChange = vi.fn();
     const onValueCommit = vi.fn();
-    render(<RangeSlider defaultValue={[20, 50]} label="Faixa" onValueChange={onValueChange} onValueCommit={onValueCommit} step={5} />);
+    render(
+      <RangeSlider
+        defaultValue={[20, 50]}
+        label="Faixa"
+        onValueChange={onValueChange}
+        onValueCommit={onValueCommit}
+        step={5}
+      />,
+    );
 
     const { inicio, fim, area } = polegares();
 
@@ -212,7 +227,9 @@ describe('RangeSlider', () => {
     trilhoDe100px();
     const onValueChange = vi.fn();
     const onValueCommit = vi.fn();
-    render(<RangeSlider defaultValue={[20, 60]} label="Faixa" onValueChange={onValueChange} onValueCommit={onValueCommit} />);
+    render(
+      <RangeSlider defaultValue={[20, 60]} label="Faixa" onValueChange={onValueChange} onValueCommit={onValueCommit} />,
+    );
 
     const { inicio, fim, area } = polegares();
 

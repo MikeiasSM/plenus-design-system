@@ -23,8 +23,12 @@ export function TotaisNoRodape() {
         <Table label="Itens do pedido" size="sm">
           <Table.Header>
             <Table.Column id="nome">Produto</Table.Column>
-            <Table.Column id="quantidade" width="120px">Quantidade</Table.Column>
-            <Table.Column id="total" numeric width="120px">Total</Table.Column>
+            <Table.Column id="quantidade" width="120px">
+              Quantidade
+            </Table.Column>
+            <Table.Column id="total" numeric width="120px">
+              Total
+            </Table.Column>
           </Table.Header>
           <Table.Body items={PRODUTOS}>
             {(produto) => (
@@ -47,9 +51,13 @@ export function TotaisNoRodape() {
       <Card.Footer>
         <DescriptionList layout="inline">
           <DescriptionList.Item term="Subtotal">{formatCurrency(subtotal)}</DescriptionList.Item>
-          <DescriptionList.Item term={`Desconto (${formatPercent(DESCONTO)})`}>− {formatCurrency(desconto)}</DescriptionList.Item>
+          <DescriptionList.Item term={`Desconto (${formatPercent(DESCONTO)})`}>
+            − {formatCurrency(desconto)}
+          </DescriptionList.Item>
           <DescriptionList.Item term="Frete">{formatCurrency(FRETE)}</DescriptionList.Item>
-          <DescriptionList.Item emphasis term="Total">{formatCurrency(subtotal - desconto + FRETE)}</DescriptionList.Item>
+          <DescriptionList.Item emphasis term="Total">
+            {formatCurrency(subtotal - desconto + FRETE)}
+          </DescriptionList.Item>
         </DescriptionList>
       </Card.Footer>
     </Card>

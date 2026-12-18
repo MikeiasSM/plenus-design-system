@@ -1,12 +1,4 @@
-import {
-  Fragment,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type PointerEvent,
-  type ReactNode,
-} from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { formatNumber, formatPercent } from '../../../utils/formatters';
 import { usePortalContainer } from '../../overlays/Portal/PortalContext';
@@ -145,7 +137,12 @@ function dentroDaJanela(valor: number, tamanho: number, limite: number) {
  * direita da caixa, alinhado ao topo; sem espaco, vai para a esquerda; sem espaco dos dois lados, desce abaixo
  * da caixa, alinhado a esquerda, ou sobe acima dela.
  */
-function encostar({ height, width, x, y }: Required<ChartAnchorPoint>, largura: number, altura: number, preferido?: Lado): Encaixe {
+function encostar(
+  { height, width, x, y }: Required<ChartAnchorPoint>,
+  largura: number,
+  altura: number,
+  preferido?: Lado,
+): Encaixe {
   const topo = y - height / 2;
   const aDireita = x + ESPACO_DA_CAIXA;
   const aEsquerda = x - width - ESPACO_DA_CAIXA - largura;
@@ -270,7 +267,10 @@ export function ChartTooltip({
   );
 }
 
-type BalaoProps = Omit<ChartTooltipProps, 'children' | 'rows'> & { ponteiro: ChartAnchorPoint; rows: readonly ChartTooltipRow[] };
+type BalaoProps = Omit<ChartTooltipProps, 'children' | 'rows'> & {
+  ponteiro: ChartAnchorPoint;
+  rows: readonly ChartTooltipRow[];
+};
 
 function Balao({
   columns,
@@ -304,12 +304,11 @@ function Balao({
   });
 
   const quantidadeDeColunas = rows.reduce((maior, linha) => Math.max(maior, linha.values.length), 0);
-  const colunas: readonly ChartTooltipColumn[] =
-    columns ?? Array.from({ length: quantidadeDeColunas }, () => ({}));
+  const colunas: readonly ChartTooltipColumn[] = columns ?? Array.from({ length: quantidadeDeColunas }, () => ({}));
 
   // Sem coluna de onde derivar, nao ha o que calcular: linhas so com rotulo
   // renderizariam um percentual tirado do nada.
-  const calculada = computed === 'none' || colunas.length === 0 ? undefined : computed ?? {};
+  const calculada = computed === 'none' || colunas.length === 0 ? undefined : (computed ?? {});
   const colunaBase = calculada?.column ?? colunas.length - 1;
   const baseDoTotal = somar(rows.map((linha) => linha.values[colunaBase] ?? 0));
   const calcular = calculada?.compute ?? ((valor: number, total: number) => (total === 0 ? 0 : valor / total));
@@ -333,7 +332,11 @@ function Balao({
       aria-hidden="true"
       className={styles.tooltip}
       ref={ref}
-      style={{ left: x, maxWidth: maxWidth === undefined ? undefined : `min(${maxWidth}px, calc(100% - 16px))`, top: y }}
+      style={{
+        left: x,
+        maxWidth: maxWidth === undefined ? undefined : `min(${maxWidth}px, calc(100% - 16px))`,
+        top: y,
+      }}
     >
       {title !== undefined && <p className={styles.title}>{title}</p>}
       {subtitle !== undefined && <p className={styles.subtitle}>{subtitle}</p>}
@@ -345,9 +348,7 @@ function Balao({
           {rows.map((linha, indiceDaLinha) => (
             <Fragment key={indiceDaLinha}>
               <span className={`${styles.label} ${linha.emphasis ? styles.emphasis : ''}`}>
-                {linha.color !== undefined && (
-                  <span className={styles.swatch} style={{ background: linha.color }} />
-                )}
+                {linha.color !== undefined && <span className={styles.swatch} style={{ background: linha.color }} />}
                 <span className={styles.labelText}>{linha.label}</span>
               </span>
 
@@ -375,7 +376,10 @@ function Balao({
                   {coluna.total === 'none'
                     ? ''
                     : (coluna.format ?? formatNumber)(
-                        totalizar(coluna.total ?? 'sum', rows.map((linha) => linha.values[indice] ?? 0)),
+                        totalizar(
+                          coluna.total ?? 'sum',
+                          rows.map((linha) => linha.values[indice] ?? 0),
+                        ),
                       )}
                 </span>
               ))}

@@ -72,8 +72,12 @@ describe('Badge', () => {
 });
 
 describe('Badge variant count', () => {
-  const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/Badge/Badge.module.css'), 'utf8').replace(/\r\n/g, '\n');
-  const block = (selector: string) => css.slice(css.indexOf(`${selector} {`), css.indexOf('}', css.indexOf(`${selector} {`)));
+  const css = readFileSync(
+    resolve(process.cwd(), 'src/components/data-display/Badge/Badge.module.css'),
+    'utf8',
+  ).replace(/\r\n/g, '\n');
+  const block = (selector: string) =>
+    css.slice(css.indexOf(`${selector} {`), css.indexOf('}', css.indexOf(`${selector} {`)));
 
   it('renders the count with no role, ignoring tone, size, dot and outline', () => {
     render(

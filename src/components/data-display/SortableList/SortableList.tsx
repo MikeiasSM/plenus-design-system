@@ -46,7 +46,9 @@ interface Drag {
 const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]';
 
 function focusWithinRow(row: HTMLElement, from: HTMLElement, step: 1 | -1) {
-  const stops = [row, ...row.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((element) => !element.matches(':disabled'));
+  const stops = [row, ...row.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (element) => !element.matches(':disabled'),
+  );
   stops[stops.indexOf(from) + step]?.focus();
 }
 
@@ -65,7 +67,10 @@ export function SortableList({
   const movedKey = useRef<string>(undefined);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [announcement, setAnnouncement] = useState('');
-  const collection = useMemo<SelectionItem[]>(() => items.map((item) => ({ key: item.key, textValue: item.title })), [items]);
+  const collection = useMemo<SelectionItem[]>(
+    () => items.map((item) => ({ key: item.key, textValue: item.title })),
+    [items],
+  );
   const selection = useSelection({
     items: collection,
     mode: 'single',
@@ -79,14 +84,17 @@ export function SortableList({
     },
   });
   const [selected] = selection.selectedKeys;
-  const tabStop = [selection.focusedKey, selected].find((key) => items.some((item) => item.key === key)) ?? items[0]?.key;
+  const tabStop =
+    [selection.focusedKey, selected].find((key) => items.some((item) => item.key === key)) ?? items[0]?.key;
   const dragging = drag !== null;
   // Soltar logo acima ou logo abaixo de si mesmo não move nada, e não ganha indicador.
   const dropGap = drag && drag.gap !== drag.from && drag.gap !== drag.from + 1 ? drag.gap : undefined;
 
   // Os controles das linhas saem da ordem do Tab: a lista é uma parada só, e as setas para os lados chegam a eles.
   useEffect(() => {
-    rows.current.forEach((row) => row.querySelectorAll<HTMLElement>(FOCUSABLE).forEach((element) => (element.tabIndex = -1)));
+    rows.current.forEach((row) =>
+      row.querySelectorAll<HTMLElement>(FOCUSABLE).forEach((element) => (element.tabIndex = -1)),
+    );
   });
 
   // Reordenar move o nó no DOM, e o navegador tira o foco dele.

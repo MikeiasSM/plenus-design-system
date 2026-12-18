@@ -86,7 +86,9 @@ for (const formato of ['js', 'cjs']) {
 // Os modulos por icone (`dist/icons/<Nome>`) tambem nao levam mapa, e ganham a declaracao que o `tsc` nao emite,
 // porque eles nao existem no disco: cada uma repete a assinatura do icone na declaracao da suite.
 const nomesDosIcones = [
-  ...readFileSync(resolve(raiz, 'dist/types/components/icons/suite.d.ts'), 'utf8').matchAll(/^export declare function (Icon\w+)/gm),
+  ...readFileSync(resolve(raiz, 'dist/types/components/icons/suite.d.ts'), 'utf8').matchAll(
+    /^export declare function (Icon\w+)/gm,
+  ),
 ].map(([, nome]) => nome);
 
 mkdirSync(resolve(raiz, 'dist/types/icons'), { recursive: true });
@@ -171,7 +173,9 @@ function donosDe(moduloCss) {
 }
 
 const modulosEmOrdem = modulosDeCssAlcancados(resolve(saida, 'index.js'));
-const base = ['tokens', 'base'].map((nome) => readFileSync(resolve(pastaDasFolhas, `${nome}.css`), 'utf8').trim()).join('');
+const base = ['tokens', 'base']
+  .map((nome) => readFileSync(resolve(pastaDasFolhas, `${nome}.css`), 'utf8').trim())
+  .join('');
 
 mkdirSync(pastaDasFolhas, { recursive: true });
 writeFileSync(resolve(pastaDasFolhas, 'base.css'), base);
@@ -180,7 +184,9 @@ rmSync(resolve(pastaDasFolhas, 'tokens.css'));
 for (const modulo of modulosEmOrdem) {
   const donos = donosDe(modulo);
   const dependencias = new Set(donos.flatMap((dono) => modulosDeCssAlcancados(dono)));
-  const imports = [...dependencias].filter((outro) => outro !== modulo).map((outro) => `@import './${nomeDaFolha(outro)}.css';\n`);
+  const imports = [...dependencias]
+    .filter((outro) => outro !== modulo)
+    .map((outro) => `@import './${nomeDaFolha(outro)}.css';\n`);
 
   writeFileSync(resolve(pastaDasFolhas, `${nomeDaFolha(modulo)}.css`), imports.join('') + lerCss(modulo));
 }

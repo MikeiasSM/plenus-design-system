@@ -66,9 +66,7 @@ export function useSelection({
   const itemsByKey = useMemo(() => new Map(items.map((item) => [item.key, item])), [items]);
   const retained = useRef(new Map<string, SelectionItem>());
   const selectedItems = useMemo(() => {
-    const resolved = [...state.selectedKeys].map(
-      (key) => itemsByKey.get(key) ?? retained.current.get(key) ?? { key },
-    );
+    const resolved = [...state.selectedKeys].map((key) => itemsByKey.get(key) ?? retained.current.get(key) ?? { key });
 
     retained.current = new Map(resolved.map((item) => [item.key, item]));
 

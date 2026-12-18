@@ -227,8 +227,7 @@ export function Table({
   function requestSort(column: string) {
     const next: TableSort = {
       column,
-      direction:
-        currentSort?.column === column && currentSort.direction === 'ascending' ? 'descending' : 'ascending',
+      direction: currentSort?.column === column && currentSort.direction === 'ascending' ? 'descending' : 'ascending',
     };
 
     if (sort === undefined) {
@@ -305,7 +304,9 @@ export function Table({
       role={rolagem.focusable ? 'region' : undefined}
       tabIndex={rolagem.focusable ? 0 : undefined}
       {...props}
-      className={[styles.scroll, thinScrollbar, stickyHeader && !precisaRolar && styles.noScroll, className].filter(Boolean).join(' ')}
+      className={[styles.scroll, thinScrollbar, stickyHeader && !precisaRolar && styles.noScroll, className]
+        .filter(Boolean)
+        .join(' ')}
       ref={envoltorioRef}
     >
       {barras}
@@ -345,7 +346,10 @@ export interface TableHeaderProps {
 function TableHeader({ children }: TableHeaderProps) {
   const { registerColumn, selection } = useTableContext('Table.Header');
 
-  useEffect(() => (selection.mode === 'none' ? undefined : registerColumn('__selecao__')), [registerColumn, selection.mode]);
+  useEffect(
+    () => (selection.mode === 'none' ? undefined : registerColumn('__selecao__')),
+    [registerColumn, selection.mode],
+  );
 
   return (
     <thead className={styles.head}>
@@ -391,7 +395,16 @@ export interface TableColumnProps {
   width?: string;
 }
 
-function TableColumn({ align, children, help, hideBelow, id, numeric = false, sortable = false, width }: TableColumnProps) {
+function TableColumn({
+  align,
+  children,
+  help,
+  hideBelow,
+  id,
+  numeric = false,
+  sortable = false,
+  width,
+}: TableColumnProps) {
   const { registerColumn, registerLayout, requestSort, sort } = useTableContext('Table.Column');
   const index = useContext(ColumnIndexContext);
   const columnAlign = align ?? (numeric ? 'end' : 'start');
@@ -418,10 +431,8 @@ function TableColumn({ align, children, help, hideBelow, id, numeric = false, so
 
   return (
     <th
-      aria-sort={sortable ? sorted ?? 'none' : undefined}
-      className={[styles.column, styles[columnAlign], sortable && styles.sortable]
-        .filter(Boolean)
-        .join(' ')}
+      aria-sort={sortable ? (sorted ?? 'none') : undefined}
+      className={[styles.column, styles[columnAlign], sortable && styles.sortable].filter(Boolean).join(' ')}
       data-hide-below={hideBelow}
       scope="col"
       style={{ width }}
@@ -429,11 +440,18 @@ function TableColumn({ align, children, help, hideBelow, id, numeric = false, so
       <HideBelowRule value={hideBelow} />
       {sortable ? (
         <div className={styles.sortHeader}>
-          <button className={styles.sortButton} onClick={() => requestSort(id)} onKeyDown={blockRepeatedPress} type="button">
+          <button
+            className={styles.sortButton}
+            onClick={() => requestSort(id)}
+            onKeyDown={blockRepeatedPress}
+            type="button"
+          >
             {children}
             {sorted ? (
               <IconArrowUp
-                className={[styles.sortIcon, sorted === 'descending' && styles.sortDescending].filter(Boolean).join(' ')}
+                className={[styles.sortIcon, sorted === 'descending' && styles.sortDescending]
+                  .filter(Boolean)
+                  .join(' ')}
                 size={12}
               />
             ) : (
@@ -485,7 +503,11 @@ function TableBody<T extends TableRowItem>({
               </td>
             )}
             {columns.map((column, index) => (
-              <td className={[styles.cell, styles[column?.align ?? 'start']].join(' ')} data-hide-below={column?.hideBelow} key={index}>
+              <td
+                className={[styles.cell, styles[column?.align ?? 'start']].join(' ')}
+                data-hide-below={column?.hideBelow}
+                key={index}
+              >
                 <Skeleton className={styles.skeleton} />
               </td>
             ))}
@@ -566,7 +588,11 @@ function TableCell({ align, children, hideBelow, numeric }: TableCellProps) {
 
   return (
     <td
-      className={[styles.cell, styles[align ?? column?.align ?? (isNumeric ? 'end' : 'start')], isNumeric && styles.numeric]
+      className={[
+        styles.cell,
+        styles[align ?? column?.align ?? (isNumeric ? 'end' : 'start')],
+        isNumeric && styles.numeric,
+      ]
         .filter(Boolean)
         .join(' ')}
       data-hide-below={hideBelow ?? column?.hideBelow}

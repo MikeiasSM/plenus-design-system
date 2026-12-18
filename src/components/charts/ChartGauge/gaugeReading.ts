@@ -132,7 +132,12 @@ export function gaugeCenter(options: {
 
   if (over || value < domain.min) {
     const short = over ? 'acima' : 'abaixo';
-    lines.push({ glyph: over ? '▲' : '▼', kind: 'warn', short, text: compact ? short : `${short} do ${over ? 'máximo' : 'mínimo'}` });
+    lines.push({
+      glyph: over ? '▲' : '▼',
+      kind: 'warn',
+      short,
+      text: compact ? short : `${short} do ${over ? 'máximo' : 'mínimo'}`,
+    });
   }
 
   const label = centerLabel || (reading.againstTarget ? otherReading(reading, value, reading.formatValue) : '');

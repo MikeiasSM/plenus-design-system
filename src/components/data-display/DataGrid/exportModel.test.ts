@@ -34,7 +34,14 @@ describe('csv', () => {
             { text: 'R$ 30,30', value: 10.1 + 20.2 },
           ],
         },
-        { depth: 0, cells: [{ text: '', value: '' }, { text: '', value: '' }, { text: '', value: 1e-7 }] },
+        {
+          depth: 0,
+          cells: [
+            { text: '', value: '' },
+            { text: '', value: '' },
+            { text: '', value: 1e-7 },
+          ],
+        },
       ],
     });
 
@@ -49,7 +56,18 @@ describe('csv', () => {
     ],
   };
   const firstField = (text: string) =>
-    toCsv({ ...formatted, rows: [{ depth: 0, cells: [{ text, value: text }, { text: '', value: null }] }] })
+    toCsv({
+      ...formatted,
+      rows: [
+        {
+          depth: 0,
+          cells: [
+            { text, value: text },
+            { text: '', value: null },
+          ],
+        },
+      ],
+    })
       .split('\r\n')[1]
       .slice(0, -1);
 
@@ -58,8 +76,20 @@ describe('csv', () => {
       ...formatted,
       columns: [{ ...formatted.columns[1], type: 'currency' }, formatted.columns[1]],
       rows: [
-        { depth: 0, cells: [{ text: '-R$ 10,00', value: -10 }, { text: '-12,5%', value: -12.5 }] },
-        { depth: 0, cells: [{ text: 'R$ 5,00', value: 5 }, { text: '5 dia(s)', value: 5 }] },
+        {
+          depth: 0,
+          cells: [
+            { text: '-R$ 10,00', value: -10 },
+            { text: '-12,5%', value: -12.5 },
+          ],
+        },
+        {
+          depth: 0,
+          cells: [
+            { text: 'R$ 5,00', value: 5 },
+            { text: '5 dia(s)', value: 5 },
+          ],
+        },
       ],
     });
 
@@ -108,7 +138,10 @@ describe('csv', () => {
       rows: rows.map((texts) => ({ depth: 0, cells: texts.map((text) => ({ text, value: text })) })),
     });
 
-    expect(csv.split('\r\n').slice(1, 3)).toEqual(['01/01/2026;00:00;01/01/2026 00:00', '04/12/2026;23:53;04/12/2026 23:53']);
+    expect(csv.split('\r\n').slice(1, 3)).toEqual([
+      '01/01/2026;00:00;01/01/2026 00:00',
+      '04/12/2026;23:53;04/12/2026 23:53',
+    ]);
   });
 
   it('writes UTF-8 with BOM, semicolons and plain decimal numbers', () => {

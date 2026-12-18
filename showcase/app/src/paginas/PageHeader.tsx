@@ -1,5 +1,14 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import { Badge, Button, ButtonIcon, InputText, Menu, PageHeader, IconMore, IconSearch } from '@plenustech/design-system';
+import {
+  Badge,
+  Button,
+  ButtonIcon,
+  InputText,
+  Menu,
+  PageHeader,
+  IconMore,
+  IconSearch,
+} from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
@@ -26,7 +35,10 @@ function Acoes({ modo, registrar }: { modo: (typeof ACOES)[number]; registrar: (
   return (
     <PageHeader.Actions>
       {modo === 'com menu de mais ações' && (
-        <Menu items={MAIS_ACOES.map((item) => ({ ...item, onSelect: () => registrar(`${item.key}: onSelect`) }))} label="Mais ações">
+        <Menu
+          items={MAIS_ACOES.map((item) => ({ ...item, onSelect: () => registrar(`${item.key}: onSelect`) }))}
+          label="Mais ações"
+        >
           <ButtonIcon icon={<IconMore />} label="Mais ações" />
         </Menu>
       )}
@@ -60,7 +72,11 @@ const playground = definirPlayground({
   renderizar: (valores, registrar) => (
     <div style={{ width: '100%' }}>
       <PageHeader maxWidth={valores.maxWidth === 'total' ? undefined : valores.maxWidth}>
-        {valores.back && <PageHeader.Back as={LinkDaDemonstracao} href="/pedidos" label="Voltar para Pedidos">Pedidos</PageHeader.Back>}
+        {valores.back && (
+          <PageHeader.Back as={LinkDaDemonstracao} href="/pedidos" label="Voltar para Pedidos">
+            Pedidos
+          </PageHeader.Back>
+        )}
         <PageHeader.Title>{valores.title}</PageHeader.Title>
         {valores.badges && (
           <PageHeader.Badges>
@@ -86,7 +102,16 @@ const playground = definirPlayground({
   ),
   codigo: (valores) => {
     const filhos = [
-      valores.back && gerarJsx('PageHeader.Back', [['as', expr('Link')], ['href', '/pedidos'], ['label', 'Voltar para Pedidos']], 'Pedidos'),
+      valores.back &&
+        gerarJsx(
+          'PageHeader.Back',
+          [
+            ['as', expr('Link')],
+            ['href', '/pedidos'],
+            ['label', 'Voltar para Pedidos'],
+          ],
+          'Pedidos',
+        ),
       gerarJsx('PageHeader.Title', [], valores.title),
       valores.badges && gerarJsx('PageHeader.Badges', [], '<Badge tone="success">Pago</Badge>'),
       valores.description && gerarJsx('PageHeader.Description', [], valores.description),
@@ -95,17 +120,29 @@ const playground = definirPlayground({
       valores.search && gerarJsx('PageHeader.Search', [], '<InputText aria-label="Buscar nos itens" />'),
     ];
 
-    return gerarJsx('PageHeader', [['maxWidth', valores.maxWidth === 'total' ? undefined : valores.maxWidth]], filhos.filter(Boolean).join('\n'));
+    return gerarJsx(
+      'PageHeader',
+      [['maxWidth', valores.maxWidth === 'total' ? undefined : valores.maxWidth]],
+      filhos.filter(Boolean).join('\n'),
+    );
   },
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
       valores.title.trim()
         ? { nivel: 'ok', titulo: 'Título da página', detalhe: `h1 "${valores.title.trim()}".` }
-        : { nivel: 'falha', titulo: 'Página sem título', detalhe: 'O h1 vazio deixa a página sem nome para o leitor de tela.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Página sem título',
+            detalhe: 'O h1 vazio deixa a página sem nome para o leitor de tela.',
+          },
     ];
 
     if (valores.back) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Voltar nomeado', detalhe: 'O link mostra a seta e o texto visível; o nome acessível vem de label e contém esse texto.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Voltar nomeado',
+        detalhe: 'O link mostra a seta e o texto visível; o nome acessível vem de label e contém esse texto.',
+      });
     }
 
     return verificacoes;
@@ -161,7 +198,9 @@ function Modos() {
         <h3>Largura estreita</h3>
         <div style={{ maxWidth: 420 }}>
           <PageHeader>
-            <PageHeader.Back as={LinkDaDemonstracao} href="/pedidos" label="Voltar para Pedidos">Pedidos</PageHeader.Back>
+            <PageHeader.Back as={LinkDaDemonstracao} href="/pedidos" label="Voltar para Pedidos">
+              Pedidos
+            </PageHeader.Back>
             <PageHeader.Title>Pedido 1042</PageHeader.Title>
             <PageHeader.Badges>
               <Badge tone="success">Pago</Badge>
@@ -174,7 +213,8 @@ function Modos() {
           </PageHeader>
         </div>
         <p className="note">
-          A medida é a do próprio cabeçalho, e não a da janela: abaixo de 640px, as ações e a busca descem para sob o texto.
+          A medida é a do próprio cabeçalho, e não a da janela: abaixo de 640px, as ações e a busca descem para sob o
+          texto.
         </p>
         <VerCodigo codigo={CODIGO_DA_LARGURA_ESTREITA} />
       </div>
@@ -191,21 +231,23 @@ export const pagina: Pagina = {
       largo: true,
       Previa: () => (
         <div style={{ width: '100%' }}>
-        <PageHeader>
-          <PageHeader.Back as={LinkDaDemonstracao} href="/pedidos" label="Voltar para Pedidos">Pedidos</PageHeader.Back>
-          <PageHeader.Title>Pedido 1042</PageHeader.Title>
-          <PageHeader.Badges>
-            <Badge tone="success">Pago</Badge>
-          </PageHeader.Badges>
-          <PageHeader.Context>
-            <span>Criado por Rui Teixeira</span>
-            <span>Atualizado há 5 minutos</span>
-          </PageHeader.Context>
-          <PageHeader.Actions>
-            <Button variant="secondary">Imprimir</Button>
-            <Button>Aprovar pedido</Button>
-          </PageHeader.Actions>
-        </PageHeader>
+          <PageHeader>
+            <PageHeader.Back as={LinkDaDemonstracao} href="/pedidos" label="Voltar para Pedidos">
+              Pedidos
+            </PageHeader.Back>
+            <PageHeader.Title>Pedido 1042</PageHeader.Title>
+            <PageHeader.Badges>
+              <Badge tone="success">Pago</Badge>
+            </PageHeader.Badges>
+            <PageHeader.Context>
+              <span>Criado por Rui Teixeira</span>
+              <span>Atualizado há 5 minutos</span>
+            </PageHeader.Context>
+            <PageHeader.Actions>
+              <Button variant="secondary">Imprimir</Button>
+              <Button>Aprovar pedido</Button>
+            </PageHeader.Actions>
+          </PageHeader>
         </div>
       ),
       codigo:
@@ -217,13 +259,13 @@ export const pagina: Pagina = {
       largo: true,
       Previa: () => (
         <div style={{ width: '100%' }}>
-        <PageHeader maxWidth="1120px">
-          <PageHeader.Title>Clientes</PageHeader.Title>
-          <PageHeader.Description>Quem compra, quanto e desde quando.</PageHeader.Description>
-          <PageHeader.Search>
-            <InputText aria-label="Buscar clientes" icon={<IconSearch />} placeholder="Buscar clientes" />
-          </PageHeader.Search>
-        </PageHeader>
+          <PageHeader maxWidth="1120px">
+            <PageHeader.Title>Clientes</PageHeader.Title>
+            <PageHeader.Description>Quem compra, quanto e desde quando.</PageHeader.Description>
+            <PageHeader.Search>
+              <InputText aria-label="Buscar clientes" icon={<IconSearch />} placeholder="Buscar clientes" />
+            </PageHeader.Search>
+          </PageHeader>
         </div>
       ),
       codigo:
@@ -232,25 +274,85 @@ export const pagina: Pagina = {
   ],
   Modos,
   garantias: [
-    { garantia: 'Título da página', como: <><code>PageHeader.Title</code> é o <code>h1</code>.</>, teste: 'PageHeader.test.tsx' },
-    { garantia: 'Voltar é link', como: <>Um <code>a</code> nomeado por <code>label</code>; <code>as</code> e <code>linkProps</code> chegam ao link da aplicação.</>, teste: 'PageHeader.test.tsx' },
-    { garantia: 'Largura da coluna', como: <><code>maxWidth</code> alinha o texto à coluna do conteúdo; a linha continua de borda a borda.</>, teste: 'PageHeader.test.tsx' },
+    {
+      garantia: 'Título da página',
+      como: (
+        <>
+          <code>PageHeader.Title</code> é o <code>h1</code>.
+        </>
+      ),
+      teste: 'PageHeader.test.tsx',
+    },
+    {
+      garantia: 'Voltar é link',
+      como: (
+        <>
+          Um <code>a</code> nomeado por <code>label</code>; <code>as</code> e <code>linkProps</code> chegam ao link da
+          aplicação.
+        </>
+      ),
+      teste: 'PageHeader.test.tsx',
+    },
+    {
+      garantia: 'Largura da coluna',
+      como: (
+        <>
+          <code>maxWidth</code> alinha o texto à coluna do conteúdo; a linha continua de borda a borda.
+        </>
+      ),
+      teste: 'PageHeader.test.tsx',
+    },
   ],
   notaDaApi: (
     <>
       As partes são <code>PageHeader.Back</code>, <code>Title</code>, <code>Badges</code>, <code>Description</code>,{' '}
-      <code>Context</code>, <code>Actions</code> e <code>Search</code>, em qualquer ordem: a posição vem da grade, não da
-      ordem. Cada uma recebe as propriedades nativas do seu elemento e o ref. O fixar ou compactar ao rolar é do produto.
+      <code>Context</code>, <code>Actions</code> e <code>Search</code>, em qualquer ordem: a posição vem da grade, não
+      da ordem. Cada uma recebe as propriedades nativas do seu elemento e o ref. O fixar ou compactar ao rolar é do
+      produto.
     </>
   ),
   api: [
-    { nome: 'maxWidth', tipo: 'CSSProperties["maxWidth"]', descricao: <>Largura da coluna do texto, para acompanhar a do conteúdo (<code>760px</code>, <code>1120px</code>). Sem ela, usa a largura toda.</> },
-    { nome: 'PageHeader.Back', tipo: 'children?: ReactNode; label: string; as?: ElementType; linkProps?: Record<string, unknown>', descricao: 'Link de voltar acima do título, com a seta e o texto visível (children; sem eles, o label). O label é o nome acessível e deve conter o texto visível, como children "Pedidos" e label "Voltar para Pedidos".' },
+    {
+      nome: 'maxWidth',
+      tipo: 'CSSProperties["maxWidth"]',
+      descricao: (
+        <>
+          Largura da coluna do texto, para acompanhar a do conteúdo (<code>760px</code>, <code>1120px</code>). Sem ela,
+          usa a largura toda.
+        </>
+      ),
+    },
+    {
+      nome: 'PageHeader.Back',
+      tipo: 'children?: ReactNode; label: string; as?: ElementType; linkProps?: Record<string, unknown>',
+      descricao:
+        'Link de voltar acima do título, com a seta e o texto visível (children; sem eles, o label). O label é o nome acessível e deve conter o texto visível, como children "Pedidos" e label "Voltar para Pedidos".',
+    },
     { nome: 'PageHeader.Title', tipo: "ComponentPropsWithRef<'h1'>", descricao: 'O título da página.' },
-    { nome: 'PageHeader.Badges', tipo: "ComponentPropsWithRef<'div'>", descricao: <>Selos de situação ao lado do título, por exemplo <code>Badge</code>.</> },
+    {
+      nome: 'PageHeader.Badges',
+      tipo: "ComponentPropsWithRef<'div'>",
+      descricao: (
+        <>
+          Selos de situação ao lado do título, por exemplo <code>Badge</code>.
+        </>
+      ),
+    },
     { nome: 'PageHeader.Description', tipo: "ComponentPropsWithRef<'p'>", descricao: 'Descrição, na largura toda.' },
-    { nome: 'PageHeader.Context', tipo: "ComponentPropsWithRef<'div'>", descricao: 'Linha de contexto sob a descrição.' },
-    { nome: 'PageHeader.Actions', tipo: "ComponentPropsWithRef<'div'>", descricao: 'Ações à direita; a principal por último.' },
-    { nome: 'PageHeader.Search', tipo: "ComponentPropsWithRef<'div'>", descricao: 'Espaço da busca, à direita. O campo é do produto.' },
+    {
+      nome: 'PageHeader.Context',
+      tipo: "ComponentPropsWithRef<'div'>",
+      descricao: 'Linha de contexto sob a descrição.',
+    },
+    {
+      nome: 'PageHeader.Actions',
+      tipo: "ComponentPropsWithRef<'div'>",
+      descricao: 'Ações à direita; a principal por último.',
+    },
+    {
+      nome: 'PageHeader.Search',
+      tipo: "ComponentPropsWithRef<'div'>",
+      descricao: 'Espaço da busca, à direita. O campo é do produto.',
+    },
   ],
 };

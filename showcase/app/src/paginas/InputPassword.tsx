@@ -80,8 +80,16 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${valores.label.trim()}", ligado ao campo pelo rótulo.` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'Sem label, nomeie o campo por aria-label ou aria-labelledby.' },
-      { nivel: 'ok', titulo: 'Sem contador', detalhe: 'O comprimento da senha, que a máscara protege, não aparece na tela.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'Sem label, nomeie o campo por aria-label ou aria-labelledby.',
+          },
+      {
+        nivel: 'ok',
+        titulo: 'Sem contador',
+        detalhe: 'O comprimento da senha, que a máscara protege, não aparece na tela.',
+      },
       {
         nivel: 'ok',
         titulo: `autocomplete="${valores.autoComplete}"`,
@@ -117,7 +125,11 @@ const playground = definirPlayground({
     }
 
     if (valores.validar && valores.error.trim()) {
-      verificacoes.push({ nivel: 'ok', titulo: 'error prevalece', detalhe: 'O error de fora fica no lugar da mensagem de validate.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'error prevalece',
+        detalhe: 'O error de fora fica no lugar da mensagem de validate.',
+      });
     }
 
     return verificacoes;
@@ -151,15 +163,19 @@ function Modos() {
       <dl className="modes">
         <dt>Revelação</dt>
         <dd>
-          A senha começa mascarada. O botão &quot;Mostrar&quot; revela, com o nome &quot;Mostrar senha&quot; ou &quot;Ocultar
-          senha&quot; conforme o estado, e a senha volta a ser ocultada quando o formulário é enviado.
+          A senha começa mascarada. O botão &quot;Mostrar&quot; revela, com o nome &quot;Mostrar senha&quot; ou
+          &quot;Ocultar senha&quot; conforme o estado, e a senha volta a ser ocultada quando o formulário é enviado.
         </dd>
-        <dt><code>allowCopy</code></dt>
+        <dt>
+          <code>allowCopy</code>
+        </dt>
         <dd>
           Copiar e recortar são bloqueados por padrão; colar, o preenchimento automático e os gerenciadores de senha
           continuam livres. Isso não impede extensões ou scripts privilegiados de acessarem o campo.
         </dd>
-        <dt><code>validate</code></dt>
+        <dt>
+          <code>validate</code>
+        </dt>
         <dd>
           Recebe a senha e devolve a mensagem, ou <code>undefined</code>. Roda ao sair do campo e, depois disso, a cada
           tecla; com <code>validateOnBlur={'{false}'}</code>, a cada tecla desde o início. O resultado vai a{' '}
@@ -170,7 +186,9 @@ function Modos() {
           Um contador ao vivo publicaria o comprimento exato da senha. O <code>maxLength</code> continua, sem contagem
           visível.
         </dd>
-        <dt><code>disabled</code></dt>
+        <dt>
+          <code>disabled</code>
+        </dt>
         <dd>Desabilita o campo e o botão de revelação juntos.</dd>
       </dl>
       <div className="subsection">
@@ -204,7 +222,8 @@ export const pagina: Pagina = {
           <InputPassword label="Senha" labelAddon={<a href="#recuperar">Esqueci a senha</a>} showToggle={false} />
         </div>
       ),
-      codigo: '<InputPassword\n  label="Senha"\n  labelAddon={<a href="/recuperar">Esqueci a senha</a>}\n  showToggle={false}\n/>',
+      codigo:
+        '<InputPassword\n  label="Senha"\n  labelAddon={<a href="/recuperar">Esqueci a senha</a>}\n  showToggle={false}\n/>',
     },
     {
       titulo: 'Entrada',
@@ -235,14 +254,30 @@ export const pagina: Pagina = {
       como: <>Começa mascarada; o botão troca o nome entre &quot;Mostrar senha&quot; e &quot;Ocultar senha&quot;.</>,
       teste: 'InputPassword.test.tsx',
     },
-    { garantia: 'Ocultada no envio', como: 'A senha revelada volta a ser mascarada quando o formulário é enviado.', teste: 'InputPassword.test.tsx' },
     {
-      garantia: 'Erro sem vazar a senha',
-      como: <>O erro marca <code>aria-invalid</code> e descreve o campo, sem publicar o comprimento.</>,
+      garantia: 'Ocultada no envio',
+      como: 'A senha revelada volta a ser mascarada quando o formulário é enviado.',
       teste: 'InputPassword.test.tsx',
     },
-    { garantia: 'Validação exposta', como: 'A mensagem de validate vira o erro acessível do campo.', teste: 'InputPassword.test.tsx' },
-    { garantia: 'Cópia bloqueada', como: 'Copiar e recortar são cancelados, salvo com allowCopy.', teste: 'InputPassword.test.tsx' },
+    {
+      garantia: 'Erro sem vazar a senha',
+      como: (
+        <>
+          O erro marca <code>aria-invalid</code> e descreve o campo, sem publicar o comprimento.
+        </>
+      ),
+      teste: 'InputPassword.test.tsx',
+    },
+    {
+      garantia: 'Validação exposta',
+      como: 'A mensagem de validate vira o erro acessível do campo.',
+      teste: 'InputPassword.test.tsx',
+    },
+    {
+      garantia: 'Cópia bloqueada',
+      como: 'Copiar e recortar são cancelados, salvo com allowCopy.',
+      teste: 'InputPassword.test.tsx',
+    },
     { garantia: 'Botão acompanha o campo', como: 'Desabilitado junto com ele.', teste: 'InputPassword.test.tsx' },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <input>, exceto type e size, e o ref.',
@@ -250,15 +285,41 @@ export const pagina: Pagina = {
     { nome: 'label', tipo: 'string', descricao: 'Rótulo do campo.' },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do campo.' },
     { nome: 'error', tipo: 'string', descricao: 'Mensagem de erro; prevalece sobre a de validate.' },
-    { nome: 'validate', tipo: '(value: string) => string | undefined', descricao: 'Devolve a mensagem de erro, ou undefined.' },
-    { nome: 'validateOnBlur', tipo: 'boolean', padrao: 'true', descricao: 'Valida a partir da saída do campo; false valida a cada tecla.' },
-    { nome: 'onValidationChange', tipo: '(message?: string) => void', descricao: 'Recebe o resultado de cada validação.' },
-    { nome: 'onValueChange', tipo: '(value: string) => void', descricao: 'O texto a cada mudança, ao lado do onChange nativo.' },
-    { nome: 'labelAddon', tipo: 'ReactNode', descricao: 'Ao lado do rótulo e fora dele, como o link de recuperar a senha. Não entra no nome do campo.' },
+    {
+      nome: 'validate',
+      tipo: '(value: string) => string | undefined',
+      descricao: 'Devolve a mensagem de erro, ou undefined.',
+    },
+    {
+      nome: 'validateOnBlur',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao: 'Valida a partir da saída do campo; false valida a cada tecla.',
+    },
+    {
+      nome: 'onValidationChange',
+      tipo: '(message?: string) => void',
+      descricao: 'Recebe o resultado de cada validação.',
+    },
+    {
+      nome: 'onValueChange',
+      tipo: '(value: string) => void',
+      descricao: 'O texto a cada mudança, ao lado do onChange nativo.',
+    },
+    {
+      nome: 'labelAddon',
+      tipo: 'ReactNode',
+      descricao: 'Ao lado do rótulo e fora dele, como o link de recuperar a senha. Não entra no nome do campo.',
+    },
     { nome: 'aside', tipo: 'ReactNode', descricao: 'Ao lado do campo, na mesma linha, fora da descrição.' },
     { nome: 'showToggle', tipo: 'boolean', padrao: 'true', descricao: 'Mostra o botão de revelação.' },
     { nome: 'allowCopy', tipo: 'boolean', padrao: 'false', descricao: 'Libera copiar e recortar.' },
-    { nome: 'autoComplete', tipo: 'string', padrao: "'current-password'", descricao: "Use 'new-password' em cadastro e troca." },
+    {
+      nome: 'autoComplete',
+      tipo: 'string',
+      padrao: "'current-password'",
+      descricao: "Use 'new-password' em cadastro e troca.",
+    },
     { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Altura do campo: 32, 36 ou 56px.' },
   ],
 };

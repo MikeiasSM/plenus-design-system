@@ -44,7 +44,10 @@ export function removedParts<Part extends string>(
 
     const next = measure(new Set([...removed, part]));
 
-    if ((room.width < minimum.width && next.width > room.width) || (room.height < minimum.height && next.height > room.height)) {
+    if (
+      (room.width < minimum.width && next.width > room.width) ||
+      (room.height < minimum.height && next.height > room.height)
+    ) {
       removed.add(part);
     }
   }
@@ -82,11 +85,17 @@ export function legendRoom(
 
   const itemWidths = entries.map(
     (entry) =>
-      SWATCH + ITEM_GAP + measureLabel(entry.label, font) + (entry.value === undefined ? 0 : LEGEND_COLUMN_GAP + measureLabel(entry.value, font)),
+      SWATCH +
+      ITEM_GAP +
+      measureLabel(entry.label, font) +
+      (entry.value === undefined ? 0 : LEGEND_COLUMN_GAP + measureLabel(entry.value, font)),
   );
 
   if (position === 'left' || position === 'right') {
-    return { height: 0, width: Math.min(Math.max(...itemWidths), availableWidth * LEGEND_SIDE_SHARE) + LEGEND_BODY_GAP };
+    return {
+      height: 0,
+      width: Math.min(Math.max(...itemWidths), availableWidth * LEGEND_SIDE_SHARE) + LEGEND_BODY_GAP,
+    };
   }
 
   if (!fillHeight) {
@@ -109,7 +118,12 @@ export function legendRoom(
 }
 
 /** A area que sobra ao desenho: a medida do que esta na tela, com a legenda de volta e, se ela fica, descontada de novo. */
-export function plotRoom(measured: ChartPlot, legend: ChartPlot, legendWasShown: boolean, legendKept: boolean): ChartPlot {
+export function plotRoom(
+  measured: ChartPlot,
+  legend: ChartPlot,
+  legendWasShown: boolean,
+  legendKept: boolean,
+): ChartPlot {
   const own = legendWasShown ? 1 : 0;
   const kept = legendKept ? 1 : 0;
 

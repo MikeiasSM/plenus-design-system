@@ -35,9 +35,7 @@ describe('useSelection', () => {
 
   it('respeita o valor externo quando e controlado', () => {
     const onSelectionChange = vi.fn();
-    const { result } = renderHook(() =>
-      useSelection({ items, selectedKeys: ['pix'], onSelectionChange }),
-    );
+    const { result } = renderHook(() => useSelection({ items, selectedKeys: ['pix'], onSelectionChange }));
 
     act(() => result.current.select('cartao'));
 

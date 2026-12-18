@@ -1,4 +1,12 @@
-import { createContext, useContext, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type CSSProperties } from 'react';
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type CSSProperties,
+} from 'react';
 import { useMergedRefs } from '../../../hooks/useMergedRefs';
 import styles from './Grid.module.css';
 
@@ -105,7 +113,9 @@ function GridItem({ className, span, style, ...props }: GridItemProps) {
     gridColumn = span <= count ? `span ${Math.max(1, Math.floor(span))}` : '1 / -1';
   }
 
-  return <div {...props} className={[styles.item, className].filter(Boolean).join(' ')} style={{ ...style, gridColumn }} />;
+  return (
+    <div {...props} className={[styles.item, className].filter(Boolean).join(' ')} style={{ ...style, gridColumn }} />
+  );
 }
 
 export const Grid = Object.assign(GridRoot, { Item: GridItem });

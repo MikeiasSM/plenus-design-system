@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { Button, DatePicker, formatDate, type DatePickerGranularity, type DatePickerSize } from '@plenustech/design-system';
+import {
+  Button,
+  DatePicker,
+  formatDate,
+  type DatePickerGranularity,
+  type DatePickerSize,
+} from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
@@ -17,7 +23,11 @@ function hojeEmIso() {
 
 function verificarLimite(nome: string, valor: string): Verificacao | undefined {
   if (valor && !DATA_ISO.test(valor)) {
-    return { nivel: 'falha', titulo: `${nome} fora do formato`, detalhe: `"${valor}" não é texto ISO, como 2026-03-09, e é ignorado.` };
+    return {
+      nivel: 'falha',
+      titulo: `${nome} fora do formato`,
+      detalhe: `"${valor}" não é texto ISO, como 2026-03-09, e é ignorado.`,
+    };
   }
 
   return undefined;
@@ -82,7 +92,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${valores.label.trim()}", no rótulo do campo.` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'Sem label, passe aria-label: o campo e o calendário ficam sem nome.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'Sem label, passe aria-label: o campo e o calendário ficam sem nome.',
+          },
     ];
     const limites = [verificarLimite('min', valores.min), verificarLimite('max', valores.max)].filter(
       (verificacao): verificacao is Verificacao => verificacao !== undefined,
@@ -91,7 +105,11 @@ const playground = definirPlayground({
     verificacoes.push(...limites);
 
     if (!limites.length && valores.min && valores.max && valores.min > valores.max) {
-      verificacoes.push({ nivel: 'falha', titulo: 'Faixa vazia', detalhe: 'min depois de max: nenhuma data pode ser escolhida.' });
+      verificacoes.push({
+        nivel: 'falha',
+        titulo: 'Faixa vazia',
+        detalhe: 'min depois de max: nenhuma data pode ser escolhida.',
+      });
     } else if (!limites.length && (valores.min || valores.max || valores.semFimDeSemana)) {
       verificacoes.push({
         nivel: 'ok',
@@ -101,7 +119,11 @@ const playground = definirPlayground({
     }
 
     if (valores.error && valores.hint) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Ajuda escondida pelo erro', detalhe: 'Só uma mensagem aparece: com erro, a ajuda sai.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Ajuda escondida pelo erro',
+        detalhe: 'Só uma mensagem aparece: com erro, a ajuda sai.',
+      });
     }
 
     return verificacoes;
@@ -137,7 +159,13 @@ function Exercicio() {
 
   return (
     <div className="stack" style={{ width: '100%' }}>
-      <DatePicker granularity="year" label="Exercício" max="2026-12-31" onValueChange={setExercicio} value={exercicio} />
+      <DatePicker
+        granularity="year"
+        label="Exercício"
+        max="2026-12-31"
+        onValueChange={setExercicio}
+        value={exercicio}
+      />
       <p className="note">{exercicio ? `value: "${exercicio}"` : 'value: null'}</p>
     </div>
   );
@@ -207,29 +235,32 @@ function Modos() {
         Entra e sai como <code>2026-03-09</code>, o mesmo texto que vai ao <code>FormData</code>. Texto que não é data
         conta como vazio, em vez de derrubar o componente.
       </dd>
-      <dt><code>value</code> ou <code>defaultValue</code></dt>
+      <dt>
+        <code>value</code> ou <code>defaultValue</code>
+      </dt>
       <dd>
-        Controlado com <code>value</code> e <code>onValueChange</code>. <code>null</code> é controlado e vazio:
-        devolver <code>undefined</code> não limpa, porque o campo volta a ser não controlado.
+        Controlado com <code>value</code> e <code>onValueChange</code>. <code>null</code> é controlado e vazio: devolver{' '}
+        <code>undefined</code> não limpa, porque o campo volta a ser não controlado.
       </dd>
       <dt>Digitação</dt>
       <dd>
         O campo aceita números e a barra. Sem barra digitada, a máscara a insere: <code>2105</code> mostra{' '}
         <code>21/05</code>. A barra digitada fecha o grupo, com o zero à esquerda: <code>1/3</code> mostra{' '}
         <code>01/3</code> e vale 01/03 do ano atual. O ano tem 2 ou 4 dígitos. Colar <code>1/3/2026</code> ou a data em
-        ISO também vale. A data inteira e válida grava na hora. Pela metade, o valor não se apaga: só esvaziar o campo por inteiro emite <code>null</code>.
+        ISO também vale. A data inteira e válida grava na hora. Pela metade, o valor não se apaga: só esvaziar o campo
+        por inteiro emite <code>null</code>.
       </dd>
       <dt>Atalhos</dt>
       <dd>
-        <code>H</code> dá a data de hoje e substitui o que houver no campo. <code>+</code> e <code>-</code> mudam um dia:
-        com o campo vazio partem de hoje, e com texto inválido, do último valor válido. Nenhuma das teclas aparece no
-        campo, e a data que sairia de <code>min</code> e <code>max</code> não é aplicada. A data nova é anunciada ao
+        <code>H</code> dá a data de hoje e substitui o que houver no campo. <code>+</code> e <code>-</code> mudam um
+        dia: com o campo vazio partem de hoje, e com texto inválido, do último valor válido. Nenhuma das teclas aparece
+        no campo, e a data que sairia de <code>min</code> e <code>max</code> não é aplicada. A data nova é anunciada ao
         leitor de tela por extenso, como &quot;22 de novembro de 2026&quot;.
       </dd>
       <dt>Completar ao sair</dt>
       <dd>
-        Com Enter, Tab ou clique fora, o que foi digitado pela metade se completa pelos dígitos, e o que sobra vai para o
-        último grupo. Com hoje em 12/11/2026: <code>15</code> vira 15/11/2026, <code>215</code> vira 21/05/2026,{' '}
+        Com Enter, Tab ou clique fora, o que foi digitado pela metade se completa pelos dígitos, e o que sobra vai para
+        o último grupo. Com hoje em 12/11/2026: <code>15</code> vira 15/11/2026, <code>215</code> vira 21/05/2026,{' '}
         <code>112</code> vira 11/02/2026, <code>2105</code> vira 21/05/2026 e <code>260326</code> vira 26/03/2026. Com
         seis dígitos o ano é sempre 20xx.
       </dd>
@@ -247,13 +278,17 @@ function Modos() {
         Escolher um dia não aplica nada: só <strong>Aplicar</strong> grava. <strong>Cancelar</strong> descarta, e{' '}
         <strong>Hoje</strong> leva a grade à data corrente sem aplicar.
       </dd>
-      <dt><code>min</code>, <code>max</code> e <code>isDateUnavailable</code></dt>
+      <dt>
+        <code>min</code>, <code>max</code> e <code>isDateUnavailable</code>
+      </dt>
       <dd>
         Os dias recusados continuam focáveis na grade, para o teclado alcançá-los, mas não podem ser escolhidos. O dia
-      recusado por <code>isDateUnavailable</code> também fica riscado e se anuncia com &quot;, indisponível&quot;; fora de{' '}
-      <code>min</code> e <code>max</code>, ele só se apaga.
+        recusado por <code>isDateUnavailable</code> também fica riscado e se anuncia com &quot;, indisponível&quot;;
+        fora de <code>min</code> e <code>max</code>, ele só se apaga.
       </dd>
-      <dt><code>granularity</code></dt>
+      <dt>
+        <code>granularity</code>
+      </dt>
       <dd>
         <code>"day"</code>, o padrão, escolhe o dia. <code>"month"</code> e <code>"year"</code> escolhem o mês ou o ano:
         a grade mostra os doze meses do ano ou doze anos por página, em três colunas, e as setas do cabeçalho trocam o
@@ -263,7 +298,9 @@ function Modos() {
         <code>max</code> recusam só os períodos que não tocam a faixa. <code>isDateUnavailable</code> recebe o primeiro
         dia do período, e <code>+</code> e <code>-</code> andam um mês ou um ano.
       </dd>
-      <dt><code>name</code></dt>
+      <dt>
+        <code>name</code>
+      </dt>
       <dd>
         Um campo oculto leva o valor ao formulário, volta ao inicial no reset e não é enviado com o seletor
         desabilitado.
@@ -280,14 +317,15 @@ export const pagina: Pagina = {
       descricao: 'Digite ou escolha: o valor é texto ISO, e formatDate o apresenta por extenso.',
       Previa: Vencimento,
       codigo:
-        "const [vencimento, setVencimento] = useState<string | null>('2026-03-09');\n\n<DatePicker label=\"Vencimento\" value={vencimento} onValueChange={setVencimento} />",
+        'const [vencimento, setVencimento] = useState<string | null>(\'2026-03-09\');\n\n<DatePicker label="Vencimento" value={vencimento} onValueChange={setVencimento} />',
     },
     {
       titulo: 'Abertura controlada',
-      descricao: 'O produto abre e fecha o calendário por open. Botão, teclado, Escape, clique fora e escolha pedem a mudança por onOpenChange.',
+      descricao:
+        'O produto abre e fecha o calendário por open. Botão, teclado, Escape, clique fora e escolha pedem a mudança por onOpenChange.',
       Previa: AberturaControlada,
       codigo:
-        "const [aberto, setAberto] = useState(false);\n\n<DatePicker label=\"Vencimento\" open={aberto} onOpenChange={setAberto} />",
+        'const [aberto, setAberto] = useState(false);\n\n<DatePicker label="Vencimento" open={aberto} onOpenChange={setAberto} />',
     },
     {
       titulo: 'A partir de hoje',
@@ -308,18 +346,19 @@ export const pagina: Pagina = {
         </div>
       ),
       codigo:
-        "const ehFimDeSemana = (data: string) => [0, 6].includes(new Date(`${data}T00:00`).getDay());\n\n<DatePicker label=\"Data da reunião\" isDateUnavailable={ehFimDeSemana} />",
+        'const ehFimDeSemana = (data: string) => [0, 6].includes(new Date(`${data}T00:00`).getDay());\n\n<DatePicker label="Data da reunião" isDateUnavailable={ehFimDeSemana} />',
     },
     {
       titulo: 'Competência',
       descricao: 'Com granularity="month", a grade mostra os meses do ano e o valor é o primeiro dia do mês.',
       Previa: Competencia,
       codigo:
-        "const [competencia, setCompetencia] = useState<string | null>('2026-06-01');\n\n<DatePicker\n  label=\"Competência\"\n  granularity=\"month\"\n  value={competencia}\n  onValueChange={setCompetencia}\n/>",
+        'const [competencia, setCompetencia] = useState<string | null>(\'2026-06-01\');\n\n<DatePicker\n  label="Competência"\n  granularity="month"\n  value={competencia}\n  onValueChange={setCompetencia}\n/>',
     },
     {
       titulo: 'Exercício',
-      descricao: 'Com granularity="year", doze anos por página; o valor é o 1º de janeiro, e max recusa os anos seguintes.',
+      descricao:
+        'Com granularity="year", doze anos por página; o valor é o 1º de janeiro, e max recusa os anos seguintes.',
       Previa: Exercicio,
       codigo: '<DatePicker label="Exercício" granularity="year" max="2026-12-31" />',
     },
@@ -351,12 +390,21 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Abre um diálogo',
-      como: <>O botão anuncia <code>aria-haspopup="dialog"</code> e <code>aria-expanded</code>; o painel é um <code>role="dialog"</code> nomeado.</>,
+      como: (
+        <>
+          O botão anuncia <code>aria-haspopup="dialog"</code> e <code>aria-expanded</code>; o painel é um{' '}
+          <code>role="dialog"</code> nomeado.
+        </>
+      ),
       teste: 'DatePicker.test.tsx',
     },
     {
       garantia: 'Dia por extenso',
-      como: <>Cada dia se anuncia como "12 de março de 2026", com <code>aria-pressed</code> no escolhido.</>,
+      como: (
+        <>
+          Cada dia se anuncia como "12 de março de 2026", com <code>aria-pressed</code> no escolhido.
+        </>
+      ),
       teste: 'DatePicker.test.tsx',
     },
     {
@@ -366,7 +414,12 @@ export const pagina: Pagina = {
     },
     {
       garantia: 'Dias indisponíveis',
-      como: <><code>aria-disabled</code> nos dias fora da faixa, que a digitação também recusa; o recusado pelo predicado também riscado e anunciado como indisponível.</>,
+      como: (
+        <>
+          <code>aria-disabled</code> nos dias fora da faixa, que a digitação também recusa; o recusado pelo predicado
+          também riscado e anunciado como indisponível.
+        </>
+      ),
       teste: 'DatePicker.test.tsx',
     },
     {
@@ -382,25 +435,58 @@ export const pagina: Pagina = {
     </>
   ),
   api: [
-    { nome: 'portalContainer', tipo: 'HTMLElement | null', descricao: 'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.' },
+    {
+      nome: 'portalContainer',
+      tipo: 'HTMLElement | null',
+      descricao:
+        'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.',
+    },
     { nome: 'value', tipo: 'string | null', descricao: 'Data em ISO, no modo controlado. null é controlado e vazio.' },
     { nome: 'defaultValue', tipo: 'string', descricao: 'Data inicial em ISO, no modo não controlado.' },
     { nome: 'open', tipo: 'boolean', descricao: 'Abre ou fecha o calendário, no modo controlado.' },
     { nome: 'defaultOpen', tipo: 'boolean', padrao: 'false', descricao: 'Aberto de início, no modo não controlado.' },
-    { nome: 'onOpenChange', tipo: '(open: boolean) => void', descricao: 'Avisa cada pedido de abrir ou fechar; no modo controlado, só muda se o produto atualizar open.' },
-    { nome: 'onValueChange', tipo: '(value: string | null) => void', descricao: 'Data em ISO, ou null ao esvaziar o campo. Data pela metade ou inválida não chama.' },
-    { nome: 'onInvalidText', tipo: "(text: string, reason: 'invalid' | 'outOfRange') => void", descricao: 'Avisa, ao confirmar ou sair do campo, o texto que não é data válida e o motivo. O dia barrado por isDateUnavailable conta como outOfRange.' },
-    { nome: 'granularity', tipo: "DatePickerGranularity: 'day' | 'month' | 'year'", padrao: "'day'", descricao: 'Escolhe o dia, o mês ou o ano. Em mês e ano, a grade mostra doze períodos, a máscara vira mm/aaaa ou aaaa, e o valor é o primeiro dia do período.' },
+    {
+      nome: 'onOpenChange',
+      tipo: '(open: boolean) => void',
+      descricao: 'Avisa cada pedido de abrir ou fechar; no modo controlado, só muda se o produto atualizar open.',
+    },
+    {
+      nome: 'onValueChange',
+      tipo: '(value: string | null) => void',
+      descricao: 'Data em ISO, ou null ao esvaziar o campo. Data pela metade ou inválida não chama.',
+    },
+    {
+      nome: 'onInvalidText',
+      tipo: "(text: string, reason: 'invalid' | 'outOfRange') => void",
+      descricao:
+        'Avisa, ao confirmar ou sair do campo, o texto que não é data válida e o motivo. O dia barrado por isDateUnavailable conta como outOfRange.',
+    },
+    {
+      nome: 'granularity',
+      tipo: "DatePickerGranularity: 'day' | 'month' | 'year'",
+      padrao: "'day'",
+      descricao:
+        'Escolhe o dia, o mês ou o ano. Em mês e ano, a grade mostra doze períodos, a máscara vira mm/aaaa ou aaaa, e o valor é o primeiro dia do período.',
+    },
     { nome: 'min', tipo: 'string', descricao: 'Primeira data permitida, em ISO.' },
     { nome: 'max', tipo: 'string', descricao: 'Última data permitida, em ISO.' },
-    { nome: 'isDateUnavailable', tipo: '(date: string) => boolean', descricao: 'Recusa datas avulsas, recebidas em ISO; em mês e ano, recebe o primeiro dia do período.' },
+    {
+      nome: 'isDateUnavailable',
+      tipo: '(date: string) => boolean',
+      descricao: 'Recusa datas avulsas, recebidas em ISO; em mês e ano, recebe o primeiro dia do período.',
+    },
     { nome: 'label', tipo: 'string', descricao: 'Rótulo do campo.' },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do campo.' },
     { nome: 'error', tipo: 'string', descricao: 'Mensagem de erro; substitui a ajuda.' },
     { nome: 'required', tipo: 'boolean', padrao: 'false', descricao: 'Marca o rótulo e barra o envio vazio.' },
     { nome: 'disabled', tipo: 'boolean', padrao: 'false', descricao: 'Desabilita o campo e o botão do calendário.' },
     { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Altura do campo: 32, 36 ou 56px.' },
-    { nome: 'placeholder', tipo: 'string', padrao: "'dd/mm/aaaa'", descricao: "Texto do campo vazio. Em meses, 'mm/aaaa'; em anos, 'aaaa'." },
+    {
+      nome: 'placeholder',
+      tipo: 'string',
+      padrao: "'dd/mm/aaaa'",
+      descricao: "Texto do campo vazio. Em meses, 'mm/aaaa'; em anos, 'aaaa'.",
+    },
     { nome: 'locale', tipo: 'string', padrao: "'pt-BR'", descricao: 'Idioma dos nomes de mês e dia no calendário.' },
     { nome: 'name', tipo: 'string', descricao: 'Nome do campo no formulário.' },
   ],

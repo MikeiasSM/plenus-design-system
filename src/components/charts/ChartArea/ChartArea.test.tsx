@@ -14,9 +14,7 @@ function fixarLargura(largura = 640) {
 }
 
 function preenchimentos() {
-  return [...document.querySelectorAll('path')]
-    .map((no) => no.getAttribute('fill'))
-    .filter((fill) => fill !== 'none');
+  return [...document.querySelectorAll('path')].map((no) => no.getAttribute('fill')).filter((fill) => fill !== 'none');
 }
 
 describe('ChartArea', () => {
@@ -31,7 +29,9 @@ describe('ChartArea', () => {
 
   it('tira a grade e a linha do zero com showGrid desligado', () => {
     const { container, rerender } = render(<ChartArea categories={meses} series={series} title="Receita" />);
-    expect(container.querySelectorAll(`.${chartStyles.gridLine}, .${chartStyles.gridBaseline}`).length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(`.${chartStyles.gridLine}, .${chartStyles.gridBaseline}`).length).toBeGreaterThan(
+      0,
+    );
 
     rerender(<ChartArea categories={meses} series={series} showGrid={false} title="Receita" />);
     expect(container.querySelectorAll(`.${chartStyles.gridLine}, .${chartStyles.gridBaseline}`)).toHaveLength(0);
@@ -66,9 +66,7 @@ describe('ChartArea', () => {
   it('contorna cada area, para o limite entre faixas vizinhas ficar legivel', () => {
     render(<ChartArea categories={meses} series={series} stacked title="Volume" />);
 
-    const contornos = [...document.querySelectorAll('path')].filter(
-      (no) => no.getAttribute('fill') === 'none',
-    );
+    const contornos = [...document.querySelectorAll('path')].filter((no) => no.getAttribute('fill') === 'none');
 
     expect(contornos).toHaveLength(2);
   });
@@ -90,22 +88,13 @@ describe('ChartArea', () => {
   });
 
   it('interrompe a faixa onde o valor nao existe', () => {
-    render(
-      <ChartArea categories={meses} series={[{ label: 'Serviços', values: [40, null, 50] }]} title="Volume" />,
-    );
+    render(<ChartArea categories={meses} series={[{ label: 'Serviços', values: [40, null, 50] }]} title="Volume" />);
 
     expect(document.querySelectorAll('path')[0].getAttribute('d')?.match(/M/g)).toHaveLength(2);
   });
 
   it('descreve cada ponto pelo valor, no formato do consumidor', () => {
-    render(
-      <ChartArea
-        categories={meses}
-        formatValue={(valor) => `${valor}%`}
-        series={[series[0]]}
-        title="Volume"
-      />,
-    );
+    render(<ChartArea categories={meses} formatValue={(valor) => `${valor}%`} series={[series[0]]} title="Volume" />);
 
     expect(document.querySelector('circle')?.getAttribute('aria-label')).toBe('Serviços, 04/26: 40%');
   });
@@ -141,7 +130,12 @@ describe('ChartArea', () => {
     expect(screen.getByRole('button', { name: /^Produtos, 05\/26/ })).toHaveFocus();
 
     fireEvent.keyDown(document.activeElement!, { key: 'Enter' });
-    expect(aoClicar).toHaveBeenCalledWith({ category: '05/26', index: 1, series: 'Produtos', value: series[1].values[1] });
+    expect(aoClicar).toHaveBeenCalledWith({
+      category: '05/26',
+      index: 1,
+      series: 'Produtos',
+      value: series[1].values[1],
+    });
   });
 
   it('aceita passo minimo das marcas e titulos nos tres eixos de valor e de categoria', () => {
@@ -244,7 +238,11 @@ describe('ChartArea', () => {
       const semEixo = container.innerHTML;
 
       rerender(
-        <ChartArea categories={meses} series={series.map((item) => ({ ...item, axis: 'left' as const }))} title="Receita" />,
+        <ChartArea
+          categories={meses}
+          series={series.map((item) => ({ ...item, axis: 'left' as const }))}
+          title="Receita"
+        />,
       );
 
       expect(container.innerHTML).toBe(semEixo);

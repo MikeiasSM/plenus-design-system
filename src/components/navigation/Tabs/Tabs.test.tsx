@@ -200,11 +200,13 @@ describe('Tabs', () => {
   });
 });
 
-const registros: TabItem[] = ['Pedido 1', 'Pedido 2', 'Pedido 3', 'Pedido 4', 'Pedido 5', 'Pedido 6'].map((rotulo, indice) => ({
-  key: `p${indice + 1}`,
-  label: rotulo,
-  content: `Conteudo do ${rotulo}`,
-}));
+const registros: TabItem[] = ['Pedido 1', 'Pedido 2', 'Pedido 3', 'Pedido 4', 'Pedido 5', 'Pedido 6'].map(
+  (rotulo, indice) => ({
+    key: `p${indice + 1}`,
+    label: rotulo,
+    content: `Conteudo do ${rotulo}`,
+  }),
+);
 
 /** O jsdom nao faz layout: cada aba mede 100, o botao "Mais" 80 e a faixa (o pai do tablist) a largura pedida. */
 function medir(larguraDaFaixa: number) {
@@ -261,15 +263,17 @@ describe('overflow="menu"', () => {
 
   it('o menu lista as ocultas, e escolher uma a traz para a faixa no lugar da ultima visivel, com o foco', () => {
     const onSelectedKeyChange = vi.fn();
-    render(<Tabs items={registros} label="Registros abertos" onSelectedKeyChange={onSelectedKeyChange} overflow="menu" />);
+    render(
+      <Tabs items={registros} label="Registros abertos" onSelectedKeyChange={onSelectedKeyChange} overflow="menu" />,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Mais (3)' }));
     const menu = screen.getByRole('menu', { name: 'Mais abas' });
-    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
-      'Pedido 4',
-      'Pedido 5',
-      'Pedido 6',
-    ]);
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Pedido 4', 'Pedido 5', 'Pedido 6']);
 
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Pedido 5' }));
 
@@ -367,7 +371,9 @@ describe('overflow="scroll"', () => {
     };
 
     try {
-      const { container } = render(<Tabs defaultSelectedKey="p6" items={registros} label="Registros" overflow="scroll" />);
+      const { container } = render(
+        <Tabs defaultSelectedKey="p6" items={registros} label="Registros" overflow="scroll" />,
+      );
 
       expect(screen.getByRole('tablist').scrollLeft).toBe(300);
       expect(container.firstElementChild?.className).toMatch(/scroll/);

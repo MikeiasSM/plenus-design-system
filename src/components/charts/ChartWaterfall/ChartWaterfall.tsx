@@ -145,14 +145,14 @@ export function ChartWaterfall({
 }: ChartWaterfallProps) {
   const { font, height: alturaMedida, radius: raioDoCanto, ref, width } = useChartMetrics();
   const { fillHeight, value: alturaDoDesenho } = chartHeight(height, alturaMedida);
-  const hoverDoPasso =
-    onHover ? (index: number | null) => onHover(index === null ? null : { index, step: steps[index] }) : undefined;
+  const hoverDoPasso = onHover
+    ? (index: number | null) => onHover(index === null ? null : { index, step: steps[index] })
+    : undefined;
   const { hover: focarPasso, hovered: passoEmFoco } = useHoveredBand(hoverDoPasso);
 
   const trechos = useMemo(() => trechosDe(steps), [steps]);
   const marcas = useMarkNavigation({
-    onActivate:
-      onMarkClick ? ({ column }) => onMarkClick({ index: column, step: steps[column] }) : undefined,
+    onActivate: onMarkClick ? ({ column }) => onMarkClick({ index: column, step: steps[column] }) : undefined,
     onFocusMark: (posicao) => focarPasso(posicao?.column ?? null),
     present: trechos.flatMap((trecho, column) => (trecho ? [{ column, row: 0 }] : [])),
   });
@@ -199,10 +199,7 @@ export function ChartWaterfall({
 
   // A escala alvo fixa as marcas; a animada posiciona o desenho. Sem separar as
   // duas, as marcas exibiriam valores quebrados durante a transicao.
-  const escalaAlvo = useMemo(
-    () => linearScale({ domain: dominio, range: [plot.height, 0] }),
-    [dominio, plot.height],
-  );
+  const escalaAlvo = useMemo(() => linearScale({ domain: dominio, range: [plot.height, 0] }), [dominio, plot.height]);
 
   const [minimo, maximo] = useTweenedNumbers(escalaAlvo.domain());
 
@@ -240,7 +237,12 @@ export function ChartWaterfall({
     }
 
     return [
-      { color: cores[indice], format: (valor: number) => comSinal(valor, formatTooltipValue ?? formatValue), label: 'Variação', values: [passo.value] },
+      {
+        color: cores[indice],
+        format: (valor: number) => comSinal(valor, formatTooltipValue ?? formatValue),
+        label: 'Variação',
+        values: [passo.value],
+      },
       { label: 'Acumulado', values: [trechos[indice].fim] },
     ];
   }
@@ -272,7 +274,9 @@ export function ChartWaterfall({
         <ChartTable
           columns={['Variação', 'Acumulado']}
           rows={steps.map((passo, indice) => ({
-            cells: trechos[indice] ? [passo.total ? '' : comSinal(passo.value, formatValue), formatValue(trechos[indice].fim)] : ['', ''],
+            cells: trechos[indice]
+              ? [passo.total ? '' : comSinal(passo.value, formatValue), formatValue(trechos[indice].fim)]
+              : ['', ''],
             header: passo.label,
             key: `${indice}:${passo.label}`,
           }))}
@@ -296,9 +300,7 @@ export function ChartWaterfall({
       yAxis={{ hideLine: true, ticks: marcasValor, title: yAxisTitle, visibility: yAxis }}
       yAxisRight={{ hideLine: true, ticks: marcasValor, title: yAxisRightTitle, visibility: yAxisRight }}
     >
-      {passoEmFoco !== null && (
-        <BandCursor offset={faixaDe(passoEmFoco)} plot={plot} size={escalaPassos.bandwidth()} />
-      )}
+      {passoEmFoco !== null && <BandCursor offset={faixaDe(passoEmFoco)} plot={plot} size={escalaPassos.bandwidth()} />}
 
       <g aria-hidden="true">
         {trechos.slice(0, -1).map((trecho, indice) => {

@@ -45,7 +45,12 @@ const colunas: DataGridColumn<Pedido>[] = [
 ];
 
 const grade = (
-  <DataGrid columns={colunas} getRowId={(pedido) => pedido.id} label="Pedidos" rows={[{ cliente: 'Atacado Sul', id: 'P-1' }]} />
+  <DataGrid
+    columns={colunas}
+    getRowId={(pedido) => pedido.id}
+    label="Pedidos"
+    rows={[{ cliente: 'Atacado Sul', id: 'P-1' }]}
+  />
 );
 
 const cabecalho = () => screen.getByRole('columnheader', { name: /^Cliente/ });
@@ -150,7 +155,11 @@ const camadas: Camada[] = [
   {
     nome: 'ChartTooltip ancorado',
     montar: () => (
-      <ChartTooltip anchor={{ x: 120, y: 90 }} rows={[{ color: 'red', label: 'Prazo', values: [1] }]} title="Distribuição">
+      <ChartTooltip
+        anchor={{ x: 120, y: 90 }}
+        rows={[{ color: 'red', label: 'Prazo', values: [1] }]}
+        title="Distribuição"
+      >
         <button type="button">marca</button>
       </ChartTooltip>
     ),
@@ -160,7 +169,14 @@ const camadas: Camada[] = [
   {
     nome: 'SortableList arrastando',
     montar: () => (
-      <SortableList items={[{ key: 'a', title: 'Título' }, { key: 'b', title: 'Parágrafo' }]} label="Estrutura" onReorder={() => {}} />
+      <SortableList
+        items={[
+          { key: 'a', title: 'Título' },
+          { key: 'b', title: 'Parágrafo' },
+        ]}
+        label="Estrutura"
+        onReorder={() => {}}
+      />
     ),
     abrir: () => {
       const alca = screen.getByRole('button', { name: 'Reordenar Título' });

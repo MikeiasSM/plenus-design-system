@@ -111,11 +111,7 @@ export function select(
   return { anchorKey: key, focusedKey: key, selectedKeys };
 }
 
-export function selectRange(
-  state: SelectionState,
-  key: string,
-  items: readonly SelectionItem[],
-): SelectionState {
+export function selectRange(state: SelectionState, key: string, items: readonly SelectionItem[]): SelectionState {
   const anchor = state.anchorKey ?? state.focusedKey ?? key;
   const from = indexOfKey(items, anchor);
   const to = indexOfKey(items, key);

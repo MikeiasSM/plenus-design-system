@@ -31,16 +31,31 @@ export function ChartTimelineTable({ emptyRowLabel, rows, showProgress, title }:
   const columns = showProgress ? 5 : 4;
 
   return (
-    <div aria-label={`Tabela: ${title}`} className={[styles.tableScroll, thinScrollbar].join(' ')} role="region" tabIndex={0}>
+    <div
+      aria-label={`Tabela: ${title}`}
+      className={[styles.tableScroll, thinScrollbar].join(' ')}
+      role="region"
+      tabIndex={0}
+    >
       <table className={styles.table}>
         <caption className={styles.visuallyHidden}>{title}</caption>
         <thead>
           <tr>
             <th scope="col">Série</th>
-            <th className={styles.numeric} scope="col">Início</th>
-            <th className={styles.numeric} scope="col">Fim</th>
-            <th className={styles.numeric} scope="col">Duração</th>
-            {showProgress && <th className={styles.numeric} scope="col">Progresso</th>}
+            <th className={styles.numeric} scope="col">
+              Início
+            </th>
+            <th className={styles.numeric} scope="col">
+              Fim
+            </th>
+            <th className={styles.numeric} scope="col">
+              Duração
+            </th>
+            {showProgress && (
+              <th className={styles.numeric} scope="col">
+                Progresso
+              </th>
+            )}
           </tr>
         </thead>
         {rows.map((row) => {
@@ -52,7 +67,12 @@ export function ChartTimelineTable({ emptyRowLabel, rows, showProgress, title }:
               <tr>
                 <th className={styles.tableRowHeader} colSpan={columns} scope="rowgroup">
                   {row.label}
-                  {extra && <> <span className={styles.tableRowExtra}>{extra}</span></>}
+                  {extra && (
+                    <>
+                      {' '}
+                      <span className={styles.tableRowExtra}>{extra}</span>
+                    </>
+                  )}
                 </th>
               </tr>
               {row.entries.map((entry, index) => (

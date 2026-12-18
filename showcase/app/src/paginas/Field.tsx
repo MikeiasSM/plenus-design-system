@@ -118,7 +118,11 @@ const playground = definirPlayground({
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
       valores.label.trim()
-        ? { nivel: 'ok', titulo: 'Rótulo ligado', detalhe: 'O id chega pela função; o rótulo nomeia o controle sem id inventado.' }
+        ? {
+            nivel: 'ok',
+            titulo: 'Rótulo ligado',
+            detalhe: 'O id chega pela função; o rótulo nomeia o controle sem id inventado.',
+          }
         : {
             nivel: 'falha',
             titulo: 'Sem nome acessível',
@@ -140,7 +144,11 @@ const playground = definirPlayground({
     }
 
     if (valores.showCharacterCount && !valores.maxLength) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Contador sem limite', detalhe: 'Sem maxLength, mostra só o total.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Contador sem limite',
+        detalhe: 'Sem maxLength, mostra só o total.',
+      });
     }
 
     if (valores.required) {
@@ -213,7 +221,13 @@ function CepComBusca() {
         labelAddon={<Badge>Opcional</Badge>}
       >
         {({ className, id, describedBy, invalid }) => (
-          <input aria-describedby={describedBy} aria-invalid={invalid || undefined} className={className} id={id} inputMode="numeric" />
+          <input
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            className={className}
+            id={id}
+            inputMode="numeric"
+          />
         )}
       </Field>
     </div>
@@ -229,20 +243,31 @@ function Modos() {
         controle: quem o escreve aplica a fiação e o <code>required</code>. A <code>className</code> traz o visual dos
         campos do sistema — borda, foco, erro e tamanho —, e a classe própria do controle, somada a ela, vence.
       </dd>
-      <dt><code>hint</code> e <code>error</code></dt>
+      <dt>
+        <code>hint</code> e <code>error</code>
+      </dt>
       <dd>
-        A ajuda descreve o controle. O erro a substitui, marca <code>invalid</code> e sai com <code>role=&quot;alert&quot;</code>,
-        para ser anunciado quando aparece.
+        A ajuda descreve o controle. O erro a substitui, marca <code>invalid</code> e sai com{' '}
+        <code>role=&quot;alert&quot;</code>, para ser anunciado quando aparece.
       </dd>
       <dt>Contador</dt>
       <dd>
         Com <code>showCharacterCount</code>, mostra <code>characterCount</code>, que vem de quem detém o valor, contra o{' '}
         <code>maxLength</code>, e entra na descrição do controle.
       </dd>
-      <dt><code>id</code> e <code>aria-describedby</code></dt>
-      <dd>O id informado é respeitado; sem ele, o Field gera um. A descrição que já vinha de fora é somada, não substituída.</dd>
-      <dt>Sem <code>label</code></dt>
-      <dd>Para o controle que se nomeia por conta própria, com <code>aria-label</code> ou <code>aria-labelledby</code>.</dd>
+      <dt>
+        <code>id</code> e <code>aria-describedby</code>
+      </dt>
+      <dd>
+        O id informado é respeitado; sem ele, o Field gera um. A descrição que já vinha de fora é somada, não
+        substituída.
+      </dd>
+      <dt>
+        Sem <code>label</code>
+      </dt>
+      <dd>
+        Para o controle que se nomeia por conta própria, com <code>aria-label</code> ou <code>aria-labelledby</code>.
+      </dd>
     </dl>
   );
 }
@@ -303,27 +328,95 @@ export const pagina: Pagina = {
   },
   Modos,
   garantias: [
-    { garantia: 'Rótulo ligado', como: 'O rótulo nomeia o controle sem que quem usa invente um id.', teste: 'Field.test.tsx' },
-    { garantia: 'Ajuda e erro descritos', como: <>Entram em <code>aria-describedby</code>; o erro substitui a ajuda e marca inválido.</>, teste: 'Field.test.tsx' },
-    { garantia: 'Erro anunciado', como: <>O erro que aparece depois sai com <code>role=&quot;alert&quot;</code>; a ajuda, sem papel.</>, teste: 'Field.test.tsx' },
-    { garantia: 'Descrição preservada', como: <>O <code>aria-describedby</code> de fora é somado à descrição montada.</>, teste: 'Field.test.tsx' },
-    { garantia: 'Contador descrito', como: 'A contagem contra o limite entra na descrição do controle.', teste: 'Field.test.tsx' },
-    { garantia: 'Complemento fora do nome', como: <>O <code>labelAddon</code> fica fora do <code>&lt;label&gt;</code>, e o <code>aside</code>, fora da descrição.</>, teste: 'Field.test.tsx' },
+    {
+      garantia: 'Rótulo ligado',
+      como: 'O rótulo nomeia o controle sem que quem usa invente um id.',
+      teste: 'Field.test.tsx',
+    },
+    {
+      garantia: 'Ajuda e erro descritos',
+      como: (
+        <>
+          Entram em <code>aria-describedby</code>; o erro substitui a ajuda e marca inválido.
+        </>
+      ),
+      teste: 'Field.test.tsx',
+    },
+    {
+      garantia: 'Erro anunciado',
+      como: (
+        <>
+          O erro que aparece depois sai com <code>role=&quot;alert&quot;</code>; a ajuda, sem papel.
+        </>
+      ),
+      teste: 'Field.test.tsx',
+    },
+    {
+      garantia: 'Descrição preservada',
+      como: (
+        <>
+          O <code>aria-describedby</code> de fora é somado à descrição montada.
+        </>
+      ),
+      teste: 'Field.test.tsx',
+    },
+    {
+      garantia: 'Contador descrito',
+      como: 'A contagem contra o limite entra na descrição do controle.',
+      teste: 'Field.test.tsx',
+    },
+    {
+      garantia: 'Complemento fora do nome',
+      como: (
+        <>
+          O <code>labelAddon</code> fica fora do <code>&lt;label&gt;</code>, e o <code>aside</code>, fora da descrição.
+        </>
+      ),
+      teste: 'Field.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <div>, que vão ao elemento de fora, e o ref.',
   api: [
     {
       nome: 'children',
       tipo: '(wiring: FieldWiring) => ReactNode',
-      descricao: <>Recebe <code>{'{ className, id, describedBy, invalid }'}</code> e devolve o controle.</>,
+      descricao: (
+        <>
+          Recebe <code>{'{ className, id, describedBy, invalid }'}</code> e devolve o controle.
+        </>
+      ),
     },
-    { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Tamanho do visual entregue em className, o mesmo dos campos do catálogo.' },
-    { nome: 'label', tipo: 'string', descricao: 'Rótulo do controle. Opcional, para o controle que se nomeia sozinho.' },
+    {
+      nome: 'size',
+      tipo: "'sm' | 'md' | 'lg'",
+      padrao: "'md'",
+      descricao: 'Tamanho do visual entregue em className, o mesmo dos campos do catálogo.',
+    },
+    {
+      nome: 'label',
+      tipo: 'string',
+      descricao: 'Rótulo do controle. Opcional, para o controle que se nomeia sozinho.',
+    },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do controle, na descrição dele.' },
-    { nome: 'labelAddon', tipo: 'ReactNode', descricao: 'Ao lado do rótulo e fora do <label>, numa linha de cabeçalho: selo, dica ou link. Não entra no nome do controle.' },
-    { nome: 'aside', tipo: 'ReactNode', descricao: 'Ao lado do controle, na mesma linha. A mensagem e o contador ficam abaixo dos dois; fora da descrição do controle.' },
+    {
+      nome: 'labelAddon',
+      tipo: 'ReactNode',
+      descricao:
+        'Ao lado do rótulo e fora do <label>, numa linha de cabeçalho: selo, dica ou link. Não entra no nome do controle.',
+    },
+    {
+      nome: 'aside',
+      tipo: 'ReactNode',
+      descricao:
+        'Ao lado do controle, na mesma linha. A mensagem e o contador ficam abaixo dos dois; fora da descrição do controle.',
+    },
     { nome: 'error', tipo: 'string', descricao: 'Mensagem de erro: substitui a ajuda e liga invalid.' },
-    { nome: 'required', tipo: 'boolean', padrao: 'false', descricao: 'Asterisco no rótulo. O required do controle é de quem o escreve.' },
+    {
+      nome: 'required',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Asterisco no rótulo. O required do controle é de quem o escreve.',
+    },
     { nome: 'id', tipo: 'string', padrao: 'gerado', descricao: 'Id do controle, entregue pela função.' },
     { nome: 'showCharacterCount', tipo: 'boolean', padrao: 'false', descricao: 'Mostra o contador.' },
     { nome: 'characterCount', tipo: 'number', padrao: '0', descricao: 'A contagem, vinda de quem detém o valor.' },

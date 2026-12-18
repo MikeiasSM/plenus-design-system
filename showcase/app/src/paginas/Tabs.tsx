@@ -65,7 +65,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Lista nomeada', detalhe: `role="tablist" com aria-label "${valores.label.trim()}".` }
-        : { nivel: 'falha', titulo: 'Lista sem nome', detalhe: 'label é obrigatório: nomeia o tablist para o leitor de tela.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Lista sem nome',
+            detalhe: 'label é obrigatório: nomeia o tablist para o leitor de tela.',
+          },
       {
         nivel: 'ok',
         titulo: 'Eixo das setas',
@@ -77,7 +81,11 @@ const playground = definirPlayground({
     ];
 
     if (valores.desabilitada) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Aba desabilitada', detalhe: 'As setas a pulam; a lista mantém uma parada de Tab.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Aba desabilitada',
+        detalhe: 'As setas a pulam; a lista mantém uma parada de Tab.',
+      });
     }
 
     return verificacoes;
@@ -136,16 +144,20 @@ function Variantes() {
   return (
     <div>
       <div className="subsection">
-        <h3><code>horizontal</code></h3>
+        <h3>
+          <code>horizontal</code>
+        </h3>
         <Tabs items={ABAS_DO_MODULO} label="Configurações do módulo" />
         <VerCodigo codigo={'<Tabs label="Configurações do módulo" items={abas} />'} />
       </div>
       <div className="subsection">
-        <h3><code>vertical</code></h3>
+        <h3>
+          <code>vertical</code>
+        </h3>
         <Tabs items={ABAS_DA_CONTA} label="Preferências da conta" orientation="vertical" />
         <p className="note">
-          A lista vira coluna ao lado do painel e as setas passam a ser cima e baixo. Vale a partir de cerca de seis seções,
-          ou antes se algum rótulo passar de duas palavras.
+          A lista vira coluna ao lado do painel e as setas passam a ser cima e baixo. Vale a partir de cerca de seis
+          seções, ou antes se algum rótulo passar de duas palavras.
         </p>
         <VerCodigo
           codigo={`<Tabs
@@ -156,21 +168,25 @@ function Variantes() {
         />
       </div>
       <div className="subsection">
-        <h3><code>appearance="segmented"</code></h3>
+        <h3>
+          <code>appearance="segmented"</code>
+        </h3>
         <Tabs appearance="segmented" items={ABAS_DO_MODULO} label="Configurações do módulo" />
         <p className="note">
-          O trilho do <code>SegmentedControl</code>, com a mesma semântica de abas: <code>tablist</code>, <code>tabpanel</code> e
-          as setas.
+          O trilho do <code>SegmentedControl</code>, com a mesma semântica de abas: <code>tablist</code>,{' '}
+          <code>tabpanel</code> e as setas.
         </p>
         <VerCodigo codigo={'<Tabs appearance="segmented" label="Configurações do módulo" items={abas} />'} />
       </div>
       <div className="subsection">
-        <h3><code>overflow="menu"</code> e <code>closable</code></h3>
+        <h3>
+          <code>overflow="menu"</code> e <code>closable</code>
+        </h3>
         <RegistrosAbertos />
         <p className="note">
-          Arraste o canto da caixa para estreitar. As abas que não cabem vão para o botão "Mais (N)", que abre um menu; a
-          escolhida fica sempre na faixa e, escolhida pelo menu, toma o lugar da última visível. O × e o Delete pedem o
-          fechamento por <code>onClose</code>; a aba some quando sai de <code>items</code>.
+          Arraste o canto da caixa para estreitar. As abas que não cabem vão para o botão "Mais (N)", que abre um menu;
+          a escolhida fica sempre na faixa e, escolhida pelo menu, toma o lugar da última visível. O × e o Delete pedem
+          o fechamento por <code>onClose</code>; a aba some quando sai de <code>items</code>.
         </p>
         <VerCodigo
           codigo={`<Tabs
@@ -182,15 +198,24 @@ function Variantes() {
         />
       </div>
       <div className="subsection">
-        <h3><code>overflow="scroll"</code></h3>
+        <h3>
+          <code>overflow="scroll"</code>
+        </h3>
         <div style={{ maxWidth: 360 }}>
-          <Tabs defaultSelectedKey="r5" items={REGISTROS.map((registro) => ({ ...registro, closable: false }))} label="Registros" overflow="scroll" />
+          <Tabs
+            defaultSelectedKey="r5"
+            items={REGISTROS.map((registro) => ({ ...registro, closable: false }))}
+            label="Registros"
+            overflow="scroll"
+          />
         </div>
         <p className="note">A faixa rola na horizontal e leva a aba escolhida para a vista.</p>
         <VerCodigo codigo={'<Tabs label="Registros" overflow="scroll" items={abas} />'} />
       </div>
       <div className="subsection">
-        <h3><code>fillHeight</code> na vertical</h3>
+        <h3>
+          <code>fillHeight</code> na vertical
+        </h3>
         <div style={{ height: 180 }}>
           <Tabs
             fillHeight
@@ -227,7 +252,8 @@ function Modos() {
       </dd>
       <dt>Controlado</dt>
       <dd>
-        Com <code>selectedKey</code>, a aba só muda quando o valor muda; <code>onSelectedKeyChange</code> reporta a escolha.
+        Com <code>selectedKey</code>, a aba só muda quando o valor muda; <code>onSelectedKeyChange</code> reporta a
+        escolha.
       </dd>
       <dt>Aba desabilitada</dt>
       <dd>
@@ -236,23 +262,26 @@ function Modos() {
       </dd>
       <dt>Aba apagada</dt>
       <dd>
-        <code>muted</code> no item: texto terciário e <code>data-muted</code>, para uma aba de menor peso. Continua focável e
-        selecionável. No segmentado fica no secundário, que tem contraste sobre o trilho.
+        <code>muted</code> no item: texto terciário e <code>data-muted</code>, para uma aba de menor peso. Continua
+        focável e selecionável. No segmentado fica no secundário, que tem contraste sobre o trilho.
       </dd>
       <dt>Transbordo</dt>
       <dd>
-        <code>overflow="menu"</code> mede a faixa e leva as abas que não cabem ao botão "Mais (N)"; <code>overflow="scroll"</code>{' '}
-        faz a faixa rolar. Sem a propriedade, nada muda. Vale só na horizontal e sem <code>fitted</code>: na vertical a lista
-        cresce para baixo, e com <code>fitted</code> as abas dividem a largura.
+        <code>overflow="menu"</code> mede a faixa e leva as abas que não cabem ao botão "Mais (N)";{' '}
+        <code>overflow="scroll"</code> faz a faixa rolar. Sem a propriedade, nada muda. Vale só na horizontal e sem{' '}
+        <code>fitted</code>: na vertical a lista cresce para baixo, e com <code>fitted</code> as abas dividem a largura.
       </dd>
       <dt>Aba que fecha</dt>
       <dd>
         <code>closable</code> no item e <code>onClose</code> nas abas. Quem remove é quem usa: a aba some quando sai de{' '}
-        <code>items</code>, o que deixa pedir confirmação antes. Fechada a escolhida, a escolha e o foco vão à vizinha da
-        direita ou, na última, à da esquerda.
+        <code>items</code>, o que deixa pedir confirmação antes. Fechada a escolhida, a escolha e o foco vão à vizinha
+        da direita ou, na última, à da esquerda.
       </dd>
       <dt>Ativação automática</dt>
-      <dd>Mover o foco com as setas troca o painel na hora, conforme o padrão do APG para painéis que carregam instantaneamente.</dd>
+      <dd>
+        Mover o foco com as setas troca o painel na hora, conforme o padrão do APG para painéis que carregam
+        instantaneamente.
+      </dd>
     </dl>
   );
 }
@@ -276,7 +305,7 @@ export const pagina: Pagina = {
       descricao: 'A aba vive no estado da página, para a rota ou outro componente lerem.',
       Previa: Controladas,
       codigo:
-        "const [aba, setAba] = useState('acesso');\n\n<Tabs\n  label=\"Configurações do módulo\"\n  items={abas}\n  selectedKey={aba}\n  onSelectedKeyChange={setAba}\n/>",
+        'const [aba, setAba] = useState(\'acesso\');\n\n<Tabs\n  label="Configurações do módulo"\n  items={abas}\n  selectedKey={aba}\n  onSelectedKeyChange={setAba}\n/>',
     },
     {
       titulo: 'Fila com contagens e ações',
@@ -376,22 +405,56 @@ export const pagina: Pagina = {
   Variantes,
   Modos,
   teclado: [
-    { teclas: ['Tab'], acao: 'Entra na aba atual; o próximo Tab vai ao botão "Mais (N)", se houver, e depois ao painel.' },
-    { teclas: ['→', '←'], acao: 'Na horizontal, vai à aba seguinte ou anterior, em círculo, pulando as desabilitadas.' },
+    {
+      teclas: ['Tab'],
+      acao: 'Entra na aba atual; o próximo Tab vai ao botão "Mais (N)", se houver, e depois ao painel.',
+    },
+    {
+      teclas: ['→', '←'],
+      acao: 'Na horizontal, vai à aba seguinte ou anterior, em círculo, pulando as desabilitadas.',
+    },
     { teclas: ['↓', '↑'], acao: 'O mesmo, na vertical.' },
     { teclas: ['Home', 'End'], acao: 'Vai à primeira ou à última aba habilitada da faixa.' },
     { teclas: ['Delete'], acao: 'Fecha a aba focada, quando ela tem closable.' },
   ],
   garantias: [
-    { garantia: 'Pressão', como: <>A aba mostra <code>:active</code> em qualquer ponteiro, e o hover só onde o ponteiro paira.</>, teste: 'mobile.test.ts' },
+    {
+      garantia: 'Pressão',
+      como: (
+        <>
+          A aba mostra <code>:active</code> em qualquer ponteiro, e o hover só onde o ponteiro paira.
+        </>
+      ),
+      teste: 'mobile.test.ts',
+    },
     {
       garantia: 'Aba ligada ao painel',
-      como: <><code>aria-controls</code> só aponta para o painel que existe; o painel leva <code>aria-labelledby</code>.</>,
+      como: (
+        <>
+          <code>aria-controls</code> só aponta para o painel que existe; o painel leva <code>aria-labelledby</code>.
+        </>
+      ),
       teste: 'detalhes.test.tsx',
     },
-    { garantia: 'Setas, Home e End', como: 'Ativação automática, em círculo, pulando desabilitadas.', teste: 'Tabs.test.tsx' },
-    { garantia: 'Orientação anunciada', como: <><code>aria-orientation</code> e o eixo das setas acompanham <code>orientation</code>.</>, teste: 'Tabs.test.tsx' },
-    { garantia: 'Parada de Tab', como: 'Sempre uma aba alcançável, mesmo com a escolhida desabilitada ou ausente.', teste: 'Tabs.test.tsx' },
+    {
+      garantia: 'Setas, Home e End',
+      como: 'Ativação automática, em círculo, pulando desabilitadas.',
+      teste: 'Tabs.test.tsx',
+    },
+    {
+      garantia: 'Orientação anunciada',
+      como: (
+        <>
+          <code>aria-orientation</code> e o eixo das setas acompanham <code>orientation</code>.
+        </>
+      ),
+      teste: 'Tabs.test.tsx',
+    },
+    {
+      garantia: 'Parada de Tab',
+      como: 'Sempre uma aba alcançável, mesmo com a escolhida desabilitada ou ausente.',
+      teste: 'Tabs.test.tsx',
+    },
     {
       garantia: 'Escolhida à vista',
       como: 'No menu de transbordo, a escolhida nunca fica oculta; vinda do menu, toma o lugar da última visível e recebe o foco.',
@@ -399,7 +462,9 @@ export const pagina: Pagina = {
     },
     {
       garantia: 'Fechar sem perder o foco',
-      como: <>O × fica fora da árvore e do Tab; Delete fecha, a aba descreve "Delete para fechar" e o foco vai à vizinha.</>,
+      como: (
+        <>O × fica fora da árvore e do Tab; Delete fecha, a aba descreve "Delete para fechar" e o foco vai à vizinha.</>
+      ),
       teste: 'Tabs.test.tsx',
     },
   ],
@@ -408,29 +473,96 @@ export const pagina: Pagina = {
     {
       nome: 'items',
       tipo: 'readonly TabItem[]',
-      descricao: <>Cada aba: <code>key</code>, <code>label</code>, <code>content</code>, <code>disabled</code>, <code>count</code>, <code>muted</code> e <code>closable</code>.</>,
+      descricao: (
+        <>
+          Cada aba: <code>key</code>, <code>label</code>, <code>content</code>, <code>disabled</code>,{' '}
+          <code>count</code>, <code>muted</code> e <code>closable</code>.
+        </>
+      ),
     },
     { nome: 'label', tipo: 'string', descricao: 'Obrigatório. Nome do tablist.' },
     { nome: 'selectedKey', tipo: 'string', descricao: 'Aba atual, no modo controlado.' },
-    { nome: 'defaultSelectedKey', tipo: 'string', padrao: 'primeira habilitada', descricao: 'Aba inicial, no modo não controlado.' },
+    {
+      nome: 'defaultSelectedKey',
+      tipo: 'string',
+      padrao: 'primeira habilitada',
+      descricao: 'Aba inicial, no modo não controlado.',
+    },
     { nome: 'onSelectedKeyChange', tipo: '(key: string) => void', descricao: 'Recebe a chave da aba escolhida.' },
-    { nome: 'orientation', tipo: "'horizontal' | 'vertical'", padrao: "'horizontal'", descricao: 'Direção da lista e eixo das setas.' },
-    { nome: 'appearance', tipo: "'underline' | 'segmented'", padrao: "'underline'", descricao: 'Faixa com traço sob a ativa, ou trilho segmentado.' },
-    { nome: 'actions', tipo: 'ReactNode', descricao: <>Ações ao lado das abas, fora do <code>tablist</code>.</> },
-    { nome: 'fillHeight', tipo: 'boolean', padrao: 'false', descricao: 'O painel ocupa a altura que sobra e rola, também na vertical.' },
+    {
+      nome: 'orientation',
+      tipo: "'horizontal' | 'vertical'",
+      padrao: "'horizontal'",
+      descricao: 'Direção da lista e eixo das setas.',
+    },
+    {
+      nome: 'appearance',
+      tipo: "'underline' | 'segmented'",
+      padrao: "'underline'",
+      descricao: 'Faixa com traço sob a ativa, ou trilho segmentado.',
+    },
+    {
+      nome: 'actions',
+      tipo: 'ReactNode',
+      descricao: (
+        <>
+          Ações ao lado das abas, fora do <code>tablist</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'fillHeight',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'O painel ocupa a altura que sobra e rola, também na vertical.',
+    },
     { nome: 'items[].count', tipo: 'number', descricao: 'Selo depois do rótulo; entra no nome como "Rótulo, N".' },
     {
       nome: 'overflow',
       tipo: "'scroll' | 'menu'",
-      descricao: <>As abas que não cabem: a faixa rola, ou vão para o botão "Mais (N)". Só na horizontal e sem <code>fitted</code>.</>,
+      descricao: (
+        <>
+          As abas que não cabem: a faixa rola, ou vão para o botão "Mais (N)". Só na horizontal e sem{' '}
+          <code>fitted</code>.
+        </>
+      ),
     },
-    { nome: 'onClose', tipo: '(key: string) => void', descricao: <>Pedido de fechar, pelo × ou pelo Delete. A aba some quando sai de <code>items</code>.</> },
+    {
+      nome: 'onClose',
+      tipo: '(key: string) => void',
+      descricao: (
+        <>
+          Pedido de fechar, pelo × ou pelo Delete. A aba some quando sai de <code>items</code>.
+        </>
+      ),
+    },
     {
       nome: 'labels',
       tipo: 'Partial<TabsLabels>',
-      descricao: <><code>closeHint</code> ("Delete para fechar"), <code>more</code> ("Mais (N)") e <code>moreMenu</code> ("Mais abas").</>,
+      descricao: (
+        <>
+          <code>closeHint</code> ("Delete para fechar"), <code>more</code> ("Mais (N)") e <code>moreMenu</code> ("Mais
+          abas").
+        </>
+      ),
     },
-    { nome: 'items[].closable', tipo: 'boolean', descricao: <>Mostra o × e deixa o Delete fechar a aba; avisa <code>onClose</code>.</> },
-    { nome: 'items[].muted', tipo: 'boolean', descricao: <>Aba de menor peso, com <code>data-muted</code>; continua no teclado.</> },
+    {
+      nome: 'items[].closable',
+      tipo: 'boolean',
+      descricao: (
+        <>
+          Mostra o × e deixa o Delete fechar a aba; avisa <code>onClose</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'items[].muted',
+      tipo: 'boolean',
+      descricao: (
+        <>
+          Aba de menor peso, com <code>data-muted</code>; continua no teclado.
+        </>
+      ),
+    },
   ],
 };

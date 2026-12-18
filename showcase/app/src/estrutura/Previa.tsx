@@ -63,7 +63,9 @@ export function Previa({ componente }: { componente: string }) {
     }
 
     // A pagina dimensiona o iframe pelo conteudo, para a previa nao cortar nem rolar por dentro.
-    const observador = new ResizeObserver(() => avisar({ tipo: 'altura', altura: Math.ceil(alvo.getBoundingClientRect().height) }));
+    const observador = new ResizeObserver(() =>
+      avisar({ tipo: 'altura', altura: Math.ceil(alvo.getBoundingClientRect().height) }),
+    );
     observador.observe(alvo);
 
     return () => observador.disconnect();

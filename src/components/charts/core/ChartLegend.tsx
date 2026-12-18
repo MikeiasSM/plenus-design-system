@@ -110,7 +110,9 @@ export function ChartLegend({
             key={indice}
             onBlur={onHighlight && !referencia ? () => onHighlight(null) : undefined}
             onFocus={onHighlight && !referencia ? (evento) => onHighlight(entrada.label, anchorOf(evento)) : undefined}
-            onPointerEnter={onHighlight && !referencia ? (evento) => onHighlight(entrada.label, pointOf(evento)) : undefined}
+            onPointerEnter={
+              onHighlight && !referencia ? (evento) => onHighlight(entrada.label, pointOf(evento)) : undefined
+            }
             onPointerMove={onPointerAt && ((evento) => onPointerAt(pointOf(evento)))}
           >
             {onToggle && !referencia ? (

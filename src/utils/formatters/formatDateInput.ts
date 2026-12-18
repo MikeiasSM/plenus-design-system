@@ -19,7 +19,10 @@ export const closeDateInput = (text: string, key: string) => closePart(text, key
 
 /** Le dia, mes e ano separados por barra, traco, ponto ou espaco. */
 export function parseDateInput(value: string) {
-  const parts = value.trim().split(/[/\-.\s]+/).filter(Boolean);
+  const parts = value
+    .trim()
+    .split(/[/\-.\s]+/)
+    .filter(Boolean);
 
   if (parts.length !== 3) {
     return undefined;
@@ -57,7 +60,10 @@ export const closeMonthInput = (text: string, key: string) => closePart(text, ke
 
 /** Le mes e ano inteiros, com o ano de 4 digitos, e devolve o primeiro dia do mes. */
 export function parseMonthInput(value: string) {
-  const parts = value.trim().split(/[/\-.\s]+/).filter(Boolean);
+  const parts = value
+    .trim()
+    .split(/[/\-.\s]+/)
+    .filter(Boolean);
 
   if (parts.length !== 2 || parts[1].length !== 4) {
     return undefined;

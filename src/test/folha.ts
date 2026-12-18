@@ -25,7 +25,10 @@ export function regrasDaFolha(caminho: string) {
       const separador = declaracao.indexOf(':');
 
       if (separador > 0) {
-        declaracoes[declaracao.slice(0, separador).trim()] = declaracao.slice(separador + 1).trim().replace(/\s+/g, ' ');
+        declaracoes[declaracao.slice(0, separador).trim()] = declaracao
+          .slice(separador + 1)
+          .trim()
+          .replace(/\s+/g, ' ');
       }
     }
 

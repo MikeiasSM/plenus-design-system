@@ -47,11 +47,19 @@ const playground = definirPlayground({
     ]),
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
-      { nivel: 'ok', titulo: 'Anunciada ao abrir', detalhe: 'A mensagem sai numa região de status; fechada, os botões saem do foco e da leitura.' },
+      {
+        nivel: 'ok',
+        titulo: 'Anunciada ao abrir',
+        detalhe: 'A mensagem sai numa região de status; fechada, os botões saem do foco e da leitura.',
+      },
     ];
 
     if (!valores.message.trim()) {
-      verificacoes.push({ nivel: 'falha', titulo: 'Mensagem vazia', detalhe: 'Sem texto, nada é anunciado e a região fica sem nome.' });
+      verificacoes.push({
+        nivel: 'falha',
+        titulo: 'Mensagem vazia',
+        detalhe: 'Sem texto, nada é anunciado e a região fica sem nome.',
+      });
     }
 
     return verificacoes;
@@ -110,12 +118,16 @@ function Formulario({ placement = 'top' }: { placement?: 'top' | 'bottom' }) {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>open</code></dt>
+      <dt>
+        <code>open</code>
+      </dt>
       <dd>
-        Controlado pelo produto, que sabe se há alteração pendente: a barra não abre nem fecha sozinha. Ela permanece montada
-        e desliza ao abrir; com <code>prefers-reduced-motion</code>, aparece sem transição.
+        Controlado pelo produto, que sabe se há alteração pendente: a barra não abre nem fecha sozinha. Ela permanece
+        montada e desliza ao abrir; com <code>prefers-reduced-motion</code>, aparece sem transição.
       </dd>
-      <dt><code>placement</code></dt>
+      <dt>
+        <code>placement</code>
+      </dt>
       <dd>
         <code>top</code> (padrão) prende a barra ao topo da área de rolagem em que for montada, com a borda embaixo;{' '}
         <code>bottom</code> a prende ao pé, com a borda em cima (<code>position: sticky</code> nos dois casos). Onde
@@ -124,9 +136,12 @@ function Modos() {
       <dt>Foco ao fechar</dt>
       <dd>
         Fechada, a barra tira os botões do foco, e o foco que estava neles cai no <code>body</code>. A barra não sabe de
-        onde a pessoa veio: ao salvar ou descartar, o produto devolve o foco a um ponto do formulário, como o campo editado.
+        onde a pessoa veio: ao salvar ou descartar, o produto devolve o foco a um ponto do formulário, como o campo
+        editado.
       </dd>
-      <dt><code>saving</code></dt>
+      <dt>
+        <code>saving</code>
+      </dt>
       <dd>O salvar fica ocupado e não dispara de novo; o descartar fica desabilitado até terminar.</dd>
     </dl>
   );
@@ -142,11 +157,12 @@ export const pagina: Pagina = {
       largo: true,
       Previa: Formulario,
       codigo:
-        "const campo = useRef<HTMLInputElement>(null);\n\n<SaveBar\n  open={valor !== salvo}\n  saving={salvando}\n  onDiscard={() => {\n    setValor(salvo);\n    campo.current?.focus();\n  }}\n  onSave={salvar} // ao terminar, campo.current?.focus()\n/>\n<InputText label=\"Nome\" ref={campo} value={valor} onChange={...} />\n{/* demais campos do formulário */}",
+        'const campo = useRef<HTMLInputElement>(null);\n\n<SaveBar\n  open={valor !== salvo}\n  saving={salvando}\n  onDiscard={() => {\n    setValor(salvo);\n    campo.current?.focus();\n  }}\n  onSave={salvar} // ao terminar, campo.current?.focus()\n/>\n<InputText label="Nome" ref={campo} value={valor} onChange={...} />\n{/* demais campos do formulário */}',
     },
     {
       titulo: 'Presa ao pé',
-      descricao: 'Com placement="bottom", a barra fica no pé da área de rolagem, com a borda em cima. Monte-a depois do conteúdo.',
+      descricao:
+        'Com placement="bottom", a barra fica no pé da área de rolagem, com a borda em cima. Monte-a depois do conteúdo.',
       largo: true,
       Previa: () => <Formulario placement="bottom" />,
       codigo:
@@ -155,18 +171,60 @@ export const pagina: Pagina = {
   ],
   Modos,
   garantias: [
-    { garantia: 'Anunciada', como: <>Uma região <code>role=&quot;status&quot;</code> sempre montada recebe a mensagem ao abrir.</>, teste: 'SaveBar.test.tsx' },
-    { garantia: 'Fechada, fora do alcance', como: <>Sem <code>open</code>, os botões ficam <code>inert</code>: nem foco nem leitura.</>, teste: 'SaveBar.test.tsx' },
-    { garantia: 'Safe area', como: <>Presa à borda da janela, respeita a safe area; dentro do AppShell, que já a respeita, o deslocamento é zero.</>, teste: 'mobile.test.ts' },
-    { garantia: 'Salvando', como: <>O salvar fica <code>aria-busy</code> e ignora o clique.</>, teste: 'SaveBar.test.tsx' },
+    {
+      garantia: 'Anunciada',
+      como: (
+        <>
+          Uma região <code>role=&quot;status&quot;</code> sempre montada recebe a mensagem ao abrir.
+        </>
+      ),
+      teste: 'SaveBar.test.tsx',
+    },
+    {
+      garantia: 'Fechada, fora do alcance',
+      como: (
+        <>
+          Sem <code>open</code>, os botões ficam <code>inert</code>: nem foco nem leitura.
+        </>
+      ),
+      teste: 'SaveBar.test.tsx',
+    },
+    {
+      garantia: 'Safe area',
+      como: (
+        <>
+          Presa à borda da janela, respeita a safe area; dentro do AppShell, que já a respeita, o deslocamento é zero.
+        </>
+      ),
+      teste: 'mobile.test.ts',
+    },
+    {
+      garantia: 'Salvando',
+      como: (
+        <>
+          O salvar fica <code>aria-busy</code> e ignora o clique.
+        </>
+      ),
+      teste: 'SaveBar.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <div> e o ref.',
   api: [
     { nome: 'open', tipo: 'boolean', descricao: 'Mostra a barra. Controlado pelo produto.' },
-    { nome: 'placement', tipo: "'top' | 'bottom'", padrao: "'top'", descricao: 'Lado da área de rolagem a que a barra se prende: topo (borda embaixo) ou pé (borda em cima).' },
+    {
+      nome: 'placement',
+      tipo: "'top' | 'bottom'",
+      padrao: "'top'",
+      descricao: 'Lado da área de rolagem a que a barra se prende: topo (borda embaixo) ou pé (borda em cima).',
+    },
     { nome: 'onSave', tipo: '() => void', descricao: 'Clique em salvar.' },
     { nome: 'onDiscard', tipo: '() => void', descricao: 'Clique em descartar.' },
-    { nome: 'message', tipo: 'string', padrao: "'Alterações não salvas'", descricao: 'Texto da barra, anunciado ao abrir e nome da região.' },
+    {
+      nome: 'message',
+      tipo: 'string',
+      padrao: "'Alterações não salvas'",
+      descricao: 'Texto da barra, anunciado ao abrir e nome da região.',
+    },
     { nome: 'saveLabel', tipo: 'string', padrao: "'Salvar'", descricao: 'Texto do botão de salvar.' },
     { nome: 'discardLabel', tipo: 'string', padrao: "'Descartar'", descricao: 'Texto do botão de descartar.' },
     { nome: 'saving', tipo: 'boolean', padrao: 'false', descricao: 'Salvamento em curso.' },

@@ -58,7 +58,6 @@ function isolado(pontos: readonly (ChartPoint | null)[], indice: number) {
   return pontos[indice] !== null && !pontos[indice - 1] && !pontos[indice + 1];
 }
 
-
 export interface ChartLineSeries extends SeriesAppearance {
   /** Eixo de valor da serie. Com alguma a direita, o eixo da direita ganha escala propria. */
   axis?: ChartValueAxis;
@@ -199,7 +198,14 @@ export function ChartLine({
         alignZero: includeZero,
         axes: eixos,
         domainOfSeries: (grupo) =>
-          mergeDomains(grupo.map((serie) => domainOf(serie.values.filter((valor) => valor !== null), { includeZero }))),
+          mergeDomains(
+            grupo.map((serie) =>
+              domainOf(
+                serie.values.filter((valor) => valor !== null),
+                { includeZero },
+              ),
+            ),
+          ),
         isOutOfScale,
         series,
       }),
@@ -237,10 +243,9 @@ export function ChartLine({
     [categories, plot.width],
   );
 
-  const hoverDaCategoria =
-    onHover
-      ? (index: number | null) => onHover(index === null ? null : { category: categories[index], index })
-      : undefined;
+  const hoverDaCategoria = onHover
+    ? (index: number | null) => onHover(index === null ? null : { category: categories[index], index })
+    : undefined;
   const { hover: focarCategoria, hovered: categoriaEmFoco } = useHoveredBand(hoverDaCategoria);
   const visibilidadeDosPontos = removed.has('detail') ? 'hidden' : showDots;
   const rotulosDeDado = removed.has('detail') ? 'hidden' : showDataLabels;
@@ -284,7 +289,12 @@ export function ChartLine({
   const clicarNoPonto =
     onMarkClick &&
     (({ column, row }: MarkPosition) =>
-      onMarkClick({ category: categories[column], index: column, series: series[row].label, value: series[row].values[column] ?? 0 }));
+      onMarkClick({
+        category: categories[column],
+        index: column,
+        series: series[row].label,
+        value: series[row].values[column] ?? 0,
+      }));
   const pontos = useMarkNavigation({
     onActivate: clicarNoPonto,
     onFocusMark: (posicao) => {
@@ -302,8 +312,11 @@ export function ChartLine({
   }));
   const posicoesCategoria = marcasCategoria.map((marca) => marca.position);
 
-  const marcasDeValor = (valores: readonly number[], escala: (valor: number) => number, formatar: (valor: number) => string): AxisTick[] =>
-    valores.map((valor) => ({ label: formatar(valor), position: escala(valor) }));
+  const marcasDeValor = (
+    valores: readonly number[],
+    escala: (valor: number) => number,
+    formatar: (valor: number) => string,
+  ): AxisTick[] => valores.map((valor) => ({ label: formatar(valor), position: escala(valor) }));
 
   return (
     <CartesianFrame
@@ -356,14 +369,22 @@ export function ChartLine({
               format: formatTooltipValue ?? formatValue,
               index: categoriaEmFoco,
               isHidden,
-              series: series.map((serie, indice) => ({ ...serie, format: eixos[indice] === 'right' ? formatarDireita : undefined })),
+              series: series.map((serie, indice) => ({
+                ...serie,
+                format: eixos[indice] === 'right' ? formatarDireita : undefined,
+              })),
             })
           : undefined
       }
       tooltipAnchor={pontos.tooltipAnchor}
       width={width}
       xAxis={{ labelRotation: rotation, ticks: marcasCategoria, title: xAxisTitle, visibility: xAxis }}
-      yAxis={{ hideLine: true, ticks: marcasDeValor(marcasEsquerda, escalaEsquerda, formatValue), title: yAxisTitle, visibility: yAxis }}
+      yAxis={{
+        hideLine: true,
+        ticks: marcasDeValor(marcasEsquerda, escalaEsquerda, formatValue),
+        title: yAxisTitle,
+        visibility: yAxis,
+      }}
       yAxisRight={{
         hideLine: true,
         ticks: marcasDeValor(marcasDireita, escalaDireita, formatarDireita),
@@ -385,71 +406,79 @@ export function ChartLine({
       />
 
       <g {...pontos.groupProps}>
-      {series.map((serie, indiceSerie) => {
-        const oculta = isHidden(serie.label);
+        {series.map((serie, indiceSerie) => {
+          const oculta = isHidden(serie.label);
 
-        return (
-          <g
-            aria-hidden={oculta || undefined}
-            className={`${chartStyles.series} ${oculta ? chartStyles.seriesOff : ''}`}
-            key={indiceSerie}
-          >
-            <path
-              className={chartStyles.line}
-              d={linePath(pontosPorSerie[indiceSerie], curve)}
-              fill="none"
-              stroke={cores[indiceSerie]}
-            />
+          return (
+            <g
+              aria-hidden={oculta || undefined}
+              className={`${chartStyles.series} ${oculta ? chartStyles.seriesOff : ''}`}
+              key={indiceSerie}
+            >
+              <path
+                className={chartStyles.line}
+                d={linePath(pontosPorSerie[indiceSerie], curve)}
+                fill="none"
+                stroke={cores[indiceSerie]}
+              />
 
-            {pontosPorSerie[indiceSerie].map((ponto, indice) => {
-              if (ponto === null) {
-                return null;
-              }
-
-              const descricao = `${serie.label}, ${categories[indice]}: ${formatoDa(indiceSerie)(serie.values[indice] ?? 0)}`;
-
-              const classeDoPonto = markShown(visibilidadeDosPontos, indiceSerie === serieEmFoco) || isolado(pontosPorSerie[indiceSerie], indice) ? chartStyles.dotVisible : chartStyles.dot;
-
-              return (
-                <circle
-                  {...pontos.markProps({ column: indice, row: indiceSerie }, classeDoPonto)}
-                  aria-label={descricao}
-                  cx={ponto.x}
-                  cy={ponto.y}
-                  stroke={cores[indiceSerie]}
-                  key={indice}
-                  r={4}
-                >
-                  {!comFaixas && <title>{descricao}</title>}
-                </circle>
-              );
-            })}
-
-            {rotulosDeDado !== 'hidden' &&
-              pontosPorSerie[indiceSerie].map((ponto, indice) => {
+              {pontosPorSerie[indiceSerie].map((ponto, indice) => {
                 if (ponto === null) {
                   return null;
                 }
 
-                const { below, dx, textAnchor } = pointLabelPlacement(pontosPorSerie, indiceSerie, indice, font.lineHeight, (outra) =>
-                  isHidden(series[outra].label),
-                );
+                const descricao = `${serie.label}, ${categories[indice]}: ${formatoDa(indiceSerie)(serie.values[indice] ?? 0)}`;
+
+                const classeDoPonto =
+                  markShown(visibilidadeDosPontos, indiceSerie === serieEmFoco) ||
+                  isolado(pontosPorSerie[indiceSerie], indice)
+                    ? chartStyles.dotVisible
+                    : chartStyles.dot;
 
                 return (
-                  <text
-                    className={`${chartStyles.valueLabel} ${markShown(rotulosDeDado, indiceSerie === serieEmFoco) ? '' : chartStyles.valueLabelHidden}`}
+                  <circle
+                    {...pontos.markProps({ column: indice, row: indiceSerie }, classeDoPonto)}
+                    aria-label={descricao}
+                    cx={ponto.x}
+                    cy={ponto.y}
+                    stroke={cores[indiceSerie]}
                     key={indice}
-                    textAnchor={textAnchor}
-                    x={ponto.x + dx}
-                    y={below ? ponto.y + font.lineHeight + 2 : ponto.y - 10}
+                    r={4}
                   >
-                    {formatoDa(indiceSerie)(serie.values[indice] ?? 0)}
-                  </text>
+                    {!comFaixas && <title>{descricao}</title>}
+                  </circle>
                 );
               })}
-          </g>
-        );
-      })}
+
+              {rotulosDeDado !== 'hidden' &&
+                pontosPorSerie[indiceSerie].map((ponto, indice) => {
+                  if (ponto === null) {
+                    return null;
+                  }
+
+                  const { below, dx, textAnchor } = pointLabelPlacement(
+                    pontosPorSerie,
+                    indiceSerie,
+                    indice,
+                    font.lineHeight,
+                    (outra) => isHidden(series[outra].label),
+                  );
+
+                  return (
+                    <text
+                      className={`${chartStyles.valueLabel} ${markShown(rotulosDeDado, indiceSerie === serieEmFoco) ? '' : chartStyles.valueLabelHidden}`}
+                      key={indice}
+                      textAnchor={textAnchor}
+                      x={ponto.x + dx}
+                      y={below ? ponto.y + font.lineHeight + 2 : ponto.y - 10}
+                    >
+                      {formatoDa(indiceSerie)(serie.values[indice] ?? 0)}
+                    </text>
+                  );
+                })}
+            </g>
+          );
+        })}
       </g>
 
       <ChartReferences

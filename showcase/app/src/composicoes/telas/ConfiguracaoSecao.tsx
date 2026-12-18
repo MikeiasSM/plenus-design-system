@@ -44,8 +44,12 @@ function RodapeDeSalvar({ alterado, descartar, salvar, salvo }: RodapeProps) {
         </SaveStatus>
       }
     >
-      <Button disabled={!alterado} onClick={descartar} size="sm" variant="secondary">Descartar</Button>
-      <Button disabled={!alterado} onClick={salvar} size="sm">Salvar</Button>
+      <Button disabled={!alterado} onClick={descartar} size="sm" variant="secondary">
+        Descartar
+      </Button>
+      <Button disabled={!alterado} onClick={salvar} size="sm">
+        Salvar
+      </Button>
     </Card.Footer>
   );
 }
@@ -81,17 +85,37 @@ function Limites() {
       <Card.Body flush>
         <FieldRow description="Até este valor, o pedido segue direto para separação." label="Desconto sem aprovação">
           {({ describedBy, id }) => (
-            <InputNumber aria-describedby={describedBy} id={id} onValueChange={(semAprovacao) => alterar({ semAprovacao })} unit="%" value={valores.semAprovacao} />
+            <InputNumber
+              aria-describedby={describedBy}
+              id={id}
+              onValueChange={(semAprovacao) => alterar({ semAprovacao })}
+              unit="%"
+              value={valores.semAprovacao}
+            />
           )}
         </FieldRow>
         <FieldRow description="Acima dele, o pedido é recusado mesmo com aprovação." label="Desconto máximo">
           {({ describedBy, id }) => (
-            <InputNumber aria-describedby={describedBy} id={id} onValueChange={(maximo) => alterar({ maximo })} unit="%" value={valores.maximo} />
+            <InputNumber
+              aria-describedby={describedBy}
+              id={id}
+              onValueChange={(maximo) => alterar({ maximo })}
+              unit="%"
+              value={valores.maximo}
+            />
           )}
         </FieldRow>
-        <FieldRow description="Cada carteira define os próprios limites; estes viram o padrão." label="Limites por carteira">
+        <FieldRow
+          description="Cada carteira define os próprios limites; estes viram o padrão."
+          label="Limites por carteira"
+        >
           {({ describedBy, id }) => (
-            <Switch aria-describedby={describedBy} checked={valores.porCarteira} id={id} onCheckedChange={(porCarteira) => alterar({ porCarteira })} />
+            <Switch
+              aria-describedby={describedBy}
+              checked={valores.porCarteira}
+              id={id}
+              onCheckedChange={(porCarteira) => alterar({ porCarteira })}
+            />
           )}
         </FieldRow>
       </Card.Body>
@@ -108,14 +132,22 @@ function QuemAprova() {
       <Table label="Aprovadores">
         <Table.Header>
           <Table.Column id="nome">Aprovador</Table.Column>
-          <Table.Column id="limite" numeric>Libera até</Table.Column>
-          <Table.Column align="end" id="remover"><VisuallyHidden>Remover</VisuallyHidden></Table.Column>
+          <Table.Column id="limite" numeric>
+            Libera até
+          </Table.Column>
+          <Table.Column align="end" id="remover">
+            <VisuallyHidden>Remover</VisuallyHidden>
+          </Table.Column>
         </Table.Header>
         <Table.Body items={aprovadores}>
           {(aprovador) => (
             <Table.Row id={aprovador.id}>
               <Table.Cell>
-                <AvatarItem avatar={<Avatar name={aprovador.nome} size="sm" />} description={aprovador.papel} title={aprovador.nome} />
+                <AvatarItem
+                  avatar={<Avatar name={aprovador.nome} size="sm" />}
+                  description={aprovador.papel}
+                  title={aprovador.nome}
+                />
               </Table.Cell>
               <Table.Cell>{formatPercent(aprovador.limite / 100)}</Table.Cell>
               <Table.Cell>
@@ -141,7 +173,12 @@ function Avisos() {
   const linha = (chave: keyof typeof valores, rotulo: string, descricao: string) => (
     <FieldRow description={descricao} label={rotulo}>
       {({ describedBy, id }) => (
-        <Switch aria-describedby={describedBy} checked={valores[chave]} id={id} onCheckedChange={(ligado) => alterar({ [chave]: ligado })} />
+        <Switch
+          aria-describedby={describedBy}
+          checked={valores[chave]}
+          id={id}
+          onCheckedChange={(ligado) => alterar({ [chave]: ligado })}
+        />
       )}
     </FieldRow>
   );
@@ -161,8 +198,15 @@ function Avisos() {
 function DesligarAprovacao() {
   return (
     <Card.Body flush>
-      <FieldRow description="Os 14 pedidos aguardando seguem para separação com o desconto que têm." label="Pedidos na fila">
-        {({ describedBy }) => <Button aria-describedby={describedBy} variant="danger">Desligar aprovação</Button>}
+      <FieldRow
+        description="Os 14 pedidos aguardando seguem para separação com o desconto que têm."
+        label="Pedidos na fila"
+      >
+        {({ describedBy }) => (
+          <Button aria-describedby={describedBy} variant="danger">
+            Desligar aprovação
+          </Button>
+        )}
       </FieldRow>
     </Card.Body>
   );
@@ -177,10 +221,26 @@ interface Secao {
 }
 
 const SECOES: readonly Secao[] = [
-  { id: 'limites', titulo: 'Limites', explicacao: 'Até onde o vendedor concede sozinho, e o teto com aprovação.', corpo: <Limites /> },
-  { id: 'aprovadores', titulo: 'Quem aprova', explicacao: 'Os aprovadores e até quanto cada um libera.', acao: 'Adicionar aprovador', corpo: <QuemAprova /> },
+  {
+    id: 'limites',
+    titulo: 'Limites',
+    explicacao: 'Até onde o vendedor concede sozinho, e o teto com aprovação.',
+    corpo: <Limites />,
+  },
+  {
+    id: 'aprovadores',
+    titulo: 'Quem aprova',
+    explicacao: 'Os aprovadores e até quanto cada um libera.',
+    acao: 'Adicionar aprovador',
+    corpo: <QuemAprova />,
+  },
   { id: 'avisos', titulo: 'Avisos', explicacao: 'Quem fica sabendo de cada pedido em aprovação.', corpo: <Avisos /> },
-  { id: 'perigo', titulo: 'Desligar a aprovação', explicacao: 'Para todas as carteiras, até ser ligada de novo.', corpo: <DesligarAprovacao /> },
+  {
+    id: 'perigo',
+    titulo: 'Desligar a aprovação',
+    explicacao: 'Para todas as carteiras, até ser ligada de novo.',
+    corpo: <DesligarAprovacao />,
+  },
 ];
 
 function BotaoDaAcao({ rotulo }: { rotulo: string }) {

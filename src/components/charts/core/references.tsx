@@ -53,22 +53,31 @@ export function validReferences(references: readonly ChartReference[] | undefine
       return [];
     }
 
-    return [{ ...referencia, from: Math.min(referencia.from, referencia.to), to: Math.max(referencia.from, referencia.to) }];
+    return [
+      { ...referencia, from: Math.min(referencia.from, referencia.to), to: Math.max(referencia.from, referencia.to) },
+    ];
   });
 }
 
 /** Valores que o eixo precisa alcancar: uma meta fora da vista nao serve. */
 export function referenceValues(references: readonly ChartReference[]): number[] {
-  return references.flatMap((referencia) => (referencia.type === 'line' ? [referencia.value] : [referencia.from, referencia.to]));
+  return references.flatMap((referencia) =>
+    referencia.type === 'line' ? [referencia.value] : [referencia.from, referencia.to],
+  );
 }
 
 /** O valor da referencia por extenso: `80`, ou `60 a 95` na faixa. */
 export function referenceValueText(referencia: ChartReference, format: (value: number) => string) {
-  return referencia.type === 'line' ? format(referencia.value) : `${format(referencia.from)} a ${format(referencia.to)}`;
+  return referencia.type === 'line'
+    ? format(referencia.value)
+    : `${format(referencia.from)} a ${format(referencia.to)}`;
 }
 
 /** Entradas da legenda, depois das series: nao ligam nem desligam nada. */
-export function referenceLegend(references: readonly ChartReference[], format: (value: number) => string): ChartLegendEntry[] {
+export function referenceLegend(
+  references: readonly ChartReference[],
+  format: (value: number) => string,
+): ChartLegendEntry[] {
   return references.map((referencia) => ({
     color: '',
     label: `${referencia.label}: ${referenceValueText(referencia, format)}`,
@@ -124,7 +133,9 @@ export function referenceComparisons(
       {
         label: 'Total',
         values: Array.from({ length: categoryCount }, (_, indice) => {
-          const validos = daEsquerda.map((serie) => serie.values[indice]).filter((valor): valor is number => typeof valor === 'number' && Number.isFinite(valor));
+          const validos = daEsquerda
+            .map((serie) => serie.values[indice])
+            .filter((valor): valor is number => typeof valor === 'number' && Number.isFinite(valor));
 
           return validos.length === 0 ? null : validos.reduce((soma, valor) => soma + valor, 0);
         }),
@@ -150,7 +161,10 @@ export function withReferenceColumns(
   }
 
   return {
-    columns: [...table.columns, ...references.map((referencia) => `${referencia.label} (${referenceValueText(referencia, format)})`)],
+    columns: [
+      ...table.columns,
+      ...references.map((referencia) => `${referencia.label} (${referenceValueText(referencia, format)})`),
+    ],
     rows: table.rows.map((linha, indice) => ({
       ...linha,
       cells: [
@@ -159,7 +173,9 @@ export function withReferenceColumns(
           const posicoes = compared.flatMap((comparacao) => {
             const valor = comparacao.values[indice];
 
-            return typeof valor === 'number' && Number.isFinite(valor) ? [{ label: comparacao.label, posicao: referencePosition(referencia, valor) }] : [];
+            return typeof valor === 'number' && Number.isFinite(valor)
+              ? [{ label: comparacao.label, posicao: referencePosition(referencia, valor) }]
+              : [];
           });
 
           if (compared.length === 1) {
@@ -190,7 +206,15 @@ export interface ChartReferencesProps {
 const FOLGA = 4;
 
 /** Linhas e faixas de referencia, presas ao eixo dos valores e sem interacao. */
-export function ChartReferences({ font, format, layer, orientation = 'vertical', plot, references, scale }: ChartReferencesProps) {
+export function ChartReferences({
+  font,
+  format,
+  layer,
+  orientation = 'vertical',
+  plot,
+  references,
+  scale,
+}: ChartReferencesProps) {
   if (references.length === 0) {
     return null;
   }

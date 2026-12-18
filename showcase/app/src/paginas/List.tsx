@@ -13,7 +13,10 @@ const REGISTROS = Array.from({ length: 10000 }, (_, indice) => ({
 const COLECOES = { estados: ESTADOS, registros: REGISTROS };
 
 function resumir(itens: readonly ListItem[]) {
-  const nomes = itens.slice(0, 3).map((item) => item.label).join(', ');
+  const nomes = itens
+    .slice(0, 3)
+    .map((item) => item.label)
+    .join(', ');
 
   return `${itens.length} ${itens.length === 1 ? 'item' : 'itens'}${nomes ? ': ' + nomes : ''}${itens.length > 3 ? '…' : ''}`;
 }
@@ -79,8 +82,16 @@ const playground = definirPlayground({
     if (comSelecao) {
       verificacoes.push(
         valores.label.trim()
-          ? { nivel: 'ok', titulo: 'Listbox nomeado', detalhe: `"${valores.label.trim()}", em aria-label; a busca vira "Buscar em ${valores.label.trim()}".` }
-          : { nivel: 'falha', titulo: 'Listbox sem nome', detalhe: 'Com seleção, a lista é um listbox e precisa de label.' },
+          ? {
+              nivel: 'ok',
+              titulo: 'Listbox nomeado',
+              detalhe: `"${valores.label.trim()}", em aria-label; a busca vira "Buscar em ${valores.label.trim()}".`,
+            }
+          : {
+              nivel: 'falha',
+              titulo: 'Listbox sem nome',
+              detalhe: 'Com seleção, a lista é um listbox e precisa de label.',
+            },
       );
     } else {
       verificacoes.push({
@@ -150,7 +161,9 @@ function SelecaoMultipla() {
         <List.Options height={200} />
         <List.Empty>Nenhum estado encontrado</List.Empty>
       </List>
-      <p className="note">{atendidos.length} de {ESTADOS.length} estados</p>
+      <p className="note">
+        {atendidos.length} de {ESTADOS.length} estados
+      </p>
     </div>
   );
 }
@@ -207,7 +220,9 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>selectionMode</code></dt>
+      <dt>
+        <code>selectionMode</code>
+      </dt>
       <dd>
         <code>none</code> é uma lista nativa, <code>ul</code> e <code>li</code>, sem foco nem teclado.{' '}
         <code>single</code> e <code>multiple</code> viram listbox; na múltipla, cada item tem uma caixa de marcação
@@ -215,15 +230,15 @@ function Modos() {
       </dd>
       <dt>Itens, não chaves</dt>
       <dd>
-        <code>value</code>, <code>defaultValue</code> e <code>onValueChange</code> trabalham com os itens escolhidos,
-        e não com chaves: com busca no servidor, o escolhido pode não estar na coleção carregada, e sem o rótulo não há
+        <code>value</code>, <code>defaultValue</code> e <code>onValueChange</code> trabalham com os itens escolhidos, e
+        não com chaves: com busca no servidor, o escolhido pode não estar na coleção carregada, e sem o rótulo não há
         como exibi-lo.
       </dd>
       <dt>Partes</dt>
       <dd>
-        <code>List.Search</code>, <code>List.SelectAll</code>, <code>List.Options</code> e <code>List.Empty</code> entram
-        por composição, na ordem que o produto escrever. Os itens entram por propriedade, porque a virtualização decide
-        quais deles existem no DOM.
+        <code>List.Search</code>, <code>List.SelectAll</code>, <code>List.Options</code> e <code>List.Empty</code>{' '}
+        entram por composição, na ordem que o produto escrever. Os itens entram por propriedade, porque a virtualização
+        decide quais deles existem no DOM.
       </dd>
       <dt>Selecionados durante a busca</dt>
       <dd>
@@ -235,7 +250,9 @@ function Modos() {
         Na múltipla, Shift com clique, ou com as setas, marca do último item escolhido até o alvo, somando ao que já
         estava marcado e pulando os desabilitados.
       </dd>
-      <dt><code>onSearch</code> e <code>loading</code></dt>
+      <dt>
+        <code>onSearch</code> e <code>loading</code>
+      </dt>
       <dd>
         Com <code>onSearch</code>, a lista não filtra: avisa o termo e recebe os itens prontos. Durante{' '}
         <code>loading</code>, anuncia o carregamento em vez do vazio.
@@ -322,7 +339,8 @@ export const pagina: Pagina = {
         />
       </div>
     ),
-    texto: 'Uma List como campo de formulário, para escolha única numa lista curta. Esse papel é do Select, como o de baixo.',
+    texto:
+      'Uma List como campo de formulário, para escolha única numa lista curta. Esse papel é do Select, como o de baixo.',
     codigo:
       '<List items={periodicidades} label="Periodicidade" selectionMode="single">\n  <List.Options />\n</List>\n<Select label="Periodicidade" options={periodicidades} />',
   },
@@ -336,30 +354,67 @@ export const pagina: Pagina = {
     { teclas: ['Tab'], acao: 'Passa pela busca e pelo marcar todos; sem busca, a lista com seleção recebe o foco.' },
   ],
   garantias: [
-    { garantia: 'Pressão', como: <>A opção mostra <code>:active</code> em qualquer ponteiro, e o hover só onde o ponteiro paira.</>, teste: 'mobile.test.ts' },
+    {
+      garantia: 'Pressão',
+      como: (
+        <>
+          A opção mostra <code>:active</code> em qualquer ponteiro, e o hover só onde o ponteiro paira.
+        </>
+      ),
+      teste: 'mobile.test.ts',
+    },
     {
       garantia: 'Papel conforme o modo',
-      como: <>Sem seleção, <code>ul</code> e <code>li</code>; com seleção, <code>role="listbox"</code> nomeado, com <code>aria-multiselectable</code> na múltipla.</>,
+      como: (
+        <>
+          Sem seleção, <code>ul</code> e <code>li</code>; com seleção, <code>role="listbox"</code> nomeado, com{' '}
+          <code>aria-multiselectable</code> na múltipla.
+        </>
+      ),
       teste: 'List.test.tsx',
     },
     {
       garantia: 'Posição e total',
-      como: <><code>aria-posinset</code> e <code>aria-setsize</code> em cada opção, inclusive virtualizada.</>,
+      como: (
+        <>
+          <code>aria-posinset</code> e <code>aria-setsize</code> em cada opção, inclusive virtualizada.
+        </>
+      ),
       teste: 'List.test.tsx',
     },
     {
       garantia: 'Opção ativa',
-      como: <>Com a busca, o foco fica no campo e a opção ativa em <code>aria-activedescendant</code>.</>,
+      como: (
+        <>
+          Com a busca, o foco fica no campo e a opção ativa em <code>aria-activedescendant</code>.
+        </>
+      ),
       teste: 'List.test.tsx',
     },
-    { garantia: 'Carregamento', como: <><code>aria-busy</code> e a mensagem de carregamento no lugar do vazio.</>, teste: 'List.test.tsx' },
+    {
+      garantia: 'Carregamento',
+      como: (
+        <>
+          <code>aria-busy</code> e a mensagem de carregamento no lugar do vazio.
+        </>
+      ),
+      teste: 'List.test.tsx',
+    },
     {
       garantia: 'Marcar todos',
       como: 'Checkbox fora do listbox, indeterminado na escolha parcial, só sobre os habilitados.',
       teste: 'List.test.tsx',
     },
-    { garantia: 'Virtualização', como: 'A janela mede o passo entre itens e monta só o que cabe na altura.', teste: 'useVirtualWindow.test.ts' },
-    { garantia: 'Busca assíncrona', como: 'A escolha feita numa consulta anterior não se perde na seguinte.', teste: 'busca-assincrona.test.tsx' },
+    {
+      garantia: 'Virtualização',
+      como: 'A janela mede o passo entre itens e monta só o que cabe na altura.',
+      teste: 'useVirtualWindow.test.ts',
+    },
+    {
+      garantia: 'Busca assíncrona',
+      como: 'A escolha feita numa consulta anterior não se perde na seguinte.',
+      teste: 'busca-assincrona.test.tsx',
+    },
   ],
   notaDaApi: (
     <>
@@ -368,18 +423,36 @@ export const pagina: Pagina = {
     </>
   ),
   api: [
-    { nome: 'items', tipo: 'ListItem[]', descricao: 'A coleção. Por propriedade, para a virtualização decidir o que monta.' },
+    {
+      nome: 'items',
+      tipo: 'ListItem[]',
+      descricao: 'A coleção. Por propriedade, para a virtualização decidir o que monta.',
+    },
     { nome: 'label', tipo: 'string', descricao: 'Nome da lista; com seleção, do listbox.' },
-    { nome: 'selectionMode', tipo: "'none' | 'single' | 'multiple'", padrao: "'none'", descricao: 'Sem seleção, simples ou múltipla.' },
+    {
+      nome: 'selectionMode',
+      tipo: "'none' | 'single' | 'multiple'",
+      padrao: "'none'",
+      descricao: 'Sem seleção, simples ou múltipla.',
+    },
     { nome: 'value', tipo: 'ListItem[]', descricao: 'Itens escolhidos, no modo controlado.' },
     { nome: 'defaultValue', tipo: 'ListItem[]', descricao: 'Itens escolhidos de início, no modo não controlado.' },
     { nome: 'onValueChange', tipo: '(items: ListItem[]) => void', descricao: 'Avisa os itens escolhidos.' },
-    { nome: 'onSearch', tipo: '(term: string) => void', descricao: 'Busca externa: avisa o termo e desliga o filtro local.' },
+    {
+      nome: 'onSearch',
+      tipo: '(term: string) => void',
+      descricao: 'Busca externa: avisa o termo e desliga o filtro local.',
+    },
     { nome: 'loading', tipo: 'boolean', padrao: 'false', descricao: 'Espera da busca externa.' },
     { nome: 'loadingMessage', tipo: 'string', padrao: "'Carregando'", descricao: 'Texto do carregamento.' },
     { nome: 'children', tipo: 'ReactNode', descricao: 'As partes: Search, SelectAll, Options e Empty.' },
     { nome: 'List.Search › placeholder', tipo: 'string', padrao: "'Buscar'", descricao: 'Campo de busca da lista.' },
-    { nome: 'List.SelectAll › label', tipo: 'string', padrao: "'Selecionar todos'", descricao: 'Marcar todos, só na seleção múltipla.' },
+    {
+      nome: 'List.SelectAll › label',
+      tipo: 'string',
+      padrao: "'Selecionar todos'",
+      descricao: 'Marcar todos, só na seleção múltipla.',
+    },
     { nome: 'List.Options › height', tipo: 'number', descricao: 'Altura em pixels; com ela, a lista é virtualizada.' },
     { nome: 'List.Empty › children', tipo: 'ReactNode', descricao: 'Mensagem da lista vazia, fora do carregamento.' },
   ],

@@ -185,7 +185,9 @@ describe('FileUpload com previa', () => {
   it('poe a previa no lugar do icone do arquivo, sem um segundo nome', () => {
     const { container } = render(
       <FileUpload
-        items={[{ id: '1', name: 'logo-exemplo.png', preview: { src: '/logo-exemplo.png' }, size: 84000, status: 'done' }]}
+        items={[
+          { id: '1', name: 'logo-exemplo.png', preview: { src: '/logo-exemplo.png' }, size: 84000, status: 'done' },
+        ]}
         label="Logo"
         onFilesSelected={() => {}}
       />,
@@ -198,7 +200,14 @@ describe('FileUpload com previa', () => {
   it('usa o quadro sm na linha e aceita o proprio arquivo, com a URL revogada ao remover o item', () => {
     const { criar, revogar } = espionarUrls();
     const arquivo = new File(['a'], 'foto-exemplo.png', { type: 'image/png' });
-    const item = { id: '1', name: 'foto-exemplo.png', preview: { file: arquivo }, progress: 30, size: 1, status: 'uploading' as const };
+    const item = {
+      id: '1',
+      name: 'foto-exemplo.png',
+      preview: { file: arquivo },
+      progress: 30,
+      size: 1,
+      status: 'uploading' as const,
+    };
 
     const { container, rerender } = render(<FileUpload items={[item]} label="Fotos" onFilesSelected={() => {}} />);
     expect(container.querySelector(`li .${styles.preview}`)).toHaveClass(styles.sm!);

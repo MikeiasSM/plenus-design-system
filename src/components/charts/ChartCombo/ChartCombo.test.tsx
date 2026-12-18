@@ -101,10 +101,7 @@ describe('ChartCombo', () => {
     render(
       <ChartCombo
         categories={meses}
-        series={[
-          faturamentoEConversao[0],
-          { kind: 'line', label: 'Conversão', values: [6, 8, 10] },
-        ]}
+        series={[faturamentoEConversao[0], { kind: 'line', label: 'Conversão', values: [6, 8, 10] }]}
         title="Faturamento"
       />,
     );

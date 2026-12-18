@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Badge, Button, ButtonIcon, IconLink, IconSearch, InputText, type InputTextSize } from '@plenustech/design-system';
+import {
+  Badge,
+  Button,
+  ButtonIcon,
+  IconLink,
+  IconSearch,
+  InputText,
+  type InputTextSize,
+} from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
@@ -76,19 +84,25 @@ const playground = definirPlayground({
         : {
             nivel: 'falha',
             titulo: 'Sem nome acessível',
-            detalhe: valores.icon || valores.placeholder
-              ? 'Nem o ícone nem o placeholder nomeiam o campo. Dê um label.'
-              : 'Sem label, nomeie o campo por aria-label ou aria-labelledby.',
+            detalhe:
+              valores.icon || valores.placeholder
+                ? 'Nem o ícone nem o placeholder nomeiam o campo. Dê um label.'
+                : 'Sem label, nomeie o campo por aria-label ou aria-labelledby.',
           },
       {
         nivel: 'atencao',
         titulo: 'Contorno em repouso 1,33:1',
-        detalhe: 'Exceção aceita, registrada na conferência de contraste. No hover e no foco a borda chega a 3,03:1 e 5,57:1.',
+        detalhe:
+          'Exceção aceita, registrada na conferência de contraste. No hover e no foco a borda chega a 3,03:1 e 5,57:1.',
       },
     ];
 
     if (valores.icon) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Ícone decorativo', detalhe: 'Fica fora da leitura; o nome continua no label.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Ícone decorativo',
+        detalhe: 'Fica fora da leitura; o nome continua no label.',
+      });
     }
 
     if (valores.error.trim()) {
@@ -100,7 +114,11 @@ const playground = definirPlayground({
     }
 
     if (valores.showCharacterCount && !valores.maxLength) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Contador sem limite', detalhe: 'Sem maxLength, mostra só o total.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Contador sem limite',
+        detalhe: 'Sem maxLength, mostra só o total.',
+      });
     }
 
     if (valores.disabled) {
@@ -214,7 +232,12 @@ function MascaraDeCpf() {
 function MascaraDeTelefone() {
   return (
     <div style={{ width: '100%' }}>
-      <InputText hint="A função recebe o texto e devolve o texto formatado." inputMode="tel" label="Telefone" mask={formatarTelefone} />
+      <InputText
+        hint="A função recebe o texto e devolve o texto formatado."
+        inputMode="tel"
+        label="Telefone"
+        mask={formatarTelefone}
+      />
     </div>
   );
 }
@@ -290,8 +313,9 @@ function Modos() {
           <InputText defaultValue="Texto inicial" label="Sem limite" showCharacterCount />
         </div>
         <p className="note">
-          Conta em unidades UTF-16, a mesma medida do maxLength nativo: o número bate com o ponto em que o navegador corta, e
-          um emoji conta 2. Controlado ou não, o contador acompanha o valor e volta ao inicial no reset do formulário.
+          Conta em unidades UTF-16, a mesma medida do maxLength nativo: o número bate com o ponto em que o navegador
+          corta, e um emoji conta 2. Controlado ou não, o contador acompanha o valor e volta ao inicial no reset do
+          formulário.
         </p>
         <VerCodigo
           codigo={`<InputText label="Com limite" defaultValue="Texto inicial" maxLength={80} showCharacterCount />
@@ -301,7 +325,8 @@ function Modos() {
       <div className="subsection">
         <h3>Número e dinheiro</h3>
         <p className="note">
-          Sem <code>mask</code>, o InputText não formata valores. Para número, InputNumber; para dinheiro, InputCurrency.
+          Sem <code>mask</code>, o InputText não formata valores. Para número, InputNumber; para dinheiro,
+          InputCurrency.
         </p>
       </div>
     </div>
@@ -335,7 +360,8 @@ export const pagina: Pagina = {
           <InputText icon={<IconSearch />} label="Buscar clientes" placeholder="Nome ou CNPJ" type="search" />
         </div>
       ),
-      codigo: '<InputText\n  icon={<IconSearch />}\n  label="Buscar clientes"\n  placeholder="Nome ou CNPJ"\n  type="search"\n/>',
+      codigo:
+        '<InputText\n  icon={<IconSearch />}\n  label="Buscar clientes"\n  placeholder="Nome ou CNPJ"\n  type="search"\n/>',
     },
     {
       titulo: 'Busca compacta numa barra',
@@ -345,14 +371,22 @@ export const pagina: Pagina = {
           <InputText icon={<IconSearch />} label="Filtrar" placeholder="Pesquisar" size="sm" type="search" />
         </div>
       ),
-      codigo: '<InputText\n  icon={<IconSearch />}\n  label="Filtrar"\n  placeholder="Pesquisar"\n  size="sm"\n  type="search"\n/>',
+      codigo:
+        '<InputText\n  icon={<IconSearch />}\n  label="Filtrar"\n  placeholder="Pesquisar"\n  size="sm"\n  type="search"\n/>',
     },
     {
       titulo: 'Busca de destaque',
-      descricao: 'O tamanho lg, de 56px, para a busca principal de uma página. A sombra do cartão em volta é do produto, não do campo.',
+      descricao:
+        'O tamanho lg, de 56px, para a busca principal de uma página. A sombra do cartão em volta é do produto, não do campo.',
       Previa: () => (
         <div style={{ width: '100%' }}>
-          <InputText icon={<IconSearch />} label="Buscar na documentação" placeholder="O que você procura?" size="lg" type="search" />
+          <InputText
+            icon={<IconSearch />}
+            label="Buscar na documentação"
+            placeholder="O que você procura?"
+            size="lg"
+            type="search"
+          />
         </div>
       ),
       codigo:
@@ -393,7 +427,8 @@ const [cru, setCru] = useState('');
     },
     {
       titulo: 'Máscara por função',
-      descricao: 'Quando o padrão muda com o que se digita, como o telefone com 8 ou 9 dígitos, a máscara é uma função do texto.',
+      descricao:
+        'Quando o padrão muda com o que se digita, como o telefone com 8 ou 9 dígitos, a máscara é uma função do texto.',
       Previa: MascaraDeTelefone,
       codigo: `function formatarTelefone(texto: string) {
   const digitos = texto.replace(/\D/g, '').slice(0, 11);
@@ -420,19 +455,83 @@ const [cru, setCru] = useState('');
   Variantes,
   Modos,
   garantias: [
-    { garantia: 'Toque', como: 'Com o dedo como ponteiro principal, a fonte passa a 16px, sem zoom de foco no iOS, e a altura a 44px.', teste: 'mobile.test.ts' },
-    { garantia: 'Rótulo associado', como: <>O <code>label</code> nomeia o <code>&lt;input&gt;</code> nativo.</>, teste: 'InputText.test.tsx' },
     {
-      garantia: 'Obrigatório',
-      como: <><code>required</code> nativo; o asterisco fica fora do nome.</>,
+      garantia: 'Toque',
+      como: 'Com o dedo como ponteiro principal, a fonte passa a 16px, sem zoom de foco no iOS, e a altura a 44px.',
+      teste: 'mobile.test.ts',
+    },
+    {
+      garantia: 'Rótulo associado',
+      como: (
+        <>
+          O <code>label</code> nomeia o <code>&lt;input&gt;</code> nativo.
+        </>
+      ),
       teste: 'InputText.test.tsx',
     },
-    { garantia: 'Ajuda e erro', como: <>Ligados por <code>aria-describedby</code>; o erro marca <code>aria-invalid</code>.</>, teste: 'InputText.test.tsx' },
-    { garantia: 'Erro anunciado', como: <>O erro que aparece depois sai com <code>role=&quot;alert&quot;</code>.</>, teste: 'Field.test.tsx' },
-    { garantia: 'Contador', como: <>Entra na descrição do campo, sem <code>aria-live</code>.</>, teste: 'InputText.test.tsx' },
-    { garantia: 'Ícone decorativo', como: <>Dentro de <code>aria-hidden</code>; o nome continua no label.</>, teste: 'InputText.test.tsx' },
-    { garantia: 'Limpar devolve o foco', como: <>O botão de limpar tem nome próprio e devolve o foco ao <code>&lt;input&gt;</code>.</>, teste: 'InputText.test.tsx' },
-    { garantia: 'Carregamento anunciado', como: <>Por uma região <code>role=&quot;status&quot;</code> sempre montada, sem <code>aria-busy</code> no campo.</>, teste: 'InputText.test.tsx' },
+    {
+      garantia: 'Obrigatório',
+      como: (
+        <>
+          <code>required</code> nativo; o asterisco fica fora do nome.
+        </>
+      ),
+      teste: 'InputText.test.tsx',
+    },
+    {
+      garantia: 'Ajuda e erro',
+      como: (
+        <>
+          Ligados por <code>aria-describedby</code>; o erro marca <code>aria-invalid</code>.
+        </>
+      ),
+      teste: 'InputText.test.tsx',
+    },
+    {
+      garantia: 'Erro anunciado',
+      como: (
+        <>
+          O erro que aparece depois sai com <code>role=&quot;alert&quot;</code>.
+        </>
+      ),
+      teste: 'Field.test.tsx',
+    },
+    {
+      garantia: 'Contador',
+      como: (
+        <>
+          Entra na descrição do campo, sem <code>aria-live</code>.
+        </>
+      ),
+      teste: 'InputText.test.tsx',
+    },
+    {
+      garantia: 'Ícone decorativo',
+      como: (
+        <>
+          Dentro de <code>aria-hidden</code>; o nome continua no label.
+        </>
+      ),
+      teste: 'InputText.test.tsx',
+    },
+    {
+      garantia: 'Limpar devolve o foco',
+      como: (
+        <>
+          O botão de limpar tem nome próprio e devolve o foco ao <code>&lt;input&gt;</code>.
+        </>
+      ),
+      teste: 'InputText.test.tsx',
+    },
+    {
+      garantia: 'Carregamento anunciado',
+      como: (
+        <>
+          Por uma região <code>role=&quot;status&quot;</code> sempre montada, sem <code>aria-busy</code> no campo.
+        </>
+      ),
+      teste: 'InputText.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <input>, exceto size, e o ref, que chega ao input.',
   api: [
@@ -440,27 +539,57 @@ const [cru, setCru] = useState('');
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do campo.' },
     { nome: 'error', tipo: 'string', descricao: 'Mensagem de erro: substitui a ajuda e marca o campo como inválido.' },
     { nome: 'icon', tipo: 'ReactNode', descricao: 'Ícone decorativo à frente do texto, como a lupa de uma busca.' },
-    { nome: 'end', tipo: 'ReactNode', descricao: 'Fenda ao fim, dentro da borda e depois da unit. Não é decorativa: aceita botão, que precisa do próprio nome.' },
-    { nome: 'clearable', tipo: 'boolean', padrao: 'false', descricao: 'Botão de limpar, só com texto: chama onValueChange(\'\') e devolve o foco ao campo.' },
+    {
+      nome: 'end',
+      tipo: 'ReactNode',
+      descricao:
+        'Fenda ao fim, dentro da borda e depois da unit. Não é decorativa: aceita botão, que precisa do próprio nome.',
+    },
+    {
+      nome: 'clearable',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: "Botão de limpar, só com texto: chama onValueChange('') e devolve o foco ao campo.",
+    },
     { nome: 'clearLabel', tipo: 'string', padrao: "'Limpar'", descricao: 'Nome do botão de limpar.' },
-    { nome: 'loading', tipo: 'boolean', descricao: 'Spinner ao fim e anúncio numa região de status oculta. Passe false desde o início, para a região já existir.' },
+    {
+      nome: 'loading',
+      tipo: 'boolean',
+      descricao:
+        'Spinner ao fim e anúncio numa região de status oculta. Passe false desde o início, para a região já existir.',
+    },
     { nome: 'loadingLabel', tipo: 'string', padrao: "'Carregando'", descricao: 'Texto anunciado quando loading liga.' },
     { nome: 'labelAddon', tipo: 'ReactNode', descricao: 'Ao lado do rótulo e fora dele. Não entra no nome do campo.' },
     { nome: 'aside', tipo: 'ReactNode', descricao: 'Ao lado do campo, na mesma linha, fora da descrição.' },
-    { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Altura do campo: 32, 36 ou 56px. O lg é o da busca de destaque.' },
+    {
+      nome: 'size',
+      tipo: "'sm' | 'md' | 'lg'",
+      padrao: "'md'",
+      descricao: 'Altura do campo: 32, 36 ou 56px. O lg é o da busca de destaque.',
+    },
     {
       nome: 'mask',
       tipo: 'InputMask',
       descricao:
         "InputMask é string | ((text: string) => string). Formata o que se digita ou cola. Padrão: 0 dígito, a letra, * letra ou dígito, o resto literal ('000.000.000-00'). Função: recebe o texto e devolve o formatado. value e defaultValue também passam por ela.",
     },
-    { nome: 'onValueChange', tipo: '(value: string) => void', descricao: 'O texto a cada mudança, ao lado do onChange nativo. Com mask, o texto formatado.' },
+    {
+      nome: 'onValueChange',
+      tipo: '(value: string) => void',
+      descricao: 'O texto a cada mudança, ao lado do onChange nativo. Com mask, o texto formatado.',
+    },
     {
       nome: 'onRawValueChange',
       tipo: '(raw: string) => void',
-      descricao: 'Com mask, o texto sem a formatação: no padrão, só o que preencheu posições; na função, as letras e os dígitos do texto.',
+      descricao:
+        'Com mask, o texto sem a formatação: no padrão, só o que preencheu posições; na função, as letras e os dígitos do texto.',
     },
-    { nome: 'showCharacterCount', tipo: 'boolean', padrao: 'false', descricao: 'Mostra o contador, contra o maxLength quando houver.' },
+    {
+      nome: 'showCharacterCount',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Mostra o contador, contra o maxLength quando houver.',
+    },
     { nome: 'maxLength', tipo: 'number', descricao: 'Limite nativo de caracteres.' },
     { nome: 'required', tipo: 'boolean', padrao: 'false', descricao: 'Obrigatório nativo, com asterisco no rótulo.' },
     { nome: 'type', tipo: 'string', padrao: "'text'", descricao: 'Tipo nativo: text, search, email, tel, url.' },

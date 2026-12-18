@@ -29,7 +29,14 @@ describe('tree', () => {
     const nodes = flattenTree(tree, idOf, opened(['1']), () => true);
 
     expect(keysOf(nodes)).toEqual(['1', '1.2', '1.1', '2', '3']);
-    expect(nodes[2]).toMatchObject({ depth: 1, position: 2, setSize: 2, expandable: true, expanded: false, rootIndex: 0 });
+    expect(nodes[2]).toMatchObject({
+      depth: 1,
+      position: 2,
+      setSize: 2,
+      expandable: true,
+      expanded: false,
+      rootIndex: 0,
+    });
     expect(nodes[4]).toMatchObject({ expandable: false, rootIndex: 2 });
   });
 
@@ -51,12 +58,22 @@ describe('tree', () => {
     ]);
 
     const onlyLeaf = new Set(all.filter((account) => account.name === 'Atacado'));
-    expect(keysOf(flattenTree(pruneTree(tree, onlyLeaf), idOf, opened(['1', '1.1']), () => true))).toEqual(['1', '1.1', '1.1.1']);
+    expect(keysOf(flattenTree(pruneTree(tree, onlyLeaf), idOf, opened(['1', '1.1']), () => true))).toEqual([
+      '1',
+      '1.1',
+      '1.1.1',
+    ]);
   });
 
   it('sorts among siblings without taking a child from its parent', () => {
     const byName = (rows: readonly Account[]) => [...rows].sort((a, b) => a.name.localeCompare(b.name));
 
-    expect(keysOf(flattenTree(sortTree(tree, byName), idOf, opened(['1']), () => true))).toEqual(['3', '2', '1', '1.2', '1.1']);
+    expect(keysOf(flattenTree(sortTree(tree, byName), idOf, opened(['1']), () => true))).toEqual([
+      '3',
+      '2',
+      '1',
+      '1.2',
+      '1.1',
+    ]);
   });
 });

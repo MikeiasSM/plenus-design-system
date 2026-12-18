@@ -42,8 +42,7 @@ describe('ChartPie', () => {
   });
 
   it('rotula a fatia quando pedido, e so onde o rotulo cabe', () => {
-    const rotulos = () =>
-      [...document.querySelectorAll('text')].map((no) => no.textContent);
+    const rotulos = () => [...document.querySelectorAll('text')].map((no) => no.textContent);
 
     const { rerender } = render(<ChartPie slices={composicao} title="Receita" />);
     expect(rotulos()).toHaveLength(0);
@@ -54,7 +53,10 @@ describe('ChartPie', () => {
     rerender(
       <ChartPie
         showDataLabels
-        slices={[{ label: 'Quase tudo', value: 999 }, { label: 'Resto', value: 1 }]}
+        slices={[
+          { label: 'Quase tudo', value: 999 },
+          { label: 'Resto', value: 1 },
+        ]}
         title="Receita"
       />,
     );
@@ -106,7 +108,14 @@ describe('ChartPie', () => {
       { label: 'Frete', value: 1 },
       { label: 'Taxas', value: 1 },
     ];
-    render(<ChartPie onMarkClick={aoClicar} slices={[...composicao, ...pequenas]} smallSliceThreshold={0.05} title="Receita" />);
+    render(
+      <ChartPie
+        onMarkClick={aoClicar}
+        slices={[...composicao, ...pequenas]}
+        smallSliceThreshold={0.05}
+        title="Receita"
+      />,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: /^Outros:/ }));
 
@@ -157,7 +166,10 @@ describe('ChartPie: legenda e costura', () => {
 
     expect(fatias()[0].getAttribute('class')).toMatch(/sliceDim/);
     expect(fatias()[1].getAttribute('class')).not.toMatch(/sliceDim/);
-    expect(aoPassar).toHaveBeenLastCalledWith(composicao[1], { anchor: { height: 0, width: 0, x: 0, y: 0 }, color: fatias()[1].getAttribute('fill') });
+    expect(aoPassar).toHaveBeenLastCalledWith(composicao[1], {
+      anchor: { height: 0, width: 0, x: 0, y: 0 },
+      color: fatias()[1].getAttribute('fill'),
+    });
     expect(document.querySelector('[class*="tooltip"]')).toHaveTextContent('Produtos');
 
     fireEvent.blur(entrada);

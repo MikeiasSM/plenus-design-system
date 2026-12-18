@@ -1,7 +1,6 @@
 import { TOOLTIP_OFFSET } from '../../charts/ChartTooltip/ChartTooltip';
 import { useState, type FocusEventHandler, type KeyboardEventHandler, type MouseEventHandler } from 'react';
 
-
 interface TriggerHandlers<T extends Element> {
   onBlur?: FocusEventHandler<T>;
   onClick?: MouseEventHandler<T>;

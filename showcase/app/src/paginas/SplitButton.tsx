@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { SplitButton, type ButtonSize, type MenuItem, type MenuSection, type SplitButtonVariant } from '@plenustech/design-system';
+import {
+  SplitButton,
+  type ButtonSize,
+  type MenuItem,
+  type MenuSection,
+  type SplitButtonVariant,
+} from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
@@ -66,7 +72,11 @@ const playground = definirPlayground({
         ? { nivel: 'ok', titulo: 'Nome do grupo e da ação', detalhe: `"${texto}", no grupo e no botão principal.` }
         : { nivel: 'falha', titulo: 'Sem nome', detalhe: 'Sem label, o grupo e a ação principal não são anunciados.' },
       nomeDoMenu
-        ? { nivel: 'ok', titulo: 'Nome do botão do menu', detalhe: `"${nomeDoMenu}", anunciado como botão de menu, recolhido ou expandido.` }
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome do botão do menu',
+            detalhe: `"${nomeDoMenu}", anunciado como botão de menu, recolhido ou expandido.`,
+          }
         : { nivel: 'falha', titulo: 'Botão do menu sem nome', detalhe: 'Dê um label ou um menuLabel.' },
       {
         nivel: 'ok',
@@ -160,28 +170,36 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>label</code> e <code>onAction</code></dt>
+      <dt>
+        <code>label</code> e <code>onAction</code>
+      </dt>
       <dd>
         A ação principal, sempre à vista. O <code>label</code> também dá nome ao grupo, e não muda sozinho para a última
         escolha do menu: trocar o rótulo sem a pessoa pedir faz errar o clique seguinte.
       </dd>
-      <dt><code>items</code> e <code>onMenuAction</code></dt>
+      <dt>
+        <code>items</code> e <code>onMenuAction</code>
+      </dt>
       <dd>
         As variações, no formato do <code>Menu</code>: atalho, grupos com divisor, item desabilitado, tom de perigo e
         submenu. <code>onMenuAction</code> recebe o <code>key</code> do item, depois do <code>onSelect</code> dele.
       </dd>
-      <dt><code>menuLabel</code></dt>
+      <dt>
+        <code>menuLabel</code>
+      </dt>
       <dd>
         Nome do botão do menu e do próprio menu. O padrão é <q>Mais opções de</q> e o <code>label</code> em minúsculas.
       </dd>
-      <dt><code>disabled</code></dt>
+      <dt>
+        <code>disabled</code>
+      </dt>
+      <dd>Trava as duas partes e fecha o menu aberto. Um item desabilitado no menu não trava a ação principal.</dd>
+      <dt>
+        <code>variant</code>
+      </dt>
       <dd>
-        Trava as duas partes e fecha o menu aberto. Um item desabilitado no menu não trava a ação principal.
-      </dd>
-      <dt><code>variant</code></dt>
-      <dd>
-        <code>primary</code> separa as partes por um fio de 1px na cor do texto a 25%; <code>secondary</code> faz as duas
-        dividirem a borda. Os cantos de dentro são retos.
+        <code>primary</code> separa as partes por um fio de 1px na cor do texto a 25%; <code>secondary</code> faz as
+        duas dividirem a borda. Os cantos de dentro são retos.
       </dd>
     </dl>
   );
@@ -236,27 +254,86 @@ export const pagina: Pagina = {
   teclado: [
     { teclas: ['Tab'], acao: 'Passa da ação principal ao botão do menu, cada um com o próprio foco.' },
     { teclas: ['Enter', 'Espaço'], acao: 'Na ação principal, aciona; no botão do menu, abre o menu no primeiro item.' },
-    { teclas: ['↓', '↑'], acao: 'No botão do menu, abre o menu no primeiro ou no último item; no menu, percorre os itens, pulando os desabilitados.' },
+    {
+      teclas: ['↓', '↑'],
+      acao: 'No botão do menu, abre o menu no primeiro ou no último item; no menu, percorre os itens, pulando os desabilitados.',
+    },
     { teclas: ['Home', 'End'], acao: 'Vai ao primeiro ou ao último item do menu.' },
     { teclas: ['Esc'], acao: 'Fecha o menu sem escolher e devolve o foco ao botão do menu.' },
   ],
   garantias: [
-    { garantia: 'Grupo nomeado', como: <><code>role=&quot;group&quot;</code> com o nome da ação, e dois botões, cada um com nome próprio.</>, teste: 'SplitButton.test.tsx' },
-    { garantia: 'Botão de menu', como: <><code>aria-haspopup=&quot;menu&quot;</code> e <code>aria-expanded</code> no segundo botão, com o nome <q>Mais opções de</q> e a ação.</>, teste: 'SplitButton.test.tsx' },
-    { garantia: 'Menu pelo teclado', como: 'Setas, Home, End e Esc do Menu, e o foco de volta ao botão do menu depois da escolha.', teste: 'SplitButton.test.tsx' },
-    { garantia: 'Ação estável', como: 'O rótulo da ação principal não muda depois de uma escolha no menu.', teste: 'SplitButton.test.tsx' },
-    { garantia: 'Desabilitado', como: <><code>disabled</code> trava as duas partes; um item desabilitado no menu não trava a principal.</>, teste: 'SplitButton.test.tsx' },
+    {
+      garantia: 'Grupo nomeado',
+      como: (
+        <>
+          <code>role=&quot;group&quot;</code> com o nome da ação, e dois botões, cada um com nome próprio.
+        </>
+      ),
+      teste: 'SplitButton.test.tsx',
+    },
+    {
+      garantia: 'Botão de menu',
+      como: (
+        <>
+          <code>aria-haspopup=&quot;menu&quot;</code> e <code>aria-expanded</code> no segundo botão, com o nome{' '}
+          <q>Mais opções de</q> e a ação.
+        </>
+      ),
+      teste: 'SplitButton.test.tsx',
+    },
+    {
+      garantia: 'Menu pelo teclado',
+      como: 'Setas, Home, End e Esc do Menu, e o foco de volta ao botão do menu depois da escolha.',
+      teste: 'SplitButton.test.tsx',
+    },
+    {
+      garantia: 'Ação estável',
+      como: 'O rótulo da ação principal não muda depois de uma escolha no menu.',
+      teste: 'SplitButton.test.tsx',
+    },
+    {
+      garantia: 'Desabilitado',
+      como: (
+        <>
+          <code>disabled</code> trava as duas partes; um item desabilitado no menu não trava a principal.
+        </>
+      ),
+      teste: 'SplitButton.test.tsx',
+    },
     { garantia: 'Contraste', como: 'O das variantes primary e secondary do Button.', teste: 'check:contraste' },
   ],
   notaDaApi: 'Além destas, os atributos de <div> no grupo, como className, id e style.',
   api: [
     { nome: 'label', tipo: 'string', descricao: 'Texto da ação principal e nome do grupo.' },
     { nome: 'onAction', tipo: '() => void', descricao: 'A ação principal.' },
-    { nome: 'items', tipo: 'readonly (MenuItem | MenuSection)[]', descricao: 'As variações, no formato do Menu: atalho, grupos, desabilitado, tom de perigo e submenu.' },
-    { nome: 'onMenuAction', tipo: '(key: string) => void', descricao: 'Recebe o key do item escolhido, depois do onSelect do próprio item.' },
-    { nome: 'menuLabel', tipo: 'string', padrao: "'Mais opções de <label>'", descricao: 'Nome do botão do menu e do menu. O padrão leva o label em minúsculas.' },
-    { nome: 'variant', tipo: "'primary' | 'secondary'", padrao: "'primary'", descricao: 'primary separa as partes por um fio; secondary as faz dividir a borda.' },
-    { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Altura de 32, 36 ou 40px, como no Button.' },
+    {
+      nome: 'items',
+      tipo: 'readonly (MenuItem | MenuSection)[]',
+      descricao: 'As variações, no formato do Menu: atalho, grupos, desabilitado, tom de perigo e submenu.',
+    },
+    {
+      nome: 'onMenuAction',
+      tipo: '(key: string) => void',
+      descricao: 'Recebe o key do item escolhido, depois do onSelect do próprio item.',
+    },
+    {
+      nome: 'menuLabel',
+      tipo: 'string',
+      padrao: "'Mais opções de <label>'",
+      descricao: 'Nome do botão do menu e do menu. O padrão leva o label em minúsculas.',
+    },
+    {
+      nome: 'variant',
+      tipo: "'primary' | 'secondary'",
+      padrao: "'primary'",
+      descricao: 'primary separa as partes por um fio; secondary as faz dividir a borda.',
+    },
+    {
+      nome: 'size',
+      tipo: "'sm' | 'md' | 'lg'",
+      padrao: "'md'",
+      descricao: 'Altura de 32, 36 ou 40px, como no Button.',
+    },
     { nome: 'disabled', tipo: 'boolean', padrao: 'false', descricao: 'Trava as duas partes e fecha o menu aberto.' },
   ],
 };

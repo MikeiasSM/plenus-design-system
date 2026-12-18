@@ -69,11 +69,27 @@ const playground = definirPlayground({
     const nome = valores.label.trim();
     const verificacoes: Verificacao[] = [
       nome
-        ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `Os polegares se chamam "${nome}, mínimo" e "${nome}, máximo".` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'Sem label, nomeie o controle por aria-label ou aria-labelledby.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome acessível',
+            detalhe: `Os polegares se chamam "${nome}, mínimo" e "${nome}, máximo".`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'Sem label, nomeie o controle por aria-label ou aria-labelledby.',
+          },
       valores.minDistance <= valores.max - valores.min
-        ? { nivel: 'ok', titulo: 'Distância mínima', detalhe: `Os polegares ficam a pelo menos ${valores.minDistance} um do outro.` }
-        : { nivel: 'falha', titulo: 'Distância impossível', detalhe: 'A minDistance passa do intervalo entre min e max.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Distância mínima',
+            detalhe: `Os polegares ficam a pelo menos ${valores.minDistance} um do outro.`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Distância impossível',
+            detalhe: 'A minDistance passa do intervalo entre min e max.',
+          },
       {
         nivel: 'ok',
         titulo: 'Arrasto da faixa',
@@ -112,8 +128,8 @@ function Modos() {
     <dl className="modes">
       <dt>Os polegares não se cruzam</dt>
       <dd>
-        Encostam um no outro. <code>minDistance</code> mantém um intervalo mínimo, e cada polegar anuncia até onde pode ir
-        em <code>aria-valuemin</code> e <code>aria-valuemax</code>.
+        Encostam um no outro. <code>minDistance</code> mantém um intervalo mínimo, e cada polegar anuncia até onde pode
+        ir em <code>aria-valuemin</code> e <code>aria-valuemax</code>.
       </dd>
       <dt>Clique no trilho</dt>
       <dd>Leva o polegar mais próximo. Com os dois no mesmo ponto, o lado do clique decide qual vai.</dd>
@@ -124,8 +140,8 @@ function Modos() {
       </dd>
       <dt>Nomes</dt>
       <dd>
-        Cada polegar leva o rótulo e o seu papel, "Faixa de preço, mínimo" e "Faixa de preço, máximo"; <code>labels</code>{' '}
-        troca os textos e o separador da faixa ao lado do rótulo.
+        Cada polegar leva o rótulo e o seu papel, "Faixa de preço, mínimo" e "Faixa de preço, máximo";{' '}
+        <code>labels</code> troca os textos e o separador da faixa ao lado do rótulo.
       </dd>
       <dt>Durante e no fim</dt>
       <dd>
@@ -184,23 +200,58 @@ export const pagina: Pagina = {
       como: 'Cada polegar com role="slider", nome próprio e o aria-valuetext formatado.',
       teste: 'RangeSlider.test.tsx',
     },
-    { garantia: 'Sem cruzar', como: 'No teclado e no arrasto, com a distância mínima respeitada.', teste: 'RangeSlider.test.tsx' },
-    { garantia: 'Arrasto da faixa', como: 'A mesma largura até o extremo; o clique sem arrasto não muda nada.', teste: 'RangeSlider.test.tsx' },
-    { garantia: 'Rótulo, ajuda e erro', como: 'Os do Field, ligados aos dois polegares.', teste: 'RangeSlider.test.tsx' },
+    {
+      garantia: 'Sem cruzar',
+      como: 'No teclado e no arrasto, com a distância mínima respeitada.',
+      teste: 'RangeSlider.test.tsx',
+    },
+    {
+      garantia: 'Arrasto da faixa',
+      como: 'A mesma largura até o extremo; o clique sem arrasto não muda nada.',
+      teste: 'RangeSlider.test.tsx',
+    },
+    {
+      garantia: 'Rótulo, ajuda e erro',
+      como: 'Os do Field, ligados aos dois polegares.',
+      teste: 'RangeSlider.test.tsx',
+    },
   ],
-  notaDaApi: 'Além destas, as do Slider, exceto value, defaultValue, name e os eventos, e as nativas de <div>, que vão ao grupo dos polegares.',
+  notaDaApi:
+    'Além destas, as do Slider, exceto value, defaultValue, name e os eventos, e as nativas de <div>, que vão ao grupo dos polegares.',
   api: [
     { nome: 'value', tipo: '[number, number]', descricao: 'Faixa controlada.' },
-    { nome: 'defaultValue', tipo: '[number, number]', padrao: '[min, max]', descricao: 'Faixa inicial, não controlada; o reset do formulário volta a ela.' },
-    { nome: 'onValueChange', tipo: '(value: [number, number]) => void', descricao: 'A cada passo, durante o arrasto e no teclado.' },
-    { nome: 'onValueCommit', tipo: '(value: [number, number]) => void', descricao: 'Ao soltar o ponteiro, e a cada tecla.' },
-    { nome: 'minDistance', tipo: 'number', padrao: '0', descricao: 'Intervalo mínimo entre os polegares, na unidade do valor.' },
+    {
+      nome: 'defaultValue',
+      tipo: '[number, number]',
+      padrao: '[min, max]',
+      descricao: 'Faixa inicial, não controlada; o reset do formulário volta a ela.',
+    },
+    {
+      nome: 'onValueChange',
+      tipo: '(value: [number, number]) => void',
+      descricao: 'A cada passo, durante o arrasto e no teclado.',
+    },
+    {
+      nome: 'onValueCommit',
+      tipo: '(value: [number, number]) => void',
+      descricao: 'Ao soltar o ponteiro, e a cada tecla.',
+    },
+    {
+      nome: 'minDistance',
+      tipo: 'number',
+      padrao: '0',
+      descricao: 'Intervalo mínimo entre os polegares, na unidade do valor.',
+    },
     { nome: 'startName', tipo: 'string', descricao: 'Nome do início no formulário.' },
     { nome: 'endName', tipo: 'string', descricao: 'Nome do fim no formulário.' },
     {
       nome: 'labels',
       tipo: 'RangeSliderLabels',
-      descricao: <>Os textos <code>start</code>, <code>end</code> e <code>separator</code>: "mínimo", "máximo" e " a ".</>,
+      descricao: (
+        <>
+          Os textos <code>start</code>, <code>end</code> e <code>separator</code>: "mínimo", "máximo" e " a ".
+        </>
+      ),
     },
   ],
 };

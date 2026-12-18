@@ -22,7 +22,14 @@ export function Calendar({ granularity = 'day', ...props }: CalendarProps) {
   return granularity === 'day' ? <DayCalendar {...props} /> : <PeriodCalendar granularity={granularity} {...props} />;
 }
 
-function DayCalendar({ autoFocus = false, locale = 'pt-BR', onSelect, rangeEnd, value, ...limits }: Omit<CalendarProps, 'granularity'>) {
+function DayCalendar({
+  autoFocus = false,
+  locale = 'pt-BR',
+  onSelect,
+  rangeEnd,
+  value,
+  ...limits
+}: Omit<CalendarProps, 'granularity'>) {
   const calendario = useCalendar({ ...limits, locale, onSelect, value });
   const fuso = getLocalTimeZone();
   const nomeDoMes = useMemo(() => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }), [locale]);
@@ -109,8 +116,7 @@ function DayCalendar({ autoFocus = false, locale = 'pt-BR', onSelect, rangeEnd, 
             <tr key={semana[0].date.toString()}>
               {semana.map((dia) => {
                 const selecionado = calendario.isSelected(dia.date) || sameDay(dia.date, rangeEnd);
-                const noIntervalo =
-                  value && rangeEnd && dia.date.compare(value) > 0 && dia.date.compare(rangeEnd) < 0;
+                const noIntervalo = value && rangeEnd && dia.date.compare(value) > 0 && dia.date.compare(rangeEnd) < 0;
                 const focado = dia.date.toString() === chaveEmFoco;
 
                 return (

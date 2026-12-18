@@ -113,7 +113,11 @@ describe('realce de sintaxe', () => {
   it('nao perde nem acrescenta caractere', () => {
     const trecho = 'class A {\n  /* um\n  dois */\n  int x = 0x1F; // fim\n}';
 
-    expect(tokenize(trecho, 'java').map((token) => token.text).join('')).toBe(trecho);
+    expect(
+      tokenize(trecho, 'java')
+        .map((token) => token.text)
+        .join(''),
+    ).toBe(trecho);
   });
 });
 

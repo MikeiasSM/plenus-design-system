@@ -58,22 +58,24 @@ export function CodeBlock({
             {label && <span className={styles.language}>{label}</span>}
           </span>
           {copyable && (
-            <Button
-              onClick={() => void copyCode()}
-              size="sm"
-              variant="ghost"
-            >
+            <Button onClick={() => void copyCode()} size="sm" variant="ghost">
               {copied ? 'Copiado' : 'Copiar'}
             </Button>
           )}
           <span className={styles.status} role="status">
-            {status !== 'idle' && <span key={count}>{copied ? 'Código copiado' : 'Não foi possível copiar. O código ficou selecionado.'}</span>}
+            {status !== 'idle' && (
+              <span key={count}>
+                {copied ? 'Código copiado' : 'Não foi possível copiar. O código ficou selecionado.'}
+              </span>
+            )}
           </span>
         </div>
       )}
       {/* Sem quebra, a linha longa rola de lado, e quem usa teclado so a alcanca se o bloco receber foco. */}
       <pre
-        className={[styles.body, wrap && styles.wrap, lineNumbers && styles.numbered, !wrap && thinScrollbar].filter(Boolean).join(' ')}
+        className={[styles.body, wrap && styles.wrap, lineNumbers && styles.numbered, !wrap && thinScrollbar]
+          .filter(Boolean)
+          .join(' ')}
         tabIndex={wrap ? undefined : 0}
       >
         <code className={styles.code} ref={codeRef}>

@@ -12,7 +12,6 @@ import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/t
 import { formatarCompacto, VISIBILIDADES, FORMATOS } from '../dadosDosGraficos';
 import { DecomposicaoDoWaterfall } from '../estrutura/decomposicao';
 
-
 function resultadoDoExercicio(resultado: number, deducoesComoAlerta: boolean): ChartWaterfallStep[] {
   return [
     { label: 'Receita bruta', value: 300000 },
@@ -107,10 +106,22 @@ const playground = definirPlayground({
     const esperado = acumulados(passos.slice(0, -1)).at(-1) ?? 0;
     const verificacoes: Verificacao[] = [
       valores.title.trim()
-        ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `O desenho é role="img" nomeado por "${valores.title.trim()}".` }
-        : { nivel: 'falha', titulo: 'Sem título', detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, a imagem fica sem nome.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome acessível',
+            detalhe: `O desenho é role="img" nomeado por "${valores.title.trim()}".`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Sem título',
+            detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, a imagem fica sem nome.',
+          },
       valores.resultado === esperado
-        ? { nivel: 'ok', titulo: 'O total fecha a conta', detalhe: `${formatarCompacto(esperado)} é o acumulado dos passos anteriores.` }
+        ? {
+            nivel: 'ok',
+            titulo: 'O total fecha a conta',
+            detalhe: `${formatarCompacto(esperado)} é o acumulado dos passos anteriores.`,
+          }
         : {
             nivel: 'atencao',
             titulo: 'Total que não fecha',
@@ -119,11 +130,19 @@ const playground = definirPlayground({
     ];
 
     if (valores.deducoesComoAlerta) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Intenção declarada', detalhe: 'A intent do passo vence a cor deduzida do sinal.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Intenção declarada',
+        detalhe: 'A intent do passo vence a cor deduzida do sinal.',
+      });
     }
 
     if (valores.yAxis === 'hidden' && valores.yAxisRight === 'hidden' && valores.showDataLabels === 'hidden') {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Valor sem leitura', detalhe: 'Sem eixo de valor e sem rótulos, a variação não se traduz em número na tela.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Valor sem leitura',
+        detalhe: 'Sem eixo de valor e sem rótulos, a variação não se traduz em número na tela.',
+      });
     }
 
     return verificacoes;
@@ -150,7 +169,13 @@ function PassoNoPonteiro() {
         }
         title={passo === null ? '' : passos[passo].label}
       >
-        <ChartWaterfall showTooltip={false} formatValue={formatarCompacto} onHover={(marca) => setPasso(marca?.index ?? null)} steps={passos} title="Formação do resultado" />
+        <ChartWaterfall
+          showTooltip={false}
+          formatValue={formatarCompacto}
+          onHover={(marca) => setPasso(marca?.index ?? null)}
+          steps={passos}
+          title="Formação do resultado"
+        />
       </ChartTooltip>
     </div>
   );
@@ -164,15 +189,19 @@ function Modos() {
         Sai do sinal: aporte em <code>positive</code>, dedução em <code>negative</code>. O passo pode declarar a própria{' '}
         <code>intent</code>, ou uma <code>color</code>, que vencem a do sinal. O total é fechamento, e fica neutro.
       </dd>
-      <dt><code>total</code></dt>
+      <dt>
+        <code>total</code>
+      </dt>
       <dd>
-        O passo parte do zero, porque fecha a conta em vez de acrescentar a ela, e o rótulo dispensa o sinal. O valor não é
-        calculado pelo gráfico: é o informado.
+        O passo parte do zero, porque fecha a conta em vez de acrescentar a ela, e o rótulo dispensa o sinal. O valor
+        não é calculado pelo gráfico: é o informado.
       </dd>
-      <dt><code>showDataLabels</code></dt>
+      <dt>
+        <code>showDataLabels</code>
+      </dt>
       <dd>
-        Visível por padrão; em <code>onHover</code>, só o do passo sob o ponteiro. O sinal da variação pertence ao gráfico, que formata só a magnitude com{' '}
-        <code>formatValue</code>; o zero sai sem sinal.
+        Visível por padrão; em <code>onHover</code>, só o do passo sob o ponteiro. O sinal da variação pertence ao
+        gráfico, que formata só a magnitude com <code>formatValue</code>; o zero sai sem sinal.
       </dd>
       <dt>Conectores</dt>
       <dd>Linhas tracejadas ligam o acumulado de cada passo ao início do próximo, e a linha da base destaca o zero.</dd>
@@ -187,7 +216,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'Decomposição por encaixe',
-      descricao: 'Arraste o canto da caixa. Sem espaço, o gráfico retira o título dos eixos, os rótulos do eixo de valor, os eixos e, por fim, a grade e os rótulos de dado, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
+      descricao:
+        'Arraste o canto da caixa. Sem espaço, o gráfico retira o título dos eixos, os rótulos do eixo de valor, os eixos e, por fim, a grade e os rótulos de dado, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
       largo: true,
       Previa: DecomposicaoDoWaterfall,
       codigo: `<div style={{ height: 240, overflow: 'hidden', resize: 'both' }}>
@@ -230,7 +260,11 @@ export const pagina: Pagina = {
       descricao: 'Da receita bruta ao resultado, com as deduções em alerta e dois totais que fecham a conta.',
       Previa: () => (
         <div style={{ width: '100%' }}>
-          <ChartWaterfall formatValue={formatarCompacto} steps={resultadoDoExercicio(111800, true)} title="Formação do resultado" />
+          <ChartWaterfall
+            formatValue={formatarCompacto}
+            steps={resultadoDoExercicio(111800, true)}
+            title="Formação do resultado"
+          />
         </div>
       ),
       codigo: `<ChartWaterfall
@@ -251,7 +285,13 @@ export const pagina: Pagina = {
       descricao: 'Sem rótulo de variação, os conectores tracejados contam o caminho do saldo.',
       Previa: () => (
         <div style={{ width: '100%' }}>
-          <ChartWaterfall formatValue={formatarCompacto} height={220} showDataLabels="hidden" steps={CAIXA} title="Movimentação do caixa" />
+          <ChartWaterfall
+            formatValue={formatarCompacto}
+            height={220}
+            showDataLabels="hidden"
+            steps={CAIXA}
+            title="Movimentação do caixa"
+          />
         </div>
       ),
       codigo: `<ChartWaterfall
@@ -288,38 +328,144 @@ export const pagina: Pagina = {
   ],
   Modos,
   garantias: [
-    { garantia: 'Visão em tabela', como: <>O botão <code>Ver como tabela</code> troca o desenho pela leitura completa; <code>showTableToggle={'{false}'}</code> o tira.</>, teste: 'visao-em-tabela.test.tsx' },
-    { garantia: 'Toque', como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.', teste: 'toque.test.tsx' },
-    { garantia: 'Decomposição por encaixe', como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.', teste: 'decomposicao.test.tsx' },
-    { garantia: 'Nome acessível', como: <>O desenho é <code>role=&quot;img&quot;</code>, nomeado pelo <code>title</code>.</>, teste: 'ChartWaterfall.test.tsx' },
-    { garantia: 'Barra flutuante', como: 'Cada passo parte de onde o anterior parou; o total parte do zero.', teste: 'ChartWaterfall.test.tsx' },
-    { garantia: 'Cor com significado', como: 'Pelo sinal, ou pela intent declarada, que vence a deduzida.', teste: 'ChartWaterfall.test.tsx' },
-    { garantia: 'Sinal da variação', como: 'Rótulo com sinal na variação, sem sinal no total e no zero.', teste: 'ChartWaterfall.test.tsx' },
-    { garantia: 'Número inválido', como: 'O passo inválido não é desenhado nem move o acumulado.', teste: 'numeros-invalidos.test.tsx' },
-    { garantia: 'Ausência anunciada', como: 'Sem passos, um EmptyState no lugar do desenho.', teste: 'ChartWaterfall.test.tsx' },
+    {
+      garantia: 'Visão em tabela',
+      como: (
+        <>
+          O botão <code>Ver como tabela</code> troca o desenho pela leitura completa;{' '}
+          <code>showTableToggle={'{false}'}</code> o tira.
+        </>
+      ),
+      teste: 'visao-em-tabela.test.tsx',
+    },
+    {
+      garantia: 'Toque',
+      como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.',
+      teste: 'toque.test.tsx',
+    },
+    {
+      garantia: 'Decomposição por encaixe',
+      como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.',
+      teste: 'decomposicao.test.tsx',
+    },
+    {
+      garantia: 'Nome acessível',
+      como: (
+        <>
+          O desenho é <code>role=&quot;img&quot;</code>, nomeado pelo <code>title</code>.
+        </>
+      ),
+      teste: 'ChartWaterfall.test.tsx',
+    },
+    {
+      garantia: 'Barra flutuante',
+      como: 'Cada passo parte de onde o anterior parou; o total parte do zero.',
+      teste: 'ChartWaterfall.test.tsx',
+    },
+    {
+      garantia: 'Cor com significado',
+      como: 'Pelo sinal, ou pela intent declarada, que vence a deduzida.',
+      teste: 'ChartWaterfall.test.tsx',
+    },
+    {
+      garantia: 'Sinal da variação',
+      como: 'Rótulo com sinal na variação, sem sinal no total e no zero.',
+      teste: 'ChartWaterfall.test.tsx',
+    },
+    {
+      garantia: 'Número inválido',
+      como: 'O passo inválido não é desenhado nem move o acumulado.',
+      teste: 'numeros-invalidos.test.tsx',
+    },
+    {
+      garantia: 'Ausência anunciada',
+      como: 'Sem passos, um EmptyState no lugar do desenho.',
+      teste: 'ChartWaterfall.test.tsx',
+    },
   ],
   api: [
-    { nome: 'showTableToggle', tipo: 'boolean', padrao: 'true', descricao: 'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Desligado, fica só o desenho.' },
+    {
+      nome: 'showTableToggle',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao: 'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Desligado, fica só o desenho.',
+    },
     { nome: 'title', tipo: 'string', descricao: 'Título visível e nome acessível do gráfico.' },
     {
       nome: 'steps',
       tipo: 'readonly ChartWaterfallStep[]',
-      descricao: <><code>{'{ label, value, total?, intent?, color? }'}</code>, um por passo, na ordem da conta.</>,
+      descricao: (
+        <>
+          <code>{'{ label, value, total?, intent?, color? }'}</code>, um por passo, na ordem da conta.
+        </>
+      ),
     },
-    { nome: 'showDataLabels', tipo: "'visible' | 'onHover' | 'hidden'", padrao: "'visible'", descricao: 'Rótulo de variação sobre cada passo; em onHover, só o do passo sob o ponteiro.' },
-    { nome: 'formatValue', tipo: '(value: number) => string', padrao: 'formatNumber', descricao: 'Formato da magnitude; o sinal é do gráfico.' },
-    { nome: 'formatTooltipValue', tipo: '(value: number) => string', padrao: 'formatValue', descricao: 'Formato dos valores no balão: o eixo pode sair compacto e o balão, exato.' },
-    { nome: 'height', tipo: "number | 'fill'", padrao: '280', descricao: 'Altura do desenho; fill a toma do contêiner.' },
+    {
+      nome: 'showDataLabels',
+      tipo: "'visible' | 'onHover' | 'hidden'",
+      padrao: "'visible'",
+      descricao: 'Rótulo de variação sobre cada passo; em onHover, só o do passo sob o ponteiro.',
+    },
+    {
+      nome: 'formatValue',
+      tipo: '(value: number) => string',
+      padrao: 'formatNumber',
+      descricao: 'Formato da magnitude; o sinal é do gráfico.',
+    },
+    {
+      nome: 'formatTooltipValue',
+      tipo: '(value: number) => string',
+      padrao: 'formatValue',
+      descricao: 'Formato dos valores no balão: o eixo pode sair compacto e o balão, exato.',
+    },
+    {
+      nome: 'height',
+      tipo: "number | 'fill'",
+      padrao: '280',
+      descricao: 'Altura do desenho; fill a toma do contêiner.',
+    },
     { nome: 'xAxis', tipo: "'visible' | 'hidden' | 'onHover'", padrao: "'visible'", descricao: 'Eixo de baixo.' },
     { nome: 'yAxis', tipo: "'visible' | 'hidden' | 'onHover'", padrao: "'visible'", descricao: 'Eixo da esquerda.' },
-    { nome: 'yAxisRight', tipo: "'visible' | 'hidden' | 'onHover'", padrao: "'hidden'", descricao: 'Eixo da direita, espelho da esquerda.' },
-    { nome: 'labelAngle', tipo: "0 | 45 | 90 | 'auto'", padrao: "'auto'", descricao: 'Ângulo dos rótulos do eixo de baixo.' },
-    { nome: 'onHover', tipo: '(mark: ChartWaterfallMark | null) => void', descricao: 'Passo sob o ponteiro; costura para o ChartTooltip.' },
-    { nome: 'xAxisTitle', tipo: "string", descricao: 'Título do eixo das categorias, embaixo do desenho. O espaço sai da área de desenho; com o eixo em onHover, o título aparece e some com ele.' },
-    { nome: 'yAxisTitle', tipo: "string", descricao: 'Título do eixo de valor, à esquerda do desenho.' },
-    { nome: 'yAxisRightTitle', tipo: "string", descricao: 'Título do eixo de valor da direita; aparece mesmo que o eixo esteja oculto.' },
-    { nome: 'minTickStep', tipo: "number", descricao: 'Passo mínimo entre as marcas do eixo de valor, na unidade do dado. Com 1, uma contagem de 0 a 2 marca 0, 1 e 2, e não 0, 0,2 … 1,8.' },
+    {
+      nome: 'yAxisRight',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'hidden'",
+      descricao: 'Eixo da direita, espelho da esquerda.',
+    },
+    {
+      nome: 'labelAngle',
+      tipo: "0 | 45 | 90 | 'auto'",
+      padrao: "'auto'",
+      descricao: 'Ângulo dos rótulos do eixo de baixo.',
+    },
+    {
+      nome: 'onHover',
+      tipo: '(mark: ChartWaterfallMark | null) => void',
+      descricao: 'Passo sob o ponteiro; costura para o ChartTooltip.',
+    },
+    {
+      nome: 'xAxisTitle',
+      tipo: 'string',
+      descricao:
+        'Título do eixo das categorias, embaixo do desenho. O espaço sai da área de desenho; com o eixo em onHover, o título aparece e some com ele.',
+    },
+    { nome: 'yAxisTitle', tipo: 'string', descricao: 'Título do eixo de valor, à esquerda do desenho.' },
+    {
+      nome: 'yAxisRightTitle',
+      tipo: 'string',
+      descricao: 'Título do eixo de valor da direita; aparece mesmo que o eixo esteja oculto.',
+    },
+    {
+      nome: 'minTickStep',
+      tipo: 'number',
+      descricao:
+        'Passo mínimo entre as marcas do eixo de valor, na unidade do dado. Com 1, uma contagem de 0 a 2 marca 0, 1 e 2, e não 0, 0,2 … 1,8.',
+    },
     { nome: 'emptyMessage', tipo: 'string', padrao: "'Sem dados no período'", descricao: 'Texto do estado vazio.' },
-    { nome: 'onMarkClick', tipo: '(mark: ChartWaterfallMark) => void', descricao: 'Torna as barras botões, percorridos pelas setas; o balão abre no foco.' },
+    {
+      nome: 'onMarkClick',
+      tipo: '(mark: ChartWaterfallMark) => void',
+      descricao: 'Torna as barras botões, percorridos pelas setas; o balão abre no foco.',
+    },
   ],
 };

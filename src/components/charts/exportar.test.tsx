@@ -62,7 +62,15 @@ describe('exportable', () => {
 
   it('"Baixar SVG" baixa o arquivo com o nome do título, sem acento nem espaço', async () => {
     const { blobs, nomes } = simularDownload();
-    render(<ChartBar categories={['jan', 'fev']} exportable series={canais} subtitle="Novembro de 2026" title="Receita por canal" />);
+    render(
+      <ChartBar
+        categories={['jan', 'fev']}
+        exportable
+        series={canais}
+        subtitle="Novembro de 2026"
+        title="Receita por canal"
+      />,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Opções do gráfico Receita por canal' }));
     await act(async () => {
@@ -87,14 +95,25 @@ describe('exportable', () => {
   });
 
   it('o subtítulo aparece abaixo do título', () => {
-    render(<ChartLine categories={['jan', 'fev']} series={canais} subtitle="Novembro de 2026" title="Receita por canal" />);
+    render(
+      <ChartLine categories={['jan', 'fev']} series={canais} subtitle="Novembro de 2026" title="Receita por canal" />,
+    );
 
     expect(screen.getByText('Novembro de 2026')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Receita por canal' })).toBeInTheDocument();
   });
 
   it('vale para os outros gráficos da moldura comum', () => {
-    render(<ChartDonut exportable slices={[{ label: 'A', value: 1 }, { label: 'B', value: 2 }]} title="Fatias" />);
+    render(
+      <ChartDonut
+        exportable
+        slices={[
+          { label: 'A', value: 1 },
+          { label: 'B', value: 2 },
+        ]}
+        title="Fatias"
+      />,
+    );
 
     expect(screen.getByRole('button', { name: 'Opções do gráfico Fatias' })).toBeInTheDocument();
   });

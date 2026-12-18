@@ -23,13 +23,22 @@ describe('measurePalette', () => {
       background: style['--pl-palette-40'],
       minimum: 4.5,
     });
-    expect(role('#49619C', 'strong', 'dark')).toMatchObject({ foreground: style['--pl-palette-strong-dark'], background: '#1B1D20' });
-    expect(role('#49619C', 'outline', 'dark')).toMatchObject({ foreground: style['--pl-palette-40'], background: '#1B1D20', minimum: 3 });
+    expect(role('#49619C', 'strong', 'dark')).toMatchObject({
+      foreground: style['--pl-palette-strong-dark'],
+      background: '#1B1D20',
+    });
+    expect(role('#49619C', 'outline', 'dark')).toMatchObject({
+      foreground: style['--pl-palette-40'],
+      background: '#1B1D20',
+      minimum: 3,
+    });
     expect(role('#49619C', 'container', 'dark')).toMatchObject({
       foreground: style['--pl-palette-30'],
       background: mixOklab(style['--pl-palette-40'], '#1B1D20', 0.16),
     });
-    expect(role('#49619C', 'strong', 'dark').passes).toBe(contrast(style['--pl-palette-strong-dark'], '#1B1D20') >= 4.5);
+    expect(role('#49619C', 'strong', 'dark').passes).toBe(
+      contrast(style['--pl-palette-strong-dark'], '#1B1D20') >= 4.5,
+    );
   });
 
   it('mixes in OKLab like color-mix, from one color to the other', () => {
@@ -38,9 +47,20 @@ describe('measurePalette', () => {
   });
 
   it('reports what the palette kept and what it adjusted for a light fill', () => {
-    expect(role('#EED037', 'text-on-fill')).toMatchObject({ foreground: '#373435', minimum: 4.5, passes: true, adjusted: false, imposed: false });
+    expect(role('#EED037', 'text-on-fill')).toMatchObject({
+      foreground: '#373435',
+      minimum: 4.5,
+      passes: true,
+      adjusted: false,
+      imposed: false,
+    });
     expect(role('#EED037', 'strong')).toMatchObject({ foreground: '#816E03', passes: true, adjusted: true });
-    expect(role('#EED037', 'outline')).toMatchObject({ foreground: '#816E03', minimum: 3, passes: true, adjusted: true });
+    expect(role('#EED037', 'outline')).toMatchObject({
+      foreground: '#816E03',
+      minimum: 3,
+      passes: true,
+      adjusted: true,
+    });
   });
 
   it('reports a dark fill as kept everywhere', () => {
@@ -51,7 +71,9 @@ describe('measurePalette', () => {
   });
 
   it('marks the text imposed by the product as imposed, not adjusted, and does not hide a failing ratio', () => {
-    const texto = measurePalette('#FF3B00', { onSolid: '#FFFFFF' }).find((item) => item.role === 'text-on-fill' && item.theme === 'light')!;
+    const texto = measurePalette('#FF3B00', { onSolid: '#FFFFFF' }).find(
+      (item) => item.role === 'text-on-fill' && item.theme === 'light',
+    )!;
 
     expect(texto).toMatchObject({ adjusted: false, imposed: true, passes: false, ratio: 3.57 });
   });
@@ -61,7 +83,9 @@ describe('measurePalette', () => {
   });
 
   it('decides passes on the raw ratio, not on the rounded one it shows', () => {
-    const texto = measurePalette('#727272', { onSolid: '#FFFF3D' }).find((item) => item.role === 'text-on-fill' && item.theme === 'light')!;
+    const texto = measurePalette('#727272', { onSolid: '#FFFF3D' }).find(
+      (item) => item.role === 'text-on-fill' && item.theme === 'light',
+    )!;
 
     expect(texto).toMatchObject({ minimum: 4.5, passes: false, ratio: 4.5 });
   });
@@ -98,17 +122,27 @@ describe('measurePalette', () => {
         role: 'fill',
         theme: 'light',
       });
-      expect(laudo.slice(1).map((item) => `${item.theme} ${item.role}`)).toEqual(measurePalette('#EED037').map((item) => `${item.theme} ${item.role}`));
+      expect(laudo.slice(1).map((item) => `${item.theme} ${item.role}`)).toEqual(
+        measurePalette('#EED037').map((item) => `${item.theme} ${item.role}`),
+      );
     });
 
     it('measures the darkened hover and pressed fills under the text', () => {
       const laudo = measurePalette('#FFE14D', { acceptFaintFill: true });
 
-      expect(laudo.find((item) => item.role === 'active' && item.theme === 'light')).toMatchObject({ background: '#E1C320', passes: true, adjusted: true });
+      expect(laudo.find((item) => item.role === 'active' && item.theme === 'light')).toMatchObject({
+        background: '#E1C320',
+        passes: true,
+        adjusted: true,
+      });
     });
 
     it('reports a color that already passes as passing, and adds the fill only when the option is given', () => {
-      expect(measurePalette('#EED037', { acceptFaintFill: true })[0]).toMatchObject({ role: 'fill', passes: true, imposed: false });
+      expect(measurePalette('#EED037', { acceptFaintFill: true })[0]).toMatchObject({
+        role: 'fill',
+        passes: true,
+        imposed: false,
+      });
       expect(measurePalette('#EED037').some((item) => (item.role as string) === 'fill')).toBe(false);
     });
   });

@@ -214,7 +214,10 @@ export function Accordion({
                 {indicator === 'plus' ? (
                   <IndicadorMais aberto={aberto} />
                 ) : (
-                  <IconChevronDown className={[styles.icon, aberto && styles.iconOpen].filter(Boolean).join(' ')} size={16} />
+                  <IconChevronDown
+                    className={[styles.icon, aberto && styles.iconOpen].filter(Boolean).join(' ')}
+                    size={16}
+                  />
                 )}
               </button>
             </Titulo>

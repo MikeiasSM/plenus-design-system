@@ -37,15 +37,27 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label
         ? { nivel: 'ok', titulo: 'Botão com nome próprio', detalhe: `O botão se chama "Copiar ${valores.label}".` }
-        : { nivel: 'falha', titulo: 'Sem rótulo', detalhe: 'Sem label, o grupo e o botão ficam sem dizer o que copiam.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem rótulo',
+            detalhe: 'Sem label, o grupo e o botão ficam sem dizer o que copiam.',
+          },
     ];
 
     if (valores.masked) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Valor fora do DOM', detalhe: 'Oculto, o valor não está na página; os pontos são sempre oito.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Valor fora do DOM',
+        detalhe: 'Oculto, o valor não está na página; os pontos são sempre oito.',
+      });
     }
 
     if (!valores.value) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Valor vazio', detalhe: 'Copiar põe um texto vazio na área de transferência.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Valor vazio',
+        detalhe: 'Copiar põe um texto vazio na área de transferência.',
+      });
     }
 
     return verificacoes;
@@ -73,7 +85,8 @@ export const pagina: Pagina = {
           <CopyField hint="Use esta chave só no servidor." label="client_secret" masked value="chave_exemplo_123" />
         </div>
       ),
-      codigo: '<CopyField\n  label="client_secret"\n  value={segredo}\n  hint="Use esta chave só no servidor."\n  masked\n/>',
+      codigo:
+        '<CopyField\n  label="client_secret"\n  value={segredo}\n  hint="Use esta chave só no servidor."\n  masked\n/>',
     },
     {
       titulo: 'Vários campos',
@@ -84,7 +97,8 @@ export const pagina: Pagina = {
           <CopyField label="client_secret" masked value="chave_exemplo_123" />
         </div>
       ),
-      codigo: '<CopyField label="client_id" value="loja-exemplo" />\n<CopyField label="client_secret" value={segredo} masked />',
+      codigo:
+        '<CopyField label="client_id" value="loja-exemplo" />\n<CopyField label="client_secret" value={segredo} masked />',
     },
   ],
   faca: {
@@ -110,19 +124,52 @@ export const pagina: Pagina = {
     { teclas: ['Enter', 'Espaço'], acao: 'No botão, copia o valor inteiro ou alterna entre mostrar e ocultar.' },
   ],
   garantias: [
-    { garantia: 'Cópia anunciada', como: <>Copia e anuncia &quot;&lt;rótulo&gt; copiado&quot; por <code>role=&quot;status&quot;</code>, de novo a cada cópia.</>, teste: 'CopyField.test.tsx' },
-    { garantia: 'Falha avisada', como: 'Com a cópia recusada ou sem a Clipboard API, avisa "Não foi possível copiar" e seleciona o valor à vista.', teste: 'CopyField.test.tsx' },
-    { garantia: 'Botão com nome próprio', como: 'O nome do botão leva o rótulo do campo: "Copiar client_id".', teste: 'CopyField.test.tsx' },
-    { garantia: 'Valor oculto fora do DOM', como: 'Oculto, o valor não vai à página, os pontos não dizem o tamanho e um valor novo nasce oculto já no primeiro quadro.', teste: 'CopyField.test.tsx' },
+    {
+      garantia: 'Cópia anunciada',
+      como: (
+        <>
+          Copia e anuncia &quot;&lt;rótulo&gt; copiado&quot; por <code>role=&quot;status&quot;</code>, de novo a cada
+          cópia.
+        </>
+      ),
+      teste: 'CopyField.test.tsx',
+    },
+    {
+      garantia: 'Falha avisada',
+      como: 'Com a cópia recusada ou sem a Clipboard API, avisa "Não foi possível copiar" e seleciona o valor à vista.',
+      teste: 'CopyField.test.tsx',
+    },
+    {
+      garantia: 'Botão com nome próprio',
+      como: 'O nome do botão leva o rótulo do campo: "Copiar client_id".',
+      teste: 'CopyField.test.tsx',
+    },
+    {
+      garantia: 'Valor oculto fora do DOM',
+      como: 'Oculto, o valor não vai à página, os pontos não dizem o tamanho e um valor novo nasce oculto já no primeiro quadro.',
+      teste: 'CopyField.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <div>, exceto children, e o ref, no elemento de fora.',
   api: [
-    { nome: 'label', tipo: 'string', descricao: 'Obrigatório. Rótulo do campo, que também entra no nome do botão de copiar.' },
+    {
+      nome: 'label',
+      tipo: 'string',
+      descricao: 'Obrigatório. Rótulo do campo, que também entra no nome do botão de copiar.',
+    },
     { nome: 'value', tipo: 'string', descricao: 'Obrigatório. O valor copiado inteiro pelo botão.' },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo do campo, ligada ao grupo por aria-describedby.' },
     { nome: 'masked', tipo: 'boolean', padrao: 'false', descricao: 'Oculta o valor, com o botão "Mostrar".' },
     { nome: 'onCopy', tipo: '() => void', descricao: 'Chamado depois de copiar, só quando a cópia dá certo.' },
-    { nome: 'copiedAnnouncement', tipo: 'string', descricao: 'O que a região de status anuncia depois de copiar. Padrão: "<rótulo> copiado".' },
-    { nome: 'labels', tipo: 'Partial<CopyFieldLabels>', descricao: 'Troca "Copiar", "Copiado", "Mostrar", "Ocultar", "Valor oculto" e os avisos de falha.' },
+    {
+      nome: 'copiedAnnouncement',
+      tipo: 'string',
+      descricao: 'O que a região de status anuncia depois de copiar. Padrão: "<rótulo> copiado".',
+    },
+    {
+      nome: 'labels',
+      tipo: 'Partial<CopyFieldLabels>',
+      descricao: 'Troca "Copiar", "Copiado", "Mostrar", "Ocultar", "Valor oculto" e os avisos de falha.',
+    },
   ],
 };

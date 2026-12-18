@@ -140,7 +140,13 @@ function moveFrom(grade: Grade, position: Position, key: string, toCorner: boole
 
 /** Contagem e intensidade honestas: sem `domain`, a sequencial de valores nao negativos parte de zero. */
 function fromZero(config: ChartHeatmapColorScale, values: readonly number[]): ChartHeatmapColorScale {
-  if (config.type !== 'sequential' || config.domain || config.log || values.length === 0 || values.some((value) => value < 0)) {
+  if (
+    config.type !== 'sequential' ||
+    config.domain ||
+    config.log ||
+    values.length === 0 ||
+    values.some((value) => value < 0)
+  ) {
     return config;
   }
 
@@ -226,7 +232,8 @@ export function ChartHeatmap({
     const valores = matriz.flat().flatMap((cell) => (cell?.value == null ? [] : [cell.value]));
     const vazias = matriz.flat().filter((cell) => cell !== undefined && cell.value === null).length;
     const avisos = [
-      foraDaOrdem.length > 0 && `${foraDaOrdem.length} célula(s) fora de xCategories ou yCategories, fora do desenho: ${foraDaOrdem.join(', ')}.`,
+      foraDaOrdem.length > 0 &&
+        `${foraDaOrdem.length} célula(s) fora de xCategories ou yCategories, fora do desenho: ${foraDaOrdem.join(', ')}.`,
       repetidas.length > 0 && `${repetidas.length} célula(s) repetida(s), valendo a última: ${repetidas.join(', ')}.`,
     ].filter(Boolean);
 
@@ -286,7 +293,8 @@ export function ChartHeatmap({
   const semDadoAmostra = noDataStyle === 'hatch' ? NO_DATA_HATCH : NO_DATA_FILL;
 
   const datumOf = (cell: ChartHeatmapCell | undefined) => ({ category: null, value: cell?.value ?? null });
-  const celulaEm = (position: Position | null) => (position === null ? undefined : grade[position.row]?.[position.column]);
+  const celulaEm = (position: Position | null) =>
+    position === null ? undefined : grade[position.row]?.[position.column];
   const celulaEmFoco = celulaEm(emFoco);
   const paradaValida = presente(grade, parada) ? parada : presentes(grade)[0];
 
@@ -372,7 +380,11 @@ export function ChartHeatmap({
   const legenda = (
     <ColorLegend
       align={legendAlign}
-      entries={escala.entries.map((entry) => ({ ...entry, count: contagem.get(entry.key) ?? 0, hidden: faixas.isHidden(entry.key) }))}
+      entries={escala.entries.map((entry) => ({
+        ...entry,
+        count: contagem.get(entry.key) ?? 0,
+        hidden: faixas.isHidden(entry.key),
+      }))}
       formatValue={formatValue}
       gradient={escala.gradient}
       indicator={celulaEmFoco?.value == null ? undefined : escala.gradient?.position(celulaEmFoco.value)}
@@ -411,7 +423,9 @@ export function ChartHeatmap({
         <ChartTable
           columns={colunas}
           rows={grade.map((linha, row) => ({
-            cells: linha.map((cell) => (cell === undefined ? '' : cell.value === null ? noDataLabel : formatValue(cell.value))),
+            cells: linha.map((cell) =>
+              cell === undefined ? '' : cell.value === null ? noDataLabel : formatValue(cell.value),
+            ),
             header: linhas[row],
             key: linhas[row],
           }))}
@@ -491,7 +505,12 @@ export function ChartHeatmap({
               <g key={`${row}:${column}`}>
                 <rect
                   aria-label={descrever(position)}
-                  className={[styles.cell, interativo && styles.clickable, apagada && styles.dimmed, emFocoAgora && styles.focused]
+                  className={[
+                    styles.cell,
+                    interativo && styles.clickable,
+                    apagada && styles.dimmed,
+                    emFocoAgora && styles.focused,
+                  ]
                     .filter(Boolean)
                     .join(' ')}
                   data-cell={`${row}:${column}`}
@@ -506,7 +525,9 @@ export function ChartHeatmap({
                 />
                 {cabe && !oculta && markShown(removed.has('detail') ? 'hidden' : showValues, emFocoAgora) && (
                   <text
-                    className={corDoTexto === undefined ? `${styles.valueLabel} ${styles.valueLabelHalo}` : styles.valueLabel}
+                    className={
+                      corDoTexto === undefined ? `${styles.valueLabel} ${styles.valueLabelHalo}` : styles.valueLabel
+                    }
                     dominantBaseline="central"
                     fill={corDoTexto}
                     textAnchor="middle"
@@ -522,8 +543,20 @@ export function ChartHeatmap({
         )}
         {highlight === 'rowColumn' && emFoco !== null && (
           <g aria-hidden="true" className={styles.crosshair}>
-            <rect height={escalaY.bandwidth()} rx={canto} width={area.width} x={0} y={escalaY(linhas[emFoco.row]) ?? 0} />
-            <rect height={area.height} rx={canto} width={escalaX.bandwidth()} x={escalaX(colunas[emFoco.column]) ?? 0} y={0} />
+            <rect
+              height={escalaY.bandwidth()}
+              rx={canto}
+              width={area.width}
+              x={0}
+              y={escalaY(linhas[emFoco.row]) ?? 0}
+            />
+            <rect
+              height={area.height}
+              rx={canto}
+              width={escalaX.bandwidth()}
+              x={escalaX(colunas[emFoco.column]) ?? 0}
+              y={0}
+            />
           </g>
         )}
       </g>

@@ -207,7 +207,11 @@ function extentOf(width: number, height: number, padding: number): [[number, num
 
 /** Escala da projecao no teto da aproximacao: 100 vezes a do mapa inteiro. */
 export function zoomCeiling(all: readonly MapRegion[], width: number, height: number, padding = MAP_PADDING) {
-  return geoMercator().fitExtent(extentOf(width, height, padding), cornersOf(all)).scale() * MAX_MARKER_ZOOM;
+  return (
+    geoMercator()
+      .fitExtent(extentOf(width, height, padding), cornersOf(all))
+      .scale() * MAX_MARKER_ZOOM
+  );
 }
 
 /** Projecao que enquadra a caixa na area, com teto de aproximacao relativo ao mapa inteiro quando pedido. */

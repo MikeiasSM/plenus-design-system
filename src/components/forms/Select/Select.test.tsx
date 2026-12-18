@@ -134,9 +134,7 @@ describe('Select', () => {
   });
 
   it('respeita o valor controlado e o estado desabilitado', () => {
-    const { rerender } = render(
-      <Select label="Forma" options={opcoes} value="pix" onValueChange={() => undefined} />,
-    );
+    const { rerender } = render(<Select label="Forma" options={opcoes} value="pix" onValueChange={() => undefined} />);
     expect(screen.getByRole('combobox', { name: 'Forma' })).toHaveTextContent('Pix');
 
     rerender(<Select label="Forma" options={opcoes} value="cartao" onValueChange={() => undefined} />);
@@ -187,8 +185,12 @@ describe('Select', () => {
     it('agrupa as opcoes seguidas sob o titulo do grupo', () => {
       fireEvent.click(montar({ options: agrupadas }));
 
-      expect(screen.getByRole('group', { name: 'Na hora' })).toContainElement(screen.getByRole('option', { name: 'Debito' }));
-      expect(screen.getByRole('group', { name: 'Depois' })).toContainElement(screen.getByRole('option', { name: 'Boleto' }));
+      expect(screen.getByRole('group', { name: 'Na hora' })).toContainElement(
+        screen.getByRole('option', { name: 'Debito' }),
+      );
+      expect(screen.getByRole('group', { name: 'Depois' })).toContainElement(
+        screen.getByRole('option', { name: 'Boleto' }),
+      );
     });
 
     it('as setas passam de um grupo ao outro sem parar no titulo', () => {

@@ -30,12 +30,14 @@ describe('posicionarSankey', () => {
       ['C', 1, 45, 32.5, 100],
       ['D', 2, 90, 6.7221, 74.2221],
     ]);
-    expect(links.map((ligacao) => [arredondar(ligacao.width), arredondar(ligacao.y0), arredondar(ligacao.y1)])).toEqual([
-      [22.5, 18.8129, 11.25],
-      [67.5, 63.8129, 66.25],
-      [22.5, 11.25, 17.9721],
-      [45, 55, 51.7221],
-    ]);
+    expect(links.map((ligacao) => [arredondar(ligacao.width), arredondar(ligacao.y0), arredondar(ligacao.y1)])).toEqual(
+      [
+        [22.5, 18.8129, 11.25],
+        [67.5, 63.8129, 66.25],
+        [22.5, 11.25, 17.9721],
+        [45, 55, 51.7221],
+      ],
+    );
   });
 
   it('da ao no a soma maior entre o que entra e o que sai', () => {

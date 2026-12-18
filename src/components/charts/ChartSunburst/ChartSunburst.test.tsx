@@ -77,8 +77,7 @@ describe('ChartSunburst', () => {
   it('acende o arco sob o ponteiro e os que o originaram, apagando o resto', () => {
     render(<ChartSunburst nodes={despesas} title="Despesas" />);
     const apagado = (no: Element) => no.getAttribute('class')?.includes('arcDim') ?? false;
-    const de = (rotulo: string) =>
-      arcos().find((no) => no.getAttribute('aria-label')?.startsWith(`${rotulo}:`))!;
+    const de = (rotulo: string) => arcos().find((no) => no.getAttribute('aria-label')?.startsWith(`${rotulo}:`))!;
 
     expect(arcos().some(apagado)).toBe(false);
 
@@ -107,8 +106,7 @@ describe('ChartSunburst', () => {
   it('acende so ate o nivel do arco focado, sem incluir os filhos dele', () => {
     render(<ChartSunburst nodes={despesas} title="Despesas" />);
     const apagado = (no: Element) => no.getAttribute('class')?.includes('arcDim') ?? false;
-    const de = (rotulo: string) =>
-      arcos().find((no) => no.getAttribute('aria-label')?.startsWith(`${rotulo}:`))!;
+    const de = (rotulo: string) => arcos().find((no) => no.getAttribute('aria-label')?.startsWith(`${rotulo}:`))!;
 
     fireEvent.mouseEnter(de('Operacionais'));
 
@@ -117,8 +115,7 @@ describe('ChartSunburst', () => {
   });
 
   it('arredonda as pontas de todos os aneis', () => {
-    const curvas = () =>
-      arcos().map((no) => (no.getAttribute('d') ?? '').match(/A/g)?.length ?? 0);
+    const curvas = () => arcos().map((no) => (no.getAttribute('d') ?? '').match(/A/g)?.length ?? 0);
 
     const { rerender } = render(<ChartSunburst nodes={despesas} sliceRadius={0} title="Despesas" />);
     const semRaio = curvas();
@@ -224,7 +221,8 @@ describe('ChartSunburst: legenda e costura', () => {
     Reflect.deleteProperty(HTMLElement.prototype, 'clientHeight');
   });
 
-  const entrada = (rotulo: RegExp, pressed = true) => screen.getByRole('button', { name: rotulo, pressed }).closest('li')!;
+  const entrada = (rotulo: RegExp, pressed = true) =>
+    screen.getByRole('button', { name: rotulo, pressed }).closest('li')!;
 
   it('a entrada da legenda avisa o caminho ate o grupo, com o detalhe, e apaga o resto', () => {
     const aoPassar = vi.fn();
@@ -233,12 +231,16 @@ describe('ChartSunburst: legenda e costura', () => {
     fireEvent.focus(entrada(/Administrativas/));
 
     const grupo = arcos().find((arco) => arco.getAttribute('aria-label')?.startsWith('Administrativas'))!;
-    expect(aoPassar).toHaveBeenLastCalledWith(
-      [{ label: 'Administrativas', value: 200 }],
-      { anchor: { height: 0, width: 0, x: 0, y: 0 }, color: grupo.getAttribute('fill') },
-    );
+    expect(aoPassar).toHaveBeenLastCalledWith([{ label: 'Administrativas', value: 200 }], {
+      anchor: { height: 0, width: 0, x: 0, y: 0 },
+      color: grupo.getAttribute('fill'),
+    });
     expect(grupo.getAttribute('class')).not.toMatch(/arcDim/);
-    expect(arcos().find((arco) => arco.getAttribute('aria-label')?.startsWith('Pessoal'))!.getAttribute('class')).toMatch(/arcDim/);
+    expect(
+      arcos()
+        .find((arco) => arco.getAttribute('aria-label')?.startsWith('Pessoal'))!
+        .getAttribute('class'),
+    ).toMatch(/arcDim/);
     expect(document.querySelector('[class*="tooltip"]')).toHaveTextContent('Administrativas');
 
     fireEvent.blur(entrada(/Administrativas/));
@@ -262,7 +264,14 @@ describe('ChartSunburst: legenda e costura', () => {
 
     act(() => screen.getByRole('button', { name: /^Aluguel:/ }).focus());
 
-    expect(aoPassar.mock.calls).toEqual([[[{ label: 'Operacionais', value: 800 }, { label: 'Aluguel', value: 300 }]]]);
+    expect(aoPassar.mock.calls).toEqual([
+      [
+        [
+          { label: 'Operacionais', value: 800 },
+          { label: 'Aluguel', value: 300 },
+        ],
+      ],
+    ]);
   });
 });
 
@@ -276,7 +285,14 @@ describe('ChartSunburst: valor do no intermediario', () => {
   function valoresDoCaminho(valorDoPai: number | undefined) {
     const onHover = vi.fn();
     const nodes: ChartSunburstNode[] = [
-      { label: 'Pai', value: valorDoPai, children: [{ label: 'A', value: 30 }, { label: 'B', value: 30 }] },
+      {
+        label: 'Pai',
+        value: valorDoPai,
+        children: [
+          { label: 'A', value: 30 },
+          { label: 'B', value: 30 },
+        ],
+      },
       { label: 'Outro', value: 60 },
     ];
     render(<ChartSunburst nodes={nodes} onHover={onHover} title="Teste" />);

@@ -53,9 +53,7 @@ describe('InputCurrency', () => {
   });
 
   it('reflects external value changes while the field is focused', () => {
-    const { rerender } = render(
-      <InputCurrency label="Valor" value={100} onValueChange={() => undefined} />,
-    );
+    const { rerender } = render(<InputCurrency label="Valor" value={100} onValueChange={() => undefined} />);
 
     const input = screen.getByRole('textbox', { name: 'Valor' });
     fireEvent.focus(input);

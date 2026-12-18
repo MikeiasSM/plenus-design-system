@@ -1,4 +1,12 @@
-import { Badge, Button, Card, IconFile, type CardHeadingLevel, type CardSize, type CardTrailingWhenNarrow } from '@plenustech/design-system';
+import {
+  Badge,
+  Button,
+  Card,
+  IconFile,
+  type CardHeadingLevel,
+  type CardSize,
+  type CardTrailingWhenNarrow,
+} from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
@@ -67,16 +75,28 @@ const playground = definirPlayground({
                 : undefined
             }
             title={valores.title}
-            trailing={valores.trailing ? <Button onClick={() => registrar('Convidar: onClick')} size="sm">Convidar</Button> : undefined}
+            trailing={
+              valores.trailing ? (
+                <Button onClick={() => registrar('Convidar: onClick')} size="sm">
+                  Convidar
+                </Button>
+              ) : undefined
+            }
             trailingWhenNarrow={valores.trailingWhenNarrow}
           />
         )}
         <Card.Body flush={valores.flush}>
-          {valores.flush ? <p style={{ margin: 0 }}>Conteúdo encostado nas bordas, como uma tabela.</p> : 'Doze pessoas com acesso, três delas administradoras.'}
+          {valores.flush ? (
+            <p style={{ margin: 0 }}>Conteúdo encostado nas bordas, como uma tabela.</p>
+          ) : (
+            'Doze pessoas com acesso, três delas administradoras.'
+          )}
         </Card.Body>
         {valores.rodape && (
           <Card.Footer start={<span>Atualizado há 5 minutos</span>}>
-            <Button onClick={() => registrar('Ver todos: onClick')} size="sm" variant="secondary">Ver todos</Button>
+            <Button onClick={() => registrar('Ver todos: onClick')} size="sm" variant="secondary">
+              Ver todos
+            </Button>
           </Card.Footer>
         )}
       </Card>
@@ -108,16 +128,29 @@ const playground = definirPlayground({
       verificacoes.push({
         nivel: 'atencao',
         titulo: 'Sem região nomeada',
-        detalhe: 'Sem Card.Header, o section fica sem nome e não vira região. Se houver título fora, use aria-labelledby.',
+        detalhe:
+          'Sem Card.Header, o section fica sem nome e não vira região. Se houver título fora, use aria-labelledby.',
       });
     } else if (!titulo) {
-      verificacoes.push({ nivel: 'falha', titulo: 'Título vazio', detalhe: 'O título nomeia a região e o cabeçalho; vazio, os dois ficam mudos.' });
+      verificacoes.push({
+        nivel: 'falha',
+        titulo: 'Título vazio',
+        detalhe: 'O título nomeia a região e o cabeçalho; vazio, os dois ficam mudos.',
+      });
     } else {
-      verificacoes.push({ nivel: 'ok', titulo: 'Região nomeada', detalhe: `"${titulo}", pelo título em h${valores.headingLevel}.` });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Região nomeada',
+        detalhe: `"${titulo}", pelo título em h${valores.headingLevel}.`,
+      });
     }
 
     if (valores.cabecalho && valores.headingLevel !== '3') {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Nível de título', detalhe: 'Confira se o nível segue a hierarquia dos títulos da página.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Nível de título',
+        detalhe: 'Confira se o nível segue a hierarquia dos títulos da página.',
+      });
     }
 
     return verificacoes;
@@ -133,8 +166,8 @@ function Modos() {
           <Card.Body>Somente conteúdo, sem nome de região.</Card.Body>
         </Card>
         <p className="note">
-          O <code>section</code> só ganha <code>aria-labelledby</code> enquanto houver <code>Card.Header</code>. Se o cabeçalho
-          sair da tela, o nome sai junto, em vez de apontar para um id que não existe.
+          O <code>section</code> só ganha <code>aria-labelledby</code> enquanto houver <code>Card.Header</code>. Se o
+          cabeçalho sair da tela, o nome sai junto, em vez de apontar para um id que não existe.
         </p>
         <VerCodigo
           codigo={`<Card>
@@ -151,8 +184,8 @@ function Modos() {
           </Card.Body>
         </Card>
         <p className="note">
-          Com <code>flush</code>, o cabeçalho se separa do corpo por uma linha. É o modo para envolver uma Table, que não desenha
-          contorno próprio.
+          Com <code>flush</code>, o cabeçalho se separa do corpo por uma linha. É o modo para envolver uma Table, que
+          não desenha contorno próprio.
         </p>
         <VerCodigo
           codigo={`<Card>
@@ -165,7 +198,9 @@ function Modos() {
       </div>
       <div className="subsection">
         <h3>Nome vindo de fora</h3>
-        <h4 id="resumo-de-fora" style={{ margin: 0 }}>Resumo do mês</h4>
+        <h4 id="resumo-de-fora" style={{ margin: 0 }}>
+          Resumo do mês
+        </h4>
         <Card aria-labelledby="resumo-de-fora">
           <Card.Body>Faturamento, conversão e pedidos.</Card.Body>
         </Card>
@@ -199,7 +234,8 @@ export const pagina: Pagina = {
           </Card>
         </div>
       ),
-      codigo: '<Card>\n  <Card.Header title="Faturamento" description="Últimos 30 dias" />\n  <Card.Body>\n    <strong>R$ 63.000,00</strong>\n  </Card.Body>\n</Card>',
+      codigo:
+        '<Card>\n  <Card.Header title="Faturamento" description="Últimos 30 dias" />\n  <Card.Body>\n    <strong>R$ 63.000,00</strong>\n  </Card.Body>\n</Card>',
     },
     {
       titulo: 'Cabeçalho com contagem e ação',
@@ -216,7 +252,9 @@ export const pagina: Pagina = {
             <Card.Body>Ana, Bruno, Célia e Diego.</Card.Body>
             <Card.Footer>
               <span>4 pessoas</span>
-              <Button size="sm" variant="secondary">Gerenciar</Button>
+              <Button size="sm" variant="secondary">
+                Gerenciar
+              </Button>
             </Card.Footer>
           </Card>
         </div>
@@ -226,7 +264,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Ícone e título que leva à página',
-      descricao: 'icon põe um ícone decorativo num ladrilho tonal antes do título; href faz do título um link, e só ele: o cartão não vira clicável.',
+      descricao:
+        'icon põe um ícone decorativo num ladrilho tonal antes do título; href faz do título um link, e só ele: o cartão não vira clicável.',
       Previa: () => (
         <div style={{ width: '100%', maxWidth: 360 }}>
           <Card>
@@ -258,7 +297,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Imagem no topo',
-      descricao: 'Card.Media antes do cabeçalho ocupa a largura toda, em 16:9 por padrão, e cobre a área sem distorcer. Sem src, ou se a imagem falhar, o cartão fica como sem imagem.',
+      descricao:
+        'Card.Media antes do cabeçalho ocupa a largura toda, em 16:9 por padrão, e cobre a área sem distorcer. Sem src, ou se a imagem falhar, o cartão fica como sem imagem.',
       Previa: () => (
         <div style={{ width: '100%', maxWidth: 320 }}>
           <Card>
@@ -266,13 +306,14 @@ export const pagina: Pagina = {
             <Card.Header description="Categoria A" title="Produto A" />
             <Card.Body>Descrição curta do produto, em duas linhas no máximo.</Card.Body>
             <Card.Footer>
-              <Button size="sm" variant="secondary">Ver detalhes</Button>
+              <Button size="sm" variant="secondary">
+                Ver detalhes
+              </Button>
             </Card.Footer>
           </Card>
         </div>
       ),
-      codigo:
-        `<Card>
+      codigo: `<Card>
   <Card.Media alt="" src={produto.imagem} />
   <Card.Header title="Produto A" description="Categoria A" />
   <Card.Body>Descrição curta do produto, em duas linhas no máximo.</Card.Body>
@@ -291,14 +332,15 @@ export const pagina: Pagina = {
             <Card.Header description="Categoria B" title="Produto B" />
             <Card.Body>Descrição curta, ao lado da imagem quadrada.</Card.Body>
             <Card.Footer start={<span>Atualizado há 5 minutos</span>}>
-              <Button size="sm" variant="secondary">Editar</Button>
+              <Button size="sm" variant="secondary">
+                Editar
+              </Button>
             </Card.Footer>
             <Card.Media alt="" placement="end" src={IMAGEM_B} />
           </Card>
         </div>
       ),
-      codigo:
-        `<Card>
+      codigo: `<Card>
   <Card.Header title="Produto B" description="Categoria B" />
   <Card.Body>Descrição curta, ao lado da imagem quadrada.</Card.Body>
   <Card.Footer start={<span>Atualizado há 5 minutos</span>}>
@@ -309,9 +351,17 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Ganchos de folha',
-      descricao: 'O produto define --pl-sheet-shadow, --pl-sheet-radius e --pl-sheet-border num ancestral, e os cartões, a grade, a folha da página e o trilho os seguem.',
+      descricao:
+        'O produto define --pl-sheet-shadow, --pl-sheet-radius e --pl-sheet-border num ancestral, e os cartões, a grade, a folha da página e o trilho os seguem.',
       Previa: () => (
-        <div style={{ width: '100%', maxWidth: 360, ['--pl-sheet-shadow' as string]: 'none', ['--pl-sheet-radius' as string]: '12px' }}>
+        <div
+          style={{
+            width: '100%',
+            maxWidth: 360,
+            ['--pl-sheet-shadow' as string]: 'none',
+            ['--pl-sheet-radius' as string]: '12px',
+          }}
+        >
           <Card>
             <Card.Header title="Sem sombra, canto maior" />
             <Card.Body>Mesmo cartão, com os ganchos definidos no envoltório.</Card.Body>
@@ -333,11 +383,13 @@ export const pagina: Pagina = {
           </Card>
         </div>
       ),
-      codigo: '<Card>\n  <Card.Header headingLevel={2} title="Resumo" />\n  <Card.Body>Três módulos ativos e um pendente.</Card.Body>\n</Card>',
+      codigo:
+        '<Card>\n  <Card.Header headingLevel={2} title="Resumo" />\n  <Card.Body>Três módulos ativos e um pendente.</Card.Body>\n</Card>',
     },
     {
       titulo: 'Cartão compacto, com a descrição sob o título',
-      descricao: 'Em size="sm", a descrição fica logo abaixo do título, na coluna dele, com o trailing ao lado. Se o trailing descer de linha, desce abaixo da descrição.',
+      descricao:
+        'Em size="sm", a descrição fica logo abaixo do título, na coluna dele, com o trailing ao lado. Se o trailing descer de linha, desce abaixo da descrição.',
       Previa: () => (
         <div style={{ width: '100%', maxWidth: 360 }}>
           <Card size="sm">
@@ -358,14 +410,17 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Rodapé com uma ação só',
-      descricao: 'Com um filho só, o rodapé o leva ao fim da linha, como as ações do Dialog. Com dois ou mais, ficam nas pontas.',
+      descricao:
+        'Com um filho só, o rodapé o leva ao fim da linha, como as ações do Dialog. Com dois ou mais, ficam nas pontas.',
       Previa: () => (
         <div style={{ width: '100%', maxWidth: 360 }}>
           <Card>
             <Card.Header title="Pedidos recentes" />
             <Card.Body>Doze pedidos nos últimos sete dias.</Card.Body>
             <Card.Footer>
-              <Button size="sm" variant="secondary">Ver todos</Button>
+              <Button size="sm" variant="secondary">
+                Ver todos
+              </Button>
             </Card.Footer>
           </Card>
         </div>
@@ -381,8 +436,16 @@ export const pagina: Pagina = {
           <Card>
             <Card.Header title="Conciliação" />
             <Card.Body>Confira os lançamentos do período antes de concluir.</Card.Body>
-            <Card.Footer start={<Button size="sm" variant="ghost">Salvar e sair</Button>}>
-              <Button size="sm" variant="secondary">Voltar</Button>
+            <Card.Footer
+              start={
+                <Button size="sm" variant="ghost">
+                  Salvar e sair
+                </Button>
+              }
+            >
+              <Button size="sm" variant="secondary">
+                Voltar
+              </Button>
               <Button size="sm">Próximo</Button>
             </Card.Footer>
           </Card>
@@ -394,13 +457,63 @@ export const pagina: Pagina = {
   ],
   Modos,
   garantias: [
-    { garantia: 'Região nomeada', como: <>O <code>section</code> é nomeado pelo título do cabeçalho, em <code>h3</code> por padrão.</>, teste: 'Card.test.tsx' },
-    { garantia: 'Sem nome inventado', como: 'Sem cabeçalho, não há região; se ele sair, o nome sai junto.', teste: 'Card.test.tsx' },
-    { garantia: 'Nome de fora', como: <>O <code>aria-labelledby</code> do consumidor prevalece.</>, teste: 'Card.test.tsx' },
-    { garantia: 'Nível de título', como: <><code>headingLevel</code> escolhe de h2 a h6.</>, teste: 'Card.test.tsx' },
-    { garantia: 'Imagem sem buraco', como: <>Sem <code>src</code>, ou se a imagem falhar, inclusive antes da hidratação, o <code>Card.Media</code> não é desenhado.</>, teste: 'CardMedia.test.tsx' },
-    { garantia: 'Imagem ao fim', como: 'Cabeçalho, corpo e rodapé ficam empilhados numa coluna, ao lado da imagem.', teste: 'CardMedia.test.tsx' },
-    { garantia: 'Rodapé com start', como: <>O <code>start</code> fica à esquerda e os filhos num bloco à direita; sem ele, os filhos seguem diretos no rodapé, e o filho único vai ao fim.</>, teste: 'Card.test.tsx' },
+    {
+      garantia: 'Região nomeada',
+      como: (
+        <>
+          O <code>section</code> é nomeado pelo título do cabeçalho, em <code>h3</code> por padrão.
+        </>
+      ),
+      teste: 'Card.test.tsx',
+    },
+    {
+      garantia: 'Sem nome inventado',
+      como: 'Sem cabeçalho, não há região; se ele sair, o nome sai junto.',
+      teste: 'Card.test.tsx',
+    },
+    {
+      garantia: 'Nome de fora',
+      como: (
+        <>
+          O <code>aria-labelledby</code> do consumidor prevalece.
+        </>
+      ),
+      teste: 'Card.test.tsx',
+    },
+    {
+      garantia: 'Nível de título',
+      como: (
+        <>
+          <code>headingLevel</code> escolhe de h2 a h6.
+        </>
+      ),
+      teste: 'Card.test.tsx',
+    },
+    {
+      garantia: 'Imagem sem buraco',
+      como: (
+        <>
+          Sem <code>src</code>, ou se a imagem falhar, inclusive antes da hidratação, o <code>Card.Media</code> não é
+          desenhado.
+        </>
+      ),
+      teste: 'CardMedia.test.tsx',
+    },
+    {
+      garantia: 'Imagem ao fim',
+      como: 'Cabeçalho, corpo e rodapé ficam empilhados numa coluna, ao lado da imagem.',
+      teste: 'CardMedia.test.tsx',
+    },
+    {
+      garantia: 'Rodapé com start',
+      como: (
+        <>
+          O <code>start</code> fica à esquerda e os filhos num bloco à direita; sem ele, os filhos seguem diretos no
+          rodapé, e o filho único vai ao fim.
+        </>
+      ),
+      teste: 'Card.test.tsx',
+    },
   ],
   notaDaApi:
     'O Card e cada parte aceitam as propriedades nativas do próprio elemento, o ref e a className. As partes só existem dentro do Card.',
@@ -417,12 +530,44 @@ export const pagina: Pagina = {
     { nome: 'Card.Header description', tipo: 'ReactNode', descricao: 'Texto de apoio abaixo do título.' },
     { nome: 'Card.Header badge', tipo: 'ReactNode', descricao: 'Ao lado do título, como uma contagem.' },
     { nome: 'Card.Header trailing', tipo: 'ReactNode', descricao: 'À direita do cabeçalho, como uma ação.' },
-    { nome: 'Card.Header headingLevel', tipo: '1 | 2 | 3 | 4 | 5 | 6', padrao: '3', descricao: 'Nível do título; o 1 serve ao cartão que é a própria página.' },
-    { nome: 'Card.Header icon', tipo: 'ReactNode', descricao: 'Ícone decorativo num ladrilho tonal de 28px, à esquerda do título; fora do nome.' },
-    { nome: 'Card.Header href', tipo: 'string', descricao: 'Faz do título um link; o cartão inteiro não vira clicável.' },
-    { nome: 'Card.Header as', tipo: 'ElementType', padrao: "'a'", descricao: 'Componente de link da aplicação para o título.' },
-    { nome: 'Card.Header linkProps', tipo: 'Record<string, unknown>', descricao: <>Entregues inteiras ao link do título, como <code>to</code>.</> },
-    { nome: '--card-gap', tipo: 'variável CSS', padrao: '24px, ou 16px no sm', descricao: 'Respiro interno do cartão; redefinido no próprio cartão, pelo style ou por uma classe mais específica.' },
+    {
+      nome: 'Card.Header headingLevel',
+      tipo: '1 | 2 | 3 | 4 | 5 | 6',
+      padrao: '3',
+      descricao: 'Nível do título; o 1 serve ao cartão que é a própria página.',
+    },
+    {
+      nome: 'Card.Header icon',
+      tipo: 'ReactNode',
+      descricao: 'Ícone decorativo num ladrilho tonal de 28px, à esquerda do título; fora do nome.',
+    },
+    {
+      nome: 'Card.Header href',
+      tipo: 'string',
+      descricao: 'Faz do título um link; o cartão inteiro não vira clicável.',
+    },
+    {
+      nome: 'Card.Header as',
+      tipo: 'ElementType',
+      padrao: "'a'",
+      descricao: 'Componente de link da aplicação para o título.',
+    },
+    {
+      nome: 'Card.Header linkProps',
+      tipo: 'Record<string, unknown>',
+      descricao: (
+        <>
+          Entregues inteiras ao link do título, como <code>to</code>.
+        </>
+      ),
+    },
+    {
+      nome: '--card-gap',
+      tipo: 'variável CSS',
+      padrao: '24px, ou 16px no sm',
+      descricao:
+        'Respiro interno do cartão; redefinido no próprio cartão, pelo style ou por uma classe mais específica.',
+    },
     {
       nome: 'Card.Header trailingWhenNarrow',
       tipo: "'keep' | 'wrap' | 'hide'",
@@ -432,17 +577,46 @@ export const pagina: Pagina = {
     },
     { nome: 'Card.Body children', tipo: 'ReactNode', descricao: 'Obrigatório. O conteúdo.' },
     { nome: 'Card.Body flush', tipo: 'boolean', padrao: 'false', descricao: 'Encosta o conteúdo nas bordas.' },
-    { nome: 'Card.Footer start', tipo: 'ReactNode', descricao: 'Conteúdo à esquerda do rodapé, como uma ação secundária ou a situação do salvamento. Os filhos ficam à direita.' },
-    { nome: 'Card.Media alt', tipo: 'string', descricao: 'Obrigatório. Vazio quando a imagem só ilustra o texto ao lado.' },
-    { nome: 'Card.Media src', tipo: 'string | null', descricao: 'Endereço da imagem. Sem ele, ou se a imagem falhar, o Card.Media não é desenhado.' },
+    {
+      nome: 'Card.Footer start',
+      tipo: 'ReactNode',
+      descricao:
+        'Conteúdo à esquerda do rodapé, como uma ação secundária ou a situação do salvamento. Os filhos ficam à direita.',
+    },
+    {
+      nome: 'Card.Media alt',
+      tipo: 'string',
+      descricao: 'Obrigatório. Vazio quando a imagem só ilustra o texto ao lado.',
+    },
+    {
+      nome: 'Card.Media src',
+      tipo: 'string | null',
+      descricao: 'Endereço da imagem. Sem ele, ou se a imagem falhar, o Card.Media não é desenhado.',
+    },
     {
       nome: 'Card.Media placement',
       tipo: "'top' | 'end'",
       padrao: "'top'",
-      descricao: 'top: largura toda, antes do cabeçalho. end: ao lado da coluna com cabeçalho, corpo e rodapé; precisa ser filho direto do Card.',
+      descricao:
+        'top: largura toda, antes do cabeçalho. end: ao lado da coluna com cabeçalho, corpo e rodapé; precisa ser filho direto do Card.',
     },
-    { nome: 'Card.Media ratio', tipo: "'1:1' | '4:3' | '16:9'", padrao: "'16:9' no topo, '1:1' ao fim", descricao: 'Proporção da área; a imagem a cobre sem distorcer.' },
-    { nome: '--pl-card-media-size', tipo: 'variável CSS', padrao: '88px', descricao: 'Largura da imagem ao fim; o produto a define em qualquer ancestral.' },
-    { nome: 'Card.Footer children', tipo: 'ReactNode', descricao: 'Rodapé, com os itens nas pontas; um filho só vai ao fim. Com start, ficam juntos à direita e podem faltar.' },
+    {
+      nome: 'Card.Media ratio',
+      tipo: "'1:1' | '4:3' | '16:9'",
+      padrao: "'16:9' no topo, '1:1' ao fim",
+      descricao: 'Proporção da área; a imagem a cobre sem distorcer.',
+    },
+    {
+      nome: '--pl-card-media-size',
+      tipo: 'variável CSS',
+      padrao: '88px',
+      descricao: 'Largura da imagem ao fim; o produto a define em qualquer ancestral.',
+    },
+    {
+      nome: 'Card.Footer children',
+      tipo: 'ReactNode',
+      descricao:
+        'Rodapé, com os itens nas pontas; um filho só vai ao fim. Com start, ficam juntos à direita e podem faltar.',
+    },
   ],
 };

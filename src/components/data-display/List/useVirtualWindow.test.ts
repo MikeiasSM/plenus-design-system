@@ -113,7 +113,11 @@ describe('useVirtualWindow', () => {
 
   it('rola ate o item contando o que vem antes dele, como o grupo de selecionados', () => {
     const { result } = renderHook(() => useVirtualWindow(10000, 320));
-    const lista = { scrollTop: 0, clientHeight: 320, getBoundingClientRect: () => ({ top: 100 }) } as unknown as HTMLElement;
+    const lista = {
+      scrollTop: 0,
+      clientHeight: 320,
+      getBoundingClientRect: () => ({ top: 100 }),
+    } as unknown as HTMLElement;
     const primeiro = {
       offsetHeight: 32,
       offsetTop: 0,

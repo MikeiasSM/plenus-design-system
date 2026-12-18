@@ -42,7 +42,9 @@ describe('ButtonIcon', () => {
 
   it('e quadrado no tamanho pedido e leva propriedades nativas, className e ref ao botao', () => {
     const ref = createRef<HTMLButtonElement>();
-    render(<ButtonIcon className="extra" data-origem="barra" icon={<IconClose />} label="Fechar" ref={ref} size="sm" />);
+    render(
+      <ButtonIcon className="extra" data-origem="barra" icon={<IconClose />} label="Fechar" ref={ref} size="sm" />,
+    );
 
     const botao = screen.getByRole('button', { name: 'Fechar' });
     expect(botao).toBe(ref.current);
@@ -131,7 +133,9 @@ describe('ButtonIcon: dica, descricao e motivo', () => {
 
   it('desabilitado com motivo, fica focavel, a dica mostra label e motivo, e so o motivo descreve', () => {
     const onClick = vi.fn();
-    render(<ButtonIcon disabled disabledReason="Sem permissao" icon={<IconClose />} label="Excluir" onClick={onClick} />);
+    render(
+      <ButtonIcon disabled disabledReason="Sem permissao" icon={<IconClose />} label="Excluir" onClick={onClick} />,
+    );
     const botao = screen.getByRole('button', { name: 'Excluir' });
 
     expect(botao).not.toBeDisabled();
@@ -148,15 +152,22 @@ describe('ButtonIcon: dica, descricao e motivo', () => {
 });
 
 describe('ButtonIcon: tamanho xs e contagem', () => {
-  const css = readFileSync(resolve(process.cwd(), 'src/components/actions/ButtonIcon/ButtonIcon.module.css'), 'utf8').replace(/\r\n/g, '\n');
+  const css = readFileSync(
+    resolve(process.cwd(), 'src/components/actions/ButtonIcon/ButtonIcon.module.css'),
+    'utf8',
+  ).replace(/\r\n/g, '\n');
 
   it('xs e um quadrado de 24px com icone de 14px, que cresce com o dedo como os demais', () => {
     render(<ButtonIcon icon={<IconClose />} label="Remover" size="xs" />);
 
     const botao = screen.getByRole('button', { name: 'Remover' });
     expect(botao).toHaveClass(styles.buttonIcon!, styles.xs!);
-    expect(css).toMatch(/\.buttonIcon\.xs \{\s*padding: 4px;\s*border-radius: var\(--pl-radius-sm\);\s*font-size: 0\.875rem;/);
-    expect(css).toMatch(/@media \(pointer: coarse\) \{\s*\.buttonIcon\.xs \{\s*padding: calc\(\(var\(--pl-control-height-sm\) - 0\.875rem - 2px\) \/ 2\);/);
+    expect(css).toMatch(
+      /\.buttonIcon\.xs \{\s*padding: 4px;\s*border-radius: var\(--pl-radius-sm\);\s*font-size: 0\.875rem;/,
+    );
+    expect(css).toMatch(
+      /@media \(pointer: coarse\) \{\s*\.buttonIcon\.xs \{\s*padding: calc\(\(var\(--pl-control-height-sm\) - 0\.875rem - 2px\) \/ 2\);/,
+    );
   });
 
   it('mostra o selo fora da leitura, e o nome passa a dizer a contagem', () => {
@@ -171,7 +182,12 @@ describe('ButtonIcon: tamanho xs e contagem', () => {
 
   it('aceita o nome da contagem do produto e mostra 99+ acima de 99', () => {
     const { container } = render(
-      <ButtonIcon count={120} countLabel={(n) => `${n} notificacoes nao lidas`} icon={<IconClose />} label="Notificacoes" />,
+      <ButtonIcon
+        count={120}
+        countLabel={(n) => `${n} notificacoes nao lidas`}
+        icon={<IconClose />}
+        label="Notificacoes"
+      />,
     );
 
     expect(screen.getByRole('button', { name: '120 notificacoes nao lidas' })).toBeInTheDocument();

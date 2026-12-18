@@ -79,37 +79,49 @@ describe('DataGrid, redimensionar a coluna', () => {
     Range.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 90, 20);
   });
 
-  it.each(['mouse', 'touch'])('arrasta a borda com o ponteiro %s, com o ponteiro capturado, e nunca abaixo do mínimo', (pointerType) => {
-    const onColumnStateChange = vi.fn();
-    renderGrid({ onColumnStateChange });
-    const borda = resizer('Cliente');
+  it.each(['mouse', 'touch'])(
+    'arrasta a borda com o ponteiro %s, com o ponteiro capturado, e nunca abaixo do mínimo',
+    (pointerType) => {
+      const onColumnStateChange = vi.fn();
+      renderGrid({ onColumnStateChange });
+      const borda = resizer('Cliente');
 
-    fireEvent.pointerDown(borda, { clientX: 100, pointerId: 7, pointerType });
-    expect(borda.setPointerCapture).toHaveBeenCalledWith(7);
-    fireEvent.pointerMove(borda, { clientX: 130, pointerId: 7, pointerType });
-    const curta = lastWidth(onColumnStateChange, 'customer');
-    fireEvent.pointerMove(borda, { clientX: 190, pointerId: 7, pointerType });
-    expect(lastWidth(onColumnStateChange, 'customer') - curta).toBe(60);
-    fireEvent.pointerMove(borda, { clientX: -5000, pointerId: 7, pointerType });
-    expect(lastWidth(onColumnStateChange, 'customer')).toBe(48);
-    fireEvent.pointerUp(borda, { clientX: 190, pointerId: 7, pointerType });
-    fireEvent.pointerMove(borda, { clientX: 400, pointerId: 7, pointerType });
-    expect(lastWidth(onColumnStateChange, 'customer')).toBe(48);
-  });
+      fireEvent.pointerDown(borda, { clientX: 100, pointerId: 7, pointerType });
+      expect(borda.setPointerCapture).toHaveBeenCalledWith(7);
+      fireEvent.pointerMove(borda, { clientX: 130, pointerId: 7, pointerType });
+      const curta = lastWidth(onColumnStateChange, 'customer');
+      fireEvent.pointerMove(borda, { clientX: 190, pointerId: 7, pointerType });
+      expect(lastWidth(onColumnStateChange, 'customer') - curta).toBe(60);
+      fireEvent.pointerMove(borda, { clientX: -5000, pointerId: 7, pointerType });
+      expect(lastWidth(onColumnStateChange, 'customer')).toBe(48);
+      fireEvent.pointerUp(borda, { clientX: 190, pointerId: 7, pointerType });
+      fireEvent.pointerMove(borda, { clientX: 400, pointerId: 7, pointerType });
+      expect(lastWidth(onColumnStateChange, 'customer')).toBe(48);
+    },
+  );
 
   it('o duplo clique na borda ajusta a coluna ao conteúdo, sem ordenar', () => {
     const onColumnStateChange = vi.fn();
     const onSortChange = vi.fn();
-    renderGrid({ columns: columns.map((column) => ({ ...column, sortable: true })), onColumnStateChange, onSortChange });
+    renderGrid({
+      columns: columns.map((column) => ({ ...column, sortable: true })),
+      onColumnStateChange,
+      onSortChange,
+    });
 
     fireEvent.doubleClick(resizer('Cliente'));
 
-    expect(onColumnStateChange).toHaveBeenCalledWith(expect.objectContaining({ widths: expect.objectContaining({ customer: expect.any(Number) }) }));
+    expect(onColumnStateChange).toHaveBeenCalledWith(
+      expect.objectContaining({ widths: expect.objectContaining({ customer: expect.any(Number) }) }),
+    );
     expect(onSortChange).not.toHaveBeenCalled();
   });
 
   it('a borda não deixa o gesto virar rolagem nem seleção e, no toque, tem ao menos 24px', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/DataGrid/DataGrid.module.css'), 'utf8');
+    const css = readFileSync(
+      resolve(process.cwd(), 'src/components/data-display/DataGrid/DataGrid.module.css'),
+      'utf8',
+    );
     const base = css.match(/\.resizer \{[^}]*\}/)![0];
     const toque = css.match(/@media \(pointer: coarse\) \{[\s\S]*?\.resizer \{[^}]*\}/)![0];
 
@@ -118,7 +130,10 @@ describe('DataGrid, redimensionar a coluna', () => {
   });
 
   it('no toque, os botões do título ficam fora da área da borda, dos dois lados', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/DataGrid/DataGrid.module.css'), 'utf8');
+    const css = readFileSync(
+      resolve(process.cwd(), 'src/components/data-display/DataGrid/DataGrid.module.css'),
+      'utf8',
+    );
     const toque = css.match(/@media \(pointer: coarse\) \{[\s\S]*?\n\}/)![0];
 
     expect(toque).toMatch(/\.headerActions \{\s*right: var\(--pl-space-4\);/);
@@ -190,7 +205,13 @@ describe('DataGrid', () => {
     }
 
     it('filters by the displayed text after a pause and announces the result', () => {
-      renderGrid({ children: <DataGrid.Toolbar><DataGrid.Search /></DataGrid.Toolbar> });
+      renderGrid({
+        children: (
+          <DataGrid.Toolbar>
+            <DataGrid.Search />
+          </DataGrid.Toolbar>
+        ),
+      });
 
       searchFor('oleos');
 
@@ -201,7 +222,11 @@ describe('DataGrid', () => {
 
     it('counts the found rows after the column filters', () => {
       renderGrid({
-        children: <DataGrid.Toolbar><DataGrid.Search /></DataGrid.Toolbar>,
+        children: (
+          <DataGrid.Toolbar>
+            <DataGrid.Search />
+          </DataGrid.Toolbar>
+        ),
         defaultFilter: { logic: 'and', conditions: [{ columnId: 'total', operator: 'lessThan', value: 1000 }] },
       });
 
@@ -352,7 +377,13 @@ describe('DataGrid', () => {
 
   it('asks the server for the restored state on mount and keeps the page while the total is unknown', () => {
     const onQueryChange = vi.fn();
-    const { rerender } = renderGrid({ dataMode: 'server', pagination: true, totalRows: 300, defaultPage: 3, onQueryChange });
+    const { rerender } = renderGrid({
+      dataMode: 'server',
+      pagination: true,
+      totalRows: 300,
+      defaultPage: 3,
+      onQueryChange,
+    });
 
     expect(onQueryChange).toHaveBeenCalledTimes(1);
     expect(onQueryChange).toHaveBeenLastCalledWith(expect.objectContaining({ page: 3 }));
@@ -408,7 +439,10 @@ describe('DataGrid', () => {
     renderGrid({ rows: [] });
 
     expect(screen.getByRole('grid')).toHaveAttribute('aria-rowcount', '2');
-    expect(screen.getByRole('gridcell', { name: 'Nenhum registro.' }).parentElement).toHaveAttribute('aria-rowindex', '2');
+    expect(screen.getByRole('gridcell', { name: 'Nenhum registro.' }).parentElement).toHaveAttribute(
+      'aria-rowindex',
+      '2',
+    );
   });
 
   it('accepts the old asc and desc names, warns in development and reports the new vocabulary', () => {
@@ -429,7 +463,13 @@ describe('DataGrid', () => {
   it('restores a saved snapshot and reports the next one', () => {
     const onStateChange = vi.fn();
     renderGrid({
-      initialState: { version: 1, sort: [{ columnId: 'total', direction: 'descending' }], search: '', page: 1, pageSize: 25 },
+      initialState: {
+        version: 1,
+        sort: [{ columnId: 'total', direction: 'descending' }],
+        search: '',
+        page: 1,
+        pageSize: 25,
+      },
       onStateChange,
     });
 
@@ -454,7 +494,9 @@ describe('DataGrid', () => {
 
     expect(screen.getByRole('grid')).toHaveAttribute('aria-busy', 'true');
 
-    rerender(<DataGrid columns={columns} error="Não foi possível carregar." getRowId={getRowId} label="Pedidos" rows={[]} />);
+    rerender(
+      <DataGrid columns={columns} error="Não foi possível carregar." getRowId={getRowId} label="Pedidos" rows={[]} />,
+    );
 
     expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar.');
   });
@@ -544,7 +586,12 @@ describe('DataGrid', () => {
           search: '',
           page: 1,
           pageSize: 25,
-          columns: { order: ['total', 'removed', 'id', 'customer'], hidden: ['id'], pinned: {}, widths: { customer: 200 } },
+          columns: {
+            order: ['total', 'removed', 'id', 'customer'],
+            hidden: ['id'],
+            pinned: {},
+            widths: { customer: 200 },
+          },
         },
       });
 
@@ -558,7 +605,10 @@ describe('DataGrid', () => {
     afterEach(() => vi.useRealTimers());
 
     function openFilter(header: string) {
-      fireEvent.keyDown(screen.getByRole('columnheader', { name: new RegExp(`^${header}`) }), { key: 'ArrowDown', altKey: true });
+      fireEvent.keyDown(screen.getByRole('columnheader', { name: new RegExp(`^${header}`) }), {
+        key: 'ArrowDown',
+        altKey: true,
+      });
       return screen.getByRole('dialog', { name: `Filtro de ${header}` });
     }
 
@@ -582,10 +632,16 @@ describe('DataGrid', () => {
         id: string;
         at: string;
       }
-      const visits: Visit[] = [{ id: 'V-1', at: '14:30' }, { id: 'V-2', at: '09:05' }];
+      const visits: Visit[] = [
+        { id: 'V-1', at: '14:30' },
+        { id: 'V-2', at: '09:05' },
+      ];
       render(
         <DataGrid
-          columns={[{ id: 'id', header: 'Nº' }, { id: 'at', header: 'Hora', type: 'time' }]}
+          columns={[
+            { id: 'id', header: 'Nº' },
+            { id: 'at', header: 'Hora', type: 'time' },
+          ]}
           getRowId={(visit: Visit) => visit.id}
           label="Visitas"
           rows={visits}
@@ -615,7 +671,10 @@ describe('DataGrid', () => {
       ];
       render(
         <DataGrid
-          columns={[{ id: 'id', header: 'Nº' }, { id: 'when', header: 'Quando', type: 'datetime' }]}
+          columns={[
+            { id: 'id', header: 'Nº' },
+            { id: 'when', header: 'Quando', type: 'datetime' },
+          ]}
           getRowId={(visit: Visit) => visit.id}
           label="Visitas"
           rows={visits}
@@ -700,11 +759,16 @@ describe('DataGrid', () => {
       renderGrid({
         defaultFilter: {
           logic: 'and',
-          conditions: [{ logic: 'or', conditions: [
-            { columnId: 'total', operator: 'lessThan', value: 100 },
-            { columnId: 'total', operator: 'greaterThan', value: 1000 },
-            { columnId: 'total', operator: 'equals', value: 300 },
-          ] }],
+          conditions: [
+            {
+              logic: 'or',
+              conditions: [
+                { columnId: 'total', operator: 'lessThan', value: 100 },
+                { columnId: 'total', operator: 'greaterThan', value: 1000 },
+                { columnId: 'total', operator: 'equals', value: 300 },
+              ],
+            },
+          ],
         },
         onFilterChange,
       });
@@ -729,10 +793,15 @@ describe('DataGrid', () => {
       renderGrid({
         defaultFilter: {
           logic: 'or',
-          conditions: [{ logic: 'or', conditions: [
-            { columnId: 'total', operator: 'greaterThan', value: 1000 },
-            { columnId: 'total', operator: 'lessThan', value: 100 },
-          ] }],
+          conditions: [
+            {
+              logic: 'or',
+              conditions: [
+                { columnId: 'total', operator: 'greaterThan', value: 1000 },
+                { columnId: 'total', operator: 'lessThan', value: 100 },
+              ],
+            },
+          ],
         },
       });
       expect(firstColumn()).toEqual(['P-2', 'P-3']);
@@ -807,10 +876,18 @@ describe('DataGrid', () => {
 
     it('shows the aggregates the server sends and asks for them in the query', () => {
       const onQueryChange = vi.fn();
-      renderGrid({ columns: summed, dataMode: 'server', totalRows: 300, summaryValues: { total: 99000 }, onQueryChange });
+      renderGrid({
+        columns: summed,
+        dataMode: 'server',
+        totalRows: 300,
+        summaryValues: { total: 99000 },
+        onQueryChange,
+      });
 
       expect(screen.getByRole('gridcell', { name: /^Soma: R\$\s99.000,00$/ })).toBeInTheDocument();
-      expect(onQueryChange).toHaveBeenCalledWith(expect.objectContaining({ summaries: [{ columnId: 'total', aggregator: 'sum' }] }));
+      expect(onQueryChange).toHaveBeenCalledWith(
+        expect.objectContaining({ summaries: [{ columnId: 'total', aggregator: 'sum' }] }),
+      );
     });
   });
 
@@ -911,7 +988,10 @@ describe('DataGrid', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Expandir Sob demanda' }));
       expect(onExpandedIdsChange).toHaveBeenLastCalledWith(['9']);
-      expect(screen.getByRole('gridcell', { name: 'Sob demanda' }).closest('[role="row"]')).toHaveAttribute('aria-busy', 'true');
+      expect(screen.getByRole('gridcell', { name: 'Sob demanda' }).closest('[role="row"]')).toHaveAttribute(
+        'aria-busy',
+        'true',
+      );
 
       rerender(
         <DataGrid
@@ -931,7 +1011,14 @@ describe('DataGrid', () => {
       const child = screen.getByRole('gridcell', { name: 'Aluguéis' });
       act(() => child.focus());
       rerender(
-        <DataGrid columns={accountColumns} expandedIds={[]} getChildren={getChildren} getRowId={(account) => account.id} label="Plano de contas" rows={accounts} />,
+        <DataGrid
+          columns={accountColumns}
+          expandedIds={[]}
+          getChildren={getChildren}
+          getRowId={(account) => account.id}
+          label="Plano de contas"
+          rows={accounts}
+        />,
       );
 
       expect(screen.getByRole('gridcell', { name: 'Receitas' })).toHaveFocus();
@@ -955,7 +1042,10 @@ describe('DataGrid', () => {
       expect(names()).toEqual(['Receitas', 'Vendas', 'Aluguéis', 'Despesas']);
       fireEvent.click(screen.getByRole('button', { name: 'Página 2' }));
       expect(names()).toEqual(['Investimentos']);
-      expect(screen.getByRole('gridcell', { name: 'Investimentos' }).closest('[role="row"]')).toHaveAttribute('aria-rowindex', '6');
+      expect(screen.getByRole('gridcell', { name: 'Investimentos' }).closest('[role="row"]')).toHaveAttribute(
+        'aria-rowindex',
+        '6',
+      );
     });
   });
 
@@ -991,7 +1081,12 @@ describe('DataGrid', () => {
 
     it('exports only the selected rows when asked', () => {
       const exporter = { id: 'csv', label: 'CSV', export: vi.fn() };
-      renderGrid({ children: <DataGrid.TableMenu />, defaultSelectedIds: ['P-2'], exporters: [exporter], selectionMode: 'multiple' });
+      renderGrid({
+        children: <DataGrid.TableMenu />,
+        defaultSelectedIds: ['P-2'],
+        exporters: [exporter],
+        selectionMode: 'multiple',
+      });
 
       exportVia('CSV da selecionada');
 
@@ -1105,7 +1200,14 @@ describe('DataGrid', () => {
     it('follows a controlled full screen', () => {
       const onFullScreenChange = vi.fn();
       const { container, rerender } = render(
-        <DataGrid columns={columns} fullScreen getRowId={getRowId} label="Pedidos" onFullScreenChange={onFullScreenChange} rows={orders} />,
+        <DataGrid
+          columns={columns}
+          fullScreen
+          getRowId={getRowId}
+          label="Pedidos"
+          onFullScreenChange={onFullScreenChange}
+          rows={orders}
+        />,
       );
       const root = container.firstElementChild as HTMLElement;
 
@@ -1175,7 +1277,9 @@ describe('DataGrid', () => {
       expect(screen.queryByRole('columnheader', { name: 'Cliente' })).not.toBeInTheDocument();
       expect(screen.getByRole('columnheader', { name: 'Venda' })).toHaveAttribute('aria-colspan', '1');
       expect(screen.getByRole('button', { name: 'Expandir Venda' })).toHaveAttribute('aria-expanded', 'false');
-      expect(onColumnStateChange).toHaveBeenLastCalledWith(expect.objectContaining({ collapsedGroups: ['sale'], hidden: [] }));
+      expect(onColumnStateChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ collapsedGroups: ['sale'], hidden: [] }),
+      );
     });
 
     it('keeps a column inside its group when moving it', () => {
@@ -1185,7 +1289,12 @@ describe('DataGrid', () => {
 
       fireEvent.keyDown(customer, { key: 'ArrowLeft', ctrlKey: true, shiftKey: true });
 
-      expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Venda', 'Nº', 'Cliente', 'Total']);
+      expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+        'Venda',
+        'Nº',
+        'Cliente',
+        'Total',
+      ]);
       expect(screen.getAllByRole('status').at(-1)).toHaveTextContent('Cliente não sai do próprio grupo');
     });
   });
@@ -1203,12 +1312,20 @@ describe('DataGrid', () => {
     ];
 
     function renderItems({ row }: DataGridDetailContext<Order>) {
-      return <DataGrid columns={itemColumns} getRowId={(item) => item.id} label={`Itens de ${row.id}`} rows={itemsOf(row)} />;
+      return (
+        <DataGrid columns={itemColumns} getRowId={(item) => item.id} label={`Itens de ${row.id}`} rows={itemsOf(row)} />
+      );
     }
 
     function renderNotes({ row, state, setState }: DataGridDetailContext<Order>) {
       const note = typeof state.note === 'string' ? state.note : '';
-      return <input aria-label={`Nota de ${row.id}`} value={note} onChange={(event) => setState({ note: event.target.value })} />;
+      return (
+        <input
+          aria-label={`Nota de ${row.id}`}
+          value={note}
+          onChange={(event) => setState({ note: event.target.value })}
+        />
+      );
     }
 
     function rowOf(name: string) {
@@ -1310,7 +1427,12 @@ describe('DataGrid', () => {
 
     it('runs the chosen row click action, but not on the controls of the row', () => {
       const onSelectedIdsChange = vi.fn();
-      renderGrid({ renderDetail: renderItems, rowClickAction: 'expand', selectionMode: 'multiple', onSelectedIdsChange });
+      renderGrid({
+        renderDetail: renderItems,
+        rowClickAction: 'expand',
+        selectionMode: 'multiple',
+        onSelectedIdsChange,
+      });
 
       fireEvent.click(screen.getByRole('gridcell', { name: 'Óleos Brasil' }));
       expect(screen.getByRole('gridcell', { name: 'Detalhe de P-2' })).toBeInTheDocument();
@@ -1393,7 +1515,12 @@ describe('DataGrid', () => {
       expect(screen.queryByRole('region')).not.toBeInTheDocument();
 
       rerender(
-        <DataGrid.DetailLayout onAsideClose={vi.fn()} aside={<p>Gráfico</p>} asidePlacement="dialog" asideTitle="Entregas">
+        <DataGrid.DetailLayout
+          onAsideClose={vi.fn()}
+          aside={<p>Gráfico</p>}
+          asidePlacement="dialog"
+          asideTitle="Entregas"
+        >
           <p>Itens</p>
         </DataGrid.DetailLayout>,
       );
@@ -1402,11 +1529,20 @@ describe('DataGrid', () => {
 
     it('keeps the content mounted when the aside opens, in any placement', () => {
       const content = <input aria-label="Filtro dos itens" />;
-      const { rerender } = render(<DataGrid.DetailLayout onAsideClose={vi.fn()} asidePlacement="dialog" asideTitle="Entregas">{content}</DataGrid.DetailLayout>);
+      const { rerender } = render(
+        <DataGrid.DetailLayout onAsideClose={vi.fn()} asidePlacement="dialog" asideTitle="Entregas">
+          {content}
+        </DataGrid.DetailLayout>,
+      );
       const input = screen.getByRole('textbox', { name: 'Filtro dos itens' });
 
       rerender(
-        <DataGrid.DetailLayout onAsideClose={vi.fn()} aside={<p>Gráfico</p>} asidePlacement="dialog" asideTitle="Entregas">
+        <DataGrid.DetailLayout
+          onAsideClose={vi.fn()}
+          aside={<p>Gráfico</p>}
+          asidePlacement="dialog"
+          asideTitle="Entregas"
+        >
           {content}
         </DataGrid.DetailLayout>,
       );

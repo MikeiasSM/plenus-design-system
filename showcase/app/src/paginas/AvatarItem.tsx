@@ -39,8 +39,9 @@ function Modos() {
         />
       </div>
       <p className="note">
-        Título e descrição ficam numa linha só e terminam em reticências quando não cabem, como no AvatarItem do Atlassian. A altura da
-        linha não muda, o que importa numa célula de tabela; o texto inteiro deve estar disponível em outro lugar da tela.
+        Título e descrição ficam numa linha só e terminam em reticências quando não cabem, como no AvatarItem do
+        Atlassian. A altura da linha não muda, o que importa numa célula de tabela; o texto inteiro deve estar
+        disponível em outro lugar da tela.
       </p>
       <VerCodigo
         codigo={`<AvatarItem
@@ -72,12 +73,21 @@ export const pagina: Pagina = {
     {
       titulo: 'Entidade com avatar maior',
       descricao: 'O avatar é o que o produto passa: aqui, o tamanho md para uma empresa.',
-      Previa: () => <AvatarItem avatar={<Avatar name="Comércio Aurora" />} description="12 pedidos em aberto" title="Comércio Aurora" />,
-      codigo: '<AvatarItem avatar={<Avatar name="Comércio Aurora" />} title="Comércio Aurora" description="12 pedidos em aberto" />',
+      Previa: () => (
+        <AvatarItem
+          avatar={<Avatar name="Comércio Aurora" />}
+          description="12 pedidos em aberto"
+          title="Comércio Aurora"
+        />
+      ),
+      codigo:
+        '<AvatarItem avatar={<Avatar name="Comércio Aurora" />} title="Comércio Aurora" description="12 pedidos em aberto" />',
     },
   ],
   faca: {
-    Previa: () => <AvatarItem avatar={<Avatar name="Ana Prado" size="sm" />} description="Aprovadora" title="Ana Prado" />,
+    Previa: () => (
+      <AvatarItem avatar={<Avatar name="Ana Prado" size="sm" />} description="Aprovadora" title="Ana Prado" />
+    ),
     texto: 'AvatarItem para o par avatar e texto: o espaçamento e o corte do texto longo já vêm resolvidos.',
     codigo: `<AvatarItem
   avatar={<Avatar name="Ana Prado" size="sm" />}
@@ -92,22 +102,54 @@ export const pagina: Pagina = {
         <span>Ana Prado</span>
       </div>
     ),
-    texto: 'Montar a linha à mão, com um espaçamento de cada vez: o texto longo estoura a largura e o alinhamento muda entre telas.',
+    texto:
+      'Montar a linha à mão, com um espaçamento de cada vez: o texto longo estoura a largura e o alinhamento muda entre telas.',
     codigo: `<div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
   <Avatar name="Ana Prado" size="sm" />
   <span>Ana Prado</span>
 </div>`,
   },
   Modos,
-  teclado: [{ teclas: ['Tab'], acao: 'O item é estático e não tem teclado próprio: o foco passa direto pelo que houver dentro dele.' }],
+  teclado: [
+    {
+      teclas: ['Tab'],
+      acao: 'O item é estático e não tem teclado próprio: o foco passa direto pelo que houver dentro dele.',
+    },
+  ],
   garantias: [
-    { garantia: 'Conteúdo', como: 'Avatar, título e descrição aparecem; sem descrição, só o título.', teste: 'AvatarItem.test.tsx' },
-    { garantia: 'Nome lido uma vez', como: <>O <code>Avatar</code> entra decorativo, porque o título já mostra o nome; com <code>decorative={false}</code> nele, continua nomeado.</>, teste: 'AvatarItem.test.tsx' },
-    { garantia: 'Props nativas', como: <>A raiz repassa ref, <code>className</code> e atributos nativos, sem o <code>title</code> nativo.</>, teste: 'AvatarItem.test.tsx' },
+    {
+      garantia: 'Conteúdo',
+      como: 'Avatar, título e descrição aparecem; sem descrição, só o título.',
+      teste: 'AvatarItem.test.tsx',
+    },
+    {
+      garantia: 'Nome lido uma vez',
+      como: (
+        <>
+          O <code>Avatar</code> entra decorativo, porque o título já mostra o nome; com <code>decorative={false}</code>{' '}
+          nele, continua nomeado.
+        </>
+      ),
+      teste: 'AvatarItem.test.tsx',
+    },
+    {
+      garantia: 'Props nativas',
+      como: (
+        <>
+          A raiz repassa ref, <code>className</code> e atributos nativos, sem o <code>title</code> nativo.
+        </>
+      ),
+      teste: 'AvatarItem.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <div>, menos title, e o ref.',
   api: [
-    { nome: 'avatar', tipo: 'ReactNode', descricao: 'Obrigatório. O avatar, normalmente um Avatar, à esquerda do texto. O Avatar entra decorativo, porque o título já mostra o nome; passe decorative={false} nele quando o título não for o nome.' },
+    {
+      nome: 'avatar',
+      tipo: 'ReactNode',
+      descricao:
+        'Obrigatório. O avatar, normalmente um Avatar, à esquerda do texto. O Avatar entra decorativo, porque o título já mostra o nome; passe decorative={false} nele quando o título não for o nome.',
+    },
     { nome: 'title', tipo: 'ReactNode', descricao: 'Obrigatório. Texto principal.' },
     { nome: 'description', tipo: 'ReactNode', descricao: 'Texto secundário abaixo do título.' },
   ],

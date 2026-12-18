@@ -84,7 +84,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       nome
         ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `"${nome}", dito ao leitor de tela e mostrado como dica.` }
-        : { nivel: 'falha', titulo: 'Sem nome acessível', detalhe: 'label é obrigatório: só o ícone não diz o que o botão faz.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Sem nome acessível',
+            detalhe: 'label é obrigatório: só o ícone não diz o que o botão faz.',
+          },
       {
         nivel: 'ok',
         titulo: 'Alvo de toque',
@@ -177,8 +181,8 @@ function Variantes() {
           ))}
         </div>
         <p className="note">
-          Quadrado na altura do Button de cada tamanho, para alinhar com ele e com o InputText numa barra. O xs, de 24px,
-          não tem par no Button: é a ação numa linha densa ou dentro de um campo.
+          Quadrado na altura do Button de cada tamanho, para alinhar com ele e com o InputText numa barra. O xs, de
+          24px, não tem par no Button: é a ação numa linha densa ou dentro de um campo.
         </p>
         <VerCodigo codigo={CODIGO_DOS_TAMANHOS} />
       </div>
@@ -186,7 +190,13 @@ function Variantes() {
         <h3>Desabilitado</h3>
         <div className="demo-row">
           {VARIANTES.map((variante) => (
-            <ButtonIcon disabled icon={<IconSearch />} key={variante} label={`Buscar, ${variante}`} variant={variante} />
+            <ButtonIcon
+              disabled
+              icon={<IconSearch />}
+              key={variante}
+              label={`Buscar, ${variante}`}
+              variant={variante}
+            />
           ))}
         </div>
         <VerCodigo codigo={CODIGO_DESABILITADO} />
@@ -198,31 +208,45 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>label</code></dt>
+      <dt>
+        <code>label</code>
+      </dt>
       <dd>
-        Obrigatório. Vai ao <code>aria-label</code> e à dica do Tooltip, que aparece no foco e, com o ponteiro, depois de
-        meio segundo. Escape fecha a dica.
+        Obrigatório. Vai ao <code>aria-label</code> e à dica do Tooltip, que aparece no foco e, com o ponteiro, depois
+        de meio segundo. Escape fecha a dica.
       </dd>
-      <dt><code>variant</code></dt>
+      <dt>
+        <code>variant</code>
+      </dt>
       <dd>
-        <code>secondary</code> por padrão, e não <code>primary</code> como o Button: um quadrado na cor principal chama mais
-        atenção do que uma ação de ícone pede.
+        <code>secondary</code> por padrão, e não <code>primary</code> como o Button: um quadrado na cor principal chama
+        mais atenção do que uma ação de ícone pede.
       </dd>
-      <dt><code>tooltipPlacement</code></dt>
+      <dt>
+        <code>tooltipPlacement</code>
+      </dt>
       <dd>
-        Lado da dica, <code>top</code> por padrão. Numa coluna de ações de tabela, <code>left</code> ou <code>right</code>{' '}
-        não cobre a linha de cima nem o cabeçalho.
+        Lado da dica, <code>top</code> por padrão. Numa coluna de ações de tabela, <code>left</code> ou{' '}
+        <code>right</code> não cobre a linha de cima nem o cabeçalho.
       </dd>
-      <dt>Sem <code>loading</code></dt>
+      <dt>
+        Sem <code>loading</code>
+      </dt>
       <dd>No quadrado, o indicador disputaria o lugar do ícone. Nasce quando houver consumidor pedindo.</dd>
-      <dt><code>disabled</code></dt>
+      <dt>
+        <code>disabled</code>
+      </dt>
       <dd>Desabilita o botão nativo: sai da ordem de tabulação e não dispara eventos.</dd>
-      <dt><code>disabledReason</code></dt>
+      <dt>
+        <code>disabledReason</code>
+      </dt>
       <dd>
-        Com <code>disabled</code>, o botão segue focável com <code>aria-disabled</code>; a dica mostra o label e o motivo, e só
-        o motivo o descreve.
+        Com <code>disabled</code>, o botão segue focável com <code>aria-disabled</code>; a dica mostra o label e o
+        motivo, e só o motivo o descreve.
       </dd>
-      <dt><code>count</code> e <code>countLabel</code></dt>
+      <dt>
+        <code>count</code> e <code>countLabel</code>
+      </dt>
       <dd>
         Selo de contagem no canto, fora da leitura; o nome vira <code>countLabel(count)</code>, por padrão{' '}
         <code>label, n</code>. Acima de 99, o selo mostra 99+.
@@ -245,7 +269,8 @@ export const pagina: Pagina = {
           <ButtonIcon icon={<IconClose />} label="Fechar filtros" size="sm" variant="ghost" />
         </div>
       ),
-      codigo: '<ButtonIcon\n  icon={<IconClose />}\n  label="Fechar filtros"\n  size="sm"\n  variant="ghost"\n  onClick={fechar}\n/>',
+      codigo:
+        '<ButtonIcon\n  icon={<IconClose />}\n  label="Fechar filtros"\n  size="sm"\n  variant="ghost"\n  onClick={fechar}\n/>',
     },
     {
       titulo: 'Ação de uma linha',
@@ -293,8 +318,11 @@ export const pagina: Pagina = {
     {
       titulo: 'Desabilitado com motivo',
       descricao: 'Chegue pelo Tab: o botão recebe o foco e a dica diz por que a ação não vale agora.',
-      Previa: () => <ButtonIcon disabled disabledReason="Só o autor pode excluir" icon={<IconMinusCircle />} label="Excluir" />,
-      codigo: '<ButtonIcon\n  disabled\n  disabledReason="Só o autor pode excluir"\n  icon={<IconMinusCircle />}\n  label="Excluir"\n/>',
+      Previa: () => (
+        <ButtonIcon disabled disabledReason="Só o autor pode excluir" icon={<IconMinusCircle />} label="Excluir" />
+      ),
+      codigo:
+        '<ButtonIcon\n  disabled\n  disabledReason="Só o autor pode excluir"\n  icon={<IconMinusCircle />}\n  label="Excluir"\n/>',
     },
     {
       titulo: 'Dentro de um campo',
@@ -336,7 +364,8 @@ export const pagina: Pagina = {
         </Button>
       </>
     ),
-    texto: 'Ícone sozinho quando o texto não cabe ou repetiria o contexto, como o fechar. Havendo espaço, Button com texto.',
+    texto:
+      'Ícone sozinho quando o texto não cabe ou repetiria o contexto, como o fechar. Havendo espaço, Button com texto.',
     codigo: `<ButtonIcon icon={<IconClose />} label="Fechar" variant="ghost" />
 <Button>
   <IconPlusCircle />
@@ -358,14 +387,32 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Nome acessível',
-      como: <>O <code>label</code> vai ao <code>aria-label</code>; o ícone fica fora da leitura.</>,
+      como: (
+        <>
+          O <code>label</code> vai ao <code>aria-label</code>; o ícone fica fora da leitura.
+        </>
+      ),
       teste: 'ButtonIcon.test.tsx',
     },
-    { garantia: 'Dica no teclado', como: 'O label aparece como dica também a quem chega pelo foco.', teste: 'ButtonIcon.test.tsx' },
+    {
+      garantia: 'Dica no teclado',
+      como: 'O label aparece como dica também a quem chega pelo foco.',
+      teste: 'ButtonIcon.test.tsx',
+    },
     { garantia: 'Dica dispensável', como: 'Escape e a saída do foco fecham a dica.', teste: 'Tooltip.test.tsx' },
-    { garantia: 'Semântica nativa', como: <>Elemento <code>&lt;button&gt;</code>, composto do Button; com <code>href</code>, <code>as</code> ou <code>linkProps</code>, <code>&lt;a href&gt;</code>, com o <code>label</code> como nome.</>, teste: 'ButtonIcon.test.tsx' },
+    {
+      garantia: 'Semântica nativa',
+      como: (
+        <>
+          Elemento <code>&lt;button&gt;</code>, composto do Button; com <code>href</code>, <code>as</code> ou{' '}
+          <code>linkProps</code>, <code>&lt;a href&gt;</code>, com o <code>label</code> como nome.
+        </>
+      ),
+      teste: 'ButtonIcon.test.tsx',
+    },
   ],
-  notaDaApi: 'Além destas, as propriedades nativas de <button>, exceto aria-label e children, e o ref (do <a>, quando é link).',
+  notaDaApi:
+    'Além destas, as propriedades nativas de <button>, exceto aria-label e children, e o ref (do <a>, quando é link).',
   api: [
     { nome: 'icon', tipo: 'ReactNode', descricao: 'O ícone. Obrigatório; fica fora da leitura.' },
     { nome: 'label', tipo: 'string', descricao: 'Nome do botão, obrigatório: vai ao leitor de tela e à dica.' },
@@ -375,10 +422,28 @@ export const pagina: Pagina = {
       padrao: "'secondary'",
       descricao: 'Peso visual, como no Button.',
     },
-    { nome: 'size', tipo: "'xs' | 'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Quadrado de 24, 32, 36 ou 40px; do sm ao lg, a altura do Button.' },
-    { nome: 'count', tipo: 'number', descricao: 'Selo de contagem no canto, fora da leitura. Zero ou ausente, sem selo.' },
-    { nome: 'countLabel', tipo: '(count: number) => string', padrao: '`${label}, ${n}`', descricao: 'Nome do botão com a contagem.' },
-    { nome: 'disabledReason', tipo: 'string', descricao: 'Com disabled, o botão segue focável; a dica mostra o label e o motivo, que o descreve.' },
+    {
+      nome: 'size',
+      tipo: "'xs' | 'sm' | 'md' | 'lg'",
+      padrao: "'md'",
+      descricao: 'Quadrado de 24, 32, 36 ou 40px; do sm ao lg, a altura do Button.',
+    },
+    {
+      nome: 'count',
+      tipo: 'number',
+      descricao: 'Selo de contagem no canto, fora da leitura. Zero ou ausente, sem selo.',
+    },
+    {
+      nome: 'countLabel',
+      tipo: '(count: number) => string',
+      padrao: '`${label}, ${n}`',
+      descricao: 'Nome do botão com a contagem.',
+    },
+    {
+      nome: 'disabledReason',
+      tipo: 'string',
+      descricao: 'Com disabled, o botão segue focável; a dica mostra o label e o motivo, que o descreve.',
+    },
     {
       nome: 'tooltipPlacement',
       tipo: "'top' | 'bottom' | 'left' | 'right'",
@@ -386,9 +451,23 @@ export const pagina: Pagina = {
       descricao: 'Lado do botão em que a dica aparece.',
     },
     { nome: 'disabled', tipo: 'boolean', padrao: 'false', descricao: 'Desabilita o botão nativo.' },
-    { nome: 'type', tipo: "'button' | 'submit' | 'reset'", padrao: "'button'", descricao: 'Herdado do Button: envio só quando pedido. Não vale para link.' },
+    {
+      nome: 'type',
+      tipo: "'button' | 'submit' | 'reset'",
+      padrao: "'button'",
+      descricao: 'Herdado do Button: envio só quando pedido. Não vale para link.',
+    },
     { nome: 'href', tipo: 'string', descricao: 'Herdado do Button: vira um <a href>, com o label como nome.' },
-    { nome: 'as', tipo: 'ElementType', padrao: "'a'", descricao: 'Herdado do Button: componente de link da aplicação.' },
-    { nome: 'linkProps', tipo: 'Record<string, unknown>', descricao: 'Herdado do Button: propriedades entregues ao componente de link.' },
+    {
+      nome: 'as',
+      tipo: 'ElementType',
+      padrao: "'a'",
+      descricao: 'Herdado do Button: componente de link da aplicação.',
+    },
+    {
+      nome: 'linkProps',
+      tipo: 'Record<string, unknown>',
+      descricao: 'Herdado do Button: propriedades entregues ao componente de link.',
+    },
   ],
 };

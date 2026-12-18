@@ -44,7 +44,9 @@ describe('AppShell', () => {
     it('recolhe e reabre o submenu, devolvendo o foco ao botão que ocupa o lugar do que sumiu', () => {
       const onOpenChange = vi.fn();
       render(<Example onOpenChange={onOpenChange} />);
-      const submenu = document.getElementById(screen.getByRole('button', { name: 'Recolher submenu' }).getAttribute('aria-controls')!)!;
+      const submenu = document.getElementById(
+        screen.getByRole('button', { name: 'Recolher submenu' }).getAttribute('aria-controls')!,
+      )!;
       expect(submenu).not.toHaveAttribute('inert');
       expect(screen.queryByRole('button', { name: 'Abrir submenu' })).not.toBeInTheDocument();
 
@@ -99,7 +101,9 @@ describe('AppShell', () => {
       </AppShell>,
     );
 
-    expect(within(screen.getByRole('navigation', { name: 'Módulos' })).getByRole('link', { name: 'Vendas' })).toHaveAttribute('aria-current', 'page');
+    expect(
+      within(screen.getByRole('navigation', { name: 'Módulos' })).getByRole('link', { name: 'Vendas' }),
+    ).toHaveAttribute('aria-current', 'page');
     const submenu = screen.getByRole('navigation', { name: 'Vendas' });
     expect(within(submenu).getByText('Operação')).toBeInTheDocument();
     expect(within(submenu).getByRole('link', { name: 'Pedidos' })).toHaveAttribute('aria-current', 'page');
@@ -166,7 +170,9 @@ function regrasDeImpressao() {
   }
 
   const regras = new Map<string, Record<string, string>>();
-  for (const [, seletor, corpo] of folha.slice(folha.indexOf('{', inicio) + 1, fim - 1).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  for (const [, seletor, corpo] of folha
+    .slice(folha.indexOf('{', inicio) + 1, fim - 1)
+    .matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const declaracoes = Object.fromEntries(
       corpo
         .split(';')
@@ -201,7 +207,9 @@ describe('ganchos de folha e de casca', () => {
   });
 
   it('a linha da barra lê a borda da casca', () => {
-    expect(regrasDaFolha(FOLHA).get('.pageBar')?.['border-bottom']).toBe('1px solid var(--pl-shell-border, var(--pl-color-border))');
+    expect(regrasDaFolha(FOLHA).get('.pageBar')?.['border-bottom']).toBe(
+      '1px solid var(--pl-shell-border, var(--pl-color-border))',
+    );
   });
 
   it('nenhuma variável de gancho é declarada na folha', () => {

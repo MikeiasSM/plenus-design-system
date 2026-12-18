@@ -13,7 +13,11 @@ interface GroupLegendProps {
  * grupo usa no `aria-labelledby`, e o complemento vai ao lado, fora do nome.
  */
 export function GroupLegend({ addon, label, labelId, required }: GroupLegendProps) {
-  const asterisco = required && <span className={styles.required} aria-hidden="true">*</span>;
+  const asterisco = required && (
+    <span className={styles.required} aria-hidden="true">
+      *
+    </span>
+  );
 
   if (addon == null) {
     return (

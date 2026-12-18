@@ -52,7 +52,11 @@ function revenue(props: Partial<ChartGaugeProps> = {}) {
 const byClass = (name: string) => [...document.querySelectorAll(`.${name}`)];
 const fillPath = () => document.querySelector(`.${styles.fill}`)?.getAttribute('d') ?? null;
 const centerTexts = () => [...document.querySelectorAll(`.${styles.center} text`)].map((node) => node.textContent);
-const firstPoint = (path: string | null) => (path ?? '').match(/^M(-?[\d.e-]+),(-?[\d.e-]+)/)!.slice(1).map(Number);
+const firstPoint = (path: string | null) =>
+  (path ?? '')
+    .match(/^M(-?[\d.e-]+),(-?[\d.e-]+)/)!
+    .slice(1)
+    .map(Number);
 
 describe('ChartGauge', () => {
   beforeEach(() => {
@@ -102,7 +106,15 @@ describe('ChartGauge', () => {
 
   it('parte do zero quando a escala o cruza, e marca a origem', () => {
     render(
-      <ChartGauge endAngle={120} max={100} min={-100} startAngle={-120} title="NPS do trimestre" trackRadius={0} value={42} />,
+      <ChartGauge
+        endAngle={120}
+        max={100}
+        min={-100}
+        startAngle={-120}
+        title="NPS do trimestre"
+        trackRadius={0}
+        value={42}
+      />,
     );
     const [x] = firstPoint(fillPath());
 
@@ -159,7 +171,9 @@ describe('ChartGauge', () => {
     expect(screen.getByRole('list')).toHaveTextContent('100% a 120%');
 
     rerender(revenue({ legend: 'bottom', valueDisplay: 'value' }));
-    expect(screen.getByRole('list')).toHaveTextContent(`${currency(1_400_000)} a ${currency(2_000_000)}`.replace(/\s/g, ' '));
+    expect(screen.getByRole('list')).toHaveTextContent(
+      `${currency(1_400_000)} a ${currency(2_000_000)}`.replace(/\s/g, ' '),
+    );
   });
 
   it('mostra o atingido no balao so na leitura contra a meta', () => {

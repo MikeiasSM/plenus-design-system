@@ -3,7 +3,18 @@ import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
 
-const SINTAXES = ['java', 'javascript', 'jsx', 'typescript', 'tsx', 'sql', 'json', 'shell', 'delphi', 'nenhuma'] as const;
+const SINTAXES = [
+  'java',
+  'javascript',
+  'jsx',
+  'typescript',
+  'tsx',
+  'sql',
+  'json',
+  'shell',
+  'delphi',
+  'nenhuma',
+] as const;
 
 const TRECHOS: Record<CodeSyntax, string> = {
   java: `// Confere a chave antes de liberar o download
@@ -126,7 +137,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.wrap
         ? { nivel: 'ok', titulo: 'Linha quebrada', detalhe: 'Nada rola de lado, então o bloco não entra na tabulação.' }
-        : { nivel: 'ok', titulo: 'Bloco focável', detalhe: 'A linha longa rola de lado, e o bloco recebe foco para o teclado alcançá-la.' },
+        : {
+            nivel: 'ok',
+            titulo: 'Bloco focável',
+            detalhe: 'A linha longa rola de lado, e o bloco recebe foco para o teclado alcançá-la.',
+          },
     ];
 
     if (foraDoTrecho.length) {
@@ -141,12 +156,18 @@ const playground = definirPlayground({
       verificacoes.push({
         nivel: 'ok',
         titulo: 'Sem realce',
-        detalhe: valores.language ? 'O código sai numa cor só, com o rótulo informado.' : 'O código sai numa cor só e o cabeçalho fica sem rótulo.',
+        detalhe: valores.language
+          ? 'O código sai numa cor só, com o rótulo informado.'
+          : 'O código sai numa cor só e o cabeçalho fica sem rótulo.',
       });
     }
 
     if (valores.copyable) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Cópia anunciada', detalhe: '"Código copiado" chega ao leitor de tela por role="status".' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Cópia anunciada',
+        detalhe: '"Código copiado" chega ao leitor de tela por role="status".',
+      });
     }
 
     return verificacoes;
@@ -200,8 +221,8 @@ function Modos() {
         <h3>Com quebra de linha, sem cabeçalho</h3>
         <CodeBlock code="npm install @plenustech/design-system && npm run build" copyable={false} syntax="shell" wrap />
         <p className="note">
-          Sem <code>fileName</code>, sem rótulo e sem cópia, o cabeçalho não aparece. Com <code>wrap</code>, a linha longa quebra
-          e o bloco não precisa de foco.
+          Sem <code>fileName</code>, sem rótulo e sem cópia, o cabeçalho não aparece. Com <code>wrap</code>, a linha
+          longa quebra e o bloco não precisa de foco.
         </p>
         <VerCodigo
           codigo={`<CodeBlock
@@ -235,7 +256,8 @@ export const pagina: Pagina = {
           <CodeBlock code={TRECHOS.java} fileName="Licenca.java" highlightedLines={[7]} lineNumbers syntax="java" />
         </div>
       ),
-      codigo: '<CodeBlock\n  code={trecho}\n  fileName="Licenca.java"\n  syntax="java"\n  lineNumbers\n  highlightedLines={[7]}\n/>',
+      codigo:
+        '<CodeBlock\n  code={trecho}\n  fileName="Licenca.java"\n  syntax="java"\n  lineNumbers\n  highlightedLines={[7]}\n/>',
     },
     {
       titulo: 'Consulta',
@@ -269,7 +291,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Evento de formulário',
-      descricao: 'Delphi: diretiva de compilação, as três formas de comentário, texto com código de caractere e hexadecimal.',
+      descricao:
+        'Delphi: diretiva de compilação, as três formas de comentário, texto com código de caractere e hexadecimal.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <CodeBlock code={TRECHOS.delphi} fileName="UCliente.pas" lineNumbers syntax="delphi" />
@@ -286,19 +309,57 @@ export const pagina: Pagina = {
     { teclas: ['←', '→'], acao: 'Com o bloco em foco, rolam a linha longa de lado.' },
   ],
   garantias: [
-    { garantia: 'Cópia anunciada', como: <>Copia o código inteiro e anuncia &quot;Código copiado&quot; por <code>role=&quot;status&quot;</code>.</>, teste: 'CodeBlock.test.tsx' },
-    { garantia: 'Rolagem pelo teclado', como: <>Sem <code>wrap</code>, o <code>pre</code> recebe <code>tabIndex=0</code>.</>, teste: 'CodeBlock.test.tsx' },
-    { garantia: 'Destaque semântico', como: <>A linha destacada é <code>&lt;mark&gt;</code>.</>, teste: 'CodeBlock.test.tsx' },
+    {
+      garantia: 'Cópia anunciada',
+      como: (
+        <>
+          Copia o código inteiro e anuncia &quot;Código copiado&quot; por <code>role=&quot;status&quot;</code>.
+        </>
+      ),
+      teste: 'CodeBlock.test.tsx',
+    },
+    {
+      garantia: 'Rolagem pelo teclado',
+      como: (
+        <>
+          Sem <code>wrap</code>, o <code>pre</code> recebe <code>tabIndex=0</code>.
+        </>
+      ),
+      teste: 'CodeBlock.test.tsx',
+    },
+    {
+      garantia: 'Destaque semântico',
+      como: (
+        <>
+          A linha destacada é <code>&lt;mark&gt;</code>.
+        </>
+      ),
+      teste: 'CodeBlock.test.tsx',
+    },
     { garantia: 'Realce sem perda', como: 'O realce não perde nem acrescenta caractere.', teste: 'syntax.test.ts' },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <div>, exceto children, e o ref, no elemento de fora.',
   api: [
     { nome: 'code', tipo: 'string', descricao: 'Obrigatório. O trecho, copiado inteiro pelo botão.' },
-    { nome: 'syntax', tipo: "'java' | 'javascript' | 'jsx' | 'typescript' | 'tsx' | 'sql' | 'json' | 'shell'", descricao: 'Liga o realce e dá o rótulo padrão. Sem ela, uma cor só.' },
+    {
+      nome: 'syntax',
+      tipo: "'java' | 'javascript' | 'jsx' | 'typescript' | 'tsx' | 'sql' | 'json' | 'shell'",
+      descricao: 'Liga o realce e dá o rótulo padrão. Sem ela, uma cor só.',
+    },
     { nome: 'language', tipo: 'string', descricao: 'Rótulo do cabeçalho; vence o nome da sintaxe.' },
     { nome: 'fileName', tipo: 'string', descricao: 'Nome do arquivo no cabeçalho.' },
-    { nome: 'lineNumbers', tipo: 'boolean', padrao: 'false', descricao: 'Numeração em coluna própria, fora da seleção.' },
-    { nome: 'highlightedLines', tipo: 'readonly number[]', padrao: '[]', descricao: 'Linhas destacadas, contadas a partir de 1.' },
+    {
+      nome: 'lineNumbers',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Numeração em coluna própria, fora da seleção.',
+    },
+    {
+      nome: 'highlightedLines',
+      tipo: 'readonly number[]',
+      padrao: '[]',
+      descricao: 'Linhas destacadas, contadas a partir de 1.',
+    },
     { nome: 'copyable', tipo: 'boolean', padrao: 'true', descricao: 'Mostra o botão Copiar.' },
     { nome: 'wrap', tipo: 'boolean', padrao: 'false', descricao: 'Quebra a linha longa em vez de rolar de lado.' },
   ],

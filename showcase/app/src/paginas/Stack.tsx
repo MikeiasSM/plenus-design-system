@@ -85,7 +85,9 @@ function Variantes() {
             <Tres />
           </Stack>
         </div>
-        <p className="note">Na vertical, que é o padrão, os filhos descem e se esticam na largura. Na horizontal, ficam em linha.</p>
+        <p className="note">
+          Na vertical, que é o padrão, os filhos descem e se esticam na largura. Na horizontal, ficam em linha.
+        </p>
         <VerCodigo
           codigo={`<Stack>
   <Card>…Rascunho…</Card>
@@ -150,8 +152,8 @@ function Modos() {
           </Stack>
         </div>
         <p className="note">
-          O <code>align</code> age no eixo transversal; o <code>justify</code>, no principal. Com <code>between</code>, o espaço que sobra vai
-          entre os filhos.
+          O <code>align</code> age no eixo transversal; o <code>justify</code>, no principal. Com <code>between</code>,
+          o espaço que sobra vai entre os filhos.
         </p>
         <VerCodigo
           codigo={`<Stack align="center" direction="horizontal" justify="between">
@@ -177,7 +179,9 @@ function Modos() {
             <Button>Publicado</Button>
           </Stack>
         </div>
-        <p className="note">Com <code>wrap</code>, o que não cabe desce para uma nova linha.</p>
+        <p className="note">
+          Com <code>wrap</code>, o que não cabe desce para uma nova linha.
+        </p>
         <VerCodigo
           codigo={`<Stack direction="horizontal" gap={2} wrap>
   <Button>Rascunho</Button>
@@ -278,8 +282,8 @@ export const pagina: Pagina = {
     ),
     texto: (
       <>
-        Usar a <code>Stack</code> horizontal para uma grade de cartões. Sem <code>wrap</code> os itens se espremem; para colunas iguais que
-        se adaptam à largura, o certo é a <code>Grid</code>.
+        Usar a <code>Stack</code> horizontal para uma grade de cartões. Sem <code>wrap</code> os itens se espremem; para
+        colunas iguais que se adaptam à largura, o certo é a <code>Grid</code>.
       </>
     ),
     codigo: `<Stack direction="horizontal" gap={3}>
@@ -293,23 +297,71 @@ export const pagina: Pagina = {
   Modos,
   garantias: [
     { garantia: 'Padrão', como: <>Sem propriedades, empilha na vertical com o espaço 4.</>, teste: 'Stack.test.tsx' },
-    { garantia: 'Eixo e espaço', como: <><code>direction</code>, <code>gap</code>, <code>align</code>, <code>justify</code> e <code>wrap</code> chegam à raiz, e cada valor tem a sua regra de estilo.</>, teste: 'Stack.test.tsx' },
-    { garantia: 'Elemento da raiz', como: <>O <code>as</code> troca o <code>div</code> por outro elemento, como <code>ul</code>.</>, teste: 'Stack.test.tsx' },
-    { garantia: 'Propriedades nativas', como: <>Recebe as de <code>div</code>, <code>className</code> e o ref na raiz.</>, teste: 'Stack.test.tsx' },
-    { garantia: 'Sem estouro', como: <>Os filhos diretos têm <code>min-width: 0</code>, sem especificidade: o conteúdo longo encolhe em vez de passar da largura, e a largura mínima que o próprio filho declara vence.</>, teste: 'Stack.test.tsx' },
+    {
+      garantia: 'Eixo e espaço',
+      como: (
+        <>
+          <code>direction</code>, <code>gap</code>, <code>align</code>, <code>justify</code> e <code>wrap</code> chegam
+          à raiz, e cada valor tem a sua regra de estilo.
+        </>
+      ),
+      teste: 'Stack.test.tsx',
+    },
+    {
+      garantia: 'Elemento da raiz',
+      como: (
+        <>
+          O <code>as</code> troca o <code>div</code> por outro elemento, como <code>ul</code>.
+        </>
+      ),
+      teste: 'Stack.test.tsx',
+    },
+    {
+      garantia: 'Propriedades nativas',
+      como: (
+        <>
+          Recebe as de <code>div</code>, <code>className</code> e o ref na raiz.
+        </>
+      ),
+      teste: 'Stack.test.tsx',
+    },
+    {
+      garantia: 'Sem estouro',
+      como: (
+        <>
+          Os filhos diretos têm <code>min-width: 0</code>, sem especificidade: o conteúdo longo encolhe em vez de passar
+          da largura, e a largura mínima que o próprio filho declara vence.
+        </>
+      ),
+      teste: 'Stack.test.tsx',
+    },
   ],
   notaDaApi: (
     <>
-      <code>Stack</code> recebe as propriedades nativas de <code>div</code>, inclusive o ref, e não acrescenta papel nem rótulo: a semântica é
-      do conteúdo, ou do elemento escolhido em <code>as</code>.
+      <code>Stack</code> recebe as propriedades nativas de <code>div</code>, inclusive o ref, e não acrescenta papel nem
+      rótulo: a semântica é do conteúdo, ou do elemento escolhido em <code>as</code>.
     </>
   ),
   api: [
     { nome: 'direction', tipo: "'vertical' | 'horizontal'", padrao: "'vertical'", descricao: 'O eixo da pilha.' },
-    { nome: 'gap', tipo: '1 | 2 | 3 | 4 | 5 | 6 | 7', padrao: '4', descricao: 'O passo de --pl-space-N entre os filhos.' },
-    { nome: 'align', tipo: "'start' | 'center' | 'end' | 'stretch' | 'baseline'", descricao: 'Alinhamento no eixo transversal.' },
+    {
+      nome: 'gap',
+      tipo: '1 | 2 | 3 | 4 | 5 | 6 | 7',
+      padrao: '4',
+      descricao: 'O passo de --pl-space-N entre os filhos.',
+    },
+    {
+      nome: 'align',
+      tipo: "'start' | 'center' | 'end' | 'stretch' | 'baseline'",
+      descricao: 'Alinhamento no eixo transversal.',
+    },
     { nome: 'justify', tipo: "'start' | 'center' | 'end' | 'between'", descricao: 'Distribuição no eixo principal.' },
-    { nome: 'wrap', tipo: 'boolean', padrao: 'false', descricao: 'Quebra os filhos em novas linhas quando faltar espaço.' },
+    {
+      nome: 'wrap',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Quebra os filhos em novas linhas quando faltar espaço.',
+    },
     { nome: 'as', tipo: 'ElementType', padrao: "'div'", descricao: 'O elemento ou componente da raiz.' },
   ],
 };

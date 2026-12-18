@@ -99,28 +99,31 @@ describe('Sidebar: pilha com vários níveis', () => {
     expect(screen.getByRole('link', { name: 'Geral' })).toBeVisible();
   });
 
-  it.each<SidebarAccountMode>(['inline', 'cover'])('conta em %s: entrar num ramo dela e fechá-la mantém a lista do módulo', (accountMode) => {
-    render(<Pilha accountMode={accountMode} />);
-    const trigger = screen.getByRole('button', { name: /Suporte/ });
-    fireEvent.click(trigger);
-    const conta = screen.getByRole('navigation', { name: 'Conta' });
+  it.each<SidebarAccountMode>(['inline', 'cover'])(
+    'conta em %s: entrar num ramo dela e fechá-la mantém a lista do módulo',
+    (accountMode) => {
+      render(<Pilha accountMode={accountMode} />);
+      const trigger = screen.getByRole('button', { name: /Suporte/ });
+      fireEvent.click(trigger);
+      const conta = screen.getByRole('navigation', { name: 'Conta' });
 
-    fireEvent.click(within(conta).getByRole('button', { name: 'Empresas' }));
+      fireEvent.click(within(conta).getByRole('button', { name: 'Empresas' }));
 
-    expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    expect(within(conta).getByRole('link', { name: 'Empresa Norte' })).toBeInTheDocument();
-    expect(within(conta).getByRole('button', { name: 'Conta' })).toHaveFocus();
-    expect(within(conta).queryByRole('link', { name: 'Favoritos' })).not.toBeInTheDocument();
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      expect(within(conta).getByRole('link', { name: 'Empresa Norte' })).toBeInTheDocument();
+      expect(within(conta).getByRole('button', { name: 'Conta' })).toHaveFocus();
+      expect(within(conta).queryByRole('link', { name: 'Favoritos' })).not.toBeInTheDocument();
 
-    fireEvent.keyDown(within(conta).getByRole('link', { name: 'Empresa Norte' }), { key: 'Escape' });
+      fireEvent.keyDown(within(conta).getByRole('link', { name: 'Empresa Norte' }), { key: 'Escape' });
 
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    expect(within(submenu()).getByRole('link', { name: 'Pedidos' })).toBeInTheDocument();
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      expect(within(submenu()).getByRole('link', { name: 'Pedidos' })).toBeInTheDocument();
 
-    fireEvent.click(trigger);
-    expect(within(conta).getByRole('link', { name: 'Favoritos' })).toBeInTheDocument();
-    expect(within(conta).getByRole('button', { name: 'Empresas' })).toBeInTheDocument();
-  });
+      fireEvent.click(trigger);
+      expect(within(conta).getByRole('link', { name: 'Favoritos' })).toBeInTheDocument();
+      expect(within(conta).getByRole('button', { name: 'Empresas' })).toBeInTheDocument();
+    },
+  );
 
   it('o voltar da conta mostra o rótulo da conta e volta às opções', () => {
     render(<Pilha />);
@@ -167,8 +170,18 @@ describe('Sidebar: conta cobrindo a lista e troca de módulo', () => {
         <AppShell>
           <Sidebar>
             <Sidebar.Rail>
-              <Sidebar.RailItem current={modulo === 'Vendas'} icon="V" label="Vendas" onClick={() => setModulo('Vendas')} />
-              <Sidebar.RailItem current={modulo === 'Clientes'} icon="C" label="Clientes" onClick={() => setModulo('Clientes')} />
+              <Sidebar.RailItem
+                current={modulo === 'Vendas'}
+                icon="V"
+                label="Vendas"
+                onClick={() => setModulo('Vendas')}
+              />
+              <Sidebar.RailItem
+                current={modulo === 'Clientes'}
+                icon="C"
+                label="Clientes"
+                onClick={() => setModulo('Clientes')}
+              />
             </Sidebar.Rail>
             <Sidebar.Panel
               account={

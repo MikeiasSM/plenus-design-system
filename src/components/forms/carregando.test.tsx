@@ -49,7 +49,8 @@ function simularLayout() {
 
       return Array.from(this.children).reduce(
         (total, filho) =>
-          total + (filho.getAttribute('role') === 'option' ? PASSO : parseFloat((filho as HTMLElement).style.height) || 0),
+          total +
+          (filho.getAttribute('role') === 'option' ? PASSO : parseFloat((filho as HTMLElement).style.height) || 0),
         0,
       );
     },
@@ -139,9 +140,7 @@ describe('ComboBox carregando', () => {
       loadingMore: 'Loading more',
       results: (count: number) => `${count} results`,
     };
-    const { rerender } = render(
-      <ComboBox label="Cliente" labels={labels} loading onSearch={vi.fn()} options={[]} />,
-    );
+    const { rerender } = render(<ComboBox label="Cliente" labels={labels} loading onSearch={vi.fn()} options={[]} />);
 
     fireEvent.click(screen.getByRole('combobox', { name: 'Cliente' }));
     expect(within(screen.getByRole('listbox')).getByText('Loading')).toBeInTheDocument();

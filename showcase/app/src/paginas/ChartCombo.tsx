@@ -14,7 +14,17 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { CONVERSAO, FATURAMENTO, MESES, OPCOES_DE_ACCENT, PRODUTOS, accentDa, formatarCompacto, VISIBILIDADES, FORMATOS } from '../dadosDosGraficos';
+import {
+  CONVERSAO,
+  FATURAMENTO,
+  MESES,
+  OPCOES_DE_ACCENT,
+  PRODUTOS,
+  accentDa,
+  formatarCompacto,
+  VISIBILIDADES,
+  FORMATOS,
+} from '../dadosDosGraficos';
 import { DecomposicaoDoCombo } from '../estrutura/decomposicao';
 
 const SEMANAS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
@@ -65,7 +75,9 @@ const playground = definirPlayground({
         legend={valores.legend as ChartLegendPosition}
         legendAlign={valores.legendAlign as ChartLegendAlign}
         onHiddenChange={(ocultas) => registrar(`onHiddenChange: [${ocultas.join(', ')}]`)}
-        onHover={(categoria) => registrar(`onHover: ${categoria ? `${categoria.category} (${categoria.index})` : null}`)}
+        onHover={(categoria) =>
+          registrar(`onHover: ${categoria ? `${categoria.category} (${categoria.index})` : null}`)
+        }
         series={[
           { kind: 'bar', label: 'Faturamento', values: FATURAMENTO },
           { axis: valores.eixoDaLinha as ChartComboAxis, kind: 'line', label: 'Conversão', values: CONVERSAO },
@@ -105,14 +117,26 @@ const playground = definirPlayground({
     const direita = valores.eixoDaLinha === 'right';
     const verificacoes: Verificacao[] = [
       valores.title.trim()
-        ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: `O desenho é role="img" nomeado por "${valores.title.trim()}".` }
-        : { nivel: 'falha', titulo: 'Sem título', detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, a imagem fica sem nome.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome acessível',
+            detalhe: `O desenho é role="img" nomeado por "${valores.title.trim()}".`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Sem título',
+            detalhe: 'O title nomeia o gráfico para o leitor de tela. Sem ele, a imagem fica sem nome.',
+          },
       direita
-        ? { nivel: 'ok', titulo: 'Eixo declarado', detalhe: "A conversão declara axis: 'right' e ganha escala própria, com o zero alinhado ao da esquerda." }
+        ? {
+            nivel: 'ok',
+            titulo: 'Eixo declarado',
+            detalhe: "A conversão declara axis: 'right' e ganha escala própria, com o zero alinhado ao da esquerda.",
+          }
         : {
             nivel: 'atencao',
             titulo: 'Grandezas na mesma escala',
-            detalhe: 'Percentual na escala de reais: a linha se achata contra a base. Declare axis: \'right\' na série.',
+            detalhe: "Percentual na escala de reais: a linha se achata contra a base. Declare axis: 'right' na série.",
           },
     ];
 
@@ -168,10 +192,12 @@ function LeituraPorSerie() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>axis</code> da série</dt>
+      <dt>
+        <code>axis</code> da série
+      </dt>
       <dd>
-        É a declaração que faz nascer o eixo direito. O gráfico nunca parte a escala sozinho: um segundo eixo que aparece
-        por conta própria torna o cruzamento entre linha e barra um artefato da escala, e não um fato do dado.
+        É a declaração que faz nascer o eixo direito. O gráfico nunca parte a escala sozinho: um segundo eixo que
+        aparece por conta própria torna o cruzamento entre linha e barra um artefato da escala, e não um fato do dado.
       </dd>
       <dt>Dois eixos</dt>
       <dd>
@@ -183,9 +209,13 @@ function Modos() {
         Sem série à direita, o domínio é único e o eixo direito, quando pedido, espelha o esquerdo. É o caso em que o
         cruzamento significa alguma coisa.
       </dd>
-      <dt><code>yAxisRight</code></dt>
+      <dt>
+        <code>yAxisRight</code>
+      </dt>
       <dd>Sem valor, aparece assim que uma série pertence à direita. Informado, impõe um dos três estados.</dd>
-      <dt>Valor <code>null</code></dt>
+      <dt>
+        Valor <code>null</code>
+      </dt>
       <dd>Interrompe a curva e dispensa a barra daquela categoria.</dd>
     </dl>
   );
@@ -198,7 +228,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'Meta e faixa aceitável',
-      descricao: 'A linha tracejada marca a meta, com o rótulo e o valor na ponta; a faixa é um fundo leve atrás das marcas. As duas entram na legenda, no nome do gráfico e na tabela, que diz se cada semana ficou acima, dentro ou abaixo. A escala se estende para alcançá-las.',
+      descricao:
+        'A linha tracejada marca a meta, com o rótulo e o valor na ponta; a faixa é um fundo leve atrás das marcas. As duas entram na legenda, no nome do gráfico e na tabela, que diz se cada semana ficou acima, dentro ou abaixo. A escala se estende para alcançá-las.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <ChartCombo
@@ -208,7 +239,10 @@ export const pagina: Pagina = {
               { type: 'line', value: 80, label: 'Meta' },
               { type: 'band', from: 60, to: 95, label: 'Faixa aceitável', tone: 'success' },
             ]}
-            series={[{ kind: 'bar', label: 'Atendimentos', values: ATENDIMENTOS }, { kind: 'line', label: 'Média móvel', values: [58, 65, 71, 75, 79, 79] }]}
+            series={[
+              { kind: 'bar', label: 'Atendimentos', values: ATENDIMENTOS },
+              { kind: 'line', label: 'Média móvel', values: [58, 65, 71, 75, 79, 79] },
+            ]}
             title="Atendimentos por semana"
           />
         </div>
@@ -228,14 +262,18 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Exportar em PNG e SVG',
-      descricao: 'Com exportable, o menu "Opções do gráfico" baixa o arquivo com o título, o subtítulo e a legenda, sempre no tema claro e com fundo branco. O nome do arquivo segue o título, sem acento nem espaço. A função exportChart faz o mesmo a partir da ref, para o botão ficar onde o produto quiser.',
+      descricao:
+        'Com exportable, o menu "Opções do gráfico" baixa o arquivo com o título, o subtítulo e a legenda, sempre no tema claro e com fundo branco. O nome do arquivo segue o título, sem acento nem espaço. A função exportChart faz o mesmo a partir da ref, para o botão ficar onde o produto quiser.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <ChartCombo
             categories={SEMANAS}
             exportable
             height={240}
-            series={[{ kind: 'bar', label: 'Atendimentos', values: ATENDIMENTOS }, { kind: 'line', label: 'Média móvel', values: [58, 65, 71, 75, 79, 79] }]}
+            series={[
+              { kind: 'bar', label: 'Atendimentos', values: ATENDIMENTOS },
+              { kind: 'line', label: 'Média móvel', values: [58, 65, 71, 75, 79, 79] },
+            ]}
             subtitle="Últimas 6 semanas"
             title="Atendimentos por semana"
           />
@@ -258,7 +296,8 @@ exportChart(ref.current, { format: 'png', fileName: 'atendimentos' });`,
     },
     {
       titulo: 'Decomposição por encaixe',
-      descricao: 'Arraste o canto da caixa. Sem espaço, o gráfico retira a legenda, o título dos eixos, os rótulos do eixo direito, depois os do esquerdo, os eixos e, por fim, a grade e os rótulos de dado, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
+      descricao:
+        'Arraste o canto da caixa. Sem espaço, o gráfico retira a legenda, o título dos eixos, os rótulos do eixo direito, depois os do esquerdo, os eixos e, por fim, a grade e os rótulos de dado, em vez de encolher tudo. A leitura continua pelo aria-label de cada marca e pela visão em tabela; o que se perde é o controle da legenda.',
       largo: true,
       Previa: DecomposicaoDoCombo,
       codigo: `<div style={{ height: 240, overflow: 'hidden', resize: 'both' }}>
@@ -267,7 +306,8 @@ exportChart(ref.current, { format: 'png', fileName: 'atendimentos' });`,
     },
     {
       titulo: 'Rótulo e curva por série, com títulos',
-      descricao: 'Barra e linha de valores próximos disputam o mesmo lugar: só a linha mostra o rótulo, em traço reto. Cada eixo tem o seu título e o seu passo mínimo.',
+      descricao:
+        'Barra e linha de valores próximos disputam o mesmo lugar: só a linha mostra o rótulo, em traço reto. Cada eixo tem o seu título e o seu passo mínimo.',
       Previa: () => (
         <div style={{ width: '100%' }}>
           <ChartCombo
@@ -395,7 +435,8 @@ const cores = resolveSeriesColors([{}, {}]);
         />
       </div>
     ),
-    texto: 'Uma categoria com duas leituras de naturezas diferentes: o volume em barra, a taxa em linha, com o eixo declarado.',
+    texto:
+      'Uma categoria com duas leituras de naturezas diferentes: o volume em barra, a taxa em linha, com o eixo declarado.',
     codigo: `<ChartCombo
   title="Faturamento e conversão"
   categories={meses}
@@ -437,57 +478,244 @@ const cores = resolveSeriesColors([{}, {}]);
   },
   Modos,
   teclado: [
-    { teclas: ['Tab'], acao: 'Percorre as entradas da legenda, que são botões a partir de duas séries. O desenho não recebe foco.' },
+    {
+      teclas: ['Tab'],
+      acao: 'Percorre as entradas da legenda, que são botões a partir de duas séries. O desenho não recebe foco.',
+    },
     { teclas: ['Enter', 'Espaço'], acao: 'Liga ou desliga a série da entrada focada; aria-pressed acompanha.' },
   ],
   garantias: [
-    { garantia: 'Visão em tabela', como: <>O botão <code>Ver como tabela</code> troca o desenho pela leitura completa; <code>showTableToggle={'{false}'}</code> o tira.</>, teste: 'visao-em-tabela.test.tsx' },
-    { garantia: 'Toque', como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.', teste: 'toque.test.tsx' },
-    { garantia: 'Decomposição por encaixe', como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.', teste: 'decomposicao.test.tsx' },
-    { garantia: 'Nome acessível', como: <>O desenho é <code>role=&quot;img&quot;</code>, nomeado pelo <code>title</code>.</>, teste: 'ChartCombo.test.tsx' },
-    { garantia: 'Descrição da marca', como: <><code>aria-label</code> no formato do eixo a que a série pertence.</>, teste: 'ChartCombo.test.tsx' },
-    { garantia: 'Eixo declarado', como: 'O eixo direito nasce só quando uma série pertence a ele, com o zero alinhado.', teste: 'ChartCombo.test.tsx' },
-    { garantia: 'Legenda como controle', como: <>Botão com <code>aria-pressed</code>; desligar não repinta as demais séries.</>, teste: 'ChartCombo.test.tsx' },
-    { garantia: 'Ponto isolado', como: 'O ponto da linha sem vizinho aparece sempre.', teste: 'ponto-isolado.test.tsx' },
-    { garantia: 'Ausência anunciada', como: 'Sem séries ou categorias, um EmptyState no lugar do desenho.', teste: 'ChartCombo.test.tsx' },
+    {
+      garantia: 'Visão em tabela',
+      como: (
+        <>
+          O botão <code>Ver como tabela</code> troca o desenho pela leitura completa;{' '}
+          <code>showTableToggle={'{false}'}</code> o tira.
+        </>
+      ),
+      teste: 'visao-em-tabela.test.tsx',
+    },
+    {
+      garantia: 'Toque',
+      como: 'O primeiro toque fixa o realce e o balão; tocar na marca fixada ativa onMarkClick; tocar fora ou rolar solta. A rolagem da página não é afetada.',
+      teste: 'toque.test.tsx',
+    },
+    {
+      garantia: 'Decomposição por encaixe',
+      como: 'Sem espaço, as partes saem na ordem da família e a leitura segue pelo aria-label das marcas.',
+      teste: 'decomposicao.test.tsx',
+    },
+    {
+      garantia: 'Nome acessível',
+      como: (
+        <>
+          O desenho é <code>role=&quot;img&quot;</code>, nomeado pelo <code>title</code>.
+        </>
+      ),
+      teste: 'ChartCombo.test.tsx',
+    },
+    {
+      garantia: 'Descrição da marca',
+      como: (
+        <>
+          <code>aria-label</code> no formato do eixo a que a série pertence.
+        </>
+      ),
+      teste: 'ChartCombo.test.tsx',
+    },
+    {
+      garantia: 'Eixo declarado',
+      como: 'O eixo direito nasce só quando uma série pertence a ele, com o zero alinhado.',
+      teste: 'ChartCombo.test.tsx',
+    },
+    {
+      garantia: 'Legenda como controle',
+      como: (
+        <>
+          Botão com <code>aria-pressed</code>; desligar não repinta as demais séries.
+        </>
+      ),
+      teste: 'ChartCombo.test.tsx',
+    },
+    {
+      garantia: 'Ponto isolado',
+      como: 'O ponto da linha sem vizinho aparece sempre.',
+      teste: 'ponto-isolado.test.tsx',
+    },
+    {
+      garantia: 'Ausência anunciada',
+      como: 'Sem séries ou categorias, um EmptyState no lugar do desenho.',
+      teste: 'ChartCombo.test.tsx',
+    },
   ],
   api: [
-    { nome: 'references', tipo: "readonly ({ type: 'line'; value; label; tone? } | { type: 'band'; from; to; label; tone? })[]", descricao: <>Linhas e faixas de referência no eixo dos valores, como uma meta ou uma faixa aceitável. A linha é tracejada, com o rótulo e o valor na ponta; a faixa é um fundo leve no tom de status (<code>neutral</code>, <code>info</code>, <code>success</code>, <code>warning</code>, <code>danger</code>). Entram na legenda, no nome do gráfico e na tabela, com acima, dentro ou abaixo em cada ponto, e a escala se estende para alcançá-las.</> },
-    { nome: 'exportable', tipo: 'boolean', padrao: 'false', descricao: <>Menu "Opções do gráfico" no canto do cabeçalho, com "Baixar PNG" e "Baixar SVG". O arquivo leva o título, o subtítulo e a legenda, no tema claro e com fundo branco. Para pôr o botão em outro lugar, use <code>exportChart(ref.current, {'{ format, fileName }'})</code>.</> },
-    { nome: 'subtitle', tipo: 'string', descricao: 'Linha abaixo do título, como o período do dado. Entra também no arquivo exportado.' },
-    { nome: 'showTableToggle', tipo: 'boolean', padrao: 'true', descricao: 'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Com a tabela aberta, a legenda sai. Desligado, fica só o desenho.' },
+    {
+      nome: 'references',
+      tipo: "readonly ({ type: 'line'; value; label; tone? } | { type: 'band'; from; to; label; tone? })[]",
+      descricao: (
+        <>
+          Linhas e faixas de referência no eixo dos valores, como uma meta ou uma faixa aceitável. A linha é tracejada,
+          com o rótulo e o valor na ponta; a faixa é um fundo leve no tom de status (<code>neutral</code>,{' '}
+          <code>info</code>, <code>success</code>, <code>warning</code>, <code>danger</code>). Entram na legenda, no
+          nome do gráfico e na tabela, com acima, dentro ou abaixo em cada ponto, e a escala se estende para
+          alcançá-las.
+        </>
+      ),
+    },
+    {
+      nome: 'exportable',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: (
+        <>
+          Menu "Opções do gráfico" no canto do cabeçalho, com "Baixar PNG" e "Baixar SVG". O arquivo leva o título, o
+          subtítulo e a legenda, no tema claro e com fundo branco. Para pôr o botão em outro lugar, use{' '}
+          <code>exportChart(ref.current, {'{ format, fileName }'})</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'subtitle',
+      tipo: 'string',
+      descricao: 'Linha abaixo do título, como o período do dado. Entra também no arquivo exportado.',
+    },
+    {
+      nome: 'showTableToggle',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao:
+        'Botão "Ver como tabela". Sem a prop, vale o do ChartsProvider. Com a tabela aberta, a legenda sai. Desligado, fica só o desenho.',
+    },
     { nome: 'title', tipo: 'string', descricao: 'Título visível e nome acessível do gráfico.' },
-    { nome: 'categories', tipo: 'readonly string[]', descricao: 'Categorias do eixo de baixo, comuns a barras e linhas.' },
+    {
+      nome: 'categories',
+      tipo: 'readonly string[]',
+      descricao: 'Categorias do eixo de baixo, comuns a barras e linhas.',
+    },
     {
       nome: 'series',
       tipo: 'readonly ChartComboSeries[]',
-      descricao: <><code>{"{ kind: 'bar' | 'line', label, values, axis?, curve?, showDataLabels?, color?, intent? }"}</code>; <code>axis</code> padrão <code>'left'</code>. <code>curve</code> e <code>showDataLabels</code> da série vencem os do gráfico.</>,
+      descricao: (
+        <>
+          <code>{"{ kind: 'bar' | 'line', label, values, axis?, curve?, showDataLabels?, color?, intent? }"}</code>;{' '}
+          <code>axis</code> padrão <code>'left'</code>. <code>curve</code> e <code>showDataLabels</code> da série vencem
+          os do gráfico.
+        </>
+      ),
     },
-    { nome: 'formatValue', tipo: '(value: number) => string', padrao: 'formatNumber', descricao: 'Formato do eixo esquerdo e das séries dele.' },
-    { nome: 'formatTooltipValue', tipo: '(value: number) => string', padrao: 'formatValue', descricao: 'Formato dos valores no balão: o eixo pode sair compacto e o balão, exato.' },
-    { nome: 'formatRightValue', tipo: '(value: number) => string', padrao: 'formatValue', descricao: 'Formato do eixo direito e das séries dele.' },
+    {
+      nome: 'formatValue',
+      tipo: '(value: number) => string',
+      padrao: 'formatNumber',
+      descricao: 'Formato do eixo esquerdo e das séries dele.',
+    },
+    {
+      nome: 'formatTooltipValue',
+      tipo: '(value: number) => string',
+      padrao: 'formatValue',
+      descricao: 'Formato dos valores no balão: o eixo pode sair compacto e o balão, exato.',
+    },
+    {
+      nome: 'formatRightValue',
+      tipo: '(value: number) => string',
+      padrao: 'formatValue',
+      descricao: 'Formato do eixo direito e das séries dele.',
+    },
     { nome: 'curve', tipo: "'smooth' | 'straight'", padrao: "'smooth'", descricao: 'Traço das linhas.' },
-    { nome: 'showDots', tipo: "'visible' | 'onHover' | 'hidden'", padrao: "'onHover'", descricao: 'Pontos das linhas; em onHover, os da categoria sob o ponteiro.' },
-    { nome: 'showDataLabels', tipo: "'visible' | 'onHover' | 'hidden'", padrao: "'hidden'", descricao: 'Valor de cada marca; em onHover, os da barra sob o ponteiro e os das linhas na categoria dela.' },
+    {
+      nome: 'showDots',
+      tipo: "'visible' | 'onHover' | 'hidden'",
+      padrao: "'onHover'",
+      descricao: 'Pontos das linhas; em onHover, os da categoria sob o ponteiro.',
+    },
+    {
+      nome: 'showDataLabels',
+      tipo: "'visible' | 'onHover' | 'hidden'",
+      padrao: "'hidden'",
+      descricao: 'Valor de cada marca; em onHover, os da barra sob o ponteiro e os das linhas na categoria dela.',
+    },
     { nome: 'accent', tipo: 'string', descricao: 'Cor de tema que abre a paleta categórica.' },
-    { nome: 'height', tipo: "number | 'fill'", padrao: '260', descricao: 'Altura do desenho; fill a toma do contêiner.' },
-    { nome: 'legend', tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'", padrao: "'bottom'", descricao: 'Posição da legenda, que aparece a partir de duas séries.' },
-    { nome: 'legendAlign', tipo: "'left' | 'center' | 'right'", padrao: "'center'", descricao: 'Apoio da legenda horizontal.' },
+    {
+      nome: 'height',
+      tipo: "number | 'fill'",
+      padrao: '260',
+      descricao: 'Altura do desenho; fill a toma do contêiner.',
+    },
+    {
+      nome: 'legend',
+      tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
+      padrao: "'bottom'",
+      descricao: 'Posição da legenda, que aparece a partir de duas séries.',
+    },
+    {
+      nome: 'legendAlign',
+      tipo: "'left' | 'center' | 'right'",
+      padrao: "'center'",
+      descricao: 'Apoio da legenda horizontal.',
+    },
     { nome: 'xAxis', tipo: VISIBILIDADE, padrao: "'visible'", descricao: 'Eixo de baixo.' },
     { nome: 'yAxis', tipo: VISIBILIDADE, padrao: "'visible'", descricao: 'Eixo da esquerda.' },
-    { nome: 'yAxisRight', tipo: VISIBILIDADE, descricao: 'Eixo da direita. Sem valor, segue o yAxis quando uma série pertence a ele.' },
-    { nome: 'labelAngle', tipo: "0 | 45 | 90 | 'auto'", padrao: "'auto'", descricao: 'Ângulo dos rótulos do eixo de baixo.' },
+    {
+      nome: 'yAxisRight',
+      tipo: VISIBILIDADE,
+      descricao: 'Eixo da direita. Sem valor, segue o yAxis quando uma série pertence a ele.',
+    },
+    {
+      nome: 'labelAngle',
+      tipo: "0 | 45 | 90 | 'auto'",
+      padrao: "'auto'",
+      descricao: 'Ângulo dos rótulos do eixo de baixo.',
+    },
     { nome: 'hidden', tipo: 'readonly string[]', descricao: 'Séries ocultas, pelo rótulo, no modo controlado.' },
-    { nome: 'defaultHidden', tipo: 'readonly string[]', descricao: 'Séries ocultas de início, no modo não controlado.' },
-    { nome: 'onHiddenChange', tipo: '(hidden: readonly string[]) => void', descricao: 'Avisa cada mudança feita pela legenda.' },
-    { nome: 'onHover', tipo: '(category: ChartCategoryHover | null) => void', descricao: 'Categoria sob o ponteiro; costura para o ChartTooltip.' },
-    { nome: 'xAxisTitle', tipo: "string", descricao: 'Título do eixo das categorias, embaixo do desenho. O espaço sai da área de desenho; com o eixo em onHover, o título aparece e some com ele.' },
-    { nome: 'yAxisTitle', tipo: "string", descricao: 'Título do eixo de valor, à esquerda do desenho.' },
-    { nome: 'yAxisRightTitle', tipo: "string", descricao: 'Título do eixo de valor da direita; aparece mesmo que o eixo esteja oculto.' },
-    { nome: 'minTickStep', tipo: "number", descricao: 'Passo mínimo entre as marcas do eixo de valor, na unidade do dado. Com 1, uma contagem de 0 a 2 marca 0, 1 e 2, e não 0, 0,2 … 1,8. Vale para o eixo da esquerda.' },
-    { nome: 'minRightTickStep', tipo: "number", descricao: 'O mesmo passo mínimo, para o eixo da direita.' },
+    {
+      nome: 'defaultHidden',
+      tipo: 'readonly string[]',
+      descricao: 'Séries ocultas de início, no modo não controlado.',
+    },
+    {
+      nome: 'onHiddenChange',
+      tipo: '(hidden: readonly string[]) => void',
+      descricao: 'Avisa cada mudança feita pela legenda.',
+    },
+    {
+      nome: 'onHover',
+      tipo: '(category: ChartCategoryHover | null) => void',
+      descricao: 'Categoria sob o ponteiro; costura para o ChartTooltip.',
+    },
+    {
+      nome: 'xAxisTitle',
+      tipo: 'string',
+      descricao:
+        'Título do eixo das categorias, embaixo do desenho. O espaço sai da área de desenho; com o eixo em onHover, o título aparece e some com ele.',
+    },
+    { nome: 'yAxisTitle', tipo: 'string', descricao: 'Título do eixo de valor, à esquerda do desenho.' },
+    {
+      nome: 'yAxisRightTitle',
+      tipo: 'string',
+      descricao: 'Título do eixo de valor da direita; aparece mesmo que o eixo esteja oculto.',
+    },
+    {
+      nome: 'minTickStep',
+      tipo: 'number',
+      descricao:
+        'Passo mínimo entre as marcas do eixo de valor, na unidade do dado. Com 1, uma contagem de 0 a 2 marca 0, 1 e 2, e não 0, 0,2 … 1,8. Vale para o eixo da esquerda.',
+    },
+    { nome: 'minRightTickStep', tipo: 'number', descricao: 'O mesmo passo mínimo, para o eixo da direita.' },
     { nome: 'emptyMessage', tipo: 'string', padrao: "'Sem dados no período'", descricao: 'Texto do estado vazio.' },
-    { nome: 'palette', tipo: 'ChartPalette', descricao: <>Lista de cores em rotação, ou <code>{'{ base }'}</code>, que gera os tons. Vence o <code>accent</code>.</> },
-    { nome: 'onMarkClick', tipo: '(mark: ChartMarkClick) => void', descricao: 'Torna barras e pontos botões de uma grade só: setas laterais entre categorias, verticais entre séries.' },
+    {
+      nome: 'palette',
+      tipo: 'ChartPalette',
+      descricao: (
+        <>
+          Lista de cores em rotação, ou <code>{'{ base }'}</code>, que gera os tons. Vence o <code>accent</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'onMarkClick',
+      tipo: '(mark: ChartMarkClick) => void',
+      descricao:
+        'Torna barras e pontos botões de uma grade só: setas laterais entre categorias, verticais entre séries.',
+    },
   ],
 };

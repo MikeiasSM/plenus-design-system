@@ -48,7 +48,9 @@ const playground = definirPlayground({
     { tipo: 'booleano', nome: 'lacuna' },
   ],
   renderizar: (valores) => {
-    const dados = VENDAS.slice(0, valores.pontos).map((valor, indice) => (valores.lacuna && indice === 12 ? Number.NaN : valor));
+    const dados = VENDAS.slice(0, valores.pontos).map((valor, indice) =>
+      valores.lacuna && indice === 12 ? Number.NaN : valor,
+    );
 
     return (
       <Sparkline
@@ -71,24 +73,44 @@ const playground = definirPlayground({
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
       valores.label.trim()
-        ? { nivel: 'ok', titulo: 'Nome acessível', detalhe: 'A imagem é nomeada pelo label seguido da tendência, do primeiro ao último valor.' }
-        : { nivel: 'atencao', titulo: 'Sem label', detalhe: 'O nome fica só com a tendência, sem dizer do que ela é. Prefira um label, a menos que o contexto já o diga.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome acessível',
+            detalhe: 'A imagem é nomeada pelo label seguido da tendência, do primeiro ao último valor.',
+          }
+        : {
+            nivel: 'atencao',
+            titulo: 'Sem label',
+            detalhe:
+              'O nome fica só com a tendência, sem dizer do que ela é. Prefira um label, a menos que o contexto já o diga.',
+          },
     ];
 
     if (valores.pontos < 2) {
       verificacoes.push({
         nivel: 'atencao',
         titulo: valores.pontos === 0 ? 'Sem dados' : 'Um valor só',
-        detalhe: valores.pontos === 0 ? 'Nada é desenhado e o nome diz "sem dados".' : 'Sem tendência: o nome traz só o valor.',
+        detalhe:
+          valores.pontos === 0
+            ? 'Nada é desenhado e o nome diz "sem dados".'
+            : 'Sem tendência: o nome traz só o valor.',
       });
     }
 
     if (valores.lacuna) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Valor ausente', detalhe: 'O NaN abre um vão na linha e fica sem barra; a tendência usa os valores válidos.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Valor ausente',
+        detalhe: 'O NaN abre um vão na linha e fica sem barra; a tendência usa os valores válidos.',
+      });
     }
 
     if (valores.height > 32) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Alto para uma sparkline', detalhe: 'Acima da altura de uma linha de texto, o CardMetric.Chart ou um gráfico completo comunicam melhor.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Alto para uma sparkline',
+        detalhe: 'Acima da altura de uma linha de texto, o CardMetric.Chart ou um gráfico completo comunicam melhor.',
+      });
     }
 
     return verificacoes;
@@ -97,7 +119,9 @@ const playground = definirPlayground({
 
 function CartoesComSparkline() {
   return (
-    <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', width: '100%' }}>
+    <div
+      style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', width: '100%' }}
+    >
       <CardMetric>
         <Card.Header title="Vendas" description="Últimos 30 dias" />
         <CardMetric.Body orientation="horizontal">
@@ -131,9 +155,15 @@ function TabelaComSparkline() {
     <table style={{ borderCollapse: 'collapse', fontSize: 13, width: '100%' }}>
       <thead>
         <tr>
-          <th style={celula} scope="col">Loja</th>
-          <th style={numero} scope="col">Vendas</th>
-          <th style={celula} scope="col">30 dias</th>
+          <th style={celula} scope="col">
+            Loja
+          </th>
+          <th style={numero} scope="col">
+            Vendas
+          </th>
+          <th style={celula} scope="col">
+            30 dias
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -158,8 +188,8 @@ function Modos() {
         <dt>Uma imagem só</dt>
         <dd>
           O desenho é <code>role=&quot;img&quot;</code>, nomeado pelo <code>label</code> seguido da tendência: direção,
-          variação e o trecho do primeiro ao último valor. Não há leitura ponto a ponto, balão nem foco; quem precisa dos
-          valores usa o gráfico completo ou a visão em tabela dele.
+          variação e o trecho do primeiro ao último valor. Não há leitura ponto a ponto, balão nem foco; quem precisa
+          dos valores usa o gráfico completo ou a visão em tabela dele.
         </dd>
         <dt>A tendência</dt>
         <dd>
@@ -168,8 +198,8 @@ function Modos() {
         </dd>
         <dt>Cor</dt>
         <dd>
-          A da primeira série dos gráficos, sem tom de status: subir não é bom por si só, e quem diz se é o texto ao lado.
-          Em cores forçadas, vira <code>CanvasText</code>.
+          A da primeira série dos gráficos, sem tom de status: subir não é bom por si só, e quem diz se é o texto ao
+          lado. Em cores forçadas, vira <code>CanvasText</code>.
         </dd>
         <dt>Linha e barras</dt>
         <dd>
@@ -185,7 +215,9 @@ function Modos() {
       <div className="subsection">
         <h3>Sem dados</h3>
         <Sparkline data={[]} label="Vendas nos últimos 30 dias" width={120} />
-        <p className="note">Sem valores válidos, nada é desenhado e o nome diz &quot;Vendas nos últimos 30 dias: sem dados&quot;.</p>
+        <p className="note">
+          Sem valores válidos, nada é desenhado e o nome diz &quot;Vendas nos últimos 30 dias: sem dados&quot;.
+        </p>
         <VerCodigo codigo={`<Sparkline data={[]} label="Vendas nos últimos 30 dias" width={120} />`} />
       </div>
     </div>
@@ -197,7 +229,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'No CardMetric',
-      descricao: 'Ao lado do valor, no Body horizontal. O terceiro cartão carrega: a sparkline acompanha a moldura e vira esqueleto.',
+      descricao:
+        'Ao lado do valor, no Body horizontal. O terceiro cartão carrega: a sparkline acompanha a moldura e vira esqueleto.',
       largo: true,
       Previa: CartoesComSparkline,
       codigo: `<CardMetric>
@@ -237,7 +270,13 @@ export const pagina: Pagina = {
           data={[1200, 1350, 1280, 1500]}
           format={{ currency: 'USD', maximumFractionDigits: 0, style: 'currency' }}
           label="Sales, last 4 weeks"
-          labels={{ down: 'down', empty: 'no data', range: (first, last) => `from ${first} to ${last}`, stable: 'flat', up: 'up' }}
+          labels={{
+            down: 'down',
+            empty: 'no data',
+            range: (first, last) => `from ${first} to ${last}`,
+            stable: 'flat',
+            up: 'up',
+          }}
           locale="en-US"
           width={160}
         />
@@ -255,24 +294,92 @@ export const pagina: Pagina = {
   ],
   Modos,
   garantias: [
-    { garantia: 'Nome acessível', como: <>Uma imagem, <code>role=&quot;img&quot;</code>, nomeada pelo <code>label</code> e pela tendência calculada.</>, teste: 'Sparkline.test.tsx' },
-    { garantia: 'Sem leitura ponto a ponto', como: 'Nenhuma marca tem nome, título ou foco.', teste: 'Sparkline.test.tsx' },
-    { garantia: 'Número inválido', como: 'NaN e infinito abrem um vão na linha e ficam sem barra; a tendência usa os válidos.', teste: 'Sparkline.test.tsx' },
-    { garantia: 'Barras do zero', como: 'As barras partem do zero, e o negativo desce dele.', teste: 'Sparkline.test.tsx' },
-    { garantia: 'Traço sem distorção', como: 'O desenho estica na horizontal, mas o traço e o ponto final mantêm a espessura, por vector-effect.', teste: 'Sparkline.test.tsx' },
+    {
+      garantia: 'Nome acessível',
+      como: (
+        <>
+          Uma imagem, <code>role=&quot;img&quot;</code>, nomeada pelo <code>label</code> e pela tendência calculada.
+        </>
+      ),
+      teste: 'Sparkline.test.tsx',
+    },
+    {
+      garantia: 'Sem leitura ponto a ponto',
+      como: 'Nenhuma marca tem nome, título ou foco.',
+      teste: 'Sparkline.test.tsx',
+    },
+    {
+      garantia: 'Número inválido',
+      como: 'NaN e infinito abrem um vão na linha e ficam sem barra; a tendência usa os válidos.',
+      teste: 'Sparkline.test.tsx',
+    },
+    {
+      garantia: 'Barras do zero',
+      como: 'As barras partem do zero, e o negativo desce dele.',
+      teste: 'Sparkline.test.tsx',
+    },
+    {
+      garantia: 'Traço sem distorção',
+      como: 'O desenho estica na horizontal, mas o traço e o ponto final mantêm a espessura, por vector-effect.',
+      teste: 'Sparkline.test.tsx',
+    },
     { garantia: 'Movimento reduzido', como: 'A entrada da esquerda para a direita sai.', teste: 'Sparkline.test.tsx' },
-    { garantia: 'Cores forçadas', como: <>O desenho fica em <code>CanvasText</code>.</>, teste: 'Sparkline.test.tsx' },
-    { garantia: 'Estados do CardMetric', como: 'Dentro da moldura, carregando vira esqueleto e, com erro, sai.', teste: 'Sparkline.test.tsx' },
+    {
+      garantia: 'Cores forçadas',
+      como: (
+        <>
+          O desenho fica em <code>CanvasText</code>.
+        </>
+      ),
+      teste: 'Sparkline.test.tsx',
+    },
+    {
+      garantia: 'Estados do CardMetric',
+      como: 'Dentro da moldura, carregando vira esqueleto e, com erro, sai.',
+      teste: 'Sparkline.test.tsx',
+    },
   ],
   api: [
-    { nome: 'data', tipo: 'readonly number[]', descricao: 'Os valores, na ordem do tempo. Um valor que não é número abre um vão.' },
-    { nome: 'variant', tipo: "'line' | 'bar'", padrao: "'line'", descricao: 'Linha com o último ponto marcado, ou barras a partir do zero.' },
-    { nome: 'label', tipo: 'string', descricao: 'Abre o nome acessível, antes da tendência: "Vendas nos últimos 30 dias".' },
-    { nome: 'labels', tipo: 'Partial<SparklineLabels>', descricao: <><code>{'{ up, down, stable, empty, range(first, last) }'}</code>. Padrão: sobe, cai, estável, sem dados e &quot;de … a …&quot;.</> },
-    { nome: 'format', tipo: 'Intl.NumberFormatOptions', padrao: "{ notation: 'compact', maximumFractionDigits: 1 }", descricao: 'Formato do primeiro e do último valor no nome.' },
+    {
+      nome: 'data',
+      tipo: 'readonly number[]',
+      descricao: 'Os valores, na ordem do tempo. Um valor que não é número abre um vão.',
+    },
+    {
+      nome: 'variant',
+      tipo: "'line' | 'bar'",
+      padrao: "'line'",
+      descricao: 'Linha com o último ponto marcado, ou barras a partir do zero.',
+    },
+    {
+      nome: 'label',
+      tipo: 'string',
+      descricao: 'Abre o nome acessível, antes da tendência: "Vendas nos últimos 30 dias".',
+    },
+    {
+      nome: 'labels',
+      tipo: 'Partial<SparklineLabels>',
+      descricao: (
+        <>
+          <code>{'{ up, down, stable, empty, range(first, last) }'}</code>. Padrão: sobe, cai, estável, sem dados e
+          &quot;de … a …&quot;.
+        </>
+      ),
+    },
+    {
+      nome: 'format',
+      tipo: 'Intl.NumberFormatOptions',
+      padrao: "{ notation: 'compact', maximumFractionDigits: 1 }",
+      descricao: 'Formato do primeiro e do último valor no nome.',
+    },
     { nome: 'locale', tipo: 'string', padrao: "'pt-BR'", descricao: 'Localidade dos números e da porcentagem.' },
     { nome: 'height', tipo: 'number', padrao: '24', descricao: 'Altura em pixels.' },
-    { nome: 'width', tipo: 'number | string', padrao: "'100%'", descricao: 'Largura em pixels ou qualquer medida CSS.' },
+    {
+      nome: 'width',
+      tipo: 'number | string',
+      padrao: "'100%'",
+      descricao: 'Largura em pixels ou qualquer medida CSS.',
+    },
     { nome: 'aria-label', tipo: 'string', descricao: 'Substitui o nome calculado inteiro.' },
   ],
 };

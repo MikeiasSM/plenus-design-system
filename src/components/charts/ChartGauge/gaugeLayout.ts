@@ -84,7 +84,9 @@ function lineText(line: CenterLine) {
     return line.text;
   }
 
-  return line.kind === 'delta' && line.label ? `${line.glyph} ${line.text} ${line.label}` : `${line.glyph} ${line.text}`;
+  return line.kind === 'delta' && line.label
+    ? `${line.glyph} ${line.text} ${line.label}`
+    : `${line.glyph} ${line.text}`;
 }
 
 function anchorX(anchor: TextAnchor, x: number, width: number) {
@@ -115,9 +117,7 @@ function layoutCenter(radius: number, input: GaugeLayoutInput, tickLabelWidth: n
   const lineHeight = font.lineHeight;
   const inset = (ticks !== 'hidden' ? 10 : 3) + (scaleLabels === 'ticks' ? 14 + 0.35 * tickLabelWidth : 0);
   const room = Math.max(innerRadius - inset, 6);
-  const maxWidth = belowPin
-    ? Infinity
-    : (!needle && (semicircle || scaleLabels !== 'ticks') ? 1.8 : 1.6) * room;
+  const maxWidth = belowPin ? Infinity : (!needle && (semicircle || scaleLabels !== 'ticks') ? 1.8 : 1.6) * room;
   const maxHeight = belowPin ? Infinity : semicircle ? room * 0.92 : needle ? room * 0.8 - pinRadius : room * 1.45;
 
   const measure = (line: CenterLine) => measureLabel(lineText(line), font);
@@ -145,12 +145,21 @@ function layoutCenter(radius: number, input: GaugeLayoutInput, tickLabelWidth: n
   let value: GaugeCenterLayout['value'];
 
   if (center.value !== undefined) {
-    const fontOf = (size: number, display: boolean) => ({ ...font, family: display ? font.headingFamily : font.family, size });
+    const fontOf = (size: number, display: boolean) => ({
+      ...font,
+      family: display ? font.headingFamily : font.family,
+      size,
+    });
     const step =
-      candidates.find((option) => measureLabel(center.value!, fontOf(option.size, option.display)) <= roomFor(option.size)) ??
-      candidates[candidates.length - 1];
+      candidates.find(
+        (option) => measureLabel(center.value!, fontOf(option.size, option.display)) <= roomFor(option.size),
+      ) ?? candidates[candidates.length - 1];
     const stepFont = fontOf(step.size, step.display);
-    value = { family: stepFont.family, size: step.size, text: truncateToWidth(center.value, stepFont, roomFor(step.size)) };
+    value = {
+      family: stepFont.family,
+      size: step.size,
+      text: truncateToWidth(center.value, stepFont, roomFor(step.size)),
+    };
   }
 
   const lines = [...fitted];
@@ -310,6 +319,8 @@ function placeScaleLabels(
     const labelWidth = measureLabel(label.text, input.font);
     const x0 = anchorX(anchor, x, labelWidth);
 
-    return place(placed, { x0: x0 - 2, x1: x0 + labelWidth + 2, y0: y - 7, y1: y + 7 }) ? [{ anchor, label, x, y }] : [];
+    return place(placed, { x0: x0 - 2, x1: x0 + labelWidth + 2, y0: y - 7, y1: y + 7 })
+      ? [{ anchor, label, x, y }]
+      : [];
   });
 }

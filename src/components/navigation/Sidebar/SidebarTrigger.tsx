@@ -11,8 +11,16 @@ export type SidebarTriggerProps = Omit<ButtonIconProps, 'icon' | 'label'>;
  * O botão de abrir a navegação: a gaveta na largura estreita, o submenu recolhido na larga. Não aparece quando não há o
  * que abrir. O `onClick` do consumidor roda antes; `event.preventDefault()` nele cancela a abertura.
  */
-export function SidebarTrigger({ className, onClick, ref, size = 'sm', variant = 'ghost', ...props }: SidebarTriggerProps) {
-  const { expandPanel, expandRef, icons, labels, menuOpen, narrow, panelId, panelKind, setMenuOpen, submenuOpen } = useSidebarContext();
+export function SidebarTrigger({
+  className,
+  onClick,
+  ref,
+  size = 'sm',
+  variant = 'ghost',
+  ...props
+}: SidebarTriggerProps) {
+  const { expandPanel, expandRef, icons, labels, menuOpen, narrow, panelId, panelKind, setMenuOpen, submenuOpen } =
+    useSidebarContext();
   const expandButtonRef = useMergedRefs(ref, expandRef);
   const classes = [styles.frameButton, className].filter(Boolean).join(' ');
 

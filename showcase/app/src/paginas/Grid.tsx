@@ -79,7 +79,9 @@ const playground = definirPlayground({
         ['minColumnWidth', Number(valores.minColumnWidth), 240],
         ['gap', valores.gap, 4],
       ],
-      NOMES.slice(0, Number(valores.itens)).map((nome) => `<Card>…${nome}…</Card>`).join('\n'),
+      NOMES.slice(0, Number(valores.itens))
+        .map((nome) => `<Card>…${nome}…</Card>`)
+        .join('\n'),
     ),
 });
 
@@ -134,8 +136,8 @@ function Variantes() {
           </Estreitavel>
         </div>
         <p className="note">
-          Sem <code>columns</code>, entram quantas colunas couberem, cada uma com ao menos <code>minColumnWidth</code>. Estreite a caixa pelo
-          canto: a grade perde colunas até chegar a uma.
+          Sem <code>columns</code>, entram quantas colunas couberem, cada uma com ao menos <code>minColumnWidth</code>.
+          Estreite a caixa pelo canto: a grade perde colunas até chegar a uma.
         </p>
         <VerCodigo
           codigo={`<Grid minColumnWidth={140}>
@@ -158,7 +160,8 @@ function Variantes() {
           </Estreitavel>
         </div>
         <p className="note">
-          Com <code>columns</code>, a grade nunca passa desse número, por mais larga que fique, e perde colunas ao estreitar.
+          Com <code>columns</code>, a grade nunca passa desse número, por mais larga que fique, e perde colunas ao
+          estreitar.
         </p>
         <VerCodigo
           codigo={`<Grid columns={3} minColumnWidth={140}>
@@ -182,8 +185,8 @@ function Modos() {
         <h3>Células de várias colunas</h3>
         <Painel />
         <p className="note">
-          Com 4 colunas, as duas primeiras células ocupam metade da linha. Com menos de 2 colunas, passam a ocupar a linha inteira. A grade
-          nunca cria uma coluna a mais.
+          Com 4 colunas, as duas primeiras células ocupam metade da linha. Com menos de 2 colunas, passam a ocupar a
+          linha inteira. A grade nunca cria uma coluna a mais.
         </p>
         <VerCodigo
           codigo={`<Grid columns={4} minColumnWidth={120}>
@@ -258,7 +261,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Painel de quatro colunas',
-      descricao: 'Células de duas colunas entre as de uma. Com menos de quatro colunas, as de duas podem deixar espaço vazio na linha: aí, uma Grid para cada grupo.',
+      descricao:
+        'Células de duas colunas entre as de uma. Com menos de quatro colunas, as de duas podem deixar espaço vazio na linha: aí, uma Grid para cada grupo.',
       largo: true,
       Previa: Painel,
       codigo: `<Grid columns={4} minColumnWidth={120}>
@@ -283,7 +287,8 @@ export const pagina: Pagina = {
         </Grid>
       </div>
     ),
-    texto: 'Uma grade para itens de mesmo peso que se repetem e devem se ajustar à largura disponível, com minColumnWidth que caiba o conteúdo.',
+    texto:
+      'Uma grade para itens de mesmo peso que se repetem e devem se ajustar à largura disponível, com minColumnWidth que caiba o conteúdo.',
     codigo: `<Grid columns={3} minColumnWidth={140}>
   <Card>…Rascunho…</Card>
   <Card>…Em análise…</Card>
@@ -301,8 +306,8 @@ export const pagina: Pagina = {
     ),
     texto: (
       <>
-        Usar a <code>Grid</code> para uma fileira de poucos itens que não precisam de colunas iguais, como botões: eles se esticam até
-        encher a célula. Para isso, a <code>Stack</code> horizontal.
+        Usar a <code>Grid</code> para uma fileira de poucos itens que não precisam de colunas iguais, como botões: eles
+        se esticam até encher a célula. Para isso, a <code>Stack</code> horizontal.
       </>
     ),
     codigo: `<Grid columns={2} minColumnWidth={80}>
@@ -313,27 +318,106 @@ export const pagina: Pagina = {
   Variantes,
   Modos,
   garantias: [
-    { garantia: 'Quantas couberem', como: <>Sem <code>columns</code>, as colunas seguem a largura da própria grade, cada uma com ao menos <code>minColumnWidth</code>.</>, teste: 'Grid.test.tsx' },
-    { garantia: 'Limite de colunas', como: <>Com <code>columns</code>, a grade nunca passa desse número de colunas.</>, teste: 'Grid.test.tsx' },
-    { garantia: 'Espaço e alinhamento', como: <><code>gap</code> e <code>align</code> chegam à raiz, e cada valor tem a sua regra de estilo; o padrão do espaço é 4.</>, teste: 'Grid.test.tsx' },
-    { garantia: 'Células largas', como: <><code>Grid.Item span</code> ocupa <code>span</code> colunas quando a grade tem esse tanto; com menos, ocupa a linha inteira.</>, teste: 'Grid.test.tsx' },
-    { garantia: 'Sem coluna implícita', como: <>Enquanto o número de colunas não é conhecido, a célula não define a coluna.</>, teste: 'Grid.test.tsx' },
-    { garantia: 'Propriedades nativas', como: <>A raiz e o <code>Grid.Item</code> recebem as de <code>div</code>, <code>className</code> e o ref.</>, teste: 'Grid.test.tsx' },
-    { garantia: 'Sem estouro', como: <>O <code>Grid.Item</code> tem <code>min-width: 0</code>, e a coluna nunca passa da largura da grade, mesmo mais estreita que <code>minColumnWidth</code>.</>, teste: 'Grid.test.tsx' },
+    {
+      garantia: 'Quantas couberem',
+      como: (
+        <>
+          Sem <code>columns</code>, as colunas seguem a largura da própria grade, cada uma com ao menos{' '}
+          <code>minColumnWidth</code>.
+        </>
+      ),
+      teste: 'Grid.test.tsx',
+    },
+    {
+      garantia: 'Limite de colunas',
+      como: (
+        <>
+          Com <code>columns</code>, a grade nunca passa desse número de colunas.
+        </>
+      ),
+      teste: 'Grid.test.tsx',
+    },
+    {
+      garantia: 'Espaço e alinhamento',
+      como: (
+        <>
+          <code>gap</code> e <code>align</code> chegam à raiz, e cada valor tem a sua regra de estilo; o padrão do
+          espaço é 4.
+        </>
+      ),
+      teste: 'Grid.test.tsx',
+    },
+    {
+      garantia: 'Células largas',
+      como: (
+        <>
+          <code>Grid.Item span</code> ocupa <code>span</code> colunas quando a grade tem esse tanto; com menos, ocupa a
+          linha inteira.
+        </>
+      ),
+      teste: 'Grid.test.tsx',
+    },
+    {
+      garantia: 'Sem coluna implícita',
+      como: <>Enquanto o número de colunas não é conhecido, a célula não define a coluna.</>,
+      teste: 'Grid.test.tsx',
+    },
+    {
+      garantia: 'Propriedades nativas',
+      como: (
+        <>
+          A raiz e o <code>Grid.Item</code> recebem as de <code>div</code>, <code>className</code> e o ref.
+        </>
+      ),
+      teste: 'Grid.test.tsx',
+    },
+    {
+      garantia: 'Sem estouro',
+      como: (
+        <>
+          O <code>Grid.Item</code> tem <code>min-width: 0</code>, e a coluna nunca passa da largura da grade, mesmo mais
+          estreita que <code>minColumnWidth</code>.
+        </>
+      ),
+      teste: 'Grid.test.tsx',
+    },
   ],
   notaDaApi: (
     <>
-      <code>Grid</code> e <code>Grid.Item</code> recebem as propriedades nativas de <code>div</code>, inclusive o ref. A largura mínima padrão
-      é 240px: cabe um campo de texto ou um cartão curto, e dá duas colunas a partir de 496px e três a partir de 752px (com o espaço 4).
-      A medida é a da própria grade, e não a da janela.
+      <code>Grid</code> e <code>Grid.Item</code> recebem as propriedades nativas de <code>div</code>, inclusive o ref. A
+      largura mínima padrão é 240px: cabe um campo de texto ou um cartão curto, e dá duas colunas a partir de 496px e
+      três a partir de 752px (com o espaço 4). A medida é a da própria grade, e não a da janela.
     </>
   ),
   api: [
     { nome: 'columns', tipo: 'number', descricao: 'O máximo de colunas. Sem ele, entram quantas couberem.' },
-    { nome: 'minColumnWidth', tipo: 'string | number', padrao: '240', descricao: 'A largura mínima de cada coluna; número é em px.' },
-    { nome: 'gap', tipo: '1 | 2 | 3 | 4 | 5 | 6 | 7', padrao: '4', descricao: 'O passo de --pl-space-N entre as células.' },
-    { nome: 'align', tipo: "'start' | 'center' | 'end' | 'stretch' | 'baseline'", descricao: 'Alinhamento vertical das células na linha.' },
-    { nome: 'Grid.Item', tipo: "ComponentPropsWithRef<'div'> & { span?: number }", descricao: 'Célula que pode ocupar mais de uma coluna.' },
-    { nome: 'span', tipo: 'number', descricao: 'Colunas ocupadas, quando a grade tem esse tanto; com menos, a linha inteira. Quando o número de colunas não é múltiplo do span, sobra espaço vazio na linha: para larguras diferentes, use uma Grid para cada grupo.' },
+    {
+      nome: 'minColumnWidth',
+      tipo: 'string | number',
+      padrao: '240',
+      descricao: 'A largura mínima de cada coluna; número é em px.',
+    },
+    {
+      nome: 'gap',
+      tipo: '1 | 2 | 3 | 4 | 5 | 6 | 7',
+      padrao: '4',
+      descricao: 'O passo de --pl-space-N entre as células.',
+    },
+    {
+      nome: 'align',
+      tipo: "'start' | 'center' | 'end' | 'stretch' | 'baseline'",
+      descricao: 'Alinhamento vertical das células na linha.',
+    },
+    {
+      nome: 'Grid.Item',
+      tipo: "ComponentPropsWithRef<'div'> & { span?: number }",
+      descricao: 'Célula que pode ocupar mais de uma coluna.',
+    },
+    {
+      nome: 'span',
+      tipo: 'number',
+      descricao:
+        'Colunas ocupadas, quando a grade tem esse tanto; com menos, a linha inteira. Quando o número de colunas não é múltiplo do span, sobra espaço vazio na linha: para larguras diferentes, use uma Grid para cada grupo.',
+    },
   ],
 };

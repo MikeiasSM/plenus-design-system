@@ -46,8 +46,16 @@ const MODULOS: readonly Modulo[] = [
       { titulo: 'Apoio', itens: ['Relatórios', 'Documentação'] },
     ],
   },
-  { nome: 'Clientes', icone: <IconFile size={20} />, grupos: [{ titulo: 'Cadastros', itens: ['Base de clientes', 'Segmentos'] }] },
-  { nome: 'Financeiro', icone: <IconFilter size={20} />, grupos: [{ titulo: 'Contas', itens: ['Contas', 'Conciliação'] }] },
+  {
+    nome: 'Clientes',
+    icone: <IconFile size={20} />,
+    grupos: [{ titulo: 'Cadastros', itens: ['Base de clientes', 'Segmentos'] }],
+  },
+  {
+    nome: 'Financeiro',
+    icone: <IconFilter size={20} />,
+    grupos: [{ titulo: 'Contas', itens: ['Contas', 'Conciliação'] }],
+  },
 ];
 
 const PAINEIS = ['Geral', 'Por vendedor', 'Por região'];
@@ -62,7 +70,14 @@ interface AplicacaoProps {
 }
 
 /** Uma aplicação pequena: módulos, grupos, itens, terceiro nível e conta. A navegação é estado local; a biblioteca não faz roteamento. */
-function Aplicacao({ accountMode, defaultOpen, initialModule = 'Vendas', nestedMode, registrar, side }: AplicacaoProps) {
+function Aplicacao({
+  accountMode,
+  defaultOpen,
+  initialModule = 'Vendas',
+  nestedMode,
+  registrar,
+  side,
+}: AplicacaoProps) {
   const [moduloAtual, setModuloAtual] = useState(initialModule);
   const [itemAtual, setItemAtual] = useState('Pedidos');
   const modulo = MODULOS.find((m) => m.nome === moduloAtual) ?? MODULOS[1];
@@ -75,7 +90,12 @@ function Aplicacao({ accountMode, defaultOpen, initialModule = 'Vendas', nestedM
   function renderizarItem(item: string) {
     if (item === 'Painéis') {
       return (
-        <Sidebar.Item defaultExpanded={nestedMode === 'stack' ? undefined : true} icon={<IconChartBar size={18} />} key={item} label={item}>
+        <Sidebar.Item
+          defaultExpanded={nestedMode === 'stack' ? undefined : true}
+          icon={<IconChartBar size={18} />}
+          key={item}
+          label={item}
+        >
           {PAINEIS.map((painel) => (
             <Sidebar.Item current={itemAtual === painel} key={painel} label={painel} onClick={() => irPara(painel)} />
           ))}
@@ -84,7 +104,9 @@ function Aplicacao({ accountMode, defaultOpen, initialModule = 'Vendas', nestedM
     }
 
     if (item === 'Documentação') {
-      return <Sidebar.Item external href="https://exemplo.com/ajuda" icon={<IconFile size={18} />} key={item} label={item} />;
+      return (
+        <Sidebar.Item external href="https://exemplo.com/ajuda" icon={<IconFile size={18} />} key={item} label={item} />
+      );
     }
 
     return (
@@ -100,7 +122,14 @@ function Aplicacao({ accountMode, defaultOpen, initialModule = 'Vendas', nestedM
   }
 
   return (
-    <div style={{ height: 480, overflow: 'hidden', border: '1px solid var(--pl-color-border)', borderRadius: 'var(--pl-radius-md)' }}>
+    <div
+      style={{
+        height: 480,
+        overflow: 'hidden',
+        border: '1px solid var(--pl-color-border)',
+        borderRadius: 'var(--pl-radius-md)',
+      }}
+    >
       <AppShell defaultOpen={defaultOpen} onOpenChange={(aberto) => registrar?.(`onOpenChange: ${aberto}`)} side={side}>
         <Sidebar>
           <Sidebar.Rail
@@ -129,7 +158,11 @@ function Aplicacao({ accountMode, defaultOpen, initialModule = 'Vendas', nestedM
           </Sidebar.Rail>
           <Sidebar.Panel
             account={
-              <Sidebar.Account avatar={<Avatar name="Mecânica Irmãos Duarte" />} description="Mecânica Irmãos Duarte Ltda" name="Suporte">
+              <Sidebar.Account
+                avatar={<Avatar name="Mecânica Irmãos Duarte" />}
+                description="Mecânica Irmãos Duarte Ltda"
+                name="Suporte"
+              >
                 <Sidebar.Item icon={<IconStar size={18} />} label="Favoritos" />
                 <Sidebar.Item icon={<IconClock size={18} />} label="Atividade recente" />
                 <Sidebar.Item icon={<IconSliders size={18} />} label="Preferências" />
@@ -156,7 +189,9 @@ function Aplicacao({ accountMode, defaultOpen, initialModule = 'Vendas', nestedM
           <AppShell.PageBody>
             <div style={{ padding: 18 }}>
               <h3 style={{ margin: 0, fontFamily: 'var(--pl-font-heading)' }}>{itemAtual}</h3>
-              <p style={{ color: 'var(--pl-color-text-secondary)' }}>A navegação ao lado é a Sidebar; este corpo é da página.</p>
+              <p style={{ color: 'var(--pl-color-text-secondary)' }}>
+                A navegação ao lado é a Sidebar; este corpo é da página.
+              </p>
             </div>
           </AppShell.PageBody>
         </AppShell.Page>
@@ -183,21 +218,53 @@ function NavegacaoMinima() {
   );
 }
 
-const quadroDaPrevia = { height: 360, overflow: 'hidden', border: '1px solid var(--pl-color-border)', borderRadius: 'var(--pl-radius-md)' } as const;
+const quadroDaPrevia = {
+  height: 360,
+  overflow: 'hidden',
+  border: '1px solid var(--pl-color-border)',
+  borderRadius: 'var(--pl-radius-md)',
+} as const;
 
 /** Uma moldura própria, sem o AppShell: o SidebarProvider guarda o estado e a barra do produto leva o Sidebar.Trigger. */
 function MolduraPropria() {
   return (
     <div style={quadroDaPrevia}>
       <SidebarProvider>
-        <div style={{ display: 'flex', height: '100%', padding: 'var(--pl-shell-gap)', boxSizing: 'border-box', background: 'var(--pl-color-background)' }}>
+        <div
+          style={{
+            display: 'flex',
+            height: '100%',
+            padding: 'var(--pl-shell-gap)',
+            boxSizing: 'border-box',
+            background: 'var(--pl-color-background)',
+          }}
+        >
           <NavegacaoMinima />
-          <div style={{ flex: 1, minWidth: 0, background: 'var(--pl-color-surface)', border: '1px solid var(--pl-color-border)', borderRadius: 'var(--pl-radius-md)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: 46, padding: '0 8px', borderBottom: '1px solid var(--pl-color-border)' }}>
+          <div
+            style={{
+              flex: 1,
+              minWidth: 0,
+              background: 'var(--pl-color-surface)',
+              border: '1px solid var(--pl-color-border)',
+              borderRadius: 'var(--pl-radius-md)',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                height: 46,
+                padding: '0 8px',
+                borderBottom: '1px solid var(--pl-color-border)',
+              }}
+            >
               <Sidebar.Trigger />
               <strong style={{ fontSize: 13 }}>Pedidos</strong>
             </div>
-            <p style={{ margin: 0, padding: 18, color: 'var(--pl-color-text-secondary)' }}>A moldura e a barra são do produto; o estado é do SidebarProvider.</p>
+            <p style={{ margin: 0, padding: 18, color: 'var(--pl-color-text-secondary)' }}>
+              A moldura e a barra são do produto; o estado é do SidebarProvider.
+            </p>
           </div>
         </div>
       </SidebarProvider>
@@ -218,7 +285,15 @@ function PilhaEmVariosNiveis() {
   return (
     <div style={quadroDaPrevia}>
       <SidebarProvider>
-        <div style={{ display: 'flex', height: '100%', padding: 'var(--pl-shell-gap)', boxSizing: 'border-box', background: 'var(--pl-color-background)' }}>
+        <div
+          style={{
+            display: 'flex',
+            height: '100%',
+            padding: 'var(--pl-shell-gap)',
+            boxSizing: 'border-box',
+            background: 'var(--pl-color-background)',
+          }}
+        >
           <Sidebar>
             <Sidebar.Panel
               brand={<Sidebar.Brand description="by Plenustech" name="Gestor" />}
@@ -230,19 +305,38 @@ function PilhaEmVariosNiveis() {
               onEnteredPathChange={setCaminho}
             >
               <Sidebar.Group label="Operação">
-                <Sidebar.Item current={atual === 'Pedidos'} icon={<IconFile size={18} />} label="Pedidos" onClick={() => setAtual('Pedidos')} />
+                <Sidebar.Item
+                  current={atual === 'Pedidos'}
+                  icon={<IconFile size={18} />}
+                  label="Pedidos"
+                  onClick={() => setAtual('Pedidos')}
+                />
                 <Sidebar.Item icon={<IconChartBar size={18} />} label="Painéis" value="paineis">
                   <Sidebar.Item current={atual === 'Geral'} label="Geral" onClick={() => setAtual('Geral')} />
                   <Sidebar.Item label="Por região" value="regioes">
                     {REGIOES.map((regiao) => (
-                      <Sidebar.Item current={atual === regiao} key={regiao} label={regiao} onClick={() => setAtual(regiao)} />
+                      <Sidebar.Item
+                        current={atual === regiao}
+                        key={regiao}
+                        label={regiao}
+                        onClick={() => setAtual(regiao)}
+                      />
                     ))}
                   </Sidebar.Item>
                 </Sidebar.Item>
               </Sidebar.Group>
             </Sidebar.Panel>
           </Sidebar>
-          <div style={{ flex: 1, minWidth: 0, padding: 18, background: 'var(--pl-color-surface)', border: '1px solid var(--pl-color-border)', borderRadius: 'var(--pl-radius-md)' }}>
+          <div
+            style={{
+              flex: 1,
+              minWidth: 0,
+              padding: 18,
+              background: 'var(--pl-color-surface)',
+              border: '1px solid var(--pl-color-border)',
+              borderRadius: 'var(--pl-radius-md)',
+            }}
+          >
             <strong style={{ fontSize: 13 }}>{atual}</strong>
             <p style={{ color: 'var(--pl-color-text-secondary)', fontSize: 13 }}>
               Caminho: <code>{caminho.length > 0 ? caminho.join(' › ') : 'vazio'}</code>
@@ -267,7 +361,15 @@ function CorSoNaCasca() {
     <div style={quadroDaPrevia}>
       <SidebarProvider>
         <PortalProvider container={destino}>
-          <div style={{ display: 'flex', height: '100%', padding: 'var(--pl-shell-gap)', boxSizing: 'border-box', background: 'var(--pl-color-background)' }}>
+          <div
+            style={{
+              display: 'flex',
+              height: '100%',
+              padding: 'var(--pl-shell-gap)',
+              boxSizing: 'border-box',
+              background: 'var(--pl-color-background)',
+            }}
+          >
             <Sidebar {...CASCA}>
               <Sidebar.Rail brand={<Sidebar.Brand logo={<IconChartBar size={20} />} name="Gestor" />}>
                 <Sidebar.RailItem current icon={<IconChartBar size={20} />} label="Vendas" />
@@ -278,8 +380,19 @@ function CorSoNaCasca() {
                 <Sidebar.Item icon={<IconFile size={18} />} label="Relatórios" />
               </Sidebar.Panel>
             </Sidebar>
-            <div style={{ flex: 1, minWidth: 0, padding: 18, background: 'var(--pl-color-surface)', border: '1px solid var(--pl-color-border)', borderRadius: 'var(--pl-radius-md)' }}>
-              <p style={{ margin: 0, color: 'var(--pl-color-text-secondary)' }}>A página segue a paleta do produto; só a navegação leva a cor própria.</p>
+            <div
+              style={{
+                flex: 1,
+                minWidth: 0,
+                padding: 18,
+                background: 'var(--pl-color-surface)',
+                border: '1px solid var(--pl-color-border)',
+                borderRadius: 'var(--pl-radius-md)',
+              }}
+            >
+              <p style={{ margin: 0, color: 'var(--pl-color-text-secondary)' }}>
+                A página segue a paleta do produto; só a navegação leva a cor própria.
+              </p>
             </div>
           </div>
         </PortalProvider>
@@ -309,14 +422,28 @@ function MarcaComLogotipo() {
   return (
     <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
       {(['light', 'dark'] as const).map((tema) => (
-        <div data-theme={tema} key={tema} style={{ ...quadroDaPrevia, height: 220, background: 'var(--pl-color-background)', color: 'var(--pl-color-text)' }}>
+        <div
+          data-theme={tema}
+          key={tema}
+          style={{
+            ...quadroDaPrevia,
+            height: 220,
+            background: 'var(--pl-color-background)',
+            color: 'var(--pl-color-text)',
+          }}
+        >
           <SidebarProvider>
             <div style={{ display: 'flex', height: '100%', padding: 'var(--pl-shell-gap)', boxSizing: 'border-box' }}>
               <Sidebar>
-                <Sidebar.Rail brand={<Sidebar.Brand logo={<IconChartBar size={20} />} name="Gestor" wordmark={logotipo} />}>
+                <Sidebar.Rail
+                  brand={<Sidebar.Brand logo={<IconChartBar size={20} />} name="Gestor" wordmark={logotipo} />}
+                >
                   <Sidebar.RailItem current icon={<IconChartBar size={20} />} label="Vendas" />
                 </Sidebar.Rail>
-                <Sidebar.Panel brand={<Sidebar.Brand logo={<IconChartBar size={20} />} name="Gestor" wordmark={logotipo} />} label="Vendas">
+                <Sidebar.Panel
+                  brand={<Sidebar.Brand logo={<IconChartBar size={20} />} name="Gestor" wordmark={logotipo} />}
+                  label="Vendas"
+                >
                   <Sidebar.Item current icon={<IconFile size={18} />} label="Pedidos" />
                 </Sidebar.Panel>
               </Sidebar>
@@ -400,13 +527,26 @@ const playground = definirPlayground({
     ].join('\n'),
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
-      { nivel: 'ok', titulo: 'Navegações nomeadas', detalhe: 'O trilho é <nav> "Módulos"; o submenu, <nav> com o nome do módulo; a conta, <nav> "Conta".' },
+      {
+        nivel: 'ok',
+        titulo: 'Navegações nomeadas',
+        detalhe: 'O trilho é <nav> "Módulos"; o submenu, <nav> com o nome do módulo; a conta, <nav> "Conta".',
+      },
       { nivel: 'ok', titulo: 'Página atual', detalhe: 'aria-current="page" no módulo e no item atuais.' },
-      { nivel: 'ok', titulo: 'Recolher', detalhe: 'aria-expanded e aria-controls no botão; recolhido, o submenu fica inerte e o foco vai ao botão de abrir.' },
+      {
+        nivel: 'ok',
+        titulo: 'Recolher',
+        detalhe:
+          'aria-expanded e aria-controls no botão; recolhido, o submenu fica inerte e o foco vai ao botão de abrir.',
+      },
     ];
 
     if (valores.nestedMode === 'stack') {
-      verificacoes.push({ nivel: 'ok', titulo: 'Pilha', detalhe: 'Entrar leva o foco ao caminho de volta; voltar o devolve ao item.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Pilha',
+        detalhe: 'Entrar leva o foco ao caminho de volta; voltar o devolve ao item.',
+      });
     }
 
     return verificacoes;
@@ -439,36 +579,50 @@ function Modos() {
     <dl className="modes">
       <dt>Trilho</dt>
       <dd>
-        Os módulos, só com ícone e dica, com a marca no topo e um grupo fixo no pé: um item de sistema, como Configurações, e o{' '}
-        <code>Sidebar.RailAccount</code>.
+        Os módulos, só com ícone e dica, com a marca no topo e um grupo fixo no pé: um item de sistema, como
+        Configurações, e o <code>Sidebar.RailAccount</code>.
       </dd>
       <dt>Submenu</dt>
       <dd>
-        A lista do módulo, em grupos com título (<code>Sidebar.Group</code>). Cada item (<code>Sidebar.Item</code>) leva ícone, o atual marcado, um
-        complemento ao fim da linha, como uma contagem em <code>trailing</code>, ou <code>external</code> para o link que sai da aplicação.
+        A lista do módulo, em grupos com título (<code>Sidebar.Group</code>). Cada item (<code>Sidebar.Item</code>) leva
+        ícone, o atual marcado, um complemento ao fim da linha, como uma contagem em <code>trailing</code>, ou{' '}
+        <code>external</code> para o link que sai da aplicação.
       </dd>
       <dt>Recolher e abrir</dt>
       <dd>
-        <code>defaultOpen</code>, no <code>AppShell</code> ou no <code>SidebarProvider</code>, define o início. Aberto empurra a página; recolhido devolve a largura e o botão de abrir
-        aparece na barra da página. O módulo atual no trilho também alterna o submenu.
+        <code>defaultOpen</code>, no <code>AppShell</code> ou no <code>SidebarProvider</code>, define o início. Aberto
+        empurra a página; recolhido devolve a largura e o botão de abrir aparece na barra da página. O módulo atual no
+        trilho também alterna o submenu.
       </dd>
-      <dt><code>nestedMode</code></dt>
+      <dt>
+        <code>nestedMode</code>
+      </dt>
       <dd>
-        <code>expand</code> abre os filhos no lugar, com recuo e linha-guia; <code>stack</code> troca a lista pelo nível de baixo, com o caminho de volta.
-        Na pilha, cada ramo entra no de baixo, e o voltar sobe um nível com o nome do pai. O caminho é controlável (<code>enteredPath</code>, pelos <code>value</code> dos ramos), e{' '}
-        <code>followCurrent</code> o leva ao pai do item atual. Mais fundo que três níveis, o restante vai para o <code>TabsNav</code> na página.
+        <code>expand</code> abre os filhos no lugar, com recuo e linha-guia; <code>stack</code> troca a lista pelo nível
+        de baixo, com o caminho de volta. Na pilha, cada ramo entra no de baixo, e o voltar sobe um nível com o nome do
+        pai. O caminho é controlável (<code>enteredPath</code>, pelos <code>value</code> dos ramos), e{' '}
+        <code>followCurrent</code> o leva ao pai do item atual. Mais fundo que três níveis, o restante vai para o{' '}
+        <code>TabsNav</code> na página.
       </dd>
-      <dt>Conta e <code>accountMode</code></dt>
+      <dt>
+        Conta e <code>accountMode</code>
+      </dt>
       <dd>
-        Abre dentro do submenu, pelo bloco do rodapé. <code>inline</code> abre um cartão por cima da lista, que não encolhe nem se move, e clicar fora dele, dentro do submenu,
-        só fecha a conta, sem acionar o que está embaixo; <code>cover</code> ocupa o lugar da lista com as opções, no mesmo desenho dos itens do submenu, em grupos com título. Com o submenu recolhido, o avatar do trilho abre o submenu já na conta.
+        Abre dentro do submenu, pelo bloco do rodapé. <code>inline</code> abre um cartão por cima da lista, que não
+        encolhe nem se move, e clicar fora dele, dentro do submenu, só fecha a conta, sem acionar o que está embaixo;{' '}
+        <code>cover</code> ocupa o lugar da lista com as opções, no mesmo desenho dos itens do submenu, em grupos com
+        título. Com o submenu recolhido, o avatar do trilho abre o submenu já na conta.
       </dd>
       <dt>Módulo sem submenu</dt>
-      <dd>O <code>Sidebar.Panel</code> vem sem itens: a página encosta no trilho, e o submenu fica só como lugar da conta.</dd>
+      <dd>
+        O <code>Sidebar.Panel</code> vem sem itens: a página encosta no trilho, e o submenu fica só como lugar da conta.
+      </dd>
       <dt>Gaveta no celular</dt>
       <dd>
-        Abaixo de 900px (ou do <code>narrowBelow</code>), o trilho e o submenu passam juntos a uma gaveta com a interação do <code>Drawer</code>, aberta pelo botão da barra da página (<code>Sidebar.Trigger</code>).
-        Na prévia acima, escolha Tablet ou Celular em Largura da prévia para ver a gaveta, numa janela própria dessa largura; em Livre, a prévia segue a janela do navegador.
+        Abaixo de 900px (ou do <code>narrowBelow</code>), o trilho e o submenu passam juntos a uma gaveta com a
+        interação do <code>Drawer</code>, aberta pelo botão da barra da página (<code>Sidebar.Trigger</code>). Na prévia
+        acima, escolha Tablet ou Celular em Largura da prévia para ver a gaveta, numa janela própria dessa largura; em
+        Livre, a prévia segue a janela do navegador.
       </dd>
     </dl>
   );
@@ -491,7 +645,8 @@ export const pagina: Pagina = {
       descricao: 'nestedMode="stack": o painel troca pelo nível de baixo, com o nome do módulo como caminho de volta.',
       largo: true,
       Previa: AplicacaoEmPilha,
-      codigo: '<Sidebar.Panel label="Vendas" nestedMode="stack">\n  <Sidebar.Item label="Painéis">\n    <Sidebar.Item as={Link} href="/paineis/geral" label="Geral" />\n  </Sidebar.Item>\n</Sidebar.Panel>',
+      codigo:
+        '<Sidebar.Panel label="Vendas" nestedMode="stack">\n  <Sidebar.Item label="Painéis">\n    <Sidebar.Item as={Link} href="/paineis/geral" label="Geral" />\n  </Sidebar.Item>\n</Sidebar.Panel>',
     },
     {
       titulo: 'Pilha em vários níveis, com o caminho controlado',
@@ -597,7 +752,8 @@ const [destino, setDestino] = useState<HTMLElement | null>(null);
     },
     {
       titulo: 'Módulo sem submenu',
-      descricao: 'O Sidebar.Panel sem itens: a página encosta no trilho, não há botão de abrir o submenu, e o avatar do trilho abre a conta.',
+      descricao:
+        'O Sidebar.Panel sem itens: a página encosta no trilho, não há botão de abrir o submenu, e o avatar do trilho abre a conta.',
       largo: true,
       Previa: ModuloSemSubmenu,
       codigo: '<Sidebar.Panel account={<MinhaConta />} label="Início" />',
@@ -644,8 +800,8 @@ const [destino, setDestino] = useState<HTMLElement | null>(null);
     Previa: SidebarComoColuna,
     texto: (
       <>
-        Usar a <code>Sidebar</code> para dividir o conteúdo da página em colunas: ela é a navegação da aplicação. Para arranjar o conteúdo, o
-        componente é o <code>Columns</code>.
+        Usar a <code>Sidebar</code> para dividir o conteúdo da página em colunas: ela é a navegação da aplicação. Para
+        arranjar o conteúdo, o componente é o <code>Columns</code>.
       </>
     ),
     codigo: `<SidebarProvider>
@@ -664,14 +820,22 @@ const [destino, setDestino] = useState<HTMLElement | null>(null);
   },
   Modos,
   teclado: [
-    { teclas: ['Tab', 'Shift+Tab'], acao: 'Percorre trilho, submenu, conta e página; o submenu recolhido não recebe foco.' },
+    {
+      teclas: ['Tab', 'Shift+Tab'],
+      acao: 'Percorre trilho, submenu, conta e página; o submenu recolhido não recebe foco.',
+    },
     { teclas: ['Enter', 'Espaço'], acao: 'Aciona o módulo, o item, o recolher ou o bloco da conta.' },
     { teclas: ['Esc'], acao: 'Fecha a conta aberta, devolvendo o foco ao bloco; no celular, fecha a gaveta.' },
   ],
   garantias: [
     {
       garantia: 'Navegações nomeadas',
-      como: <>Trilho e submenu em <code>nav</code> com nome; <code>aria-current=&quot;page&quot;</code> no módulo e no item atuais.</>,
+      como: (
+        <>
+          Trilho e submenu em <code>nav</code> com nome; <code>aria-current=&quot;page&quot;</code> no módulo e no item
+          atuais.
+        </>
+      ),
       teste: 'Sidebar.test.tsx',
     },
     {
@@ -684,13 +848,21 @@ const [destino, setDestino] = useState<HTMLElement | null>(null);
       como: 'Clicar no módulo atual alterna o submenu sem navegar; os demais módulos navegam.',
       teste: 'Sidebar.test.tsx',
     },
-    { garantia: 'Terceiro nível', como: 'Expandido no lugar com aria-expanded/aria-controls, ou em pilha com foco no caminho de volta.', teste: 'Sidebar.test.tsx' },
+    {
+      garantia: 'Terceiro nível',
+      como: 'Expandido no lugar com aria-expanded/aria-controls, ou em pilha com foco no caminho de volta.',
+      teste: 'Sidebar.test.tsx',
+    },
     {
       garantia: 'Pilha em vários níveis',
       como: 'Cada ramo entra no de baixo; o voltar sobe um nível com o nome do pai e devolve o foco ao item de origem. A conta tem a própria pilha, que recomeça ao fechar.',
       teste: 'SidebarPilha.test.tsx',
     },
-    { garantia: 'Caminho controlado', como: 'enteredPath e onEnteredPathChange pelos value dos ramos; followCurrent leva o caminho ao pai do item atual.', teste: 'SidebarCaminho.test.tsx' },
+    {
+      garantia: 'Caminho controlado',
+      como: 'enteredPath e onEnteredPathChange pelos value dos ramos; followCurrent leva o caminho ao pai do item atual.',
+      teste: 'SidebarCaminho.test.tsx',
+    },
     {
       garantia: 'aria-current do consumidor',
       como: 'O item e o módulo do trilho mantêm o aria-current passado; current vence com page. O módulo que alterna o submenu expõe aria-expanded e aria-controls.',
@@ -701,7 +873,11 @@ const [destino, setDestino] = useState<HTMLElement | null>(null);
       como: 'Abre acima do rodapé; Escape ou escolher uma opção fecha e devolve o foco ao bloco. O avatar do trilho só existe com o submenu recolhido.',
       teste: 'Sidebar.test.tsx',
     },
-    { garantia: 'Celular', como: 'Gaveta modal com a mecânica do Drawer; escolher um item ou um módulo sem submenu a fecha.', teste: 'Sidebar.test.tsx' },
+    {
+      garantia: 'Celular',
+      como: 'Gaveta modal com a mecânica do Drawer; escolher um item ou um módulo sem submenu a fecha.',
+      teste: 'Sidebar.test.tsx',
+    },
     {
       garantia: 'Recolher e abrir',
       como: 'O botão de recolher do submenu e o de abrir da barra da página trocam o foco entre si; recolhido, o submenu fica inerte.',
@@ -710,30 +886,111 @@ const [destino, setDestino] = useState<HTMLElement | null>(null);
   ],
   notaDaApi: (
     <>
-      Peças: <code>Sidebar</code>, <code>.Rail</code>, <code>.RailItem</code>, <code>.RailAccount</code>, <code>.Brand</code>, <code>.Panel</code>, <code>.Group</code>,{' '}
-      <code>.Item</code>, <code>.Account</code> e <code>.Trigger</code>. O estado fica no <code>SidebarProvider</code>, que o <code>AppShell</code> monta por dentro; quem monta a própria moldura o usa direto. <code>useSidebar()</code> lê e muda esse estado de qualquer ponto dentro dele e devolve <code>open</code>, <code>setOpen</code>, <code>openMobile</code>, <code>setOpenMobile</code>, <code>isMobile</code>, <code>toggleSidebar</code>, <code>accountOpen</code> e <code>setAccountOpen</code>; <code>setOpen</code> não mexe no foco. Fora de um <code>SidebarProvider</code> ou do <code>AppShell</code>, a <code>Sidebar</code> e o <code>useSidebar</code> lançam um erro claro. Os links seguem o <code>Breadcrumb</code>: <code>as</code>,{' '}
-      <code>href</code> e <code>linkProps</code>. O ref e as propriedades nativas vão ao elemento raiz de cada peça; na <code>Sidebar</code>, ao elemento que reúne trilho e submenu e, na largura estreita, à superfície da gaveta. O <code>SidebarProvider</code> não desenha nada. As subpartes levam <code>data-part</code>: <code>list</code>, <code>group</code>, <code>group-title</code>, <code>branch</code>, <code>item</code> e <code>back</code>.
+      Peças: <code>Sidebar</code>, <code>.Rail</code>, <code>.RailItem</code>, <code>.RailAccount</code>,{' '}
+      <code>.Brand</code>, <code>.Panel</code>, <code>.Group</code>, <code>.Item</code>, <code>.Account</code> e{' '}
+      <code>.Trigger</code>. O estado fica no <code>SidebarProvider</code>, que o <code>AppShell</code> monta por
+      dentro; quem monta a própria moldura o usa direto. <code>useSidebar()</code> lê e muda esse estado de qualquer
+      ponto dentro dele e devolve <code>open</code>, <code>setOpen</code>, <code>openMobile</code>,{' '}
+      <code>setOpenMobile</code>, <code>isMobile</code>, <code>toggleSidebar</code>, <code>accountOpen</code> e{' '}
+      <code>setAccountOpen</code>; <code>setOpen</code> não mexe no foco. Fora de um <code>SidebarProvider</code> ou do{' '}
+      <code>AppShell</code>, a <code>Sidebar</code> e o <code>useSidebar</code> lançam um erro claro. Os links seguem o{' '}
+      <code>Breadcrumb</code>: <code>as</code>, <code>href</code> e <code>linkProps</code>. O ref e as propriedades
+      nativas vão ao elemento raiz de cada peça; na <code>Sidebar</code>, ao elemento que reúne trilho e submenu e, na
+      largura estreita, à superfície da gaveta. O <code>SidebarProvider</code> não desenha nada. As subpartes levam{' '}
+      <code>data-part</code>: <code>list</code>, <code>group</code>, <code>group-title</code>, <code>branch</code>,{' '}
+      <code>item</code> e <code>back</code>.
     </>
   ),
   api: [
-    { nome: 'SidebarProvider · open / defaultOpen / onOpenChange', tipo: 'boolean · boolean · (open: boolean) => void', padrao: 'defaultOpen: true', descricao: 'Submenu aberto, controlado ou não. Não desenha nada: só reparte o estado com o que estiver dentro.' },
-    { nome: 'SidebarProvider · menuOpen / defaultMenuOpen / onMenuOpenChange', tipo: 'boolean · boolean · (open: boolean) => void', padrao: 'defaultMenuOpen: false', descricao: 'Gaveta do celular, controlada ou não, no mesmo padrão do submenu.' },
-    { nome: 'SidebarProvider · accountOpen / defaultAccountOpen / onAccountOpenChange', tipo: 'boolean · boolean · (open: boolean) => void', padrao: 'defaultAccountOpen: false', descricao: 'Conta aberta, controlada ou não. Abrir a conta abre também o submenu, ou a gaveta na largura estreita; recolher o submenu a fecha.' },
-    { nome: 'SidebarProvider · narrowBelow', tipo: 'number', padrao: '900', descricao: 'Largura, em pixels, abaixo da qual a navegação vira gaveta. O AppShell e o Sidebar.Trigger seguem o mesmo valor.' },
-    { nome: 'SidebarProvider · side', tipo: "SidebarSide: 'left' | 'right'", padrao: "'left'", descricao: 'Lado da página em que ficam o trilho e o submenu. À direita, a gaveta abre pela direita e as dicas, a barra do item atual e a entrada do terceiro nível em pilha espelham; o recuo e a guia do subnível seguem no início do texto. O lado é físico, também com dir="rtl": nessa escrita, chevron, link externo e seta de voltar espelham.' },
-    { nome: 'SidebarProvider · labels', tipo: 'Partial<SidebarLabels>', padrao: 'português', descricao: 'Nomes acessíveis: openMenu, openSubmenu, closeMenu e collapseSubmenu, nos botões, e menu (gaveta, "Menu"), modules (trilho, "Módulos") e account (conta, "Conta"). Só os passados trocam o padrão, e a propriedade de cada peça ganha do labels.' },
-    { nome: 'SidebarProvider · icons', tipo: 'Partial<SidebarIcons>', padrao: 'os atuais', descricao: 'Ícones de open, collapse, close, back, external e account. Só os passados trocam o padrão.' },
-    { nome: 'SidebarProvider · tooltipDelay', tipo: 'number', padrao: '150', descricao: 'Espera, em milissegundos, das dicas do trilho e da marca.' },
-    { nome: 'SidebarProvider · shortcut', tipo: 'string | false', padrao: 'desligado', descricao: 'Atalho como "mod+b" (Ctrl+B ou Cmd+B), que alterna o submenu ou, em largura estreita, a gaveta. Aceita outra letra, como "mod+k". Ignorado com o foco num input, textarea ou contenteditable.' },
+    {
+      nome: 'SidebarProvider · open / defaultOpen / onOpenChange',
+      tipo: 'boolean · boolean · (open: boolean) => void',
+      padrao: 'defaultOpen: true',
+      descricao: 'Submenu aberto, controlado ou não. Não desenha nada: só reparte o estado com o que estiver dentro.',
+    },
+    {
+      nome: 'SidebarProvider · menuOpen / defaultMenuOpen / onMenuOpenChange',
+      tipo: 'boolean · boolean · (open: boolean) => void',
+      padrao: 'defaultMenuOpen: false',
+      descricao: 'Gaveta do celular, controlada ou não, no mesmo padrão do submenu.',
+    },
+    {
+      nome: 'SidebarProvider · accountOpen / defaultAccountOpen / onAccountOpenChange',
+      tipo: 'boolean · boolean · (open: boolean) => void',
+      padrao: 'defaultAccountOpen: false',
+      descricao:
+        'Conta aberta, controlada ou não. Abrir a conta abre também o submenu, ou a gaveta na largura estreita; recolher o submenu a fecha.',
+    },
+    {
+      nome: 'SidebarProvider · narrowBelow',
+      tipo: 'number',
+      padrao: '900',
+      descricao:
+        'Largura, em pixels, abaixo da qual a navegação vira gaveta. O AppShell e o Sidebar.Trigger seguem o mesmo valor.',
+    },
+    {
+      nome: 'SidebarProvider · side',
+      tipo: "SidebarSide: 'left' | 'right'",
+      padrao: "'left'",
+      descricao:
+        'Lado da página em que ficam o trilho e o submenu. À direita, a gaveta abre pela direita e as dicas, a barra do item atual e a entrada do terceiro nível em pilha espelham; o recuo e a guia do subnível seguem no início do texto. O lado é físico, também com dir="rtl": nessa escrita, chevron, link externo e seta de voltar espelham.',
+    },
+    {
+      nome: 'SidebarProvider · labels',
+      tipo: 'Partial<SidebarLabels>',
+      padrao: 'português',
+      descricao:
+        'Nomes acessíveis: openMenu, openSubmenu, closeMenu e collapseSubmenu, nos botões, e menu (gaveta, "Menu"), modules (trilho, "Módulos") e account (conta, "Conta"). Só os passados trocam o padrão, e a propriedade de cada peça ganha do labels.',
+    },
+    {
+      nome: 'SidebarProvider · icons',
+      tipo: 'Partial<SidebarIcons>',
+      padrao: 'os atuais',
+      descricao: 'Ícones de open, collapse, close, back, external e account. Só os passados trocam o padrão.',
+    },
+    {
+      nome: 'SidebarProvider · tooltipDelay',
+      tipo: 'number',
+      padrao: '150',
+      descricao: 'Espera, em milissegundos, das dicas do trilho e da marca.',
+    },
+    {
+      nome: 'SidebarProvider · shortcut',
+      tipo: 'string | false',
+      padrao: 'desligado',
+      descricao:
+        'Atalho como "mod+b" (Ctrl+B ou Cmd+B), que alterna o submenu ou, em largura estreita, a gaveta. Aceita outra letra, como "mod+k". Ignorado com o foco num input, textarea ou contenteditable.',
+    },
     {
       nome: 'Sidebar.Trigger',
       tipo: "Omit<ButtonIconProps, 'icon' | 'label'>",
-      descricao: 'Botão de abrir: a gaveta na largura estreita, o submenu recolhido na larga. Não aparece quando não há o que abrir. Aceita as propriedades do ButtonIcon, menos o ícone e o nome; o onClick roda antes, e preventDefault nele cancela a abertura.',
+      descricao:
+        'Botão de abrir: a gaveta na largura estreita, o submenu recolhido na larga. Não aparece quando não há o que abrir. Aceita as propriedades do ButtonIcon, menos o ícone e o nome; o onClick roda antes, e preventDefault nele cancela a abertura.',
     },
-    { nome: 'useSidebar()', tipo: 'UseSidebarResult', descricao: 'Devolve open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar, accountOpen e setAccountOpen. Na largura estreita, toggleSidebar alterna a gaveta; na larga, o submenu. setAccountOpen(true) abre o submenu, ou a gaveta, e leva o foco à primeira opção, como o clique no bloco, menos com o foco num campo editável.' },
-    { nome: 'Sidebar · menuLabel', tipo: 'string', padrao: "labels.menu ('Menu')", descricao: 'Nome da gaveta no celular.' },
-    { nome: 'Sidebar · className / style / ref / atributos', tipo: "Omit<ComponentPropsWithRef<'div'>, 'aria-label' | 'children' | 'role' | 'title'>", descricao: 'Vão ao elemento que reúne trilho e submenu e, na largura estreita, à superfície da gaveta. Com createPalette, a cor fica só na navegação.' },
-    { nome: 'Sidebar.Rail · brand / header / footer / label', tipo: 'ReactNode · ReactNode · ReactNode · string', padrao: "label: labels.modules ('Módulos')", descricao: 'Marca no topo, grupo abaixo da marca e antes dos módulos, grupo fixo no pé e nome da navegação.' },
+    {
+      nome: 'useSidebar()',
+      tipo: 'UseSidebarResult',
+      descricao:
+        'Devolve open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar, accountOpen e setAccountOpen. Na largura estreita, toggleSidebar alterna a gaveta; na larga, o submenu. setAccountOpen(true) abre o submenu, ou a gaveta, e leva o foco à primeira opção, como o clique no bloco, menos com o foco num campo editável.',
+    },
+    {
+      nome: 'Sidebar · menuLabel',
+      tipo: 'string',
+      padrao: "labels.menu ('Menu')",
+      descricao: 'Nome da gaveta no celular.',
+    },
+    {
+      nome: 'Sidebar · className / style / ref / atributos',
+      tipo: "Omit<ComponentPropsWithRef<'div'>, 'aria-label' | 'children' | 'role' | 'title'>",
+      descricao:
+        'Vão ao elemento que reúne trilho e submenu e, na largura estreita, à superfície da gaveta. Com createPalette, a cor fica só na navegação.',
+    },
+    {
+      nome: 'Sidebar.Rail · brand / header / footer / label',
+      tipo: 'ReactNode · ReactNode · ReactNode · string',
+      padrao: "label: labels.modules ('Módulos')",
+      descricao: 'Marca no topo, grupo abaixo da marca e antes dos módulos, grupo fixo no pé e nome da navegação.',
+    },
     {
       nome: 'Sidebar.Brand · name / logo / logoFrame / description / wordmark',
       tipo: 'string · ReactNode · boolean · ReactNode · { light: ReactNode; dark?: ReactNode }',
@@ -741,25 +998,93 @@ const [destino, setDestino] = useState<HTMLElement | null>(null);
       descricao:
         'Marca do produto, no brand do Rail e do Panel. No trilho, só o logo (em quadrado na cor principal, ou puro com logoFrame false), nomeado por name; sem logo, nada. No submenu, o name e a description, ou o wordmark de cada tema (sem dark, o light vale nos dois), com o name oculto para o leitor de tela.',
     },
-    { nome: 'Sidebar.Brand · as / href / linkProps', tipo: 'ElementType · string · Record<string, unknown>', descricao: 'Como no Sidebar.Item: com eles, a marca é um link para o início da aplicação, nos dois lugares.' },
-    { nome: 'Sidebar.RailItem · icon / label / current', tipo: 'ReactNode · string · boolean', descricao: 'Módulo: nome acessível e dica; atual alterna o submenu ao clicar, com aria-expanded e aria-controls. O aria-current passado vale quando não é o atual.' },
-    { nome: 'Sidebar.RailItem · toggleSubmenu', tipo: 'boolean', padrao: 'true', descricao: 'Com false, o módulo atual navega como os outros, sem alternar o submenu.' },
-    { nome: 'Sidebar.RailAccount · label / children', tipo: 'string · ReactNode', descricao: 'Avatar no trilho, só com o submenu recolhido. label nomeia o botão, em texto oculto, e é a dica; o avatar fica fora da leitura. O ponto de aviso é do produto.' },
-    { nome: 'Sidebar.Panel · label / brand / account', tipo: 'string · ReactNode · ReactNode', descricao: 'Nome do módulo, marca do cabeçalho e a conta do rodapé.' },
-    { nome: 'Sidebar.Panel · nestedMode', tipo: "SidebarNestedMode: 'expand' | 'stack'", padrao: "'expand'", descricao: 'Forma do terceiro nível.' },
-    { nome: 'Sidebar.Panel · enteredPath / defaultEnteredPath / onEnteredPathChange', tipo: 'readonly string[] · readonly string[] · (path: string[]) => void', padrao: 'defaultEnteredPath: []', descricao: 'Caminho da pilha: os value dos ramos em que se entrou, do mais alto ao mais fundo. O modo controlado exige value nos ramos. Só vale com nestedMode stack.' },
-    { nome: 'Sidebar.Panel · followCurrent', tipo: 'boolean', padrao: 'false', descricao: 'Na pilha, leva o caminho ao pai do item atual quando ele muda, e na montagem.' },
-    { nome: 'Sidebar.Panel · header', tipo: 'ReactNode', descricao: 'Entre a marca e a lista, fora da rolagem, como uma busca. Some com a conta cobrindo a lista.' },
-    { nome: 'Sidebar.Panel · width', tipo: 'number | string', padrao: '256', descricao: 'Largura do submenu aberto: pixels ou medida CSS, como "18rem". Use o mesmo valor em todos os painéis.' },
-    { nome: 'Sidebar.Panel · accountMode', tipo: "SidebarAccountMode: 'inline' | 'cover'", padrao: "'inline'", descricao: 'Onde a conta abre.' },
+    {
+      nome: 'Sidebar.Brand · as / href / linkProps',
+      tipo: 'ElementType · string · Record<string, unknown>',
+      descricao: 'Como no Sidebar.Item: com eles, a marca é um link para o início da aplicação, nos dois lugares.',
+    },
+    {
+      nome: 'Sidebar.RailItem · icon / label / current',
+      tipo: 'ReactNode · string · boolean',
+      descricao:
+        'Módulo: nome acessível e dica; atual alterna o submenu ao clicar, com aria-expanded e aria-controls. O aria-current passado vale quando não é o atual.',
+    },
+    {
+      nome: 'Sidebar.RailItem · toggleSubmenu',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao: 'Com false, o módulo atual navega como os outros, sem alternar o submenu.',
+    },
+    {
+      nome: 'Sidebar.RailAccount · label / children',
+      tipo: 'string · ReactNode',
+      descricao:
+        'Avatar no trilho, só com o submenu recolhido. label nomeia o botão, em texto oculto, e é a dica; o avatar fica fora da leitura. O ponto de aviso é do produto.',
+    },
+    {
+      nome: 'Sidebar.Panel · label / brand / account',
+      tipo: 'string · ReactNode · ReactNode',
+      descricao: 'Nome do módulo, marca do cabeçalho e a conta do rodapé.',
+    },
+    {
+      nome: 'Sidebar.Panel · nestedMode',
+      tipo: "SidebarNestedMode: 'expand' | 'stack'",
+      padrao: "'expand'",
+      descricao: 'Forma do terceiro nível.',
+    },
+    {
+      nome: 'Sidebar.Panel · enteredPath / defaultEnteredPath / onEnteredPathChange',
+      tipo: 'readonly string[] · readonly string[] · (path: string[]) => void',
+      padrao: 'defaultEnteredPath: []',
+      descricao:
+        'Caminho da pilha: os value dos ramos em que se entrou, do mais alto ao mais fundo. O modo controlado exige value nos ramos. Só vale com nestedMode stack.',
+    },
+    {
+      nome: 'Sidebar.Panel · followCurrent',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Na pilha, leva o caminho ao pai do item atual quando ele muda, e na montagem.',
+    },
+    {
+      nome: 'Sidebar.Panel · header',
+      tipo: 'ReactNode',
+      descricao: 'Entre a marca e a lista, fora da rolagem, como uma busca. Some com a conta cobrindo a lista.',
+    },
+    {
+      nome: 'Sidebar.Panel · width',
+      tipo: 'number | string',
+      padrao: '256',
+      descricao:
+        'Largura do submenu aberto: pixels ou medida CSS, como "18rem". Use o mesmo valor em todos os painéis.',
+    },
+    {
+      nome: 'Sidebar.Panel · accountMode',
+      tipo: "SidebarAccountMode: 'inline' | 'cover'",
+      padrao: "'inline'",
+      descricao: 'Onde a conta abre.',
+    },
     { nome: 'Sidebar.Group · label', tipo: 'string', descricao: 'Título que reúne itens.' },
     {
       nome: 'Sidebar.Item · label / icon / current / external / trailing',
       tipo: 'string · ReactNode · boolean · boolean · ReactNode',
-      descricao: 'Item do submenu. Com children, abre o terceiro nível; external abre em outra aba; trailing é o complemento ao fim da linha.',
+      descricao:
+        'Item do submenu. Com children, abre o terceiro nível; external abre em outra aba; trailing é o complemento ao fim da linha.',
     },
-    { nome: 'Sidebar.Item · expanded / defaultExpanded / onExpandedChange', tipo: 'boolean · boolean · (expanded: boolean) => void', descricao: 'Filhos abertos. Na pilha, defaultExpanded entra no nível no início, com os níveis de cima.' },
-    { nome: 'Sidebar.Item · value', tipo: 'string', descricao: 'Identidade estável do ramo, que o enteredPath usa. Também vai ao elemento, como antes.' },
-    { nome: 'Sidebar.Account · avatar / name / description / label', tipo: 'ReactNode · string · string · string', padrao: "label: labels.account ('Conta')", descricao: 'Bloco da conta no rodapé; os filhos são as opções (Sidebar.Item).' },
+    {
+      nome: 'Sidebar.Item · expanded / defaultExpanded / onExpandedChange',
+      tipo: 'boolean · boolean · (expanded: boolean) => void',
+      descricao: 'Filhos abertos. Na pilha, defaultExpanded entra no nível no início, com os níveis de cima.',
+    },
+    {
+      nome: 'Sidebar.Item · value',
+      tipo: 'string',
+      descricao: 'Identidade estável do ramo, que o enteredPath usa. Também vai ao elemento, como antes.',
+    },
+    {
+      nome: 'Sidebar.Account · avatar / name / description / label',
+      tipo: 'ReactNode · string · string · string',
+      padrao: "label: labels.account ('Conta')",
+      descricao: 'Bloco da conta no rodapé; os filhos são as opções (Sidebar.Item).',
+    },
   ],
 };

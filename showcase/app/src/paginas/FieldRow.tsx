@@ -1,5 +1,15 @@
 import type { CSSProperties } from 'react';
-import { Badge, Button, Card, FieldRow, InputNumber, SegmentedControl, Select, Switch, Textarea } from '@plenustech/design-system';
+import {
+  Badge,
+  Button,
+  Card,
+  FieldRow,
+  InputNumber,
+  SegmentedControl,
+  Select,
+  Switch,
+  Textarea,
+} from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
@@ -25,7 +35,15 @@ function ControleDaLinha({ controle, describedBy, id }: { controle: Controle; de
         </>
       );
     case 'Select':
-      return <Select aria-describedby={describedBy} defaultValue="semanal" id={id} options={PERIODOS} style={{ width: 160 }} />;
+      return (
+        <Select
+          aria-describedby={describedBy}
+          defaultValue="semanal"
+          id={id}
+          options={PERIODOS}
+          style={{ width: 160 }}
+        />
+      );
     case 'Button':
       return (
         <Button aria-describedby={describedBy} size="sm" variant="dangerSoft">
@@ -79,8 +97,16 @@ const playground = definirPlayground({
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
       valores.label.trim()
-        ? { nivel: 'ok', titulo: 'Controle nomeado', detalhe: `"${valores.label.trim()}", pelo rótulo da linha ligado ao id do controle.` }
-        : { nivel: 'falha', titulo: 'Linha sem rótulo', detalhe: 'O rótulo é o nome do controle; sem ele, o leitor de tela não diz o que a linha ajusta.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Controle nomeado',
+            detalhe: `"${valores.label.trim()}", pelo rótulo da linha ligado ao id do controle.`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Linha sem rótulo',
+            detalhe: 'O rótulo é o nome do controle; sem ele, o leitor de tela não diz o que a linha ajusta.',
+          },
     ];
 
     if (valores.controle === 'Button') {
@@ -104,17 +130,27 @@ function Modos() {
           <Card.Body flush>
             <FieldRow description="Quando o resumo chega." label="Frequência dos resumos">
               {({ describedBy, labelId }) => (
-                <SegmentedControl aria-describedby={describedBy} aria-labelledby={labelId} defaultValue="semanal" items={PERIODOS} />
+                <SegmentedControl
+                  aria-describedby={describedBy}
+                  aria-labelledby={labelId}
+                  defaultValue="semanal"
+                  items={PERIODOS}
+                />
               )}
             </FieldRow>
           </Card.Body>
         </Card>
-        <VerCodigo codigo={`<FieldRow label="Frequência dos resumos" description="Quando o resumo chega.">
+        <VerCodigo
+          codigo={`<FieldRow label="Frequência dos resumos" description="Quando o resumo chega.">
   {({ describedBy, labelId }) => (
     <SegmentedControl aria-labelledby={labelId} aria-describedby={describedBy} items={periodos} />
   )}
-</FieldRow>`} />
-        <p className="note">O grupo de opções é um <code>div</code>, e o rótulo não o nomeia por <code>htmlFor</code>: o controle recebe o <code>labelId</code> em <code>aria-labelledby</code>, sem repetir o rótulo.</p>
+</FieldRow>`}
+        />
+        <p className="note">
+          O grupo de opções é um <code>div</code>, e o rótulo não o nomeia por <code>htmlFor</code>: o controle recebe o{' '}
+          <code>labelId</code> em <code>aria-labelledby</code>, sem repetir o rótulo.
+        </p>
       </div>
       <div className="subsection">
         <h3>Várias linhas</h3>
@@ -123,12 +159,18 @@ function Modos() {
             <FieldRow description="Assim que o pedido entra na fila." label="Avisar o aprovador por e-mail">
               {({ describedBy, id }) => <Switch aria-describedby={describedBy} defaultChecked id={id} />}
             </FieldRow>
-            <FieldRow description="Às 18h, os pedidos aprovados e recusados no dia." label="Resumo diário para a gerência">
+            <FieldRow
+              description="Às 18h, os pedidos aprovados e recusados no dia."
+              label="Resumo diário para a gerência"
+            >
               {({ describedBy, id }) => <Switch aria-describedby={describedBy} id={id} />}
             </FieldRow>
           </Card.Body>
         </Card>
-        <p className="note">Linhas seguidas se separam por uma linha fina. O corpo do cartão vai sem respiro (<code>flush</code>): a linha já traz o dela.</p>
+        <p className="note">
+          Linhas seguidas se separam por uma linha fina. O corpo do cartão vai sem respiro (<code>flush</code>): a linha
+          já traz o dela.
+        </p>
         <VerCodigo
           codigo={`<Card>
   <Card.Body flush>
@@ -158,14 +200,17 @@ function Modos() {
           <Card>
             <Card.Body flush>
               <FieldRow description="Quando o pedido muda de situação." label="Frequência dos avisos">
-                {({ describedBy, id }) => <Select aria-describedby={describedBy} defaultValue="diario" id={id} options={PERIODOS} />}
+                {({ describedBy, id }) => (
+                  <Select aria-describedby={describedBy} defaultValue="diario" id={id} options={PERIODOS} />
+                )}
               </FieldRow>
             </Card.Body>
           </Card>
         </div>
         <p className="note">
           A medida é a da linha, não a da janela. Com menos de 560px por dentro da linha, todo controle desce para sob a
-          explicação, e as linhas de uma lista descem juntas. Acima disso, desce só o controle que não cabe ao lado de 260px de texto.
+          explicação, e as linhas de uma lista descem juntas. Acima disso, desce só o controle que não cabe ao lado de
+          260px de texto.
         </p>
         <VerCodigo
           codigo={`<Card>
@@ -222,20 +267,23 @@ export const pagina: Pagina = {
       largo: true,
       Previa: () => (
         <div style={{ width: '100%' }}>
-        <Card>
-          <Card.Header description="Até onde o vendedor concede sozinho." title="Limites" />
-          <Card.Body flush>
-            <FieldRow description="Até este valor, o pedido segue direto para separação." label="Desconto sem aprovação">
-              {({ describedBy, id }) => <ControleDaLinha controle="InputNumber" describedBy={describedBy} id={id} />}
-            </FieldRow>
-            <FieldRow description="Cada carteira define os próprios limites." label="Limites por carteira">
-              {({ describedBy, id }) => <ControleDaLinha controle="Switch" describedBy={describedBy} id={id} />}
-            </FieldRow>
-            <FieldRow description="Os 14 pedidos na fila seguem com o desconto que têm." label="Pedidos na fila">
-              {({ describedBy }) => <ControleDaLinha controle="Button" describedBy={describedBy} />}
-            </FieldRow>
-          </Card.Body>
-        </Card>
+          <Card>
+            <Card.Header description="Até onde o vendedor concede sozinho." title="Limites" />
+            <Card.Body flush>
+              <FieldRow
+                description="Até este valor, o pedido segue direto para separação."
+                label="Desconto sem aprovação"
+              >
+                {({ describedBy, id }) => <ControleDaLinha controle="InputNumber" describedBy={describedBy} id={id} />}
+              </FieldRow>
+              <FieldRow description="Cada carteira define os próprios limites." label="Limites por carteira">
+                {({ describedBy, id }) => <ControleDaLinha controle="Switch" describedBy={describedBy} id={id} />}
+              </FieldRow>
+              <FieldRow description="Os 14 pedidos na fila seguem com o desconto que têm." label="Pedidos na fila">
+                {({ describedBy }) => <ControleDaLinha controle="Button" describedBy={describedBy} />}
+              </FieldRow>
+            </Card.Body>
+          </Card>
         </div>
       ),
       codigo:
@@ -244,23 +292,69 @@ export const pagina: Pagina = {
   ],
   Modos,
   garantias: [
-    { garantia: 'Rótulo ligado ao controle', como: <>O rótulo aponta para o <code>id</code> entregue; clicar nele aciona o controle.</>, teste: 'FieldRow.test.tsx' },
-    { garantia: 'Explicação anunciada', como: <><code>describedBy</code> liga a explicação por <code>aria-describedby</code>; sem explicação, fica indefinido.</>, teste: 'FieldRow.test.tsx' },
-    { garantia: 'Grupo nomeado pela linha', como: <>O <code>labelId</code> vai ao <code>aria-labelledby</code> do <code>SegmentedControl</code>, do <code>RadioGroup</code> e do <code>CheckboxGroup</code>, que não têm rótulo próprio na tela: o nome é o da linha, uma vez só.</>, teste: 'FieldRow.test.tsx' },
-    { garantia: 'Botão com nome próprio', como: <>Quem se nomeia pelo conteúdo usa só <code>describedBy</code>.</>, teste: 'FieldRow.test.tsx' },
+    {
+      garantia: 'Rótulo ligado ao controle',
+      como: (
+        <>
+          O rótulo aponta para o <code>id</code> entregue; clicar nele aciona o controle.
+        </>
+      ),
+      teste: 'FieldRow.test.tsx',
+    },
+    {
+      garantia: 'Explicação anunciada',
+      como: (
+        <>
+          <code>describedBy</code> liga a explicação por <code>aria-describedby</code>; sem explicação, fica indefinido.
+        </>
+      ),
+      teste: 'FieldRow.test.tsx',
+    },
+    {
+      garantia: 'Grupo nomeado pela linha',
+      como: (
+        <>
+          O <code>labelId</code> vai ao <code>aria-labelledby</code> do <code>SegmentedControl</code>, do{' '}
+          <code>RadioGroup</code> e do <code>CheckboxGroup</code>, que não têm rótulo próprio na tela: o nome é o da
+          linha, uma vez só.
+        </>
+      ),
+      teste: 'FieldRow.test.tsx',
+    },
+    {
+      garantia: 'Botão com nome próprio',
+      como: (
+        <>
+          Quem se nomeia pelo conteúdo usa só <code>describedBy</code>.
+        </>
+      ),
+      teste: 'FieldRow.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <div> e o ref.',
   api: [
     { nome: 'label', tipo: 'string', descricao: 'Rótulo da linha, ligado ao controle.' },
     { nome: 'description', tipo: 'ReactNode', descricao: 'Explicação sob o rótulo; descreve o controle.' },
-    { nome: 'labelAddon', tipo: 'ReactNode', descricao: 'Ao lado do título, fora do rótulo, como um selo. Não entra no nome do controle.' },
-    { nome: 'align', tipo: "'center' | 'start'", padrao: "'center'", descricao: 'Alinhamento vertical do texto e do controle; start para o controle alto.' },
+    {
+      nome: 'labelAddon',
+      tipo: 'ReactNode',
+      descricao: 'Ao lado do título, fora do rótulo, como um selo. Não entra no nome do controle.',
+    },
+    {
+      nome: 'align',
+      tipo: "'center' | 'start'",
+      padrao: "'center'",
+      descricao: 'Alinhamento vertical do texto e do controle; start para o controle alto.',
+    },
     {
       nome: 'children',
       tipo: 'ReactNode | ((wiring: FieldRowWiring) => ReactNode)',
-      descricao: <>O controle. A função recebe <code>{'{ id, describedBy, labelId }'}</code>.</>,
+      descricao: (
+        <>
+          O controle. A função recebe <code>{'{ id, describedBy, labelId }'}</code>.
+        </>
+      ),
     },
     { nome: 'id', tipo: 'string', padrao: 'gerado', descricao: 'Id do controle, para o consumidor manter o próprio.' },
   ],
 };
-

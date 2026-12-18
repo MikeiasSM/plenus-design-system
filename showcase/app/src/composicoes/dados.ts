@@ -98,7 +98,9 @@ function gerarPedidos(): Pedido[] {
 export const PEDIDOS = gerarPedidos();
 
 export const PEDIDOS_POR_DIA = [31, 42, 38, 47, 29, 12, 8, 44, 51, 46, 58, 49, 33, 55];
-export const DIAS_DO_GRAFICO = PEDIDOS_POR_DIA.map((_, indice) => String(diasAtras(13 - indice).getDate()).padStart(2, '0'));
+export const DIAS_DO_GRAFICO = PEDIDOS_POR_DIA.map((_, indice) =>
+  String(diasAtras(13 - indice).getDate()).padStart(2, '0'),
+);
 
 export const PRODUTOS = [
   { id: 'PF-2204', descricao: 'Pastilha de freio dianteira', unidade: 'Jogo', preco: 189.9, estoque: 46, minimo: 20 },
@@ -112,11 +114,51 @@ export const PRODUTOS = [
 ];
 
 export const DEPOSITOS = [
-  { id: 'matriz', nome: 'Matriz · Centro de distribuição', tipo: 'Principal', local: 'Santa Aurora, GO', responsavel: 'Marcos Lima', itens: 2840, ocupacao: 82 },
-  { id: 'centro', nome: 'Loja Centro', tipo: 'Loja', local: 'Av. das Palmeiras, 1200', responsavel: 'Paula Nogueira', itens: 960, ocupacao: 54 },
-  { id: 'rodovia', nome: 'Loja Rodovia', tipo: 'Loja', local: 'BR-242, km 5', responsavel: 'Rui Teixeira', itens: 1210, ocupacao: 67 },
-  { id: 'avarias', nome: 'Depósito de avarias', tipo: 'Avarias', local: 'Matriz, galpão 2', responsavel: 'Marcos Lima', itens: 74, ocupacao: 18 },
-  { id: 'transito', nome: 'Mercadoria em trânsito', tipo: 'Virtual', local: 'Sem endereço físico', responsavel: 'Ana Ribeiro', itens: 312, ocupacao: 0 },
+  {
+    id: 'matriz',
+    nome: 'Matriz · Centro de distribuição',
+    tipo: 'Principal',
+    local: 'Santa Aurora, GO',
+    responsavel: 'Marcos Lima',
+    itens: 2840,
+    ocupacao: 82,
+  },
+  {
+    id: 'centro',
+    nome: 'Loja Centro',
+    tipo: 'Loja',
+    local: 'Av. das Palmeiras, 1200',
+    responsavel: 'Paula Nogueira',
+    itens: 960,
+    ocupacao: 54,
+  },
+  {
+    id: 'rodovia',
+    nome: 'Loja Rodovia',
+    tipo: 'Loja',
+    local: 'BR-242, km 5',
+    responsavel: 'Rui Teixeira',
+    itens: 1210,
+    ocupacao: 67,
+  },
+  {
+    id: 'avarias',
+    nome: 'Depósito de avarias',
+    tipo: 'Avarias',
+    local: 'Matriz, galpão 2',
+    responsavel: 'Marcos Lima',
+    itens: 74,
+    ocupacao: 18,
+  },
+  {
+    id: 'transito',
+    nome: 'Mercadoria em trânsito',
+    tipo: 'Virtual',
+    local: 'Sem endereço físico',
+    responsavel: 'Ana Ribeiro',
+    itens: 312,
+    ocupacao: 0,
+  },
 ];
 
 export type ParDoLancamento = 'ok' | 'sugerido' | 'sem';
@@ -138,22 +180,76 @@ export const CONTA_ATIVA: Situacao = { rotulo: 'Ativa', tom: 'success' };
 
 export const ESTOQUE_ABAIXO_DO_MINIMO: Situacao = { rotulo: 'Abaixo do mínimo', tom: 'danger' };
 
-export const LANCAMENTOS: { id: string; data: Date; descricao: string; par: ParDoLancamento; referencia: string; valor: number }[] = [
-  { id: '1', data: diasAtras(0), descricao: 'TED recebida · Auto Center Aurora', valor: 2840, par: 'ok', referencia: 'Pedido #48198' },
-  { id: '2', data: diasAtras(0), descricao: 'Boleto compensado · Transportes Rota Sul', valor: 6210.4, par: 'sugerido', referencia: 'Pedido #48187' },
+export const LANCAMENTOS: {
+  id: string;
+  data: Date;
+  descricao: string;
+  par: ParDoLancamento;
+  referencia: string;
+  valor: number;
+}[] = [
+  {
+    id: '1',
+    data: diasAtras(0),
+    descricao: 'TED recebida · Auto Center Aurora',
+    valor: 2840,
+    par: 'ok',
+    referencia: 'Pedido #48198',
+  },
+  {
+    id: '2',
+    data: diasAtras(0),
+    descricao: 'Boleto compensado · Transportes Rota Sul',
+    valor: 6210.4,
+    par: 'sugerido',
+    referencia: 'Pedido #48187',
+  },
   { id: '3', data: diasAtras(1), descricao: 'Tarifa mensal de manutenção', valor: -49.9, par: 'sem', referencia: '' },
-  { id: '4', data: diasAtras(1), descricao: 'Pix · Posto Estrela do Oeste', valor: 1380, par: 'sugerido', referencia: 'Pedido #48176' },
-  { id: '5', data: diasAtras(2), descricao: 'Pagamento · Distribuidora Planalto', valor: -9420, par: 'ok', referencia: 'Conta a pagar #2291' },
-  { id: '6', data: diasAtras(2), descricao: 'Pix · Oficina do Zé Carlos', valor: 715.5, par: 'ok', referencia: 'Pedido #48169' },
+  {
+    id: '4',
+    data: diasAtras(1),
+    descricao: 'Pix · Posto Estrela do Oeste',
+    valor: 1380,
+    par: 'sugerido',
+    referencia: 'Pedido #48176',
+  },
+  {
+    id: '5',
+    data: diasAtras(2),
+    descricao: 'Pagamento · Distribuidora Planalto',
+    valor: -9420,
+    par: 'ok',
+    referencia: 'Conta a pagar #2291',
+  },
+  {
+    id: '6',
+    data: diasAtras(2),
+    descricao: 'Pix · Oficina do Zé Carlos',
+    valor: 715.5,
+    par: 'ok',
+    referencia: 'Pedido #48169',
+  },
   { id: '7', data: diasAtras(3), descricao: 'Depósito em dinheiro', valor: 1500, par: 'sem', referencia: '' },
 ];
 
 /** Números fictícios da Base de Clientes: os totais por estado, tipo e conceito somam os 1.984 ativos. */
 export const CLIENTES_POR_ESTADO = [
-  ['GO', 812], ['MT', 344], ['TO', 231], ['BA', 198], ['MS', 141], ['PA', 96], ['MG', 87], ['DF', 75],
+  ['GO', 812],
+  ['MT', 344],
+  ['TO', 231],
+  ['BA', 198],
+  ['MS', 141],
+  ['PA', 96],
+  ['MG', 87],
+  ['DF', 75],
 ] as const;
 export const CLIENTES_POR_BAIRRO = [
-  ['Centro', 214], ['Vila Nova', 133], ['Zona Rural', 118], ['Jardim América', 97], ['São José', 82], ['Bela Vista', 61],
+  ['Centro', 214],
+  ['Vila Nova', 133],
+  ['Zona Rural', 118],
+  ['Jardim América', 97],
+  ['São José', 82],
+  ['Bela Vista', 61],
 ] as const;
 export const CLIENTES_POR_TIPO = [
   { label: 'Jurídica', value: 1012 },
@@ -161,7 +257,11 @@ export const CLIENTES_POR_TIPO = [
   { label: 'Produtor Rural', value: 241 },
 ];
 export const CLIENTES_POR_CONCEITO = [
-  ['Limite e atraso', 1215], ['Somente atraso', 702], ['Venda bloqueada', 31], ['Só à vista', 22], ['Venda liberada', 14],
+  ['Limite e atraso', 1215],
+  ['Somente atraso', 702],
+  ['Venda bloqueada', 31],
+  ['Só à vista', 22],
+  ['Venda liberada', 14],
 ] as const;
 
 export const GRUPOS_DE_CONFIGURACAO: readonly {

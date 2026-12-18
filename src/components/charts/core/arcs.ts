@@ -35,9 +35,8 @@ export function sliceAngles(
     .value((valor) => Math.max(valor, 0))
     .startAngle(startAngle)
     .endAngle(endAngle)
-    .padAngle(padAngle)(
-    [...values],
-  ).map(({ endAngle: fim, startAngle: comeco }) => ({ endAngle: fim, startAngle: comeco }));
+    .padAngle(padAngle)([...values])
+    .map(({ endAngle: fim, startAngle: comeco }) => ({ endAngle: fim, startAngle: comeco }));
 }
 
 export function arcPath({ cornerRadius = 0, endAngle, innerRadius, outerRadius, padAngle = 0, startAngle }: ArcShape) {

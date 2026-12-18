@@ -6,7 +6,8 @@ import { createPalette, nearestPaletteColor } from './createPalette';
 const tokens = (color: string, options?: Parameters<typeof createPalette>[1]) =>
   createPalette(color, options).style as Record<string, string>;
 
-const ramp = (color: string) => Array.from({ length: 10 }, (_, index) => tokens(color)[`--pl-palette-${(index + 1) * 10}`]);
+const ramp = (color: string) =>
+  Array.from({ length: 10 }, (_, index) => tokens(color)[`--pl-palette-${(index + 1) * 10}`]);
 
 const BRAND_COLORS = ['#F26B35', '#4B4B4D', '#000000', '#49619C', '#67BD50', '#6E2A92', '#ED3237', '#FCB52F'];
 
@@ -50,9 +51,21 @@ describe('createPalette', () => {
   });
 
   describe('text and fill under it', () => {
-    const COLORS = ['#F26B35', '#FF3B00', '#EED037', '#FCB52F', '#67BD50', '#49619C', '#111111', '#ED3237', '#7F7F7F', '#F9A8D4'];
+    const COLORS = [
+      '#F26B35',
+      '#FF3B00',
+      '#EED037',
+      '#FCB52F',
+      '#67BD50',
+      '#49619C',
+      '#111111',
+      '#ED3237',
+      '#7F7F7F',
+      '#F9A8D4',
+    ];
     // O lado claro do `light-dark()`; sem o token da paleta, o fundo e o passo da rampa, como em `color.css`.
-    const lightSide = (value: string | undefined, fallback: string) => value?.match(/^light-dark\((#[0-9A-F]{6}),/)?.[1] ?? fallback;
+    const lightSide = (value: string | undefined, fallback: string) =>
+      value?.match(/^light-dark\((#[0-9A-F]{6}),/)?.[1] ?? fallback;
 
     it('reads the text at 4.5:1 over the fill, the hover fill and the pressed fill', () => {
       for (const color of COLORS) {
@@ -60,8 +73,12 @@ describe('createPalette', () => {
         const text = palette['--pl-palette-on-solid'];
 
         expect(contrast(text, palette['--pl-palette-solid'])).toBeGreaterThanOrEqual(4.5);
-        expect(contrast(text, lightSide(palette['--pl-palette-fill-hover'], palette['--pl-palette-60']))).toBeGreaterThanOrEqual(4.5);
-        expect(contrast(text, lightSide(palette['--pl-palette-fill-active'], palette['--pl-palette-70']))).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrast(text, lightSide(palette['--pl-palette-fill-hover'], palette['--pl-palette-60'])),
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrast(text, lightSide(palette['--pl-palette-fill-active'], palette['--pl-palette-70'])),
+        ).toBeGreaterThanOrEqual(4.5);
       }
     });
 
@@ -146,7 +163,9 @@ describe('createPalette', () => {
       expect(tokens('#FFE14D', { acceptFaintFill: true })['--pl-palette-solid']).toBe('#FFE14D');
       tokens('#ffe14d', { acceptFaintFill: true });
       expect(warn).toHaveBeenCalledTimes(1);
-      expect(warn).toHaveBeenCalledWith(expect.stringMatching(/#FFE14D mede 1\.30:1 .* por decisão do produto\. Tom aceito mais próximo: #EED037\./));
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringMatching(/#FFE14D mede 1\.30:1 .* por decisão do produto\. Tom aceito mais próximo: #EED037\./),
+      );
 
       warn.mockRestore();
     });
@@ -157,12 +176,16 @@ describe('createPalette', () => {
 
       expect(light('--pl-palette-fill-hover')).toBe('#EED037');
       expect(light('--pl-palette-fill-active')).toBe('#E1C320');
-      expect(contrast(light('--pl-palette-fill-active'), '#FFFFFF')).toBeGreaterThan(contrast(light('--pl-palette-fill-hover'), '#FFFFFF'));
+      expect(contrast(light('--pl-palette-fill-active'), '#FFFFFF')).toBeGreaterThan(
+        contrast(light('--pl-palette-fill-hover'), '#FFFFFF'),
+      );
       expect(contrast(style['--pl-palette-on-solid'], light('--pl-palette-fill-active'))).toBeGreaterThanOrEqual(4.5);
     });
 
     it('declares the outline of Switch and Checkbox from the stroke', () => {
-      expect(tokens('#FFE14D', { acceptFaintFill: true })['--pl-color-primary-outline']).toBe('light-dark(#816E02, var(--pl-color-primary))');
+      expect(tokens('#FFE14D', { acceptFaintFill: true })['--pl-color-primary-outline']).toBe(
+        'light-dark(#816E02, var(--pl-color-primary))',
+      );
     });
 
     it('changes nothing for a color that already passes', () => {
@@ -197,8 +220,12 @@ describe('fill tokens under the primary text', () => {
   it('are declared in every theme and palette scope, falling back to the hover and pressed steps', () => {
     const block = color.slice(color.search(/\[data-palette\] \{/));
 
-    expect(block).toContain('--pl-color-primary-fill-hover: var(--pl-palette-fill-hover, var(--pl-color-primary-hover));');
-    expect(block).toContain('--pl-color-primary-fill-active: var(--pl-palette-fill-active, var(--pl-color-primary-active));');
+    expect(block).toContain(
+      '--pl-color-primary-fill-hover: var(--pl-palette-fill-hover, var(--pl-color-primary-hover));',
+    );
+    expect(block).toContain(
+      '--pl-color-primary-fill-active: var(--pl-palette-fill-active, var(--pl-color-primary-active));',
+    );
   });
 
   it('paint the primary Button under its text, and the hover and pressed tokens stay for text and bare fills', () => {
@@ -215,7 +242,9 @@ describe('outline of a faint fill', () => {
     const style = tokens('#EED037');
 
     expect(contrast('#EED037', '#FFFFFF')).toBeLessThan(3);
-    expect(style['--pl-color-primary-outline']).toBe(`light-dark(${style['--pl-palette-strong-light']}, var(--pl-color-primary))`);
+    expect(style['--pl-color-primary-outline']).toBe(
+      `light-dark(${style['--pl-palette-strong-light']}, var(--pl-color-primary))`,
+    );
     expect(contrast(style['--pl-palette-strong-light'], '#FFFFFF')).toBeGreaterThanOrEqual(3);
   });
 

@@ -99,7 +99,7 @@ export function useSliceRing({
   // A fatia entregue e a **agrupada**: as pequenas ja viraram uma so, entao o
   // indice do anel nao corresponde ao que o consumidor informou.
   const focus = (indice: number | null, details?: ChartHoverDetails) => {
-    const fatia = indice === null ? null : reunidas[indice] ?? null;
+    const fatia = indice === null ? null : (reunidas[indice] ?? null);
     realcada.current = indice;
     setFocused(indice);
 

@@ -19,8 +19,13 @@ const LADOS = ['right', 'left', 'bottom'] as const;
 const TAMANHOS = ['sm', 'md', 'lg'] as const;
 const LARGURAS: Record<DrawerSize, string> = { sm: '360px', md: '480px', lg: '640px' };
 const ALTURAS: Record<DrawerSize, string> = { sm: '50%', md: '75%', lg: '90%' };
-const PRESA: Record<DrawerSide, string> = { right: 'presa à direita', left: 'presa à esquerda', bottom: 'presa à base' };
-const RODAPE = '<>\n  <Button variant="secondary" onClick={fechar}>Cancelar</Button>\n  <Button onClick={salvar}>Salvar</Button>\n</>';
+const PRESA: Record<DrawerSide, string> = {
+  right: 'presa à direita',
+  left: 'presa à esquerda',
+  bottom: 'presa à base',
+};
+const RODAPE =
+  '<>\n  <Button variant="secondary" onClick={fechar}>Cancelar</Button>\n  <Button onClick={salvar}>Salvar</Button>\n</>';
 const SITUACOES = [
   { label: 'Ativo', value: 'ativo' },
   { label: 'Inativo', value: 'inativo' },
@@ -52,14 +57,18 @@ function DrawerDoPlayground({ valores, registrar }: { valores: Valores; registra
 
   return (
     <>
-      <Button disabled={semSaida} onClick={() => setAberto(true)} variant="secondary">Editar usuário</Button>
+      <Button disabled={semSaida} onClick={() => setAberto(true)} variant="secondary">
+        Editar usuário
+      </Button>
       <Drawer
         description={String(valores.description) || undefined}
         dismissable={Boolean(valores.dismissable)}
         footer={
           valores.rodape && (
             <>
-              <Button onClick={() => setAberto(false)} variant="secondary">Cancelar</Button>
+              <Button onClick={() => setAberto(false)} variant="secondary">
+                Cancelar
+              </Button>
               <Button onClick={() => setAberto(false)}>Salvar</Button>
             </>
           )
@@ -124,14 +133,26 @@ const playground = definirPlayground({
     ];
 
     if (valores.description.trim()) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Descrição acessível', detalhe: 'Ligada por aria-describedby, ouvida depois do nome.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Descrição acessível',
+        detalhe: 'Ligada por aria-describedby, ouvida depois do nome.',
+      });
     }
 
     if (!valores.dismissable) {
       verificacoes.push(
         valores.rodape
-          ? { nivel: 'atencao', titulo: 'Não dispensável', detalhe: 'Sem Escape, clique fora nem botão de fechar: a saída é o rodapé.' }
-          : { nivel: 'falha', titulo: 'Sem saída', detalhe: 'Não dispensável e sem rodapé, nada fecha a gaveta. A prévia não abre.' },
+          ? {
+              nivel: 'atencao',
+              titulo: 'Não dispensável',
+              detalhe: 'Sem Escape, clique fora nem botão de fechar: a saída é o rodapé.',
+            }
+          : {
+              nivel: 'falha',
+              titulo: 'Sem saída',
+              detalhe: 'Não dispensável e sem rodapé, nada fecha a gaveta. A prévia não abre.',
+            },
       );
     }
 
@@ -144,12 +165,16 @@ function EdicaoDeUsuario() {
 
   return (
     <>
-      <Button onClick={() => setAberto(true)} variant="secondary">Editar usuário</Button>
+      <Button onClick={() => setAberto(true)} variant="secondary">
+        Editar usuário
+      </Button>
       <Drawer
         description="As mudanças valem no próximo acesso."
         footer={
           <>
-            <Button onClick={() => setAberto(false)} variant="secondary">Cancelar</Button>
+            <Button onClick={() => setAberto(false)} variant="secondary">
+              Cancelar
+            </Button>
             <Button onClick={() => setAberto(false)}>Salvar</Button>
           </>
         }
@@ -168,7 +193,9 @@ function Filtros() {
 
   return (
     <>
-      <Button onClick={() => setAberto(true)} variant="secondary">Filtros</Button>
+      <Button onClick={() => setAberto(true)} variant="secondary">
+        Filtros
+      </Button>
       <Drawer
         footer={<Button onClick={() => setAberto(false)}>Aplicar filtros</Button>}
         onOpenChange={setAberto}
@@ -192,7 +219,9 @@ function Historico() {
 
   return (
     <>
-      <Button onClick={() => setAberto(true)} variant="secondary">Ver histórico</Button>
+      <Button onClick={() => setAberto(true)} variant="secondary">
+        Ver histórico
+      </Button>
       <Drawer
         description="Alterações dos últimos 30 dias."
         onOpenChange={setAberto}
@@ -202,7 +231,9 @@ function Historico() {
       >
         <div className="stack">
           {[...HISTORICO, ...HISTORICO, ...HISTORICO].map((linha, indice) => (
-            <p key={indice} style={{ margin: 0 }}>{linha}</p>
+            <p key={indice} style={{ margin: 0 }}>
+              {linha}
+            </p>
           ))}
         </div>
       </Drawer>
@@ -215,12 +246,16 @@ function DetalheNaBase() {
 
   return (
     <>
-      <Button onClick={() => setAberto(true)} variant="secondary">Ver Produto A</Button>
+      <Button onClick={() => setAberto(true)} variant="secondary">
+        Ver Produto A
+      </Button>
       <Drawer
         description="Atualizado há 2 dias."
         footer={
           <>
-            <Button onClick={() => setAberto(false)} variant="secondary">Cancelar</Button>
+            <Button onClick={() => setAberto(false)} variant="secondary">
+              Cancelar
+            </Button>
             <Button onClick={() => setAberto(false)}>Adicionar</Button>
           </>
         }
@@ -256,11 +291,17 @@ function ParcelasSemTitulo() {
 
   return (
     <>
-      <Button onClick={() => setAberto(true)} variant="secondary">Ver parcelas</Button>
+      <Button onClick={() => setAberto(true)} variant="secondary">
+        Ver parcelas
+      </Button>
       <Drawer
         aria-label="Parcelas do contrato 2041"
         flush
-        footer={<Button onClick={() => setAberto(false)} variant="secondary">Fechar</Button>}
+        footer={
+          <Button onClick={() => setAberto(false)} variant="secondary">
+            Fechar
+          </Button>
+        }
         onOpenChange={setAberto}
         open={aberto}
         size="sm"
@@ -268,7 +309,9 @@ function ParcelasSemTitulo() {
         <Table label="Parcelas do contrato 2041">
           <Table.Header>
             <Table.Column id="vencimento">Vencimento</Table.Column>
-            <Table.Column id="valor" numeric>Valor</Table.Column>
+            <Table.Column id="valor" numeric>
+              Valor
+            </Table.Column>
           </Table.Header>
           <Table.Body items={PARCELAS}>
             {(parcela) => (
@@ -317,8 +360,12 @@ function EdicaoComConfirmacao() {
       <Dialog
         footer={
           <>
-            <Button onClick={() => responderPergunta(false)} variant="secondary">Continuar editando</Button>
-            <Button onClick={() => responderPergunta(true)} variant="danger">Descartar</Button>
+            <Button onClick={() => responderPergunta(false)} variant="secondary">
+              Continuar editando
+            </Button>
+            <Button onClick={() => responderPergunta(true)} variant="danger">
+              Descartar
+            </Button>
           </>
         }
         onOpenChange={() => responderPergunta(false)}
@@ -336,9 +383,15 @@ function ConfirmacaoEmDrawer() {
 
   return (
     <>
-      <Button onClick={() => setAberto(true)} variant="danger">Excluir usuário</Button>
+      <Button onClick={() => setAberto(true)} variant="danger">
+        Excluir usuário
+      </Button>
       <Drawer
-        footer={<Button onClick={() => setAberto(false)} variant="danger">Excluir</Button>}
+        footer={
+          <Button onClick={() => setAberto(false)} variant="danger">
+            Excluir
+          </Button>
+        }
         onOpenChange={setAberto}
         open={aberto}
         size="sm"
@@ -410,20 +463,26 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>open</code>, <code>defaultOpen</code> e <code>onOpenChange</code></dt>
+      <dt>
+        <code>open</code>, <code>defaultOpen</code> e <code>onOpenChange</code>
+      </dt>
       <dd>
-        Com <code>open</code>, controlado: Escape, clique fora e o botão de fechar chamam <code>onOpenChange(false)</code>, e quem abriu decide fechar. Com <code>defaultOpen</code>, abre no início e fecha sozinho.
-        Fechado, não renderiza nada.
+        Com <code>open</code>, controlado: Escape, clique fora e o botão de fechar chamam{' '}
+        <code>onOpenChange(false)</code>, e quem abriu decide fechar. Com <code>defaultOpen</code>, abre no início e
+        fecha sozinho. Fechado, não renderiza nada.
       </dd>
-      <dt><code>dismissable=&#123;false&#125;</code></dt>
+      <dt>
+        <code>dismissable=&#123;false&#125;</code>
+      </dt>
       <dd>Tira o botão de fechar e ignora Escape e clique fora. A saída precisa estar no rodapé.</dd>
       <dt>Conteúdo longo</dt>
       <dd>Cabeçalho e rodapé ficam fixos; só o meio rola.</dd>
       <dt>Celular</dt>
       <dd>
-        A gaveta lateral ocupa a largura da tela, em qualquer <code>size</code>. Com <code>side=&quot;bottom&quot;</code>, sobe da
-        base, com a altura do conteúdo até 50, 75 ou 90% da tela pelo <code>size</code>, e a área segura de baixo fica dentro do
-        rodapé. Não tem alça, porque não se arrasta: fecha pelo botão, pelo Escape ou pelo toque fora.
+        A gaveta lateral ocupa a largura da tela, em qualquer <code>size</code>. Com{' '}
+        <code>side=&quot;bottom&quot;</code>, sobe da base, com a altura do conteúdo até 50, 75 ou 90% da tela pelo{' '}
+        <code>size</code>, e a área segura de baixo fica dentro do rodapé. Não tem alça, porque não se arrasta: fecha
+        pelo botão, pelo Escape ou pelo toque fora.
       </dd>
       <dt>Mecânica do Dialog</dt>
       <dd>
@@ -460,21 +519,24 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Detalhe na base da tela',
-      descricao: 'side="bottom" para o detalhe de um item ou uma escolha curta no celular. Com title, o botão de fechar fica no cabeçalho; sem title, ponha o seu.',
+      descricao:
+        'side="bottom" para o detalhe de um item ou uma escolha curta no celular. Com title, o botão de fechar fica no cabeçalho; sem title, ponha o seu.',
       Previa: DetalheNaBase,
       codigo:
         '<Drawer\n  open={aberto}\n  onOpenChange={setAberto}\n  side="bottom"\n  size="sm"\n  title="Produto A"\n  description="Atualizado há 2 dias."\n  footer={<>\n    <Button variant="secondary" onClick={fechar}>Cancelar</Button>\n    <Button onClick={adicionar}>Adicionar</Button>\n  </>}\n>\n  <SegmentedControl defaultValue="p" items={tamanhos} label="Tamanho" />\n</Drawer>',
     },
     {
       titulo: 'Sem título e sem respiro',
-      descricao: 'Sem title, a gaveta não tem cabeçalho nem botão de fechar, e o nome vem do aria-label; o Escape continua fechando. flush tira o respiro do corpo para a tabela, que desenha a própria margem.',
+      descricao:
+        'Sem title, a gaveta não tem cabeçalho nem botão de fechar, e o nome vem do aria-label; o Escape continua fechando. flush tira o respiro do corpo para a tabela, que desenha a própria margem.',
       Previa: ParcelasSemTitulo,
       codigo:
         '<Drawer\n  open={aberto}\n  onOpenChange={setAberto}\n  aria-label="Parcelas do contrato 2041"\n  flush\n  size="sm"\n  footer={<Button variant="secondary" onClick={fechar}>Fechar</Button>}\n>\n  <Table label="Parcelas do contrato 2041">…</Table>\n</Drawer>',
     },
     {
       titulo: 'Alterações não salvas',
-      descricao: 'onBeforeClose é consultado por Escape, clique fora e botão Fechar, como no Dialog. Com o nome alterado, a resposta vem de uma confirmação; sem alteração, fecha direto.',
+      descricao:
+        'onBeforeClose é consultado por Escape, clique fora e botão Fechar, como no Dialog. Com o nome alterado, a resposta vem de uma confirmação; sem alteração, fecha direto.',
       Previa: EdicaoComConfirmacao,
       codigo:
         '<Drawer\n  open={aberto}\n  onOpenChange={setAberto}\n  title="Editar usuário"\n  onBeforeClose={() =>\n    alterado ? confirmarDescarte() : true // Promise<boolean>\n  }\n>\n  <InputText defaultValue="Ana Prado" label="Nome" onChange={marcarAlterado} />\n</Drawer>',
@@ -490,8 +552,8 @@ export const pagina: Pagina = {
     Previa: ConfirmacaoEmDrawer,
     texto: (
       <>
-        Uma decisão curta numa gaveta. Confirmação é Dialog, com <code>role=&quot;alertdialog&quot;</code>. E um painel que
-        fica ao lado sem bloquear a página não é Drawer: é o SidePanel.
+        Uma decisão curta numa gaveta. Confirmação é Dialog, com <code>role=&quot;alertdialog&quot;</code>. E um painel
+        que fica ao lado sem bloquear a página não é Drawer: é o SidePanel.
       </>
     ),
     codigo:
@@ -506,37 +568,90 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Diálogo modal nomeado',
-      como: <><code>role=&quot;dialog&quot;</code> e <code>aria-modal</code>, com nome e descrição vindos do título e da descrição.</>,
+      como: (
+        <>
+          <code>role=&quot;dialog&quot;</code> e <code>aria-modal</code>, com nome e descrição vindos do título e da
+          descrição.
+        </>
+      ),
       teste: 'Drawer.test.tsx',
     },
     { garantia: 'Fechar', como: 'Escape e o botão de fechar chamam onOpenChange(false).', teste: 'Drawer.test.tsx' },
-    { garantia: 'Safe area', como: <>Respeita <code>env(safe-area-inset-*)</code> na borda em que se prende e no topo e no pé, com <code>viewport-fit=cover</code>.</>, teste: 'mobile.test.ts' },
-    { garantia: 'Lado', como: 'Sai da direita por padrão, da esquerda com side="left" ou da base com side="bottom".', teste: 'Drawer.test.tsx' },
+    {
+      garantia: 'Safe area',
+      como: (
+        <>
+          Respeita <code>env(safe-area-inset-*)</code> na borda em que se prende e no topo e no pé, com{' '}
+          <code>viewport-fit=cover</code>.
+        </>
+      ),
+      teste: 'mobile.test.ts',
+    },
+    {
+      garantia: 'Lado',
+      como: 'Sai da direita por padrão, da esquerda com side="left" ou da base com side="bottom".',
+      teste: 'Drawer.test.tsx',
+    },
     {
       garantia: 'Foco e fundo',
       como: 'Foco devolvido ao gatilho e página escondida da tecnologia assistiva, pela mecânica que divide com o Dialog.',
       teste: 'Dialog.test.tsx',
     },
   ],
-  notaDaApi: 'Além destas, as propriedades nativas de <div> e o ref vão ao elemento da gaveta; o className soma ao do sistema.',
+  notaDaApi:
+    'Além destas, as propriedades nativas de <div> e o ref vão ao elemento da gaveta; o className soma ao do sistema.',
   api: [
-    { nome: 'portalContainer', tipo: 'HTMLElement | null', descricao: 'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.' },
+    {
+      nome: 'portalContainer',
+      tipo: 'HTMLElement | null',
+      descricao:
+        'Elemento que recebe o overlay, para herdar o tema da subárvore. Vale sobre o PortalProvider; sem ele e sem o provider, o document.body.',
+    },
     { nome: 'open', tipo: 'boolean', descricao: 'Aberto, no modo controlado.' },
     { nome: 'defaultOpen', tipo: 'boolean', padrao: 'false', descricao: 'Aberto no início, no modo não controlado.' },
-    { nome: 'onOpenChange', tipo: '(open: boolean) => void', descricao: 'Recebe false no pedido de fechar: Escape, clique fora ou botão de fechar.' },
+    {
+      nome: 'onOpenChange',
+      tipo: '(open: boolean) => void',
+      descricao: 'Recebe false no pedido de fechar: Escape, clique fora ou botão de fechar.',
+    },
     {
       nome: 'onBeforeClose',
       tipo: '() => boolean | Promise<boolean>',
-      descricao: 'Consultado antes de fechar por Escape, clique fora ou botão de fechar, como no Dialog. false, ou uma promessa que resolve false, mantém aberto.',
+      descricao:
+        'Consultado antes de fechar por Escape, clique fora ou botão de fechar, como no Dialog. false, ou uma promessa que resolve false, mantém aberto.',
     },
-    { nome: 'title', tipo: 'string', descricao: 'Título visível e nome acessível. Obrigatório, a menos que haja aria-label.' },
-    { nome: 'aria-label', tipo: 'string', descricao: 'Sem title: a gaveta não desenha cabeçalho nem botão de fechar, e este é o nome acessível. Obrigatório sem title; o Escape continua fechando.' },
+    {
+      nome: 'title',
+      tipo: 'string',
+      descricao: 'Título visível e nome acessível. Obrigatório, a menos que haja aria-label.',
+    },
+    {
+      nome: 'aria-label',
+      tipo: 'string',
+      descricao:
+        'Sem title: a gaveta não desenha cabeçalho nem botão de fechar, e este é o nome acessível. Obrigatório sem title; o Escape continua fechando.',
+    },
     { nome: 'description', tipo: 'string', descricao: 'Texto sob o título, ligado como descrição acessível.' },
     { nome: 'children', tipo: 'ReactNode', descricao: 'Corpo, que rola quando passa da altura.' },
     { nome: 'footer', tipo: 'ReactNode', descricao: 'Rodapé fixo, com as ações.' },
-    { nome: 'side', tipo: "'left' | 'right' | 'bottom'", padrao: "'right'", descricao: 'Borda da tela de onde a gaveta sai. bottom sobe da base, com cantos de cima arredondados.' },
-    { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Nas laterais, largura máxima de 360, 480 ou 640px. Na base, altura máxima de 50, 75 ou 90% da tela.' },
-    { nome: 'flush', tipo: 'boolean', padrao: 'false', descricao: 'Corpo sem o respiro interno, para o conteúdo que desenha a própria margem.' },
+    {
+      nome: 'side',
+      tipo: "'left' | 'right' | 'bottom'",
+      padrao: "'right'",
+      descricao: 'Borda da tela de onde a gaveta sai. bottom sobe da base, com cantos de cima arredondados.',
+    },
+    {
+      nome: 'size',
+      tipo: "'sm' | 'md' | 'lg'",
+      padrao: "'md'",
+      descricao: 'Nas laterais, largura máxima de 360, 480 ou 640px. Na base, altura máxima de 50, 75 ou 90% da tela.',
+    },
+    {
+      nome: 'flush',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Corpo sem o respiro interno, para o conteúdo que desenha a própria margem.',
+    },
     { nome: 'dismissable', tipo: 'boolean', padrao: 'true', descricao: 'Botão de fechar, Escape e clique fora.' },
   ],
 };

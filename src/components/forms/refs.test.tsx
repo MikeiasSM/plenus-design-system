@@ -46,9 +46,7 @@ describe('ref dos campos', () => {
   it('mantem a contagem de caracteres, que usa o ref interno', () => {
     const referencia = createRef<HTMLInputElement>();
 
-    render(
-      <InputText defaultValue="abc" label="Texto" maxLength={10} ref={referencia} showCharacterCount />,
-    );
+    render(<InputText defaultValue="abc" label="Texto" maxLength={10} ref={referencia} showCharacterCount />);
 
     expect(referencia.current).toBeInstanceOf(HTMLInputElement);
     expect(screen.getByText('3/10')).toBeInTheDocument();

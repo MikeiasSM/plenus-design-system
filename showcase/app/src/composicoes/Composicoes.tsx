@@ -13,14 +13,19 @@ function IndiceDasComposicoes() {
         <h1>Composições de tela</h1>
       </div>
       <p className="page-lead">
-        Telas completas montadas só com os componentes da biblioteca, dentro de um <code>AppShell</code>. Os dados são de exemplo e ficam no
-        Showcase. Cada tela traz a regra de composição, os componentes que usa e a estrutura.
+        Telas completas montadas só com os componentes da biblioteca, dentro de um <code>AppShell</code>. Os dados são
+        de exemplo e ficam no Showcase. Cada tela traz a regra de composição, os componentes que usa e a estrutura.
       </p>
       <Card>
         <Card.Body flush>
           <LinkList aria-label="Composições de tela" layout="grid">
             {telas.map((tela) => (
-              <LinkList.Item description={tela.resumo} href={`${CAMINHO_DAS_COMPOSICOES}/${tela.id}`} key={tela.id} title={tela.nome} />
+              <LinkList.Item
+                description={tela.resumo}
+                href={`${CAMINHO_DAS_COMPOSICOES}/${tela.id}`}
+                key={tela.id}
+                title={tela.nome}
+              />
             ))}
           </LinkList>
         </Card.Body>
@@ -63,7 +68,8 @@ export function Composicoes({ tela: id }: { tela: string }) {
 
     botaoDeSair.current?.focus();
     // O Esc que uma camada de cima já tratou, como um menu ou um diálogo, não sai da janela inteira.
-    const sair = (evento: KeyboardEvent) => evento.key === 'Escape' && !evento.defaultPrevented && setJanelaInteira(false);
+    const sair = (evento: KeyboardEvent) =>
+      evento.key === 'Escape' && !evento.defaultPrevented && setJanelaInteira(false);
     window.addEventListener('keydown', sair);
 
     return () => {

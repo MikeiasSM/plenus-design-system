@@ -162,7 +162,9 @@ function DialogFrameContent({
           role={role}
           aria-modal="true"
           aria-labelledby={hasTitle ? titleId : undefined}
-          aria-describedby={[description && descriptionId, props['aria-describedby']].filter(Boolean).join(' ') || undefined}
+          aria-describedby={
+            [description && descriptionId, props['aria-describedby']].filter(Boolean).join(' ') || undefined
+          }
         >
           {hasTitle && (
             <header className={[styles.header, children && styles.headerDivided].filter(Boolean).join(' ')}>
@@ -175,7 +177,9 @@ function DialogFrameContent({
                 {help ? (
                   // A ajuda fica fora do `h2`: o título é o nome do diálogo, e ela é a descrição do próprio ícone.
                   <div className={styles.titleRow}>
-                    <h2 className={styles.title} id={titleId}>{title}</h2>
+                    <h2 className={styles.title} id={titleId}>
+                      {title}
+                    </h2>
                     <Tooltip content={help} placement="bottom">
                       <span aria-label={help} className={styles.help} ref={helpRef} role="img" tabIndex={0}>
                         <IconQuestionCircle size={16} />
@@ -183,12 +187,25 @@ function DialogFrameContent({
                     </Tooltip>
                   </div>
                 ) : (
-                  <h2 className={styles.title} id={titleId}>{title}</h2>
+                  <h2 className={styles.title} id={titleId}>
+                    {title}
+                  </h2>
                 )}
-                {description && <p className={styles.description} id={descriptionId}>{description}</p>}
+                {description && (
+                  <p className={styles.description} id={descriptionId}>
+                    {description}
+                  </p>
+                )}
               </div>
               {dismissable && (
-                <button className={styles.close} ref={closeRef} type="button" aria-label="Fechar" onClick={onClose} onKeyDown={blockRepeatedPress}>
+                <button
+                  className={styles.close}
+                  ref={closeRef}
+                  type="button"
+                  aria-label="Fechar"
+                  onClick={onClose}
+                  onKeyDown={blockRepeatedPress}
+                >
                   <IconClose size={20} />
                 </button>
               )}
@@ -197,7 +214,11 @@ function DialogFrameContent({
           {children && (
             <div
               // Com título, o nome vem do próprio título, que pode ser um nó; sem ele, do `aria-label` do diálogo.
-              aria-label={scroll.focusable && !hasTitle ? `Conteúdo${props['aria-label'] ? ` de ${props['aria-label']}` : ''}` : undefined}
+              aria-label={
+                scroll.focusable && !hasTitle
+                  ? `Conteúdo${props['aria-label'] ? ` de ${props['aria-label']}` : ''}`
+                  : undefined
+              }
               aria-labelledby={scroll.focusable && hasTitle ? `${bodyLabelId} ${titleId}` : undefined}
               className={[styles.body, flush && styles.bodyFlush, thinScrollbar].filter(Boolean).join(' ')}
               ref={scroll.ref}

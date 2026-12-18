@@ -11,7 +11,14 @@ const PAGAMENTOS = [
 ];
 
 const playground = definirPlayground({
-  inicial: { label: 'Forma de pagamento', hint: '', error: '', required: false, disabled: false, opcaoDesabilitada: false },
+  inicial: {
+    label: 'Forma de pagamento',
+    hint: '',
+    error: '',
+    required: false,
+    disabled: false,
+    opcaoDesabilitada: false,
+  },
   controles: [
     { tipo: 'texto', nome: 'label' },
     { tipo: 'texto', nome: 'hint' },
@@ -64,7 +71,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Grupo nomeado', detalhe: `"${valores.label.trim()}", na legend do fieldset.` }
-        : { nivel: 'falha', titulo: 'Grupo sem nome', detalhe: 'Sem legend, o leitor de tela anuncia as opções sem dizer a pergunta.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Grupo sem nome',
+            detalhe: 'Sem legend, o leitor de tela anuncia as opções sem dizer a pergunta.',
+          },
     ];
 
     if (valores.required) {
@@ -76,11 +87,19 @@ const playground = definirPlayground({
     }
 
     if (valores.error && valores.hint) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Ajuda escondida pelo erro', detalhe: 'Só uma mensagem aparece: com erro, a ajuda sai.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Ajuda escondida pelo erro',
+        detalhe: 'Só uma mensagem aparece: com erro, a ajuda sai.',
+      });
     }
 
     if (valores.disabled) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Grupo desabilitado', detalhe: 'Todas as opções saem da tabulação. Diga perto dele por quê.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Grupo desabilitado',
+        detalhe: 'Todas as opções saem da tabulação. Diga perto dele por quê.',
+      });
     }
 
     return verificacoes;
@@ -91,7 +110,12 @@ function Pagamento() {
   const [pagamento, setPagamento] = useState('pix');
 
   return (
-    <RadioGroup hint={`Selecionado: ${pagamento}`} label="Forma de pagamento" onValueChange={setPagamento} value={pagamento}>
+    <RadioGroup
+      hint={`Selecionado: ${pagamento}`}
+      label="Forma de pagamento"
+      onValueChange={setPagamento}
+      value={pagamento}
+    >
       {PAGAMENTOS.map((opcao) => (
         <Radio key={opcao.value} label={opcao.label} value={opcao.value} />
       ))}
@@ -178,21 +202,33 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>value</code> ou <code>defaultValue</code></dt>
+      <dt>
+        <code>value</code> ou <code>defaultValue</code>
+      </dt>
       <dd>
         Controlado com <code>value</code> e <code>onValueChange</code>; não controlado com <code>defaultValue</code>. O
         grupo marca cada <code>Radio</code> pelo próprio <code>value</code>.
       </dd>
-      <dt><code>name</code></dt>
+      <dt>
+        <code>name</code>
+      </dt>
       <dd>
-        Sem ele, o grupo gera um nome único e o divide entre as opções, que é o que faz delas um grupo nativo. Com ele, a
-        escolha vai ao formulário.
+        Sem ele, o grupo gera um nome único e o divide entre as opções, que é o que faz delas um grupo nativo. Com ele,
+        a escolha vai ao formulário.
       </dd>
-      <dt><code>disabled</code></dt>
-      <dd>No grupo, desabilita todas as opções; num <code>Radio</code>, só aquela.</dd>
-      <dt><code>required</code></dt>
+      <dt>
+        <code>disabled</code>
+      </dt>
+      <dd>
+        No grupo, desabilita todas as opções; num <code>Radio</code>, só aquela.
+      </dd>
+      <dt>
+        <code>required</code>
+      </dt>
       <dd>O formulário não envia o grupo vazio, e o rótulo ganha o asterisco.</dd>
-      <dt><code>Radio</code> fora do grupo</dt>
+      <dt>
+        <code>Radio</code> fora do grupo
+      </dt>
       <dd>Lança um erro: o rádio depende do nome e do valor que o grupo distribui.</dd>
     </dl>
   );
@@ -210,7 +246,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Na horizontal',
-      descricao: 'Poucas opções curtas, lado a lado; quando não cabem, quebram de linha. As setas trocam a opção nos dois eixos.',
+      descricao:
+        'Poucas opções curtas, lado a lado; quando não cabem, quebram de linha. As setas trocam a opção nos dois eixos.',
       Previa: () => (
         <RadioGroup defaultValue="fisica" label="Tipo de pessoa" orientation="horizontal">
           <Radio label="Pessoa física" value="fisica" />
@@ -242,7 +279,9 @@ export const pagina: Pagina = {
         <RadioGroup
           defaultValue="pix"
           label="Forma de pagamento"
-          labelAddon={<ButtonIcon icon={<IconInfoCircle />} label="Sobre as formas de pagamento" size="sm" variant="ghost" />}
+          labelAddon={
+            <ButtonIcon icon={<IconInfoCircle />} label="Sobre as formas de pagamento" size="sm" variant="ghost" />
+          }
         >
           <Radio label="Pix" value="pix" />
           <Radio label="Boleto" value="boleto" />
@@ -277,7 +316,8 @@ export const pagina: Pagina = {
         <Radio label="Cartões" value="cartoes" />
       </RadioGroup>
     ),
-    texto: 'Rádios para mudar o que a tela mostra. Poucas opções curtas que trocam a visão, como lista ou cartões, são um SegmentedControl.',
+    texto:
+      'Rádios para mudar o que a tela mostra. Poucas opções curtas que trocam a visão, como lista ou cartões, são um SegmentedControl.',
     codigo:
       '<RadioGroup label="Exibir como" defaultValue="lista">\n  <Radio label="Lista" value="lista" />\n  <Radio label="Cartões" value="cartoes" />\n</RadioGroup>',
   },
@@ -289,40 +329,92 @@ export const pagina: Pagina = {
     { teclas: ['Espaço'], acao: 'Escolhe a opção em foco, se ainda não estiver marcada.' },
   ],
   garantias: [
-    { garantia: 'Toque', como: 'Com o dedo como ponteiro principal, a área de toque tem 44px, sem mudar o desenho.', teste: 'mobile.test.ts' },
+    {
+      garantia: 'Toque',
+      como: 'Com o dedo como ponteiro principal, a área de toque tem 44px, sem mudar o desenho.',
+      teste: 'mobile.test.ts',
+    },
     {
       garantia: 'Grupo nomeado',
-      como: <><code>&lt;fieldset&gt;</code> com <code>role="radiogroup"</code> e o rótulo na <code>&lt;legend&gt;</code>.</>,
+      como: (
+        <>
+          <code>&lt;fieldset&gt;</code> com <code>role="radiogroup"</code> e o rótulo na <code>&lt;legend&gt;</code>.
+        </>
+      ),
       teste: 'RadioGroup.test.tsx',
     },
-    { garantia: 'Rádios nativos', como: 'Um nome comum entre as opções: setas e tabulação vêm do navegador.', teste: 'RadioGroup.test.tsx' },
+    {
+      garantia: 'Rádios nativos',
+      como: 'Um nome comum entre as opções: setas e tabulação vêm do navegador.',
+      teste: 'RadioGroup.test.tsx',
+    },
     {
       garantia: 'Ajuda e erro',
-      como: <><code>aria-describedby</code> no grupo, somado ao do consumidor; com erro, <code>aria-invalid</code>.</>,
+      como: (
+        <>
+          <code>aria-describedby</code> no grupo, somado ao do consumidor; com erro, <code>aria-invalid</code>.
+        </>
+      ),
       teste: 'RadioGroup.test.tsx',
     },
-    { garantia: 'Obrigatório', como: 'O envio do grupo vazio é barrado e o erro marcado.', teste: 'RadioGroup.test.tsx' },
+    {
+      garantia: 'Obrigatório',
+      como: 'O envio do grupo vazio é barrado e o erro marcado.',
+      teste: 'RadioGroup.test.tsx',
+    },
   ],
   notaDaApi: (
     <>
-      No <code>RadioGroup</code>, as demais propriedades vão ao <code>&lt;fieldset&gt;</code>. No <code>Radio</code>, que
-      recebe <code>label</code>, <code>value</code> e <code>disabled</code>, vão ao <code>&lt;input&gt;</code>, com o ref.
+      No <code>RadioGroup</code>, as demais propriedades vão ao <code>&lt;fieldset&gt;</code>. No <code>Radio</code>,
+      que recebe <code>label</code>, <code>value</code> e <code>disabled</code>, vão ao <code>&lt;input&gt;</code>, com
+      o ref.
     </>
   ),
   api: [
-    { nome: 'label', tipo: 'string', descricao: 'Pergunta do grupo, na legend. Opcional quando há aria-labelledby ou aria-label; sem ele, a legend não aparece.' },
+    {
+      nome: 'label',
+      tipo: 'string',
+      descricao:
+        'Pergunta do grupo, na legend. Opcional quando há aria-labelledby ou aria-label; sem ele, a legend não aparece.',
+    },
     { nome: 'children', tipo: 'ReactNode', descricao: 'As opções, em Radio.' },
     { nome: 'value', tipo: 'string', descricao: 'Valor escolhido, no modo controlado.' },
     { nome: 'defaultValue', tipo: 'string', descricao: 'Valor inicial, no modo não controlado.' },
     { nome: 'onValueChange', tipo: '(value: string) => void', descricao: 'Avisa a opção escolhida.' },
-    { nome: 'name', tipo: 'string', padrao: 'gerado', descricao: 'Nome nativo dos rádios, usado no envio do formulário.' },
-    { nome: 'orientation', tipo: "'vertical' | 'horizontal'", padrao: "'vertical'", descricao: 'Direção das opções: uma por linha ou lado a lado, com quebra de linha quando não couberem. O mesmo nome do CheckboxGroup.' },
-    { nome: 'variant', tipo: "'default' | 'card'", padrao: "'default'", descricao: 'card põe cada opção num cartão, inteiro clicável; continuam rádios nativos. Nada interativo dentro do cartão.' },
-    { nome: 'labelAddon', tipo: 'ReactNode', descricao: 'Conteúdo ao lado do texto da legenda, fora do nome do grupo, que passa a vir de aria-labelledby ao texto.' },
+    {
+      nome: 'name',
+      tipo: 'string',
+      padrao: 'gerado',
+      descricao: 'Nome nativo dos rádios, usado no envio do formulário.',
+    },
+    {
+      nome: 'orientation',
+      tipo: "'vertical' | 'horizontal'",
+      padrao: "'vertical'",
+      descricao:
+        'Direção das opções: uma por linha ou lado a lado, com quebra de linha quando não couberem. O mesmo nome do CheckboxGroup.',
+    },
+    {
+      nome: 'variant',
+      tipo: "'default' | 'card'",
+      padrao: "'default'",
+      descricao:
+        'card põe cada opção num cartão, inteiro clicável; continuam rádios nativos. Nada interativo dentro do cartão.',
+    },
+    {
+      nome: 'labelAddon',
+      tipo: 'ReactNode',
+      descricao:
+        'Conteúdo ao lado do texto da legenda, fora do nome do grupo, que passa a vir de aria-labelledby ao texto.',
+    },
     { nome: 'hint', tipo: 'string', descricao: 'Ajuda abaixo das opções.' },
     { nome: 'error', tipo: 'string', descricao: 'Mensagem de erro; substitui a ajuda.' },
     { nome: 'required', tipo: 'boolean', padrao: 'false', descricao: 'Exige uma escolha no envio.' },
     { nome: 'disabled', tipo: 'boolean', padrao: 'false', descricao: 'Desabilita todas as opções.' },
-    { nome: 'Radio: description', tipo: 'ReactNode', descricao: 'Texto secundário abaixo do rótulo, que descreve o rádio pelo aria-describedby. Só texto.' },
+    {
+      nome: 'Radio: description',
+      tipo: 'ReactNode',
+      descricao: 'Texto secundário abaixo do rótulo, que descreve o rádio pelo aria-describedby. Só texto.',
+    },
   ],
 };

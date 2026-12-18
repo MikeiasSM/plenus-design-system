@@ -10,7 +10,9 @@ function Host() {
 
   return (
     <div>
-      <Button ref={gatilho} onClick={() => setOpen(true)}>Filtros</Button>
+      <Button ref={gatilho} onClick={() => setOpen(true)}>
+        Filtros
+      </Button>
       <Popover open={open} onOpenChange={setOpen} triggerRef={gatilho} aria-label="Filtros">
         <Button onClick={() => setOpen(false)}>Aplicar</Button>
       </Popover>

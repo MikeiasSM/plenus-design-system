@@ -102,9 +102,15 @@ function TabelaDoPlayground({ controle, registrar, rotulosNasLinhas, vazia, ...p
             sort={ordem}
           >
             <Table.Header>
-              <Table.Column id="nome" sortable>Nome</Table.Column>
-              <Table.Column help="Define o que a pessoa pode fazer" hideBelow="sm" id="funcao">Função</Table.Column>
-              <Table.Column id="status" sortable>Status</Table.Column>
+              <Table.Column id="nome" sortable>
+                Nome
+              </Table.Column>
+              <Table.Column help="Define o que a pessoa pode fazer" hideBelow="sm" id="funcao">
+                Função
+              </Table.Column>
+              <Table.Column id="status" sortable>
+                Status
+              </Table.Column>
             </Table.Header>
             <Table.Body items={membros}>
               {(membro) => (
@@ -204,7 +210,11 @@ const playground = definirPlayground({
     const comSelecao = valores.selectionMode !== 'none';
     const verificacoes: Verificacao[] = [
       { nivel: 'ok', titulo: 'Tabela nomeada', detalhe: '"Membros da equipe", pelo label.' },
-      { nivel: 'ok', titulo: 'Ordenação anunciada', detalhe: 'aria-sort nas colunas ordenáveis; quem reordena os dados é o produto.' },
+      {
+        nivel: 'ok',
+        titulo: 'Ordenação anunciada',
+        detalhe: 'aria-sort nas colunas ordenáveis; quem reordena os dados é o produto.',
+      },
     ];
 
     if (comSelecao && !valores.rotulosNasLinhas) {
@@ -216,17 +226,33 @@ const playground = definirPlayground({
     }
 
     if (comSelecao && valores.rotulosNasLinhas) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Controles nomeados', detalhe: '"Selecionar Ana Prado", e assim por diante.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Controles nomeados',
+        detalhe: '"Selecionar Ana Prado", e assim por diante.',
+      });
     }
 
     if (valores.selectionMode === 'multiple' && valores.selectionControl === 'radio') {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Radio na seleção múltipla', detalhe: 'O radio promete uma escolha só. Na múltipla, use checkbox ou toggle.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Radio na seleção múltipla',
+        detalhe: 'O radio promete uma escolha só. Na múltipla, use checkbox ou toggle.',
+      });
     }
 
     if (valores.loading) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Carregando', detalhe: 'aria-busy na tabela, esqueleto fora da leitura e "Carregando" por role="status".' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Carregando',
+        detalhe: 'aria-busy na tabela, esqueleto fora da leitura e "Carregando" por role="status".',
+      });
     } else if (valores.vazia) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Vazio anunciado', detalhe: 'Ocupa a largura da tabela; o marcar todas fica desabilitado.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Vazio anunciado',
+        detalhe: 'Ocupa a largura da tabela; o marcar todas fica desabilitado.',
+      });
     }
 
     return verificacoes;
@@ -257,10 +283,18 @@ function EquipeEmCartao() {
             sort={ordem}
           >
             <Table.Header>
-              <Table.Column id="nome" sortable>Nome</Table.Column>
-              <Table.Column help="Define o que a pessoa pode fazer" id="funcao">Função</Table.Column>
-              <Table.Column id="status" sortable>Status</Table.Column>
-              <Table.Column align="end" hideBelow="md" id="acoes">Ações</Table.Column>
+              <Table.Column id="nome" sortable>
+                Nome
+              </Table.Column>
+              <Table.Column help="Define o que a pessoa pode fazer" id="funcao">
+                Função
+              </Table.Column>
+              <Table.Column id="status" sortable>
+                Status
+              </Table.Column>
+              <Table.Column align="end" hideBelow="md" id="acoes">
+                Ações
+              </Table.Column>
             </Table.Header>
             <Table.Body items={ordenar(equipe, ordem)}>
               {(membro) => (
@@ -280,7 +314,9 @@ function EquipeEmCartao() {
                       ]}
                       label={`Ações de ${membro.nome}`}
                     >
-                      <Button size="sm" variant="secondary">Ações</Button>
+                      <Button size="sm" variant="secondary">
+                        Ações
+                      </Button>
                     </Menu>
                   </Table.Cell>
                 </Table.Row>
@@ -305,8 +341,12 @@ function VendasCompactas() {
             <Table.Header>
               <Table.Column id="pedido">Pedido</Table.Column>
               <Table.Column id="cliente">Cliente</Table.Column>
-              <Table.Column hideBelow="sm" id="entrega">Entrega</Table.Column>
-              <Table.Column id="valor" numeric>Valor</Table.Column>
+              <Table.Column hideBelow="sm" id="entrega">
+                Entrega
+              </Table.Column>
+              <Table.Column id="valor" numeric>
+                Valor
+              </Table.Column>
             </Table.Header>
             <Table.Body items={vendas}>
               {(venda) => (
@@ -343,8 +383,12 @@ function VendasSobreFaixa() {
         <Table.Header>
           <Table.Column id="pedido">Pedido</Table.Column>
           <Table.Column id="cliente">Cliente</Table.Column>
-          <Table.Column hideBelow={560} id="entrega">Entrega</Table.Column>
-          <Table.Column id="valor" numeric>Valor</Table.Column>
+          <Table.Column hideBelow={560} id="entrega">
+            Entrega
+          </Table.Column>
+          <Table.Column id="valor" numeric>
+            Valor
+          </Table.Column>
         </Table.Header>
         <Table.Body items={vendas}>
           {(venda) => (
@@ -369,7 +413,9 @@ function ArquivosSemDados({ carregando }: { carregando: boolean }) {
         <Table label={carregando ? 'Arquivos carregando' : 'Arquivos vazios'} loading={carregando}>
           <Table.Header>
             <Table.Column id="arquivo">Arquivo</Table.Column>
-            <Table.Column align="end" id="tamanho">Tamanho</Table.Column>
+            <Table.Column align="end" id="tamanho">
+              Tamanho
+            </Table.Column>
           </Table.Header>
           <Table.Body items={[] as { id: string; nome: string }[]}>
             {(arquivo) => (
@@ -386,7 +432,9 @@ function ArquivosSemDados({ carregando }: { carregando: boolean }) {
 
 function codigoDaTabelaCurta(titulo: string, atributos: readonly string[]) {
   const abertura = atributos.length
-    ? ['<Table', `  label="${titulo}"`, '  rows={vendas}', ...atributos.map((atributo) => `  ${atributo}`), '>'].join('\n')
+    ? ['<Table', `  label="${titulo}"`, '  rows={vendas}', ...atributos.map((atributo) => `  ${atributo}`), '>'].join(
+        '\n',
+      )
     : `<Table label="${titulo}" rows={vendas}>`;
 
   return `${abertura}
@@ -418,7 +466,9 @@ function TabelaCurta({
           <Table {...props} label={titulo} rows={vendas}>
             <Table.Header>
               <Table.Column id="pedido">Pedido</Table.Column>
-              <Table.Column id="valor" numeric>Valor</Table.Column>
+              <Table.Column id="valor" numeric>
+                Valor
+              </Table.Column>
             </Table.Header>
             <Table.Body items={vendas}>
               {(venda) => (
@@ -490,8 +540,8 @@ function Modos() {
       <dt>Ordenação</dt>
       <dd>
         É estado, não algoritmo. A tabela guarda a coluna e a direção, declara <code>aria-sort</code> e avisa por{' '}
-        <code>onSortChange</code>; quem reordena as linhas é o produto ou o servidor. Com <code>sort</code>, a tabela segue o
-        valor recebido; com <code>defaultSort</code>, guarda a própria.
+        <code>onSortChange</code>; quem reordena as linhas é o produto ou o servidor. Com <code>sort</code>, a tabela
+        segue o valor recebido; com <code>defaultSort</code>, guarda a própria.
       </dd>
       <dt>Seleção</dt>
       <dd>
@@ -501,26 +551,35 @@ function Modos() {
       </dd>
       <dt>Vazio</dt>
       <dd>
-        Diz que não achou nada e sugere rever a busca. <code>emptyTitle</code> e <code>emptyDescription</code> trocam os dois
-        textos.
+        Diz que não achou nada e sugere rever a busca. <code>emptyTitle</code> e <code>emptyDescription</code> trocam os
+        dois textos.
       </dd>
-      <dt><code>loading</code></dt>
+      <dt>
+        <code>loading</code>
+      </dt>
       <dd>
-        As linhas viram esqueleto, na mesma quantidade das que estavam na tela, para a página não pular. A tabela fica com{' '}
-        <code>aria-busy</code> e o leitor de tela ouve <code>loadingMessage</code>.
+        As linhas viram esqueleto, na mesma quantidade das que estavam na tela, para a página não pular. A tabela fica
+        com <code>aria-busy</code> e o leitor de tela ouve <code>loadingMessage</code>.
       </dd>
-      <dt><code>hideBelow</code></dt>
+      <dt>
+        <code>hideBelow</code>
+      </dt>
       <dd>
-        Descarta a coluna quando a largura da tabela, e não a da janela, chega a 900px (<code>sm</code>), 1180px (<code>md</code>) ou 1280px (<code>lg</code>). A célula
-        herda da coluna da mesma posição, como <code>align</code> e <code>numeric</code>.
+        Descarta a coluna quando a largura da tabela, e não a da janela, chega a 900px (<code>sm</code>), 1180px (
+        <code>md</code>) ou 1280px (<code>lg</code>). A célula herda da coluna da mesma posição, como <code>align</code>{' '}
+        e <code>numeric</code>.
       </dd>
-      <dt><code>help</code></dt>
+      <dt>
+        <code>help</code>
+      </dt>
       <dd>
-        Ícone de ajuda focável ao lado do título da coluna, com a dica no Tooltip, fora do botão de ordenação. A dica abre
-        embaixo do título: em cima, cobriria a barra de filtros ou o cabeçalho da página, e embaixo cobre só o respiro da
-        primeira linha. Sem espaço embaixo, ela inverte sozinha. O lado não se configura.
+        Ícone de ajuda focável ao lado do título da coluna, com a dica no Tooltip, fora do botão de ordenação. A dica
+        abre embaixo do título: em cima, cobriria a barra de filtros ou o cabeçalho da página, e embaixo cobre só o
+        respiro da primeira linha. Sem espaço embaixo, ela inverte sozinha. O lado não se configura.
       </dd>
-      <dt><code>stickyHeader</code></dt>
+      <dt>
+        <code>stickyHeader</code>
+      </dt>
       <dd>
         O cabeçalho cola na rolagem da página enquanto a tabela cabe; se ela transbordar, na rolagem da própria tabela.
       </dd>
@@ -577,14 +636,20 @@ function AjudaSobBarraDeFiltros() {
   return (
     <div className="stack" style={{ width: '100%' }}>
       <div style={{ display: 'flex', gap: 8 }}>
-        <Button size="sm" variant="secondary">Status: Ativos</Button>
-        <Button size="sm" variant="secondary">Função: Todas</Button>
+        <Button size="sm" variant="secondary">
+          Status: Ativos
+        </Button>
+        <Button size="sm" variant="secondary">
+          Função: Todas
+        </Button>
       </div>
       <Card>
         <Table label="Membros filtrados" rows={equipe}>
           <Table.Header>
             <Table.Column id="nome">Nome</Table.Column>
-            <Table.Column help="Define o que a pessoa pode fazer" id="funcao">Função</Table.Column>
+            <Table.Column help="Define o que a pessoa pode fazer" id="funcao">
+              Função
+            </Table.Column>
             <Table.Column id="status">Status</Table.Column>
           </Table.Header>
           <Table.Body items={equipe}>
@@ -689,7 +754,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Vendas compactas',
-      descricao: 'sm, zebra e sem divisor, com seleção única. O valor sai à direita e em mono porque a coluna é numeric.',
+      descricao:
+        'sm, zebra e sem divisor, com seleção única. O valor sai à direita e em mono porque a coluna é numeric.',
       Previa: VendasCompactas,
       codigo: `<Table label="Vendas" rows={vendas} size="sm" striped divider={false} selectionMode="single">
   <Table.Header>
@@ -714,7 +780,8 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Sobre outra superfície, com corte em pixels',
-      descricao: 'surface="inherit" deixa a tabela sem fundo e o cabeçalho translúcido; com stickyHeader, --table-surface dá a cor opaca do cabeçalho. hideBelow={560} tira a entrega abaixo de 560px de tabela.',
+      descricao:
+        'surface="inherit" deixa a tabela sem fundo e o cabeçalho translúcido; com stickyHeader, --table-surface dá a cor opaca do cabeçalho. hideBelow={560} tira a entrega abaixo de 560px de tabela.',
       Previa: VendasSobreFaixa,
       codigo: `<div style={{ background: 'var(--pl-color-surface-muted)', '--table-surface': 'var(--pl-color-surface-muted)' }}>
   <Table label="Vendas da faixa" surface="inherit" stickyHeader>
@@ -808,57 +875,194 @@ export const pagina: Pagina = {
   Variantes,
   Modos,
   teclado: [
-    { teclas: ['Tab'], acao: 'Percorre os controles: marcar todas, a seleção de cada linha, a ordenação, a ajuda das colunas e o que houver nas células.' },
+    {
+      teclas: ['Tab'],
+      acao: 'Percorre os controles: marcar todas, a seleção de cada linha, a ordenação, a ajuda das colunas e o que houver nas células.',
+    },
     { teclas: ['Enter', 'Espaço'], acao: 'No título da coluna ordenável, alterna a direção.' },
     { teclas: ['Espaço'], acao: 'Marca ou desmarca a caixa, o radio ou a chave da linha.' },
   ],
   garantias: [
-    { garantia: 'Marcação tabular', como: <><code>table</code> nativa, nomeada por <code>label</code>.</>, teste: 'Table.test.tsx' },
-    { garantia: 'Ordenação anunciada', como: <><code>aria-sort</code> só nas colunas ordenáveis.</>, teste: 'Table.test.tsx' },
-    { garantia: 'Ajuda sem ponteiro', como: 'O ícone de ajuda é focável e nomeado pelo texto da dica.', teste: 'Table.test.tsx' },
-    { garantia: 'Seleção', como: 'Controles nativos nomeados pelo label da linha; marcar todas com estado indeterminado.', teste: 'Table.test.tsx' },
-    { garantia: 'Grupos de radio', como: 'Duas tabelas na mesma página não viram um grupo só.', teste: 'selecao.test.tsx' },
-    { garantia: 'Carregamento', como: <><code>aria-busy</code>, mensagem por <code>role=&quot;status&quot;</code> e esqueleto com <code>aria-hidden</code>.</>, teste: 'Table.test.tsx' },
+    {
+      garantia: 'Marcação tabular',
+      como: (
+        <>
+          <code>table</code> nativa, nomeada por <code>label</code>.
+        </>
+      ),
+      teste: 'Table.test.tsx',
+    },
+    {
+      garantia: 'Ordenação anunciada',
+      como: (
+        <>
+          <code>aria-sort</code> só nas colunas ordenáveis.
+        </>
+      ),
+      teste: 'Table.test.tsx',
+    },
+    {
+      garantia: 'Ajuda sem ponteiro',
+      como: 'O ícone de ajuda é focável e nomeado pelo texto da dica.',
+      teste: 'Table.test.tsx',
+    },
+    {
+      garantia: 'Seleção',
+      como: 'Controles nativos nomeados pelo label da linha; marcar todas com estado indeterminado.',
+      teste: 'Table.test.tsx',
+    },
+    {
+      garantia: 'Grupos de radio',
+      como: 'Duas tabelas na mesma página não viram um grupo só.',
+      teste: 'selecao.test.tsx',
+    },
+    {
+      garantia: 'Carregamento',
+      como: (
+        <>
+          <code>aria-busy</code>, mensagem por <code>role=&quot;status&quot;</code> e esqueleto com{' '}
+          <code>aria-hidden</code>.
+        </>
+      ),
+      teste: 'Table.test.tsx',
+    },
     { garantia: 'Vazio', como: 'Uma célula que ocupa todas as colunas.', teste: 'Table.test.tsx' },
-    { garantia: 'Barra de ferramentas', como: <>A <code>Table.Toolbar</code> é um grupo nomeado pelo <code>label</code>, sem <code>role=&quot;toolbar&quot;</code>, que pediria navegação por setas e impediria o uso do campo de busca.</>, teste: 'Table.test.tsx' },
-    { garantia: 'Alinhamento da barra', como: 'O respiro lateral da barra é o da margem da tabela, e o primeiro filho cresce até 360px, com os demais ao lado e quebra de linha.', teste: 'Table.test.tsx' },
+    {
+      garantia: 'Barra de ferramentas',
+      como: (
+        <>
+          A <code>Table.Toolbar</code> é um grupo nomeado pelo <code>label</code>, sem{' '}
+          <code>role=&quot;toolbar&quot;</code>, que pediria navegação por setas e impediria o uso do campo de busca.
+        </>
+      ),
+      teste: 'Table.test.tsx',
+    },
+    {
+      garantia: 'Alinhamento da barra',
+      como: 'O respiro lateral da barra é o da margem da tabela, e o primeiro filho cresce até 360px, com os demais ao lado e quebra de linha.',
+      teste: 'Table.test.tsx',
+    },
   ],
   notaDaApi: 'A Table aceita também as propriedades nativas de <div> e o ref, no envoltório de rolagem.',
   api: [
     { nome: 'label', tipo: 'string', descricao: 'Nome acessível da tabela.' },
-    { nome: 'rows', tipo: 'readonly TableRowItem[]', padrao: '[]', descricao: <>As linhas que a seleção conhece, com <code>id</code> e <code>disabled</code>.</> },
-    { nome: 'selectionMode', tipo: "'none' | 'single' | 'multiple'", padrao: "'none'", descricao: 'Liga a coluna de seleção.' },
-    { nome: 'selectionControl', tipo: "'checkbox' | 'radio' | 'toggle'", descricao: 'Sem ele, radio na única e checkbox na múltipla.' },
+    {
+      nome: 'rows',
+      tipo: 'readonly TableRowItem[]',
+      padrao: '[]',
+      descricao: (
+        <>
+          As linhas que a seleção conhece, com <code>id</code> e <code>disabled</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'selectionMode',
+      tipo: "'none' | 'single' | 'multiple'",
+      padrao: "'none'",
+      descricao: 'Liga a coluna de seleção.',
+    },
+    {
+      nome: 'selectionControl',
+      tipo: "'checkbox' | 'radio' | 'toggle'",
+      descricao: 'Sem ele, radio na única e checkbox na múltipla.',
+    },
     { nome: 'selectedIds', tipo: 'readonly string[]', descricao: 'Seleção controlada.' },
     { nome: 'defaultSelectedIds', tipo: 'readonly string[]', descricao: 'Seleção inicial, no modo não controlado.' },
     { nome: 'onSelectedIdsChange', tipo: '(ids: readonly string[]) => void', descricao: 'Recebe os ids marcados.' },
     { nome: 'highlightSelectedRow', tipo: 'boolean', padrao: 'true', descricao: 'Fundo na linha marcada.' },
-    { nome: 'sort', tipo: 'TableSort', descricao: <>Ordenação controlada: <code>{'{ column, direction }'}</code>.</> },
+    {
+      nome: 'sort',
+      tipo: 'TableSort',
+      descricao: (
+        <>
+          Ordenação controlada: <code>{'{ column, direction }'}</code>.
+        </>
+      ),
+    },
     { nome: 'defaultSort', tipo: 'TableSort', descricao: 'Ordenação inicial, no modo não controlado.' },
-    { nome: 'onSortChange', tipo: '(sort: TableSort) => void', descricao: 'Avisa a nova ordenação; os dados são reordenados pelo produto.' },
+    {
+      nome: 'onSortChange',
+      tipo: '(sort: TableSort) => void',
+      descricao: 'Avisa a nova ordenação; os dados são reordenados pelo produto.',
+    },
     { nome: 'size', tipo: "'sm' | 'md'", padrao: "'md'", descricao: 'Linhas de 48 ou 60px.' },
     { nome: 'striped', tipo: 'boolean', padrao: 'false', descricao: 'Fundo alternado nas linhas.' },
     { nome: 'divider', tipo: 'boolean', padrao: 'true', descricao: 'Linha entre as linhas.' },
     { nome: 'stickyHeader', tipo: 'boolean', padrao: 'false', descricao: 'Cabeçalho colado no topo da rolagem.' },
-    { nome: 'surface', tipo: "'default' | 'inherit'", padrao: "'default'", descricao: 'inherit: tabela sem fundo e cabeçalho translúcido, sobre a superfície em volta. Com stickyHeader, o cabeçalho fica opaco na cor de --table-surface.' },
+    {
+      nome: 'surface',
+      tipo: "'default' | 'inherit'",
+      padrao: "'default'",
+      descricao:
+        'inherit: tabela sem fundo e cabeçalho translúcido, sobre a superfície em volta. Com stickyHeader, o cabeçalho fica opaco na cor de --table-surface.',
+    },
     { nome: 'loading', tipo: 'boolean', padrao: 'false', descricao: 'Esqueleto no lugar das linhas.' },
     { nome: 'loadingMessage', tipo: 'string', padrao: "'Carregando'", descricao: 'Mensagem para o leitor de tela.' },
     { nome: 'Table.Column id', tipo: 'string', descricao: 'Obrigatório. Identifica a coluna na ordenação.' },
     { nome: 'Table.Column sortable', tipo: 'boolean', padrao: 'false', descricao: 'Título vira botão de ordenação.' },
-    { nome: 'Table.Column numeric', tipo: 'boolean', padrao: 'false', descricao: 'Valor à direita, em mono com dígitos alinhados.' },
-    { nome: 'Table.Column align', tipo: "'start' | 'center' | 'end'", descricao: 'Alinhamento; sem ele, end se numeric, senão start.' },
+    {
+      nome: 'Table.Column numeric',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Valor à direita, em mono com dígitos alinhados.',
+    },
+    {
+      nome: 'Table.Column align',
+      tipo: "'start' | 'center' | 'end'",
+      descricao: 'Alinhamento; sem ele, end se numeric, senão start.',
+    },
     { nome: 'Table.Column help', tipo: 'string', descricao: 'Texto da ajuda ao lado do título.' },
-    { nome: 'Table.Column hideBelow', tipo: "'sm' | 'md' | 'lg' | number", descricao: 'Esconde a coluna quando a largura da tabela chega ao breakpoint, ou à largura em pixels.' },
+    {
+      nome: 'Table.Column hideBelow',
+      tipo: "'sm' | 'md' | 'lg' | number",
+      descricao: 'Esconde a coluna quando a largura da tabela chega ao breakpoint, ou à largura em pixels.',
+    },
     { nome: 'Table.Column width', tipo: 'string', descricao: 'Largura da coluna.' },
-    { nome: 'Table.Body items', tipo: 'readonly T[]', descricao: <>Obrigatório. Cada item com <code>id</code>.</> },
-    { nome: 'Table.Body children', tipo: '(item: T) => ReactNode', descricao: 'Obrigatório. Desenha a linha de cada item.' },
-    { nome: 'Table.Body emptyTitle', tipo: 'string', padrao: "'Nenhum registro encontrado'", descricao: 'Título do vazio.' },
-    { nome: 'Table.Body emptyDescription', tipo: 'string', descricao: 'Texto do vazio; o padrão sugere rever a busca e os filtros.' },
+    {
+      nome: 'Table.Body items',
+      tipo: 'readonly T[]',
+      descricao: (
+        <>
+          Obrigatório. Cada item com <code>id</code>.
+        </>
+      ),
+    },
+    {
+      nome: 'Table.Body children',
+      tipo: '(item: T) => ReactNode',
+      descricao: 'Obrigatório. Desenha a linha de cada item.',
+    },
+    {
+      nome: 'Table.Body emptyTitle',
+      tipo: 'string',
+      padrao: "'Nenhum registro encontrado'",
+      descricao: 'Título do vazio.',
+    },
+    {
+      nome: 'Table.Body emptyDescription',
+      tipo: 'string',
+      descricao: 'Texto do vazio; o padrão sugere rever a busca e os filtros.',
+    },
     { nome: 'Table.Row id', tipo: 'string', descricao: 'Obrigatório. Chave da linha e da seleção.' },
-    { nome: 'Table.Row label', tipo: 'string', padrao: "'Selecionar linha'", descricao: 'Nome do controle de seleção da linha.' },
+    {
+      nome: 'Table.Row label',
+      tipo: 'string',
+      padrao: "'Selecionar linha'",
+      descricao: 'Nome do controle de seleção da linha.',
+    },
     { nome: 'Table.Row disabled', tipo: 'boolean', padrao: 'false', descricao: 'Desabilita o controle de seleção.' },
     { nome: 'Table.Toolbar label', tipo: 'string', descricao: 'Obrigatório. Nome do grupo, lido pelo leitor de tela.' },
-    { nome: 'Table.Toolbar children', tipo: 'ReactNode', descricao: 'A busca, que deve vir primeiro, e as ações. Fica acima da Table, dentro do mesmo contêiner, e aceita as propriedades nativas de div e o ref.' },
-    { nome: 'Table.Cell align, numeric, hideBelow', tipo: 'TableAlign, boolean, TableBreakpoint', descricao: 'Os mesmos da coluna; sem valor próprio, seguem a coluna da mesma posição.' },
+    {
+      nome: 'Table.Toolbar children',
+      tipo: 'ReactNode',
+      descricao:
+        'A busca, que deve vir primeiro, e as ações. Fica acima da Table, dentro do mesmo contêiner, e aceita as propriedades nativas de div e o ref.',
+    },
+    {
+      nome: 'Table.Cell align, numeric, hideBelow',
+      tipo: 'TableAlign, boolean, TableBreakpoint',
+      descricao: 'Os mesmos da coluna; sem valor próprio, seguem a coluna da mesma posição.',
+    },
   ],
 };

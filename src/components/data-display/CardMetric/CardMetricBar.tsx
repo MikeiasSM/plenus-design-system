@@ -104,10 +104,16 @@ export function CardMetricBar({
   const share = (value: number) => Math.abs(value) / magnitude;
   const signedTotal = total ?? segments.reduce((sum, segment) => sum + segment.value, 0);
   const describe = (segment: CardMetricSegment) =>
-    [segment.label, formatValue(segment.value), showPercent && formatPercent(share(segment.value))].filter(Boolean).join(', ');
+    [segment.label, formatValue(segment.value), showPercent && formatPercent(share(segment.value))]
+      .filter(Boolean)
+      .join(', ');
 
   // Negativo nao ocupa fatia de um total: so os positivos se reunem, e os negativos seguem a parte, no fim.
-  const slices: ChartSlice[] = segments.map((segment, index) => ({ color: colors[index], label: segment.label, value: segment.value }));
+  const slices: ChartSlice[] = segments.map((segment, index) => ({
+    color: colors[index],
+    label: segment.label,
+    value: segment.value,
+  }));
   const grouped = groupSmallSlices(
     slices.filter((slice) => slice.value > 0),
     { label: otherLabel, threshold: smallSegmentThreshold },
@@ -128,7 +134,9 @@ export function CardMetricBar({
         anchor={tooltip.anchor}
         columns={[{ format: formatValue, total: () => signedTotal }]}
         computed={
-          showPercent ? { compute: share, format: formatPercent, total: !drawn.some((segment) => segment.value < 0) } : 'none'
+          showPercent
+            ? { compute: share, format: formatPercent, total: !drawn.some((segment) => segment.value < 0) }
+            : 'none'
         }
         rows={rows}
         showTotal
@@ -142,15 +150,18 @@ export function CardMetricBar({
           role="img"
           tabIndex={0}
         >
-          {segments.map((segment, index) => drawn.includes(segment) && (
-            <span
-              className={[styles.segment, segment.value < 0 && styles.negative].filter(Boolean).join(' ')}
-              data-active={hovered === index || undefined}
-              key={segment.id ?? index}
-              onPointerEnter={() => setHovered(index)}
-              style={{ color: colors[index], flexGrow: Math.abs(segment.value) }}
-            />
-          ))}
+          {segments.map(
+            (segment, index) =>
+              drawn.includes(segment) && (
+                <span
+                  className={[styles.segment, segment.value < 0 && styles.negative].filter(Boolean).join(' ')}
+                  data-active={hovered === index || undefined}
+                  key={segment.id ?? index}
+                  onPointerEnter={() => setHovered(index)}
+                  style={{ color: colors[index], flexGrow: Math.abs(segment.value) }}
+                />
+              ),
+          )}
         </div>
       </ChartTooltip>
     </div>

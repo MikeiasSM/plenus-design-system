@@ -89,7 +89,13 @@ describe('Rating', () => {
 
       expect(grupo.tagName).toBe('FIELDSET');
       expect(radios).toHaveLength(5);
-      expect(radios.map((radio) => radio.getAttribute('aria-label'))).toEqual(['1 estrela', '2 estrelas', '3 estrelas', '4 estrelas', '5 estrelas']);
+      expect(radios.map((radio) => radio.getAttribute('aria-label'))).toEqual([
+        '1 estrela',
+        '2 estrelas',
+        '3 estrelas',
+        '4 estrelas',
+        '5 estrelas',
+      ]);
       expect(new Set(radios.map((radio) => radio.name)).size).toBe(1);
       expect(radios.some((radio) => radio.checked)).toBe(false);
       expect(screen.getByText('Sem nota')).toBeInTheDocument();
@@ -116,7 +122,9 @@ describe('Rating', () => {
     it('follows the controlled value', () => {
       function Controlado() {
         const [nota, setNota] = useState<number | null>(2);
-        return <Rating label="Atendimento" value={nota} onValueChange={(proxima) => setNota(proxima === 4 ? 5 : proxima)} />;
+        return (
+          <Rating label="Atendimento" value={nota} onValueChange={(proxima) => setNota(proxima === 4 ? 5 : proxima)} />
+        );
       }
       render(<Controlado />);
 
@@ -128,7 +136,9 @@ describe('Rating', () => {
 
     it('takes half stars with step 0.5: two radios per star, named with the decimal', () => {
       const onValueChange = vi.fn();
-      const { container } = render(<Rating label="Atendimento" step={0.5} valueLabels={NOMES} onValueChange={onValueChange} />);
+      const { container } = render(
+        <Rating label="Atendimento" step={0.5} valueLabels={NOMES} onValueChange={onValueChange} />,
+      );
       const radios = screen.getAllByRole('radio');
 
       expect(radios).toHaveLength(10);
@@ -139,13 +149,9 @@ describe('Rating', () => {
 
       expect(onValueChange).toHaveBeenCalledWith(3.5);
       expect(screen.getByText('3,5 de 5')).toBeInTheDocument();
-      expect([...container.querySelectorAll('[data-fill]')].map((estrela) => estrela.getAttribute('data-fill'))).toEqual([
-        'full',
-        'full',
-        'full',
-        'half',
-        'empty',
-      ]);
+      expect(
+        [...container.querySelectorAll('[data-fill]')].map((estrela) => estrela.getAttribute('data-fill')),
+      ).toEqual(['full', 'full', 'full', 'half', 'empty']);
     });
 
     it('clears the rating with clearable and returns the focus to the group', () => {
@@ -244,7 +250,9 @@ describe('Rating', () => {
     });
 
     it('draws a custom icon in both layers, full and empty', () => {
-      const { container } = render(<Rating label="Atendimento" defaultValue={2} max={3} icon={<svg data-testid="coracao" />} />);
+      const { container } = render(
+        <Rating label="Atendimento" defaultValue={2} max={3} icon={<svg data-testid="coracao" />} />,
+      );
 
       expect(screen.getAllByTestId('coracao')).toHaveLength(5);
       expect(container.querySelectorAll('[data-fill="full"]')).toHaveLength(2);

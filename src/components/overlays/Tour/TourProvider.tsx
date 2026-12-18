@@ -1,4 +1,14 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { isDevelopment } from '../../../utils/isDevelopment';
 
 /** Como o tour terminou: `completed` no Concluir ou na ação do último passo, `dismissed` no Fechar, no Esc ou por `stop`. */
@@ -142,7 +152,9 @@ function createCoordinator(options: RefObject<Options>): TourCoordinator {
       }
       if (active !== null && active !== id) {
         if (isDevelopment()) {
-          console.warn(`Tour: start('${id}') ignorado porque o tour "${active}" está aberto; apenas um tour fica aberto por vez.`);
+          console.warn(
+            `Tour: start('${id}') ignorado porque o tour "${active}" está aberto; apenas um tour fica aberto por vez.`,
+          );
         }
         return false;
       }

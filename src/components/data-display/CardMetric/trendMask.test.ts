@@ -1,4 +1,11 @@
-import { parseTrendMask, resolveTrendLine, trendCells, isTextCell, unknownTrendParts, type CardMetricTrendPart } from './trendMask';
+import {
+  parseTrendMask,
+  resolveTrendLine,
+  trendCells,
+  isTextCell,
+  unknownTrendParts,
+  type CardMetricTrendPart,
+} from './trendMask';
 
 function texto(mascara: string, presentes: readonly CardMetricTrendPart[]) {
   return parseTrendMask(mascara).map((linha) =>
@@ -10,10 +17,9 @@ function texto(mascara: string, presentes: readonly CardMetricTrendPart[]) {
 
 describe('mascara do Trend', () => {
   it('le uma linha por linha do texto, com partes e o texto entre elas', () => {
-    expect(texto('{change}{icon} {label}\n{value} · {description}', ['change', 'icon', 'label', 'value', 'description'])).toEqual([
-      '<change><icon> <label>',
-      '<value> · <description>',
-    ]);
+    expect(
+      texto('{change}{icon} {label}\n{value} · {description}', ['change', 'icon', 'label', 'value', 'description']),
+    ).toEqual(['<change><icon> <label>', '<value> · <description>']);
   });
 
   it('a parte ausente leva o separador junto, sem deixar o ponto orfao', () => {

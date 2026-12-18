@@ -45,12 +45,18 @@ export function FolhaDePagina() {
         <AppShell.PageBody>
           <PageHeader maxWidth={LARGURA}>
             <PageHeader.Title>Dados da filial</PageHeader.Title>
-            <PageHeader.Description>O nome e o endereço aparecem nos documentos emitidos por esta filial.</PageHeader.Description>
+            <PageHeader.Description>
+              O nome e o endereço aparecem nos documentos emitidos por esta filial.
+            </PageHeader.Description>
           </PageHeader>
           {/* O respiro vertical é de quem usa o Container: ele só cuida do lateral. */}
           <Container maxWidth={LARGURA} style={{ paddingBlock: 'var(--pl-space-5)' }}>
             <Card>
-              <Card.Header description="Como a filial é identificada no sistema." headingLevel={2} title="Identificação" />
+              <Card.Header
+                description="Como a filial é identificada no sistema."
+                headingLevel={2}
+                title="Identificação"
+              />
               <Card.Body>
                 <InputText label="Nome da filial" onValueChange={setNome} ref={campo} value={nome} />
               </Card.Body>
@@ -58,8 +64,12 @@ export function FolhaDePagina() {
           </Container>
         </AppShell.PageBody>
         <AppShell.PageFooter status={alterado ? 'Alterações não salvas' : 'Sem alterações'}>
-          <Button disabled={!alterado} onClick={() => concluir(salvo)} size="sm" variant="secondary">Descartar</Button>
-          <Button disabled={!alterado} onClick={() => concluir(nome)} size="sm">Salvar</Button>
+          <Button disabled={!alterado} onClick={() => concluir(salvo)} size="sm" variant="secondary">
+            Descartar
+          </Button>
+          <Button disabled={!alterado} onClick={() => concluir(nome)} size="sm">
+            Salvar
+          </Button>
         </AppShell.PageFooter>
       </AppShell.Page>
     </AppShell>

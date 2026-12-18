@@ -137,7 +137,9 @@ export function CopyField({
       )}
       {/* A chave troca o texto a cada copia, para a regiao anunciar de novo mesmo quando o texto se repete. */}
       <VisuallyHidden role="status">
-        {status !== 'idle' && <span key={count}>{copied ? (copiedAnnouncement ?? `${label} copiado`) : failedMessage}</span>}
+        {status !== 'idle' && (
+          <span key={count}>{copied ? (copiedAnnouncement ?? `${label} copiado`) : failedMessage}</span>
+        )}
       </VisuallyHidden>
     </div>
   );

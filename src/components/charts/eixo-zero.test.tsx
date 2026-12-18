@@ -16,9 +16,7 @@ describe('zero no eixo', () => {
   afterEach(() => Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth'));
 
   it('inclui o zero por padrao', () => {
-    render(
-      <ChartLine categories={['a', 'b']} series={[{ label: 'Ano', values: [2000, 2020] }]} title="x" />,
-    );
+    render(<ChartLine categories={['a', 'b']} series={[{ label: 'Ano', values: [2000, 2020] }]} title="x" />);
 
     expect(rotulos()).toContain('0');
   });
@@ -40,7 +38,15 @@ describe('zero no eixo', () => {
     render(
       <ChartScatter
         includeZero={false}
-        series={[{ label: 'Clientes', points: [{ label: 'a', x: 2000, y: 2010 }, { label: 'b', x: 2020, y: 2015 }] }]}
+        series={[
+          {
+            label: 'Clientes',
+            points: [
+              { label: 'a', x: 2000, y: 2010 },
+              { label: 'b', x: 2020, y: 2015 },
+            ],
+          },
+        ]}
         title="x"
       />,
     );
@@ -53,7 +59,15 @@ describe('zero no eixo', () => {
       <ChartScatter
         formatX={String}
         includeZero="y"
-        series={[{ label: 'Clientes', points: [{ label: 'a', x: 2000, y: 40 }, { label: 'b', x: 2020, y: 80 }] }]}
+        series={[
+          {
+            label: 'Clientes',
+            points: [
+              { label: 'a', x: 2000, y: 40 },
+              { label: 'b', x: 2020, y: 80 },
+            ],
+          },
+        ]}
         title="x"
       />,
     );
@@ -72,7 +86,8 @@ describe('zero no eixo', () => {
       />,
     );
 
-    const alturas = (d: string) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number).filter((_, indice) => indice % 2 === 1);
+    const alturas = (d: string) =>
+      (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number).filter((_, indice) => indice % 2 === 1);
     const area = alturas(document.querySelector('path')?.getAttribute('d') ?? '');
     const fundo = Math.max(...[...document.querySelectorAll('line')].map((linha) => Number(linha.getAttribute('y1'))));
 

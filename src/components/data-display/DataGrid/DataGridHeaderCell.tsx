@@ -103,7 +103,7 @@ export function DataGridHeaderCell({
     <div
       aria-colindex={colIndex}
       aria-labelledby={filter?.active ? `${labelId} ${stateId}` : labelId}
-      aria-sort={sortIndex === 0 && sortItem ? (sortItem.direction) : undefined}
+      aria-sort={sortIndex === 0 && sortItem ? sortItem.direction : undefined}
       className={[className, dropTarget && styles.dropTarget].filter(Boolean).join(' ')}
       data-column={columnId}
       data-row=""

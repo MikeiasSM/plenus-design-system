@@ -32,7 +32,12 @@ export function useScrollFocusable() {
     resize.observe(element);
     watchChildren();
 
-    mutation.observe(element, { attributeFilter: ['disabled', 'href', 'tabindex'], attributes: true, childList: true, subtree: true });
+    mutation.observe(element, {
+      attributeFilter: ['disabled', 'href', 'tabindex'],
+      attributes: true,
+      childList: true,
+      subtree: true,
+    });
 
     return () => {
       resize.disconnect();

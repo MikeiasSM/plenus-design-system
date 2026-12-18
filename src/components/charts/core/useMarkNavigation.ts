@@ -72,7 +72,10 @@ function neighbor(present: readonly MarkPosition[], from: MarkPosition, { column
   );
 
   return candidates.sort(
-    (a, b) => Math.abs(a.column - from.column) + Math.abs(a.row - from.row) - (Math.abs(b.column - from.column) + Math.abs(b.row - from.row)),
+    (a, b) =>
+      Math.abs(a.column - from.column) +
+      Math.abs(a.row - from.row) -
+      (Math.abs(b.column - from.column) + Math.abs(b.row - from.row)),
   )[0];
 }
 

@@ -8,15 +8,15 @@ updates:
       default-days: 7
     open-pull-requests-limit: 5
     ignore:
-      - dependency-name: "bootstrap-icons"
-      - dependency-name: "@types/node"
+      - dependency-name: 'bootstrap-icons'
+      - dependency-name: '@types/node'
         versions:
-          - ">=25"
+          - '>=25'
     groups:
       vitest:
         patterns:
-          - "vitest"
-          - "@vitest/*"
+          - 'vitest'
+          - '@vitest/*'
       dependencias:
         update-types:
           - minor
@@ -30,4 +30,4 @@ updates:
     groups:
       actions:
         patterns:
-          - "*"
+          - '*'

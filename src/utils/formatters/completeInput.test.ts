@@ -35,9 +35,12 @@ describe('completeDateInput', () => {
     expect(data(digitado)).toBe(esperado);
   });
 
-  it.each(['', '12345', '1234567', '32', '3102', '0000', '0', '00', '13/13', '01/03/2', '01/03/202'])('recusa %s', (digitado) => {
-    expect(data(digitado)).toBeUndefined();
-  });
+  it.each(['', '12345', '1234567', '32', '3102', '0000', '0', '00', '13/13', '01/03/2', '01/03/202'])(
+    'recusa %s',
+    (digitado) => {
+      expect(data(digitado)).toBeUndefined();
+    },
+  );
 
   it('le os grupos fechados pelo separador', () => {
     expect(data('01/3')).toBe('2026-03-01');

@@ -32,7 +32,9 @@ describe('--pl-control-border', () => {
   });
 
   it('o cartão do RadioGroup e o trilho do Switch desligado não ficam na borda clara', () => {
-    expect(read('src/components/forms/RadioGroup/RadioGroup.module.css')).not.toContain('border: 1px solid var(--pl-color-border-strong)');
+    expect(read('src/components/forms/RadioGroup/RadioGroup.module.css')).not.toContain(
+      'border: 1px solid var(--pl-color-border-strong)',
+    );
     expect(read('src/components/forms/Switch/Switch.module.css')).not.toContain('var(--pl-color-border-strong)');
   });
 

@@ -21,7 +21,10 @@ describe('filterBuilderModel', () => {
   });
 
   it('replaces one condition and the logic of one group, leaving the rest', () => {
-    const start = addItem(addItem(empty, [], newCondition(column)), [], { logic: 'and', conditions: [newCondition(column)] });
+    const start = addItem(addItem(empty, [], newCondition(column)), [], {
+      logic: 'and',
+      conditions: [newCondition(column)],
+    });
     const changed = replaceItem(start, [1, 0], { columnId: 'city', operator: 'contains', value: 'Rio' });
 
     expect((changed.conditions[1] as DataGridFilter).conditions[0]).toMatchObject({ value: 'Rio' });
@@ -31,7 +34,10 @@ describe('filterBuilderModel', () => {
   });
 
   it('removes a condition and the group it leaves empty', () => {
-    const start = addItem(addItem(empty, [], newCondition(column)), [], { logic: 'or', conditions: [newCondition(column)] });
+    const start = addItem(addItem(empty, [], newCondition(column)), [], {
+      logic: 'or',
+      conditions: [newCondition(column)],
+    });
 
     expect(removeItem(start, [0]).conditions).toHaveLength(1);
     expect(removeItem(start, [1, 0]).conditions).toHaveLength(1);

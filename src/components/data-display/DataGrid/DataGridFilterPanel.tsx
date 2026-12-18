@@ -163,17 +163,26 @@ export function DataGridFilterPanel({
   }
 
   function updateCondition(index: number, next: DraftCondition) {
-    setDraft((current) => ({ ...current, conditions: current.conditions.map((condition, i) => (i === index ? next : condition)) }));
+    setDraft((current) => ({
+      ...current,
+      conditions: current.conditions.map((condition, i) => (i === index ? next : condition)),
+    }));
   }
 
   const first = draft.conditions[0];
   const firstOperator = operators.find((operator) => operator.id === first?.operator);
-  const canAddSecond = kind !== 'set' && kind !== 'boolean' && firstOperator !== undefined && isComplete({ columnId, ...first, value: operandOf(kind, first.value) }, firstOperator);
+  const canAddSecond =
+    kind !== 'set' &&
+    kind !== 'boolean' &&
+    firstOperator !== undefined &&
+    isComplete({ columnId, ...first, value: operandOf(kind, first.value) }, firstOperator);
 
   return (
     <div className={styles.filterPanel}>
       {!editable ? (
-        <p className={styles.filterNote}>Este filtro foi montado fora do funil e não cabe nele. Limpe para escrever outro.</p>
+        <p className={styles.filterNote}>
+          Este filtro foi montado fora do funil e não cabe nele. Limpe para escrever outro.
+        </p>
       ) : kind === 'set' ? (
         <SetEditor header={header} options={options} selected={selected} onSelectedChange={setSelected} />
       ) : (
@@ -250,7 +259,15 @@ interface ConditionEditorProps {
   optionalLabel?: string;
 }
 
-export function ConditionEditor({ condition, header, kind, label, onChange, operators, optionalLabel }: ConditionEditorProps) {
+export function ConditionEditor({
+  condition,
+  header,
+  kind,
+  label,
+  onChange,
+  operators,
+  optionalLabel,
+}: ConditionEditorProps) {
   const operator = operators.find((candidate) => candidate.id === condition.operator);
   const selectOptions = [
     ...(optionalLabel ? [{ label: optionalLabel, value: '' }] : []),
@@ -273,7 +290,12 @@ export function ConditionEditor({ condition, header, kind, label, onChange, oper
         onValueChange={changeOperator}
       />
       {operator?.operand === 'single' && (
-        <OperandEditor kind={kind} label={`Valor de ${header}`} value={condition.value} onChange={(value) => onChange({ ...condition, value })} />
+        <OperandEditor
+          kind={kind}
+          label={`Valor de ${header}`}
+          value={condition.value}
+          onChange={(value) => onChange({ ...condition, value })}
+        />
       )}
       {operator?.operand === 'range' && (
         <div className={styles.filterRange}>
@@ -285,7 +307,9 @@ export function ConditionEditor({ condition, header, kind, label, onChange, oper
                 kind={kind}
                 label={`${part}, ${header}`}
                 value={range[index]}
-                onChange={(value) => onChange({ ...condition, value: range.map((item, i) => (i === index ? value : item)) })}
+                onChange={(value) =>
+                  onChange({ ...condition, value: range.map((item, i) => (i === index ? value : item)) })
+                }
               />
             );
           })}
@@ -310,19 +334,57 @@ function operandNumber(value: unknown) {
 
 function OperandEditor({ kind, label, onChange, value }: OperandEditorProps) {
   if (kind === 'date') {
-    return <DatePicker aria-label={label} size="sm" value={typeof value === 'string' && value ? value : null} onValueChange={(next) => onChange(next ?? '')} />;
+    return (
+      <DatePicker
+        aria-label={label}
+        size="sm"
+        value={typeof value === 'string' && value ? value : null}
+        onValueChange={(next) => onChange(next ?? '')}
+      />
+    );
   }
   if (kind === 'time') {
-    return <TimePicker aria-label={label} size="sm" value={typeof value === 'string' && value ? value : null} onValueChange={(next) => onChange(next ?? '')} />;
+    return (
+      <TimePicker
+        aria-label={label}
+        size="sm"
+        value={typeof value === 'string' && value ? value : null}
+        onValueChange={(next) => onChange(next ?? '')}
+      />
+    );
   }
   if (kind === 'datetime') {
-    return <DateTimePicker aria-label={label} size="sm" value={typeof value === 'string' && value ? value : null} onValueChange={(next) => onChange(next ?? '')} />;
+    return (
+      <DateTimePicker
+        aria-label={label}
+        size="sm"
+        value={typeof value === 'string' && value ? value : null}
+        onValueChange={(next) => onChange(next ?? '')}
+      />
+    );
   }
   if (kind === 'number') {
-    return <InputNumber aria-label={label} decimalScale={4} placeholder="Valor" size="sm" value={operandNumber(value)} onValueChange={(next) => onChange(next ?? '')} />;
+    return (
+      <InputNumber
+        aria-label={label}
+        decimalScale={4}
+        placeholder="Valor"
+        size="sm"
+        value={operandNumber(value)}
+        onValueChange={(next) => onChange(next ?? '')}
+      />
+    );
   }
 
-  return <InputText aria-label={label} placeholder="Valor" size="sm" value={typeof value === 'string' ? value : ''} onValueChange={onChange} />;
+  return (
+    <InputText
+      aria-label={label}
+      placeholder="Valor"
+      size="sm"
+      value={typeof value === 'string' ? value : ''}
+      onValueChange={onChange}
+    />
+  );
 }
 
 interface SetEditorProps {
@@ -361,7 +423,12 @@ export function SetEditor({ header, onSelectedChange, options: optionsOf, select
   function moveAmongOptions(event: KeyboardEvent<HTMLDivElement>) {
     const boxes = [...event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     const index = boxes.indexOf(event.target as HTMLInputElement);
-    const targets: Record<string, number> = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: boxes.length - 1 };
+    const targets: Record<string, number> = {
+      ArrowDown: index + 1,
+      ArrowUp: index - 1,
+      Home: 0,
+      End: boxes.length - 1,
+    };
     const next = targets[event.key];
 
     if (index < 0 || next === undefined) {

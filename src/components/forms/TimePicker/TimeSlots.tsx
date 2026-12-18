@@ -44,7 +44,16 @@ export function gerarHorarios(step: number, min = new Time(0, 0), max = new Time
   return horarios;
 }
 
-export function TimeSlots({ autoFocus = false, baseId, label = 'Horário', max, min, onChange, step = 30, value }: TimeSlotsProps) {
+export function TimeSlots({
+  autoFocus = false,
+  baseId,
+  label = 'Horário',
+  max,
+  min,
+  onChange,
+  step = 30,
+  value,
+}: TimeSlotsProps) {
   const [texto, setTexto] = useState(() => paraTextoDeHora(value));
   const [digitando, setDigitando] = useState(false);
   const listboxRef = useRef<HTMLElement | null>(null);

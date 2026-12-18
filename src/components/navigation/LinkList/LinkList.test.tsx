@@ -18,7 +18,11 @@ describe('LinkList', () => {
 
   it('entrega href e linkProps ao componente de link da aplicacao', () => {
     function LinkDaApp({ children, href, to, ...props }: { children: React.ReactNode; href?: string; to?: string }) {
-      return <a data-roteador="app" href={href ?? to} {...props}>{children}</a>;
+      return (
+        <a data-roteador="app" href={href ?? to} {...props}>
+          {children}
+        </a>
+      );
     }
 
     render(

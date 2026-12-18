@@ -23,9 +23,7 @@ function Example({ accountMode, nestedMode, panelStyle, panelWidth, withItems = 
   return (
     <AppShell {...props}>
       <Sidebar>
-        <Sidebar.Rail
-          footer={<Sidebar.RailAccount label="Conta: Suporte">RM</Sidebar.RailAccount>}
-        >
+        <Sidebar.Rail footer={<Sidebar.RailAccount label="Conta: Suporte">RM</Sidebar.RailAccount>}>
           <Sidebar.RailItem current href="/vendas" icon="V" label="Vendas" />
           <Sidebar.RailItem href="/clientes" icon="C" label="Clientes" />
         </Sidebar.Rail>
@@ -265,7 +263,10 @@ describe('Sidebar', () => {
 
       expect(regras.get('.accountCard')).toMatchObject({ position: 'absolute', bottom: '100%', left: '0', right: '0' });
       expect(regras.get('.account')).toMatchObject({ position: 'relative', flex: 'none' });
-      expect(regras.get('.accountNav')).toMatchObject({ 'box-shadow': 'var(--pl-sh-up)', background: 'var(--pl-color-surface)' });
+      expect(regras.get('.accountNav')).toMatchObject({
+        'box-shadow': 'var(--pl-sh-up)',
+        background: 'var(--pl-color-surface)',
+      });
       expect(regras.get('.list')?.flex).toBe('1');
     });
 
@@ -383,7 +384,11 @@ describe('Sidebar', () => {
       render(<Example />);
       fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }));
 
-      expect(fireEvent.click(within(screen.getByRole('navigation', { name: 'Módulos' })).getByRole('link', { name: 'Vendas' }))).toBe(false);
+      expect(
+        fireEvent.click(
+          within(screen.getByRole('navigation', { name: 'Módulos' })).getByRole('link', { name: 'Vendas' }),
+        ),
+      ).toBe(false);
 
       expect(screen.getByRole('dialog', { name: 'Menu' })).toBeInTheDocument();
     });
@@ -418,8 +423,18 @@ describe('Sidebar', () => {
           <AppShell>
             <Sidebar>
               <Sidebar.Rail>
-                <Sidebar.RailItem current={module === 'vendas'} icon="V" label="Vendas" onClick={() => setModule('vendas')} />
-                <Sidebar.RailItem current={module === 'inicio'} icon="I" label="Início" onClick={() => setModule('inicio')} />
+                <Sidebar.RailItem
+                  current={module === 'vendas'}
+                  icon="V"
+                  label="Vendas"
+                  onClick={() => setModule('vendas')}
+                />
+                <Sidebar.RailItem
+                  current={module === 'inicio'}
+                  icon="I"
+                  label="Início"
+                  onClick={() => setModule('inicio')}
+                />
               </Sidebar.Rail>
               {module === 'vendas' && (
                 <Sidebar.Panel label="Vendas">
@@ -449,7 +464,10 @@ describe('Sidebar', () => {
     const moldura = () => regrasDaFolha('src/components/navigation/Sidebar/Sidebar.module.css');
 
     it('trilho e submenu andam na grade de 34px mais 2px', () => {
-      expect(moldura().get('.railItem, .railAccount')).toMatchObject({ width: 'var(--sidebar-row, var(--_sidebar-row))', height: 'var(--sidebar-row, var(--_sidebar-row))' });
+      expect(moldura().get('.railItem, .railAccount')).toMatchObject({
+        width: 'var(--sidebar-row, var(--_sidebar-row))',
+        height: 'var(--sidebar-row, var(--_sidebar-row))',
+      });
       expect(painel().get('.item')?.height).toBe('var(--sidebar-row, var(--_sidebar-row))');
       expect(painel().get('.nested .item')?.height).toBeUndefined();
       expect(painel().get('.items')?.gap).toBe('2px');
@@ -458,7 +476,11 @@ describe('Sidebar', () => {
 
     it('a marca do trilho e o cabeçalho começam na mesma altura, com 24px até o conteúdo', () => {
       expect(moldura().get('.rail')?.padding).toBe('9px 0 8px');
-      expect(painel().get('.inner')).toMatchObject({ 'padding-block': '10px 4px', 'padding-left': '12px', 'padding-right': '8px' });
+      expect(painel().get('.inner')).toMatchObject({
+        'padding-block': '10px 4px',
+        'padding-left': '12px',
+        'padding-right': '8px',
+      });
       expect(moldura().get('.brand')?.['margin-bottom']).toBe('24px');
       expect(painel().get('.head')?.['margin-bottom']).toBe('24px');
     });
@@ -492,7 +514,10 @@ describe('Sidebar', () => {
     it('o ativo do submenu leva fundo leve e barra solta, sem borda nem sombra', () => {
       const ativo = painel().get(".item[aria-current='page']")!;
 
-      expect(ativo).toMatchObject({ background: 'var(--pl-color-primary-tint)', color: 'var(--pl-color-on-primary-container)' });
+      expect(ativo).toMatchObject({
+        background: 'var(--pl-color-primary-tint)',
+        color: 'var(--pl-color-on-primary-container)',
+      });
       expect(ativo['box-shadow']).toBeUndefined();
       expect(painel().get(".item[aria-current='page']::before")).toMatchObject({
         left: '-8px',
@@ -505,21 +530,34 @@ describe('Sidebar', () => {
     });
 
     it('o hover do submenu e do trilho tinge de leve e mantém o texto na cor normal', () => {
-      expect(painel().get('.item:hover')).toMatchObject({ background: 'var(--pl-color-primary-tint-hover)', color: 'var(--pl-color-text)' });
-      expect(moldura().get('.railItem:hover')).toMatchObject({ background: 'var(--pl-color-primary-tint-hover)', color: 'var(--pl-color-text)' });
+      expect(painel().get('.item:hover')).toMatchObject({
+        background: 'var(--pl-color-primary-tint-hover)',
+        color: 'var(--pl-color-text)',
+      });
+      expect(moldura().get('.railItem:hover')).toMatchObject({
+        background: 'var(--pl-color-primary-tint-hover)',
+        color: 'var(--pl-color-text)',
+      });
     });
 
     it('pressionar o item do submenu e do trilho usa o fundo do ativo, sem valer no atual nem no desabilitado', () => {
       const pressionado = { background: 'var(--pl-color-primary-tint)', color: 'var(--pl-color-text)' };
 
-      expect(painel().get(".item:not([aria-current='page']):not(:disabled):not([aria-disabled='true']):active")).toEqual(pressionado);
-      expect(moldura().get(".railItem:not([aria-current='page']):not(:disabled):not([aria-disabled='true']):active")).toEqual(pressionado);
+      expect(
+        painel().get(".item:not([aria-current='page']):not(:disabled):not([aria-disabled='true']):active"),
+      ).toEqual(pressionado);
+      expect(
+        moldura().get(".railItem:not([aria-current='page']):not(:disabled):not([aria-disabled='true']):active"),
+      ).toEqual(pressionado);
     });
 
     it('o ativo do trilho usa o fundo leve do submenu, sem barra', () => {
       const ativo = moldura().get(".railItem[aria-current='page']")!;
 
-      expect(ativo).toMatchObject({ background: 'var(--pl-color-primary-tint)', color: 'var(--pl-color-on-primary-container)' });
+      expect(ativo).toMatchObject({
+        background: 'var(--pl-color-primary-tint)',
+        color: 'var(--pl-color-on-primary-container)',
+      });
       expect(moldura().get(".railItem[aria-current='page']::before")).toBeUndefined();
     });
 
@@ -534,8 +572,13 @@ describe('Sidebar', () => {
     it('o grupo do alto tem divisor na borda da casca, e o ícone do módulo lê a cor de ícone', () => {
       const regras = regrasDaFolha('src/components/navigation/Sidebar/Sidebar.module.css');
 
-      expect(regras.get('.railHeader')?.['border-bottom']).toBe('1px solid var(--pl-shell-border, var(--pl-color-border))');
-      expect(regras.get('.railIcon')).toMatchObject({ display: 'contents', color: 'var(--sidebar-icon-color, currentColor)' });
+      expect(regras.get('.railHeader')?.['border-bottom']).toBe(
+        '1px solid var(--pl-shell-border, var(--pl-color-border))',
+      );
+      expect(regras.get('.railIcon')).toMatchObject({
+        display: 'contents',
+        color: 'var(--sidebar-icon-color, currentColor)',
+      });
     });
 
     it('o módulo atual mantém a cor de estado no ícone, mesmo com a cor de ícone definida', () => {
@@ -591,7 +634,9 @@ describe('Sidebar', () => {
     });
 
     it('preserva o style do consumidor, e o width prevalece sobre a variável passada nele', () => {
-      render(<Example panelStyle={{ color: 'red', '--sidebar-panel-width': '200px' } as CSSProperties} panelWidth={300} />);
+      render(
+        <Example panelStyle={{ color: 'red', '--sidebar-panel-width': '200px' } as CSSProperties} panelWidth={300} />,
+      );
 
       expect(painel().style.color).toBe('red');
       expect(painel().style.getPropertyValue('--sidebar-panel-width')).toBe('300px');
@@ -602,7 +647,9 @@ describe('Sidebar', () => {
       render(<Example panelWidth={280} />);
       fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }));
 
-      expect(within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('navigation', { name: 'Vendas' })).toBeInTheDocument();
+      expect(
+        within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('navigation', { name: 'Vendas' }),
+      ).toBeInTheDocument();
       expect(painel().style.getPropertyValue('--sidebar-panel-width')).toBe('280px');
       expect(painel()).toHaveClass(panelStyles.narrow!);
     });

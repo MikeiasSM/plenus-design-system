@@ -81,7 +81,9 @@ describe('Sparkline', () => {
   it('e uma imagem nomeada pelo rotulo e pela tendencia', () => {
     render(<Sparkline data={vendas} label="Vendas nos últimos 30 dias" />);
 
-    expect(screen.getByRole('img', { name: nomeado('Vendas nos últimos 30 dias: sobe 12%, de 18,2 mil a 20,4 mil') })).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: nomeado('Vendas nos últimos 30 dias: sobe 12%, de 18,2 mil a 20,4 mil') }),
+    ).toBeInTheDocument();
   });
 
   it('o aria-label informado vence o nome calculado', () => {
@@ -146,7 +148,9 @@ describe('Sparkline', () => {
 
     expect(barras).toHaveLength(3);
     expect(container.querySelectorAll('path')).toHaveLength(0);
-    barras.forEach((barra) => expect(Number(barra.getAttribute('y')) + Number(barra.getAttribute('height'))).toBeCloseTo(24));
+    barras.forEach((barra) =>
+      expect(Number(barra.getAttribute('y')) + Number(barra.getAttribute('height'))).toBeCloseTo(24),
+    );
     expect(Number(barras[2].getAttribute('height'))).toBeCloseTo(24);
     expect(Number(barras[0].getAttribute('height'))).toBeCloseTo(6);
   });

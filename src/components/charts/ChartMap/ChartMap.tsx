@@ -52,7 +52,18 @@ import {
 } from './mapGeometry';
 import { CALLOUT_GAP, calloutWidth, planLabels, type LabelCandidate, type LabelPlan } from './mapLabels';
 import { ChartMapZoomControls, zoomAnnouncement, zoomHint } from './ChartMapZoomControls';
-import { centerView, clampView, initialView, isInitialView, projectionOf, sameView, viewFrame, ZOOM_STEP, zoomView, type ChartMapView } from './mapView';
+import {
+  centerView,
+  clampView,
+  initialView,
+  isInitialView,
+  projectionOf,
+  sameView,
+  viewFrame,
+  ZOOM_STEP,
+  zoomView,
+  type ChartMapView,
+} from './mapView';
 import { useMapGestures } from './useMapGestures';
 import { buildColorScale, type ChartColorScale, type ColorScale } from '../scales/colorScale';
 import type { Point, Ring } from './polylabel';
@@ -281,7 +292,16 @@ interface LabelInput {
 
 const NO_LABELS: LabelPlan = { callouts: [], inside: [] };
 
-function planRegionLabels({ callouts, cropped, drawingWidth, font, height, projection, target, valueOf }: LabelInput): LabelPlan {
+function planRegionLabels({
+  callouts,
+  cropped,
+  drawingWidth,
+  font,
+  height,
+  projection,
+  target,
+  valueOf,
+}: LabelInput): LabelPlan {
   const visible = cropped
     ? target.filter((region) => {
         const [[left, top], [right, bottom]] = projectedBounds(region, projection);
@@ -317,7 +337,18 @@ function planRegionLabels({ callouts, cropped, drawingWidth, font, height, proje
  * Enquadra e rotula. A altura e a que a geometria pede na largura, ate a maxima, sem faixa vazia. Quando algum rotulo
  * vai para a coluna, o desenho cede a largura dela e e enquadrado e rotulado de novo.
  */
-function layoutMap({ all, callouts, fixedHeight, font, frame, labels, maxHeight, target, valueOf, width }: LayoutInput): MapLayout {
+function layoutMap({
+  all,
+  callouts,
+  fixedHeight,
+  font,
+  frame,
+  labels,
+  maxHeight,
+  target,
+  valueOf,
+  width,
+}: LayoutInput): MapLayout {
   const corners = frame?.corners ?? cornersOf(target);
   const padding = frame?.padding ?? MAP_PADDING;
   const maxZoom = frame ? MAX_MARKER_ZOOM : target.length === all.length ? undefined : MAX_FOCUS_ZOOM;
@@ -328,7 +359,16 @@ function layoutMap({ all, callouts, fixedHeight, font, frame, labels, maxHeight,
       : Math.round(Math.min(maxHeight, Math.max(MIN_HEIGHT, naturalHeight(corners, drawingWidth, padding))));
     const projection = fitProjection(corners, all, drawingWidth, height, { maxZoom, padding });
     const plan = labels
-      ? planRegionLabels({ callouts: withCallouts, cropped: frame !== undefined, drawingWidth, font, height, projection, target, valueOf })
+      ? planRegionLabels({
+          callouts: withCallouts,
+          cropped: frame !== undefined,
+          drawingWidth,
+          font,
+          height,
+          projection,
+          target,
+          valueOf,
+        })
       : NO_LABELS;
 
     return { drawingWidth, height, plan, projection };
@@ -341,7 +381,9 @@ function layoutMap({ all, callouts, fixedHeight, font, frame, labels, maxHeight,
   }
 
   const measure = (text: string) => measureLabel(text, font);
-  const gutter = Math.ceil(Math.max(...first.plan.callouts.map((label) => calloutWidth(label, measure))) + CALLOUT_GAP + 4);
+  const gutter = Math.ceil(
+    Math.max(...first.plan.callouts.map((label) => calloutWidth(label, measure))) + CALLOUT_GAP + 4,
+  );
 
   // A coluna so fica enquanto o mapa ainda cabe ao lado dela: sem isso, o mapa fica por conta do rotulo.
   return width - gutter < CHART_MIN_PLOT.width ? pass(width, false) : pass(Math.max(width - gutter, width / 2));
@@ -484,7 +526,12 @@ export function ChartMap({
         value: typeof value === 'number' && Number.isFinite(value) ? value : null,
       };
     });
-    const mapScale = buildColorScale(colorScale, read.flatMap((item) => item.value ?? []), formatValue, accent);
+    const mapScale = buildColorScale(
+      colorScale,
+      read.flatMap((item) => item.value ?? []),
+      formatValue,
+      accent,
+    );
     const withValue = read.filter((item) => item.value !== null).sort((a, b) => b.value! - a.value!);
     const rankOf = new Map(withValue.map((item, index) => [item.region.id, index + 1]));
     const all = read.map((item): RegionEntry => {
@@ -533,17 +580,24 @@ export function ChartMap({
   }, [data, regions]);
   useEffect(() => {
     if (orphanKey && isDevelopment()) {
-      console.warn(`ChartMap "${title}": ${orphanKey.split(', ').length} dado(s) sem região na geometria, fora do desenho: ${orphanKey}.`);
+      console.warn(
+        `ChartMap "${title}": ${orphanKey.split(', ').length} dado(s) sem região na geometria, fora do desenho: ${orphanKey}.`,
+      );
     }
   }, [orphanKey, title]);
 
   const markerSeries = markers ?? [];
-  const markerColors = useMemo(() => resolveSeriesColors(markerSeries, { accent, palette }), [accent, palette, markerSeries]);
+  const markerColors = useMemo(
+    () => resolveSeriesColors(markerSeries, { accent, palette }),
+    [accent, palette, markerSeries],
+  );
   const validPoints = useMemo(
     () =>
       new Set(
         (markers ?? []).flatMap((series) =>
-          series.points.filter((point) => [point.latitude, point.longitude, point.value].every(Number.isFinite) && point.value >= 0),
+          series.points.filter(
+            (point) => [point.latitude, point.longitude, point.value].every(Number.isFinite) && point.value >= 0,
+          ),
         ),
       ),
     [markers],
@@ -587,9 +641,14 @@ export function ChartMap({
   const maxHeight = fillHeight ? plot.height : height;
 
   const removed = useFit(
-    width > 0 && maxHeight > 0 ? ['legend'] as const : [],
+    width > 0 && maxHeight > 0 ? (['legend'] as const) : [],
     (partes, legendaEstava) =>
-      plotRoom({ height: maxHeight, width }, colorLegendRoom(legendPosition, fillHeight), legendaEstava, !partes.has('legend')),
+      plotRoom(
+        { height: maxHeight, width },
+        colorLegendRoom(legendPosition, fillHeight),
+        legendaEstava,
+        !partes.has('legend'),
+      ),
     CHART_MIN_PLOT,
   );
   const shownLegend = removed.has('legend') ? 'none' : legendPosition;
@@ -617,7 +676,19 @@ export function ChartMap({
       valueOf,
       width,
     });
-  }, [empty, fillHeight, inPlay, labelsOn, markerFrame, maxHeight, plot.font, regions, smallRegionLabels, valueOf, width]);
+  }, [
+    empty,
+    fillHeight,
+    inPlay,
+    labelsOn,
+    markerFrame,
+    maxHeight,
+    plot.font,
+    regions,
+    smallRegionLabels,
+    valueOf,
+    width,
+  ]);
 
   const markerPositions = useMemo(
     () => [...validPoints].map((point): Point => [point.longitude, point.latitude]),
@@ -663,7 +734,13 @@ export function ChartMap({
     onViewChange?.(next);
   }
 
-  const gestures = useMapGestures({ frame: viewport, onChange: commitView, svgRef, view: activeView, visible: !tableView });
+  const gestures = useMapGestures({
+    frame: viewport,
+    onChange: commitView,
+    svgRef,
+    view: activeView,
+    visible: !tableView,
+  });
 
   // Com a vista deslocada, o mapa e reenquadrado e rotulado so com o que cabe: a coluna de rotulos fica de fora.
   const layout = useMemo(() => {
@@ -695,7 +772,10 @@ export function ChartMap({
   const pathProjection = useMemo(
     () =>
       moved && viewport && projection
-        ? projectionOf(viewport, activeView).clipExtent([[-CLIP_MARGIN, -CLIP_MARGIN], [drawingWidth + CLIP_MARGIN, plotHeight + CLIP_MARGIN]])
+        ? projectionOf(viewport, activeView).clipExtent([
+            [-CLIP_MARGIN, -CLIP_MARGIN],
+            [drawingWidth + CLIP_MARGIN, plotHeight + CLIP_MARGIN],
+          ])
         : projection,
     [activeView, drawingWidth, moved, plotHeight, projection, viewport],
   );
@@ -707,7 +787,12 @@ export function ChartMap({
     const path = geoPath(pathProjection);
     const isOutside = (region: MapRegion) => {
       const [[left, top], [right, bottom]] = projectedBounds(region, projection);
-      return right < -CLIP_MARGIN || left > drawingWidth + CLIP_MARGIN || bottom < -CLIP_MARGIN || top > plotHeight + CLIP_MARGIN;
+      return (
+        right < -CLIP_MARGIN ||
+        left > drawingWidth + CLIP_MARGIN ||
+        bottom < -CLIP_MARGIN ||
+        top > plotHeight + CLIP_MARGIN
+      );
     };
 
     return new Map(regions.map((region) => [region.id, moved && isOutside(region) ? '' : (path(region.shape) ?? '')]));
@@ -813,7 +898,9 @@ export function ChartMap({
     const entry = entryOfMark(mark);
     const marker = markerOfMark(mark);
 
-    onHover?.(entry ? { kind: 'region', ...regionEvent(entry) } : marker ? { kind: 'marker', ...markerEvent(marker) } : null);
+    onHover?.(
+      entry ? { kind: 'region', ...regionEvent(entry) } : marker ? { kind: 'marker', ...markerEvent(marker) } : null,
+    );
   }
 
   function activate(mark: string | null) {
@@ -844,7 +931,11 @@ export function ChartMap({
     const entry = entryOfMark(mark);
     const marker = markerOfMark(mark);
 
-    return entry && projection ? geoPath(projection).centroid(entry.region.shape) : marker ? [marker.x, marker.y] : [0, 0];
+    return entry && projection
+      ? geoPath(projection).centroid(entry.region.shape)
+      : marker
+        ? [marker.x, marker.y]
+        : [0, 0];
   }
 
   /** A marca focada pelo teclado fora da vista leva a vista ate ela. */
@@ -956,7 +1047,9 @@ export function ChartMap({
         return (
           <path
             aria-label={entry.description}
-            aria-pressed={regionsInteractive && regionSelectable ? entry.region.id === currentSelectedRegion : undefined}
+            aria-pressed={
+              regionsInteractive && regionSelectable ? entry.region.id === currentSelectedRegion : undefined
+            }
             className={`${styles.region} ${regionsInteractive ? styles.clickable : ''} ${dimmed ? styles.dimmed : ''}`}
             d={paths.get(entry.region.id)}
             data-mark={mark}
@@ -968,14 +1061,25 @@ export function ChartMap({
           />
         );
       }),
-    [currentSelectedRegion, entries, highlightedKey, noDataFill, paths, regionSelectable, regionsInteractive, strokeWidth, tabStop],
+    [
+      currentSelectedRegion,
+      entries,
+      highlightedKey,
+      noDataFill,
+      paths,
+      regionSelectable,
+      regionsInteractive,
+      strokeWidth,
+      tabStop,
+    ],
   );
   // A divisa passa por cima do preenchimento e da borda da regiao; a borda volta por cima para continuar mandando.
   const regionBorders = useMemo(
     () =>
-      subdivisionPath &&
-      [
-        ...context.map((region, index) => <path className={styles.border} d={paths.get(region.id)} key={`c${index}`} strokeWidth={strokeWidth} />),
+      subdivisionPath && [
+        ...context.map((region, index) => (
+          <path className={styles.border} d={paths.get(region.id)} key={`c${index}`} strokeWidth={strokeWidth} />
+        )),
         ...entries.map((entry, index) => (
           <path
             className={`${styles.border} ${isDimmed(entry.key, highlightedKey) ? styles.dimmed : ''}`}
@@ -1000,7 +1104,9 @@ export function ChartMap({
     const missing = noDataCount > 0 ? ` ${noDataCount} sem dado.` : '';
     const hint = [
       interactive ? ' Use as setas para percorrer as marcas.' : '',
-      zoomable ? ' Use + e - para aproximar e afastar, 0 para voltar ao enquadramento e Shift com as setas para arrastar.' : '',
+      zoomable
+        ? ' Use + e - para aproximar e afastar, 0 para voltar ao enquadramento e Shift com as setas para arrastar.'
+        : '',
     ].join('');
 
     if (!scale.numeric || ranked.length === 0) {
@@ -1052,7 +1158,11 @@ export function ChartMap({
 
       {subdivisionPath && (
         <g aria-hidden="true" className={styles.passThrough} clipPath={clip}>
-          <path className={styles.subdivision} d={subdivisionPath} strokeWidth={Math.min(strokeWidth, strokeWidthFor(subdivisionOutlines.length)) * SUBDIVISION_RATIO} />
+          <path
+            className={styles.subdivision}
+            d={subdivisionPath}
+            strokeWidth={Math.min(strokeWidth, strokeWidthFor(subdivisionOutlines.length)) * SUBDIVISION_RATIO}
+          />
           {regionBorders}
         </g>
       )}
@@ -1168,7 +1278,9 @@ export function ChartMap({
         label: series.label,
       }))}
       markerSizes={
-        hasMarkers ? { maximum: radius.domain()[1], radiusOf: (value) => Math.max(markerMinSize, radius(value)) } : undefined
+        hasMarkers
+          ? { maximum: radius.domain()[1], radiusOf: (value) => Math.max(markerMinSize, radius(value)) }
+          : undefined
       }
       markerValueLabel={markerValueLabel}
       noData={
@@ -1202,10 +1314,17 @@ export function ChartMap({
       ? []
       : series.points
           .filter((point) => validPoints.has(point))
-          .map((point) => ({ key: `${series.id}:${point.id}`, name: point.label, series: series.label, value: formatValue(point.value) })),
+          .map((point) => ({
+            key: `${series.id}:${point.id}`,
+            name: point.label,
+            series: series.label,
+            value: formatValue(point.value),
+          })),
   );
   const { figureProps, titleClassName } = chartRoot(root, {
-    figure: fillHeight ? `${styles.figure} ${chartStyles.figure} ${styles.figureFill}` : `${styles.figure} ${chartStyles.figure}`,
+    figure: fillHeight
+      ? `${styles.figure} ${chartStyles.figure} ${styles.figureFill}`
+      : `${styles.figure} ${chartStyles.figure}`,
     title: chartStyles.title,
   });
 
@@ -1258,7 +1377,11 @@ export function ChartMap({
             valueLabel={valueLabel}
           />
         ) : (
-          <div className={`${styles.plot} ${fillHeight ? styles.plotFill : ''} ${zoomable ? styles.plotZoomable : ''}`} ref={plot.ref} {...touch.props}>
+          <div
+            className={`${styles.plot} ${fillHeight ? styles.plotFill : ''} ${zoomable ? styles.plotZoomable : ''}`}
+            ref={plot.ref}
+            {...touch.props}
+          >
             {svg && (showTooltip ? <ChartTooltip {...tooltip}>{svg}</ChartTooltip> : svg)}
             {viewport && activeView && (
               <>
@@ -1268,8 +1391,14 @@ export function ChartMap({
                     canZoomIn={activeView.scale < viewport.maxScale}
                     canZoomOut={activeView.scale > 1}
                     onReset={() => commitView(initialView(viewport))}
-                    onZoomIn={() => commitView(zoomView(viewport, activeView, ZOOM_STEP, [viewport.width / 2, viewport.height / 2]))}
-                    onZoomOut={() => commitView(zoomView(viewport, activeView, 1 / ZOOM_STEP, [viewport.width / 2, viewport.height / 2]))}
+                    onZoomIn={() =>
+                      commitView(zoomView(viewport, activeView, ZOOM_STEP, [viewport.width / 2, viewport.height / 2]))
+                    }
+                    onZoomOut={() =>
+                      commitView(
+                        zoomView(viewport, activeView, 1 / ZOOM_STEP, [viewport.width / 2, viewport.height / 2]),
+                      )
+                    }
                   />
                 )}
                 <span className={styles.visuallyHidden} role="status">

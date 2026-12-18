@@ -24,7 +24,11 @@ const playground = definirPlayground({
   codigo: (valores) => gerarJsx('SaveStatus', [['status', valores.status, 'idle']], valores.texto),
   verificar: (valores) => {
     const verificacoes: Verificacao[] = [
-      { nivel: 'ok', titulo: 'Anunciada', detalhe: 'A região de status fica sempre montada: a mudança do texto é lida sem tirar o foco.' },
+      {
+        nivel: 'ok',
+        titulo: 'Anunciada',
+        detalhe: 'A região de status fica sempre montada: a mudança do texto é lida sem tirar o foco.',
+      },
     ];
 
     if (!valores.texto.trim() && valores.status !== 'idle') {
@@ -58,8 +62,9 @@ function Variantes() {
       <h3>Os cinco estados</h3>
       <Situacoes />
       <p className="note">
-        <code>saving</code> mostra o indicador de progresso, <code>saved</code> um sinal de pronto no tom de sucesso e <code>error</code> um
-        sinal de erro no tom de perigo. <code>dirty</code> e <code>idle</code> ficam só com o texto, em tom terciário.
+        <code>saving</code> mostra o indicador de progresso, <code>saved</code> um sinal de pronto no tom de sucesso e{' '}
+        <code>error</code> um sinal de erro no tom de perigo. <code>dirty</code> e <code>idle</code> ficam só com o
+        texto, em tom terciário.
       </p>
       <VerCodigo
         codigo={`<SaveStatus status="idle">Sem alterações</SaveStatus>
@@ -90,7 +95,13 @@ function Rascunho() {
     }, 800);
   }
 
-  const texto = { idle: 'Nenhuma alteração ainda', dirty: '', saving: 'Salvando rascunho…', saved: `Rascunho salvo às ${hora}`, error: '' }[status];
+  const texto = {
+    idle: 'Nenhuma alteração ainda',
+    dirty: '',
+    saving: 'Salvando rascunho…',
+    saved: `Rascunho salvo às ${hora}`,
+    error: '',
+  }[status];
 
   return (
     <div style={{ width: '100%', maxWidth: 420 }}>
@@ -130,7 +141,9 @@ export const pagina: Pagina = {
           <Card>
             <Card.Body>Desconto sem aprovação: 5%</Card.Body>
             <Card.Footer start={<SaveStatus status="dirty">Alterações não salvas</SaveStatus>}>
-              <Button size="sm" variant="secondary">Descartar</Button>
+              <Button size="sm" variant="secondary">
+                Descartar
+              </Button>
               <Button size="sm">Salvar</Button>
             </Card.Footer>
           </Card>
@@ -154,20 +167,64 @@ export const pagina: Pagina = {
   },
   Variantes,
   garantias: [
-    { garantia: 'Anunciada', como: <>Uma região <code>role=&quot;status&quot;</code>, com <code>aria-live=&quot;polite&quot;</code>, sempre montada: a mudança do texto é lida.</>, teste: 'SaveStatus.test.tsx' },
-    { garantia: 'Sem região dupla', como: <>Na situação do <code>AppShell.PageFooter</code>, que já é uma região de status, não cria a sua: o texto é lido uma vez.</>, teste: 'SaveStatus.test.tsx' },
-    { garantia: 'Indicador por estado', como: <>Spinner em <code>saving</code>, ícone de pronto em <code>saved</code> e de erro em <code>error</code>; <code>idle</code> e <code>dirty</code> só com texto. Todos decorativos.</>, teste: 'SaveStatus.test.tsx' },
-    { garantia: 'Texto e tom', como: <>Tamanho de legenda, tom terciário; o ícone leva o tom de sucesso ou de perigo.</>, teste: 'SaveStatus.test.tsx' },
-    { garantia: 'Propriedades nativas', como: <>Recebe as de <code>div</code>, <code>className</code> e o ref na raiz.</>, teste: 'SaveStatus.test.tsx' },
+    {
+      garantia: 'Anunciada',
+      como: (
+        <>
+          Uma região <code>role=&quot;status&quot;</code>, com <code>aria-live=&quot;polite&quot;</code>, sempre
+          montada: a mudança do texto é lida.
+        </>
+      ),
+      teste: 'SaveStatus.test.tsx',
+    },
+    {
+      garantia: 'Sem região dupla',
+      como: (
+        <>
+          Na situação do <code>AppShell.PageFooter</code>, que já é uma região de status, não cria a sua: o texto é lido
+          uma vez.
+        </>
+      ),
+      teste: 'SaveStatus.test.tsx',
+    },
+    {
+      garantia: 'Indicador por estado',
+      como: (
+        <>
+          Spinner em <code>saving</code>, ícone de pronto em <code>saved</code> e de erro em <code>error</code>;{' '}
+          <code>idle</code> e <code>dirty</code> só com texto. Todos decorativos.
+        </>
+      ),
+      teste: 'SaveStatus.test.tsx',
+    },
+    {
+      garantia: 'Texto e tom',
+      como: <>Tamanho de legenda, tom terciário; o ícone leva o tom de sucesso ou de perigo.</>,
+      teste: 'SaveStatus.test.tsx',
+    },
+    {
+      garantia: 'Propriedades nativas',
+      como: (
+        <>
+          Recebe as de <code>div</code>, <code>className</code> e o ref na raiz.
+        </>
+      ),
+      teste: 'SaveStatus.test.tsx',
+    },
   ],
   notaDaApi: (
     <>
-      <code>SaveStatus</code> só mostra a situação: quem salva, e quando, é o produto, que também escreve o texto. Além das abaixo, aceita as
-      propriedades nativas de <code>div</code> e o ref.
+      <code>SaveStatus</code> só mostra a situação: quem salva, e quando, é o produto, que também escreve o texto. Além
+      das abaixo, aceita as propriedades nativas de <code>div</code> e o ref.
     </>
   ),
   api: [
-    { nome: 'status', tipo: "'idle' | 'dirty' | 'saving' | 'saved' | 'error'", padrao: "'idle'", descricao: 'A situação, que escolhe o indicador ao lado do texto.' },
+    {
+      nome: 'status',
+      tipo: "'idle' | 'dirty' | 'saving' | 'saved' | 'error'",
+      padrao: "'idle'",
+      descricao: 'A situação, que escolhe o indicador ao lado do texto.',
+    },
     { nome: 'children', tipo: 'ReactNode', descricao: 'O texto da situação, como "Rascunho salvo às 10:42".' },
   ],
 };

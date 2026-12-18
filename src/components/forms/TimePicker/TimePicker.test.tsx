@@ -98,7 +98,18 @@ describe('TimePicker', () => {
       fireEvent.click(gatilho());
       fireEvent.click(screen.getAllByRole('option')[0]!);
 
-      expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false], [true], [false], [true], [false], [true], [false]]);
+      expect(onOpenChange.mock.calls).toEqual([
+        [true],
+        [false],
+        [true],
+        [false],
+        [true],
+        [false],
+        [true],
+        [false],
+        [true],
+        [false],
+      ]);
     });
 
     it('abre e fecha por open e devolve o foco ao botão', () => {

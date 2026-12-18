@@ -29,4 +29,11 @@ export { formatFileSize } from './formatFileSize';
 export type { FormatFileSizeOptions } from './formatFileSize';
 export { formatCurrency, formatNumber, formatPercent } from './formatNumber';
 export type { CompactNotation, FormatCurrencyOptions, FormatNumberOptions, FormatPercentOptions } from './formatNumber';
-export { closeDateTimeInput, closeTimeInput, formatDateTimeInput, formatTimeInput, parseDateTimeInput, parseTimeInput } from './formatTimeInput';
+export {
+  closeDateTimeInput,
+  closeTimeInput,
+  formatDateTimeInput,
+  formatTimeInput,
+  parseDateTimeInput,
+  parseTimeInput,
+} from './formatTimeInput';

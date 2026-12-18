@@ -14,8 +14,14 @@ function Tela({ semFiltros = false, ...props }: Partial<TourProps> & { semFiltro
   return (
     <div>
       <button type="button">Antes</button>
-      {!semFiltros && <button id="filtros" type="button">Filtros</button>}
-      <button id="novo" type="button">Novo pedido</button>
+      {!semFiltros && (
+        <button id="filtros" type="button">
+          Filtros
+        </button>
+      )}
+      <button id="novo" type="button">
+        Novo pedido
+      </button>
       <Tour defaultOpen id="pedidos" steps={PASSOS} {...props} />
     </div>
   );
@@ -55,9 +61,15 @@ describe('Tour', () => {
       const [aberto, setAberto] = useState(false);
       return (
         <div>
-          <button onClick={() => setAberto(true)} type="button">Tour da tela</button>
-          <button id="filtros" type="button">Filtros</button>
-          <button id="novo" type="button">Novo pedido</button>
+          <button onClick={() => setAberto(true)} type="button">
+            Tour da tela
+          </button>
+          <button id="filtros" type="button">
+            Filtros
+          </button>
+          <button id="novo" type="button">
+            Novo pedido
+          </button>
           <Tour
             id="pedidos"
             onEnd={onEnd}
@@ -77,7 +89,9 @@ describe('Tour', () => {
     fireEvent.click(gatilho);
 
     fireEvent.click(screen.getByRole('button', { name: 'Avançar' }));
-    expect(screen.getByRole('dialog', { name: 'Filtre a lista' })).toHaveAccessibleDescription('O botão Filtros escolhe a situação. Passo 2 de 2');
+    expect(screen.getByRole('dialog', { name: 'Filtre a lista' })).toHaveAccessibleDescription(
+      'O botão Filtros escolhe a situação. Passo 2 de 2',
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
     expect(screen.getByRole('dialog', { name: 'Conheça a tela' })).toBeInTheDocument();
@@ -121,8 +135,16 @@ describe('Tour', () => {
       vi.advanceTimersByTime(1600);
     });
 
-    expect(screen.getByRole('dialog', { name: 'Crie um pedido' })).toHaveAccessibleDescription('O botão Novo pedido abre o formulário. Passo 2 de 2');
-    expect(onEvent).toHaveBeenCalledWith({ type: 'skip', tourId: 'pedidos', version: 1, stepId: 'filtros', reason: 'target-missing' });
+    expect(screen.getByRole('dialog', { name: 'Crie um pedido' })).toHaveAccessibleDescription(
+      'O botão Novo pedido abre o formulário. Passo 2 de 2',
+    );
+    expect(onEvent).toHaveBeenCalledWith({
+      type: 'skip',
+      tourId: 'pedidos',
+      version: 1,
+      stepId: 'filtros',
+      reason: 'target-missing',
+    });
   });
 
   it('com targetMissing="end", encerra sem marcar como visto', () => {
@@ -151,8 +173,14 @@ describe('Tour', () => {
       const [mostrar, setMostrar] = useState(false);
       return (
         <div>
-          <button onClick={() => setMostrar(true)} type="button">Mostrar</button>
-          {mostrar && <button id="filtros" type="button">Filtros</button>}
+          <button onClick={() => setMostrar(true)} type="button">
+            Mostrar
+          </button>
+          {mostrar && (
+            <button id="filtros" type="button">
+              Filtros
+            </button>
+          )}
           <Tour defaultOpen id="pedidos" step={1} steps={PASSOS.slice(0, 2)} />
         </div>
       );
@@ -174,9 +202,13 @@ describe('Tour', () => {
       const [aberto, setAberto] = useState(false);
       return (
         <div>
-          <button onClick={() => setAberto(true)} type="button">Abrir</button>
+          <button onClick={() => setAberto(true)} type="button">
+            Abrir
+          </button>
           <div inert={!aberto}>
-            <button id="filtros" type="button">Filtros</button>
+            <button id="filtros" type="button">
+              Filtros
+            </button>
           </div>
           <Tour defaultOpen id="pedidos" step={1} steps={PASSOS.slice(0, 2)} />
         </div>
@@ -209,7 +241,9 @@ describe('Tour', () => {
     try {
       render(
         <>
-          <button id="filtros" type="button">Filtros</button>
+          <button id="filtros" type="button">
+            Filtros
+          </button>
           <Tour defaultOpen id="pedidos" step={1} steps={PASSOS.slice(0, 2)} />
         </>,
         { container: gaveta },
@@ -240,13 +274,20 @@ describe('Tour', () => {
   it('esconde os pontos do progresso que não cabem ao lado das ações', () => {
     const css = regrasDaFolha('src/components/overlays/Tour/Tour.module.css');
 
-    expect(css.get('.dots')).toMatchObject({ 'flex-wrap': 'wrap', height: '6px', overflow: 'hidden', 'min-width': '0' });
+    expect(css.get('.dots')).toMatchObject({
+      'flex-wrap': 'wrap',
+      height: '6px',
+      overflow: 'hidden',
+      'min-width': '0',
+    });
     expect(css.get('.dot')).toMatchObject({ flex: 'none', height: '6px' });
   });
 
   it('no passo de ação, não é modal, leva o foco ao alvo, descreve-o e conclui pelo clique nele', () => {
     const onEnd = vi.fn();
-    const passos: TourStep[] = [{ id: 'novo', target: '#novo', title: 'Crie um pedido', content: 'Use o botão Novo pedido.', advanceOn: 'click' }];
+    const passos: TourStep[] = [
+      { id: 'novo', target: '#novo', title: 'Crie um pedido', content: 'Use o botão Novo pedido.', advanceOn: 'click' },
+    ];
     render(<Tela onEnd={onEnd} steps={passos} />);
 
     const passo = screen.getByRole('dialog', { name: 'Crie um pedido' });
@@ -272,7 +313,9 @@ describe('Tour', () => {
   });
 
   it('troca os rótulos por labels', () => {
-    render(<Tela labels={{ next: 'Próximo', close: 'Sair do tour', progress: (atual, total) => `${atual}/${total}` }} />);
+    render(
+      <Tela labels={{ next: 'Próximo', close: 'Sair do tour', progress: (atual, total) => `${atual}/${total}` }} />,
+    );
 
     expect(screen.getByRole('button', { name: 'Próximo' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sair do tour' })).toBeInTheDocument();
@@ -281,7 +324,11 @@ describe('Tour', () => {
 
   it('avisa em desenvolvimento acima de 5 passos', () => {
     const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const passos = Array.from({ length: 6 }, (_, indice) => ({ id: `p${indice}`, title: `Passo ${indice}`, content: '...' }));
+    const passos = Array.from({ length: 6 }, (_, indice) => ({
+      id: `p${indice}`,
+      title: `Passo ${indice}`,
+      content: '...',
+    }));
     render(<Tour defaultOpen id="longo" steps={passos} />);
 
     expect(aviso).toHaveBeenCalledWith(expect.stringContaining('tem 6 passos'));
@@ -292,7 +339,9 @@ describe('Tour', () => {
     const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(<Tour defaultOpen id="sem-titulo" steps={[{ id: 'p', title: '', content: '...' }]} />);
 
-    expect(aviso).toHaveBeenCalledWith('Tour: "sem-titulo" tem passo sem `title`. O título dá nome ao diálogo do passo, e sem ele o diálogo fica sem nome acessível.');
+    expect(aviso).toHaveBeenCalledWith(
+      'Tour: "sem-titulo" tem passo sem `title`. O título dá nome ao diálogo do passo, e sem ele o diálogo fica sem nome acessível.',
+    );
     aviso.mockRestore();
   });
 });
@@ -302,8 +351,12 @@ describe('TourProvider e useTour', () => {
     const tour = useTour();
     return (
       <>
-        <button onClick={() => tour.start(id)} type="button">Ajuda {id}</button>
-        <button onClick={() => tour.stop()} type="button">Parar</button>
+        <button onClick={() => tour.start(id)} type="button">
+          Ajuda {id}
+        </button>
+        <button onClick={() => tour.stop()} type="button">
+          Parar
+        </button>
         <span data-testid="ativo">{tour.activeId ?? 'nenhum'}</span>
       </>
     );

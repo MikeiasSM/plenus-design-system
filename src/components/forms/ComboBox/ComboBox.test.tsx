@@ -179,7 +179,9 @@ describe('ComboBox', () => {
       });
 
       it('mostra todas as etiquetas enquanto cabem', async () => {
-        render(<ComboBox defaultValue={['rj', 'mg', 'gyn']} label="Cidades" options={opcoes} selectionMode="multiple" />);
+        render(
+          <ComboBox defaultValue={['rj', 'mg', 'gyn']} label="Cidades" options={opcoes} selectionMode="multiple" />,
+        );
 
         expect(await screen.findByText('Goiânia')).toBeInTheDocument();
         expect(screen.getByText('Belo Horizonte')).toBeInTheDocument();
@@ -188,7 +190,9 @@ describe('ComboBox', () => {
 
       it('resume quando as etiquetas transbordam', async () => {
         Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, value: 500 });
-        render(<ComboBox defaultValue={['rj', 'mg', 'gyn']} label="Cidades" options={opcoes} selectionMode="multiple" />);
+        render(
+          <ComboBox defaultValue={['rj', 'mg', 'gyn']} label="Cidades" options={opcoes} selectionMode="multiple" />,
+        );
 
         await act(() => Promise.resolve());
 
@@ -217,7 +221,13 @@ describe('ComboBox', () => {
     it('envia ao formulario um valor por escolha', () => {
       render(
         <form aria-label="Cadastro">
-          <ComboBox defaultValue={['rj', 'mg']} label="Cidades" name="cidades" options={opcoes} selectionMode="multiple" />
+          <ComboBox
+            defaultValue={['rj', 'mg']}
+            label="Cidades"
+            name="cidades"
+            options={opcoes}
+            selectionMode="multiple"
+          />
         </form>,
       );
 
@@ -227,7 +237,13 @@ describe('ComboBox', () => {
 
   describe('opção composta e grupos', () => {
     const documentos: ComboBoxOption[] = [
-      { value: 'guia', label: 'Guia de integração', description: 'Faturamento', group: 'Documentos', icon: <svg data-testid="icone" /> },
+      {
+        value: 'guia',
+        label: 'Guia de integração',
+        description: 'Faturamento',
+        group: 'Documentos',
+        icon: <svg data-testid="icone" />,
+      },
       { value: 'manual', label: 'Manual do operador', description: 'Atendimento', group: 'Documentos' },
       { value: 'faturamento', label: 'Faturamento', group: 'Coleções' },
     ];
@@ -298,9 +314,7 @@ describe('ComboBox', () => {
       fireEvent.click(campo);
       fireEvent.click(screen.getByRole('option', { name: 'Goiânia' }));
 
-      expect(onOpenChange.mock.calls).toEqual([
-        [true], [false], [true], [false], [true], [false], [true], [false],
-      ]);
+      expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false], [true], [false], [true], [false]]);
     });
 
     it('abre e fecha por open, com o foco no campo', () => {
@@ -331,7 +345,9 @@ describe('ComboBox', () => {
 
     it('controlado, digitar e fechar só pedem; a lista muda quando o produto atualiza open', () => {
       const onOpenChange = vi.fn();
-      const { rerender } = render(<ComboBox label="Cidade" onOpenChange={onOpenChange} open={false} options={opcoes} />);
+      const { rerender } = render(
+        <ComboBox label="Cidade" onOpenChange={onOpenChange} open={false} options={opcoes} />,
+      );
       const campo = screen.getByRole('combobox', { name: 'Cidade' });
 
       fireEvent.change(campo, { target: { value: 'rio' } });

@@ -26,11 +26,30 @@ export interface Tela {
   resumo: string;
 }
 
-const configuracao = (arranjo: 'anotado' | 'empilhado' | 'indice') => function Arranjo() {
-  return <ConfiguracaoSecao arranjo={arranjo} />;
-};
+const configuracao = (arranjo: 'anotado' | 'empilhado' | 'indice') =>
+  function Arranjo() {
+    return <ConfiguracaoSecao arranjo={arranjo} />;
+  };
 
-const SECAO_DE_CONFIGURACAO = ['AppShell', 'Sidebar', 'Breadcrumb', 'PageHeader', 'Container', 'Badge', 'Card', 'FieldRow', 'InputNumber', 'Switch', 'Table', 'Avatar', 'AvatarItem', 'Button', 'ButtonIcon', 'SaveStatus', 'VisuallyHidden'];
+const SECAO_DE_CONFIGURACAO = [
+  'AppShell',
+  'Sidebar',
+  'Breadcrumb',
+  'PageHeader',
+  'Container',
+  'Badge',
+  'Card',
+  'FieldRow',
+  'InputNumber',
+  'Switch',
+  'Table',
+  'Avatar',
+  'AvatarItem',
+  'Button',
+  'ButtonIcon',
+  'SaveStatus',
+  'VisuallyHidden',
+];
 
 export const telas: readonly Tela[] = [
   {
@@ -40,12 +59,28 @@ export const telas: readonly Tela[] = [
     modulo: 'inicio',
     item: 'inicio',
     Componente: Inicio,
-    componentes: ['AppShell', 'Sidebar', 'Breadcrumb', 'PageHeader', 'Container', 'Columns', 'Card', 'CardMetric', 'ChartBar', 'LinkList', 'ActivityFeed', 'Badge', 'Button', 'Stack'],
+    componentes: [
+      'AppShell',
+      'Sidebar',
+      'Breadcrumb',
+      'PageHeader',
+      'Container',
+      'Columns',
+      'Card',
+      'CardMetric',
+      'ChartBar',
+      'LinkList',
+      'ActivityFeed',
+      'Badge',
+      'Button',
+      'Stack',
+    ],
     nota: (
       <>
-        Largura larga, 1120px, com o cabeçalho acompanhando a coluna. Tudo em cartão: o cabeçalho do cartão leva título e explicação. Duas colunas
-        pelo <code>Columns</code> (<code>Columns.Main</code> e <code>Columns.Aside</code>), que passa a uma coluna abaixo de 900px de largura própria. A atividade
-        recente é um <code>ActivityFeed</code>: o acontecimento e, abaixo, o momento. Os indicadores do negócio ficam num só <code>CardMetric</code>, com um
+        Largura larga, 1120px, com o cabeçalho acompanhando a coluna. Tudo em cartão: o cabeçalho do cartão leva título
+        e explicação. Duas colunas pelo <code>Columns</code> (<code>Columns.Main</code> e <code>Columns.Aside</code>),
+        que passa a uma coluna abaixo de 900px de largura própria. A atividade recente é um <code>ActivityFeed</code>: o
+        acontecimento e, abaixo, o momento. Os indicadores do negócio ficam num só <code>CardMetric</code>, com um
         <code>CardMetric.Body</code> por indicador.
       </>
     ),
@@ -94,15 +129,36 @@ export const telas: readonly Tela[] = [
   {
     id: 'pedidos',
     nome: 'Lista com tabela e filtros',
-    resumo: 'Índice com grade: visões salvas, busca, filtros no painel lateral e tabela com seleção, ordenação e paginação.',
+    resumo:
+      'Índice com grade: visões salvas, busca, filtros no painel lateral e tabela com seleção, ordenação e paginação.',
     modulo: 'vendas',
     item: 'pedidos',
     Componente: Pedidos,
-    componentes: ['AppShell', 'Sidebar', 'Breadcrumb', 'PageHeader', 'Container', 'Card', 'Tabs', 'InputText', 'Button', 'Badge', 'SidePanel', 'Select', 'Table', 'Pagination', 'EmptyState', 'Stack', 'Text', 'VisuallyHidden'],
+    componentes: [
+      'AppShell',
+      'Sidebar',
+      'Breadcrumb',
+      'PageHeader',
+      'Container',
+      'Card',
+      'Tabs',
+      'InputText',
+      'Button',
+      'Badge',
+      'SidePanel',
+      'Select',
+      'Table',
+      'Pagination',
+      'EmptyState',
+      'Stack',
+      'Text',
+      'VisuallyHidden',
+    ],
     nota: (
       <>
-        Índice usa a largura total. O <code>SidePanel</code> é irmão da página dentro do <code>AppShell</code>, não peça dele: abre ao lado,
-        empurra a página, que continua usável, e vira gaveta em tela estreita. O filtro ativo aparece como contagem no botão.
+        Índice usa a largura total. O <code>SidePanel</code> é irmão da página dentro do <code>AppShell</code>, não peça
+        dele: abre ao lado, empurra a página, que continua usável, e vira gaveta em tela estreita. O filtro ativo
+        aparece como contagem no botão.
       </>
     ),
     codigo: `<AppShell>
@@ -126,16 +182,34 @@ export const telas: readonly Tela[] = [
   {
     id: 'pedido',
     nome: 'Detalhe de registro',
-    resumo: 'Cabeçalho com voltar, selos de situação, contexto e ações; itens, andamento e dados do cliente em cartões.',
+    resumo:
+      'Cabeçalho com voltar, selos de situação, contexto e ações; itens, andamento e dados do cliente em cartões.',
     modulo: 'vendas',
     item: 'pedido',
     Componente: Pedido,
-    componentes: ['AppShell', 'Sidebar', 'Breadcrumb', 'PageHeader', 'Container', 'Columns', 'Card', 'Table', 'Timeline', 'Textarea', 'Menu', 'ButtonIcon', 'Badge', 'Button', 'Stack', 'DescriptionList'],
+    componentes: [
+      'AppShell',
+      'Sidebar',
+      'Breadcrumb',
+      'PageHeader',
+      'Container',
+      'Columns',
+      'Card',
+      'Table',
+      'Timeline',
+      'Textarea',
+      'Menu',
+      'ButtonIcon',
+      'Badge',
+      'Button',
+      'Stack',
+      'DescriptionList',
+    ],
     nota: (
       <>
-        Largura larga. A ação principal vai por último no cabeçalho, com até duas secundárias antes dela; o excedente cabe num{' '}
-        <code>Menu</code>. O voltar é um link da aplicação, nomeado por <code>label</code>. Itens e dados de apoio dividem a largura pelo{' '}
-        <code>Columns</code>, com o resumo em <code>Columns.Aside</code>.
+        Largura larga. A ação principal vai por último no cabeçalho, com até duas secundárias antes dela; o excedente
+        cabe num <code>Menu</code>. O voltar é um link da aplicação, nomeado por <code>label</code>. Itens e dados de
+        apoio dividem a largura pelo <code>Columns</code>, com o resumo em <code>Columns.Aside</code>.
       </>
     ),
     codigo: `<PageHeader maxWidth="1120px">
@@ -157,15 +231,37 @@ export const telas: readonly Tela[] = [
   {
     id: 'novo-pedido',
     nome: 'Formulário com SaveBar',
-    resumo: 'Formulário em página: cartões por assunto e a barra de não salvo, aberta enquanto houver alteração pendente.',
+    resumo:
+      'Formulário em página: cartões por assunto e a barra de não salvo, aberta enquanto houver alteração pendente.',
     modulo: 'vendas',
     item: 'novo-pedido',
     Componente: NovoPedido,
-    componentes: ['AppShell', 'Sidebar', 'Breadcrumb', 'PageHeader', 'Container', 'SaveBar', 'Columns', 'Card', 'Select', 'InputNumber', 'Table', 'ButtonIcon', 'Button', 'Badge', 'Textarea', 'Stack', 'Grid', 'DescriptionList', 'VisuallyHidden'],
+    componentes: [
+      'AppShell',
+      'Sidebar',
+      'Breadcrumb',
+      'PageHeader',
+      'Container',
+      'SaveBar',
+      'Columns',
+      'Card',
+      'Select',
+      'InputNumber',
+      'Table',
+      'ButtonIcon',
+      'Button',
+      'Badge',
+      'Textarea',
+      'Stack',
+      'Grid',
+      'DescriptionList',
+      'VisuallyHidden',
+    ],
     nota: (
       <>
-        Formulário inteiro usa <code>SaveBar</code> no lugar do salvar por cartão. Ela é a primeira coisa do corpo da página, para se prender
-        ao topo da área que rola. Quem decide se está aberta é a tela, que sabe se há alteração pendente.
+        Formulário inteiro usa <code>SaveBar</code> no lugar do salvar por cartão. Ela é a primeira coisa do corpo da
+        página, para se prender ao topo da área que rola. Quem decide se está aberta é a tela, que sabe se há alteração
+        pendente.
       </>
     ),
     codigo: `<AppShell.PageBody>
@@ -189,12 +285,32 @@ export const telas: readonly Tela[] = [
     modulo: 'clientes',
     item: 'clientes-base',
     Componente: ClientesBase,
-    componentes: ['AppShell', 'Sidebar', 'Breadcrumb', 'PageHeader', 'Container', 'SidePanel', 'Select', 'CardMetric', 'Card', 'ChartBar', 'ChartDonut', 'Button', 'Badge', 'Tag', 'VisuallyHidden', 'Stack', 'Grid'],
+    componentes: [
+      'AppShell',
+      'Sidebar',
+      'Breadcrumb',
+      'PageHeader',
+      'Container',
+      'SidePanel',
+      'Select',
+      'CardMetric',
+      'Card',
+      'ChartBar',
+      'ChartDonut',
+      'Button',
+      'Badge',
+      'Tag',
+      'VisuallyHidden',
+      'Stack',
+      'Grid',
+    ],
     nota: (
       <>
-        Painel de dados usa a largura total. O botão Filtros, secundário e com a contagem do que saiu do padrão, abre o painel lateral, como na lista de pedidos; os
-        filtros valem na hora, e o rodapé do painel tem Limpar e Concluir. Cada filtro fora do padrão volta como <code>Tag</code> removível, com o nome do campo; remover devolve o padrão, porque empresa e período são obrigatórios. Com o painel lateral aberto, a folha cede
-        largura e a grade de cartões reorganiza pelas regras de container.
+        Painel de dados usa a largura total. O botão Filtros, secundário e com a contagem do que saiu do padrão, abre o
+        painel lateral, como na lista de pedidos; os filtros valem na hora, e o rodapé do painel tem Limpar e Concluir.
+        Cada filtro fora do padrão volta como <code>Tag</code> removível, com o nome do campo; remover devolve o padrão,
+        porque empresa e período são obrigatórios. Com o painel lateral aberto, a folha cede largura e a grade de
+        cartões reorganiza pelas regras de container.
       </>
     ),
     codigo: `<AppShell>
@@ -209,15 +325,35 @@ export const telas: readonly Tela[] = [
   {
     id: 'novo-cliente',
     nome: 'Formulário anotado',
-    resumo: 'Cadastro longo por assunto, em AnnotatedSection: título e explicação no trilho à esquerda, o cartão à direita.',
+    resumo:
+      'Cadastro longo por assunto, em AnnotatedSection: título e explicação no trilho à esquerda, o cartão à direita.',
     modulo: 'clientes',
     item: 'novo-cliente',
     Componente: NovoCliente,
-    componentes: ['AppShell', 'Sidebar', 'Breadcrumb', 'PageHeader', 'Container', 'AnnotatedSection', 'Card', 'RadioGroup', 'InputText', 'InputCurrency', 'Select', 'Switch', 'Textarea', 'Button', 'Badge', 'SaveStatus', 'Grid'],
+    componentes: [
+      'AppShell',
+      'Sidebar',
+      'Breadcrumb',
+      'PageHeader',
+      'Container',
+      'AnnotatedSection',
+      'Card',
+      'RadioGroup',
+      'InputText',
+      'InputCurrency',
+      'Select',
+      'Switch',
+      'Textarea',
+      'Button',
+      'Badge',
+      'SaveStatus',
+      'Grid',
+    ],
     nota: (
       <>
-        O arranjo anotado é o primeiro na prioridade e o padrão na dúvida, feito pela <code>AnnotatedSection</code>. Abaixo de 900px de largura própria, o trilho vira título acima do cartão.
-        O rascunho é salvo sozinho, e a situação dele vive no <code>AppShell.PageFooter</code>, o rodapé fixo, com Cancelar e Salvar cliente à direita.
+        O arranjo anotado é o primeiro na prioridade e o padrão na dúvida, feito pela <code>AnnotatedSection</code>.
+        Abaixo de 900px de largura própria, o trilho vira título acima do cartão. O rascunho é salvo sozinho, e a
+        situação dele vive no <code>AppShell.PageFooter</code>, o rodapé fixo, com Cancelar e Salvar cliente à direita.
       </>
     ),
     codigo: `<AppShell.Page>
@@ -246,11 +382,25 @@ export const telas: readonly Tela[] = [
     modulo: 'estoque',
     item: 'depositos',
     Componente: Depositos,
-    componentes: ['AppShell', 'Sidebar', 'Breadcrumb', 'PageHeader', 'Container', 'SegmentedControl', 'Card', 'Progress', 'Badge', 'Table', 'Button', 'Grid', 'Text'],
+    componentes: [
+      'AppShell',
+      'Sidebar',
+      'Breadcrumb',
+      'PageHeader',
+      'Container',
+      'SegmentedControl',
+      'Card',
+      'Progress',
+      'Badge',
+      'Table',
+      'Button',
+      'Grid',
+      'Text',
+    ],
     nota: (
       <>
-        Poucos registros e nenhuma ordenação pedem cartões; a tabela fica a um clique. A troca de forma de exibição vive no cabeçalho, ao lado da
-        ação principal.
+        Poucos registros e nenhuma ordenação pedem cartões; a tabela fica a um clique. A troca de forma de exibição vive
+        no cabeçalho, ao lado da ação principal.
       </>
     ),
     codigo: `<PageHeader.Actions>
@@ -265,10 +415,29 @@ export const telas: readonly Tela[] = [
     modulo: 'estoque',
     item: 'produtos',
     Componente: Produtos,
-    componentes: ['AppShell', 'Sidebar', 'Breadcrumb', 'PageHeader', 'Container', 'Alert', 'Card', 'Table', 'Dialog', 'InputText', 'InputCurrency', 'InputNumber', 'Select', 'Badge', 'Button', 'Stack', 'Grid'],
+    componentes: [
+      'AppShell',
+      'Sidebar',
+      'Breadcrumb',
+      'PageHeader',
+      'Container',
+      'Alert',
+      'Card',
+      'Table',
+      'Dialog',
+      'InputText',
+      'InputCurrency',
+      'InputNumber',
+      'Select',
+      'Badge',
+      'Button',
+      'Stack',
+      'Grid',
+    ],
     nota: (
       <>
-        Quando o cadastro cabe em três campos, o <code>Dialog</code> evita a viagem a uma página. O item criado entra no topo e leva o selo Novo.
+        Quando o cadastro cabe em três campos, o <code>Dialog</code> evita a viagem a uma página. O item criado entra no
+        topo e leva o selo Novo.
       </>
     ),
     codigo: `<Dialog title="Novo produto" open={aberto} onOpenChange={setAberto} footer={acoes}>
@@ -284,11 +453,30 @@ export const telas: readonly Tela[] = [
     modulo: 'financeiro',
     item: 'conciliacao',
     Componente: Conciliacao,
-    componentes: ['AppShell', 'Sidebar', 'Breadcrumb', 'PageHeader', 'Container', 'Card', 'Steps', 'Select', 'FileUpload', 'Table', 'Alert', 'EmptyState', 'Button', 'Badge', 'Text', 'Stack', 'Grid'],
+    componentes: [
+      'AppShell',
+      'Sidebar',
+      'Breadcrumb',
+      'PageHeader',
+      'Container',
+      'Card',
+      'Steps',
+      'Select',
+      'FileUpload',
+      'Table',
+      'Alert',
+      'EmptyState',
+      'Button',
+      'Badge',
+      'Text',
+      'Stack',
+      'Grid',
+    ],
     nota: (
       <>
-        Etapa usa a coluna estreita, 760px. <code>Steps</code> só deixa voltar a etapas concluídas; avançar é pelo botão Próximo, que fica
-        desabilitado enquanto a etapa não tem o que precisa. Ao concluir, um estado vazio de sucesso fecha o fluxo.
+        Etapa usa a coluna estreita, 760px. <code>Steps</code> só deixa voltar a etapas concluídas; avançar é pelo botão
+        Próximo, que fica desabilitado enquanto a etapa não tem o que precisa. Ao concluir, um estado vazio de sucesso
+        fecha o fluxo.
       </>
     ),
     codigo: `<Card>
@@ -310,12 +498,25 @@ export const telas: readonly Tela[] = [
     modulo: 'financeiro',
     item: 'contas',
     Componente: Contas,
-    componentes: ['AppShell', 'Sidebar', 'Breadcrumb', 'PageHeader', 'Container', 'Card', 'EmptyState', 'NumberedList', 'Table', 'Badge', 'Button', 'Stack'],
+    componentes: [
+      'AppShell',
+      'Sidebar',
+      'Breadcrumb',
+      'PageHeader',
+      'Container',
+      'Card',
+      'EmptyState',
+      'NumberedList',
+      'Table',
+      'Badge',
+      'Button',
+      'Stack',
+    ],
     nota: (
       <>
-        O vazio da primeira vez não é erro: <code>EmptyState</code> com título que diz o que falta, descrição que diz o ganho e duas ações, a
-        secundária antes da principal. Os passos seguintes ficam no mesmo cartão, numa <code>NumberedList</code> em grade: explicam, sem etapa
-        atual. Registrar a conta troca o vazio pela tabela.
+        O vazio da primeira vez não é erro: <code>EmptyState</code> com título que diz o que falta, descrição que diz o
+        ganho e duas ações, a secundária antes da principal. Os passos seguintes ficam no mesmo cartão, numa{' '}
+        <code>NumberedList</code> em grade: explicam, sem etapa atual. Registrar a conta troca o vazio pela tabela.
       </>
     ),
     codigo: `<Card>
@@ -341,12 +542,24 @@ export const telas: readonly Tela[] = [
     modulo: 'configuracoes',
     item: 'configuracoes',
     Componente: Configuracoes,
-    componentes: ['AppShell', 'Sidebar', 'Breadcrumb', 'PageHeader', 'Container', 'InputText', 'Card', 'LinkList', 'EmptyState', 'Stack'],
+    componentes: [
+      'AppShell',
+      'Sidebar',
+      'Breadcrumb',
+      'PageHeader',
+      'Container',
+      'InputText',
+      'Card',
+      'LinkList',
+      'EmptyState',
+      'Stack',
+    ],
     nota: (
       <>
-        Largura larga. Cada grupo é um cartão com a <code>LinkList</code> em grade: o título é a configuração e a descrição, o estado. A busca
-        ocupa o lado direito do cabeçalho em <code>PageHeader.Search</code>; o campo é do produto e leva o próprio nome acessível. O item em
-        alerta (certificado vencendo) usa <code>tone=&quot;danger&quot;</code>.
+        Largura larga. Cada grupo é um cartão com a <code>LinkList</code> em grade: o título é a configuração e a
+        descrição, o estado. A busca ocupa o lado direito do cabeçalho em <code>PageHeader.Search</code>; o campo é do
+        produto e leva o próprio nome acessível. O item em alerta (certificado vencendo) usa{' '}
+        <code>tone=&quot;danger&quot;</code>.
       </>
     ),
     codigo: `<PageHeader maxWidth="1120px">
@@ -367,15 +580,17 @@ export const telas: readonly Tela[] = [
   {
     id: 'configuracao-anotada',
     nome: 'Seção de configuração, anotada',
-    resumo: 'AnnotatedSection, 1120px: o primeiro arranjo na prioridade. Título e explicação à esquerda, o cartão linha a linha.',
+    resumo:
+      'AnnotatedSection, 1120px: o primeiro arranjo na prioridade. Título e explicação à esquerda, o cartão linha a linha.',
     modulo: 'configuracoes',
     item: 'configuracao-anotada',
     Componente: configuracao('anotado'),
     componentes: ['AnnotatedSection', ...SECAO_DE_CONFIGURACAO],
     nota: (
       <>
-        Na dúvida, o anotado. Cada cartão de ajustes tem Descartar e Salvar, ativos só com alteração pendente, e a situação (“Alterações não
-        salvas”, “Salvo agora”). A ação destrutiva fica num cartão próprio, no fim, com botão no tom de perigo.
+        Na dúvida, o anotado. Cada cartão de ajustes tem Descartar e Salvar, ativos só com alteração pendente, e a
+        situação (“Alterações não salvas”, “Salvo agora”). A ação destrutiva fica num cartão próprio, no fim, com botão
+        no tom de perigo.
       </>
     ),
     codigo: `<AnnotatedSection title="Limites" description="Até onde o vendedor concede sozinho.">
@@ -402,8 +617,8 @@ export const telas: readonly Tela[] = [
     componentes: [...SECAO_DE_CONFIGURACAO, 'Stack'],
     nota: (
       <>
-        Coluna estreita, de ajuste. O título e a explicação passam para o <code>Card.Header</code>, com a ação local no <code>trailing</code>. O
-        cabeçalho da página acompanha os 760px.
+        Coluna estreita, de ajuste. O título e a explicação passam para o <code>Card.Header</code>, com a ação local no{' '}
+        <code>trailing</code>. O cabeçalho da página acompanha os 760px.
       </>
     ),
     codigo: `<PageHeader maxWidth="760px">…</PageHeader>
@@ -422,8 +637,9 @@ export const telas: readonly Tela[] = [
     componentes: ['Columns', ...SECAO_DE_CONFIGURACAO, 'Stack'],
     nota: (
       <>
-        Vale para a seção longa. O <code>Columns.Index</code> fica preso ao lado e marca a seção à vista; escolher um link rola até ela sem mudar o endereço. Abaixo de
-        900px de largura própria, o índice some e as seções seguem em coluna única.
+        Vale para a seção longa. O <code>Columns.Index</code> fica preso ao lado e marca a seção à vista; escolher um
+        link rola até ela sem mudar o endereço. Abaixo de 900px de largura própria, o índice some e as seções seguem em
+        coluna única.
       </>
     ),
     codigo: `<Columns>

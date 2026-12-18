@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { Button, Checkbox, InputText, SegmentedControl, Switch, Tabs, createPalette, useColorScheme, type ColorScheme } from '@plenustech/design-system';
+import {
+  Button,
+  Checkbox,
+  InputText,
+  SegmentedControl,
+  Switch,
+  Tabs,
+  createPalette,
+  useColorScheme,
+  type ColorScheme,
+} from '@plenustech/design-system';
 import { CHAVE_DO_TEMA } from '../estrutura/janela';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 
@@ -79,17 +89,21 @@ const playground = definirPlayground({
       ? `<section data-palette="${valores.paleta}">`
       : `<section {...createPalette('${valores.cor}'${valores.textoBranco ? ", { onSolid: '#FFFFFF' }" : ''})}>`;
 
-    return tema ? `<div data-theme="${tema}">
+    return tema
+      ? `<div data-theme="${tema}">
   ${abertura}
     …
   </section>
-</div>` : `${abertura}
+</div>`
+      : `${abertura}
   …
 </section>`;
   },
   verificar: (valores) => {
     if (PRONTAS.includes(valores.paleta)) {
-      return [{ nivel: 'ok', titulo: 'Paleta pronta', detalhe: 'Contraste medido pelo check:contraste nos dois temas.' }];
+      return [
+        { nivel: 'ok', titulo: 'Paleta pronta', detalhe: 'Contraste medido pelo check:contraste nos dois temas.' },
+      ];
     }
 
     const resultado = escopo(valores.paleta, valores.cor, valores.textoBranco);
@@ -143,7 +157,9 @@ function TextoSobreACor() {
             <code style={{ minWidth: 72 }}>{cor}</code>
             <Button size="sm">Salvar</Button>
             <code>texto {variaveis['--pl-palette-on-solid']}</code>
-            <code>{variaveis['--pl-palette-fill-hover'] ? 'hover e pressionado próprios' : 'hover e pressionado da rampa'}</code>
+            <code>
+              {variaveis['--pl-palette-fill-hover'] ? 'hover e pressionado próprios' : 'hover e pressionado da rampa'}
+            </code>
           </div>
         );
       })}
@@ -198,7 +214,8 @@ export const pagina: Pagina = {
   exemplos: [
     {
       titulo: 'Esquema de cor da aplicação',
-      descricao: 'useColorScheme dá e troca claro, escuro ou sistema, guarda a escolha e põe data-theme no html. O script no head evita o piscar na carga. Aqui ele troca o tema do próprio Showcase.',
+      descricao:
+        'useColorScheme dá e troca claro, escuro ou sistema, guarda a escolha e põe data-theme no html. O script no head evita o piscar na carga. Aqui ele troca o tema do próprio Showcase.',
       Previa: EsquemaDeCor,
       codigo: CODIGO_DO_ESQUEMA,
     },
@@ -220,9 +237,10 @@ export const pagina: Pagina = {
     },
     {
       titulo: 'Cores de marca de um produto',
-      descricao: 'Cada uma por createPalette: o texto sobre a cor é o branco ou o grafite, o que medir mais, ou o preto quando nenhum dos dois chega a 4,5:1.',
+      descricao:
+        'Cada uma por createPalette: o texto sobre a cor é o branco ou o grafite, o que medir mais, ou o preto quando nenhum dos dois chega a 4,5:1.',
       Previa: CoresDeMarca,
-      codigo: "<div {...createPalette('#FCB52F')}>\n  <Button size=\"sm\">Salvar</Button>\n</div>",
+      codigo: '<div {...createPalette(\'#FCB52F\')}>\n  <Button size="sm">Salvar</Button>\n</div>',
       largo: true,
     },
     {
@@ -230,14 +248,18 @@ export const pagina: Pagina = {
       descricao:
         'Quando nem o branco nem o grafite chegam a 4,5:1, o texto é o que medir mais entre branco, grafite e preto. Se ele não se lê sobre os passos 60 e 70, o hover e o pressionado clareiam ou escurecem o próprio preenchimento, longe do texto. Passe o ponteiro e pressione.',
       Previa: TextoSobreACor,
-      codigo: "<div {...createPalette('#FF3B00')}>\n  <Button size=\"sm\">Salvar</Button>\n</div>",
+      codigo: '<div {...createPalette(\'#FF3B00\')}>\n  <Button size="sm">Salvar</Button>\n</div>',
       largo: true,
     },
   ],
   garantias: [
     {
       garantia: 'Contraste das paletas prontas',
-      como: <>O <code>check:contraste</code> mede laranja, azul e roxo nos dois temas.</>,
+      como: (
+        <>
+          O <code>check:contraste</code> mede laranja, azul e roxo nos dois temas.
+        </>
+      ),
       teste: 'scripts/check-contraste.mjs',
     },
     {
@@ -246,10 +268,21 @@ export const pagina: Pagina = {
       teste: 'createPalette.test.ts',
     },
   ],
-  notaDaApi: 'createPalette devolve o atributo data-palette e as variáveis --pl-palette-*, para espalhar num elemento. useColorScheme guarda o esquema de cor e aplica data-theme no html.',
+  notaDaApi:
+    'createPalette devolve o atributo data-palette e as variáveis --pl-palette-*, para espalhar num elemento. useColorScheme guarda o esquema de cor e aplica data-theme no html.',
   api: [
-    { nome: 'useColorScheme({ defaultColorScheme, storageKey })', tipo: 'UseColorSchemeResult', descricao: 'Devolve colorScheme (a escolha: light, dark ou system), resolvedColorScheme (light ou dark, o que vale na tela) e setColorScheme. Padrões: system e pl-color-scheme.' },
-    { nome: 'cor', tipo: 'string', descricao: 'Cor da marca em hexadecimal. É o preenchimento: fundo do botão primário, do interruptor e da seleção.' },
+    {
+      nome: 'useColorScheme({ defaultColorScheme, storageKey })',
+      tipo: 'UseColorSchemeResult',
+      descricao:
+        'Devolve colorScheme (a escolha: light, dark ou system), resolvedColorScheme (light ou dark, o que vale na tela) e setColorScheme. Padrões: system e pl-color-scheme.',
+    },
+    {
+      nome: 'cor',
+      tipo: 'string',
+      descricao:
+        'Cor da marca em hexadecimal. É o preenchimento: fundo do botão primário, do interruptor e da seleção.',
+    },
     {
       nome: 'onSolid',
       tipo: 'string',
@@ -259,7 +292,8 @@ export const pagina: Pagina = {
     {
       nome: 'nearestPaletteColor(cor)',
       tipo: 'string',
-      descricao: 'A cor aceita mais próxima da pedida, na mesma matiz, ou a própria cor quando já é aceita. Para a cor escolhida pelo usuário.',
+      descricao:
+        'A cor aceita mais próxima da pedida, na mesma matiz, ou a própria cor quando já é aceita. Para a cor escolhida pelo usuário.',
     },
   ],
 };

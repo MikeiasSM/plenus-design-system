@@ -47,9 +47,10 @@ export function Checkbox({
   const descriptionId = `${id}-description`;
   // A descricao fica dentro do `<label>`, que tambem a leria no nome: com ela, o nome vem so do texto do rotulo.
   const descricaoNoRotulo = Boolean(label) && Boolean(description);
-  const describedBy = [ariaDescribedBy, description ? descriptionId : undefined, error || hint ? messageId : undefined]
-    .filter(Boolean)
-    .join(' ') || undefined;
+  const describedBy =
+    [ariaDescribedBy, description ? descriptionId : undefined, error || hint ? messageId : undefined]
+      .filter(Boolean)
+      .join(' ') || undefined;
   const labelledBy = ariaLabelledby ?? (descricaoNoRotulo && !ariaLabel ? textId : undefined);
   const classes = [styles.input, invalid && styles.error, className].filter(Boolean).join(' ');
 
@@ -65,7 +66,10 @@ export function Checkbox({
 
   return (
     <div className={styles.field}>
-      <label className={[styles.control, group?.variant === 'card' && radioGroupStyles.card].filter(Boolean).join(' ')} htmlFor={id}>
+      <label
+        className={[styles.control, group?.variant === 'card' && radioGroupStyles.card].filter(Boolean).join(' ')}
+        htmlFor={id}
+      >
         <input
           {...props}
           onChange={(event) => {
@@ -95,18 +99,28 @@ export function Checkbox({
         />
         {descricaoNoRotulo ? (
           <span className={styles.content}>
-            <span className={styles.text} id={textId}>{label}</span>
-            <span className={styles.description} id={descriptionId}>{description}</span>
+            <span className={styles.text} id={textId}>
+              {label}
+            </span>
+            <span className={styles.description} id={descriptionId}>
+              {description}
+            </span>
           </span>
         ) : (
           label && <span className={styles.text}>{label}</span>
         )}
       </label>
       {description && !label && (
-        <span className={styles.description} id={descriptionId}>{description}</span>
+        <span className={styles.description} id={descriptionId}>
+          {description}
+        </span>
       )}
       {(error || hint) && (
-        <span className={error ? fieldStyles.errorMessage : fieldStyles.hint} id={messageId} role={error ? 'alert' : undefined}>
+        <span
+          className={error ? fieldStyles.errorMessage : fieldStyles.hint}
+          id={messageId}
+          role={error ? 'alert' : undefined}
+        >
           {error || hint}
         </span>
       )}

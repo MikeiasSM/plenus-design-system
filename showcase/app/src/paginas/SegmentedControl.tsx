@@ -58,7 +58,10 @@ const playground = definirPlayground({
   ),
   codigo: (valores) => {
     const itens = periodos(valores.opcoes, valores.ultimoDesabilitado)
-      .map((item) => `  { label: '${item.label}', value: '${item.value}'${'disabled' in item ? ', disabled: true' : ''} },`)
+      .map(
+        (item) =>
+          `  { label: '${item.label}', value: '${item.value}'${'disabled' in item ? ', disabled: true' : ''} },`,
+      )
       .join('\n');
 
     return `const periodos = [\n${itens}\n];\n\n${gerarJsx('SegmentedControl', [
@@ -74,7 +77,11 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [
       valores.label.trim()
         ? { nivel: 'ok', titulo: 'Grupo nomeado', detalhe: `"${valores.label.trim()}", em aria-label do radiogroup.` }
-        : { nivel: 'falha', titulo: 'Grupo sem nome', detalhe: 'O label não aparece na tela, mas é o que o leitor de tela anuncia ao entrar no grupo.' },
+        : {
+            nivel: 'falha',
+            titulo: 'Grupo sem nome',
+            detalhe: 'O label não aparece na tela, mas é o que o leitor de tela anuncia ao entrar no grupo.',
+          },
     ];
 
     if (valores.opcoes > 5) {
@@ -86,7 +93,11 @@ const playground = definirPlayground({
     }
 
     if (valores.disabled) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Desabilitado', detalhe: 'Todos os segmentos saem da tabulação. Diga perto dele por quê.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Desabilitado',
+        detalhe: 'Todos os segmentos saem da tabulação. Diga perto dele por quê.',
+      });
     }
 
     return verificacoes;
@@ -139,10 +150,21 @@ function Variantes() {
               <SegmentedControl defaultValue="dia" items={PERIODOS.slice(0, 2)} label="Período" size={tamanho} />
             </span>
             <span>
-              <SegmentedControl defaultValue="grafico" items={VISOES.slice(0, 2)} label="Forma de exibição" size={tamanho} />
+              <SegmentedControl
+                defaultValue="grafico"
+                items={VISOES.slice(0, 2)}
+                label="Forma de exibição"
+                size={tamanho}
+              />
             </span>
             <span>
-              <SegmentedControl defaultValue="grafico" iconOnly items={VISOES} label="Forma de exibição" size={tamanho} />
+              <SegmentedControl
+                defaultValue="grafico"
+                iconOnly
+                items={VISOES}
+                label="Forma de exibição"
+                size={tamanho}
+              />
             </span>
             <span>
               <SegmentedControl
@@ -153,7 +175,13 @@ function Variantes() {
               />
             </span>
             <span>
-              <SegmentedControl defaultValue="dia" disabled items={PERIODOS.slice(0, 2)} label="Período" size={tamanho} />
+              <SegmentedControl
+                defaultValue="dia"
+                disabled
+                items={PERIODOS.slice(0, 2)}
+                label="Período"
+                size={tamanho}
+              />
             </span>
           </div>
         ))}
@@ -165,7 +193,16 @@ function Variantes() {
 
 const SITUACOES_COM_CONTAGEM = [
   { label: 'Abertos', value: 'abertos', trailing: <Badge size="sm">12</Badge>, description: 'Chamados sem resposta' },
-  { label: 'Atrasados', value: 'atrasados', trailing: <Badge size="sm" tone="danger">3</Badge>, description: 'Passaram do prazo' },
+  {
+    label: 'Atrasados',
+    value: 'atrasados',
+    trailing: (
+      <Badge size="sm" tone="danger">
+        3
+      </Badge>
+    ),
+    description: 'Passaram do prazo',
+  },
   { label: 'Fechados', value: 'fechados', trailing: <Badge size="sm">240</Badge> },
 ];
 
@@ -177,28 +214,40 @@ const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'O
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>value</code> ou <code>defaultValue</code></dt>
+      <dt>
+        <code>value</code> ou <code>defaultValue</code>
+      </dt>
       <dd>
         Controlado com <code>value</code> e <code>onValueChange</code>; não controlado com <code>defaultValue</code>.
       </dd>
-      <dt><code>iconOnly</code></dt>
+      <dt>
+        <code>iconOnly</code>
+      </dt>
       <dd>
         Mostra só os ícones. O <code>label</code> de cada item continua sendo o nome do segmento e aparece como dica no
         foco e no ponteiro, pelo <code>Tooltip</code>.
       </dd>
-      <dt><code>name</code></dt>
-      <dd>Por baixo são rádios nativos: com <code>name</code>, a escolha vai ao formulário.</dd>
-      <dt><code>disabled</code></dt>
-      <dd>No grupo, desabilita todos os segmentos; no item, só aquele.</dd>
-      <dt><code>trailing</code> e <code>description</code></dt>
+      <dt>
+        <code>name</code>
+      </dt>
       <dd>
-        No item: <code>trailing</code> aparece depois do rótulo, fora do nome; <code>description</code> é texto oculto que
-        descreve o rádio por <code>aria-describedby</code>.
+        Por baixo são rádios nativos: com <code>name</code>, a escolha vai ao formulário.
+      </dd>
+      <dt>
+        <code>disabled</code>
+      </dt>
+      <dd>No grupo, desabilita todos os segmentos; no item, só aquele.</dd>
+      <dt>
+        <code>trailing</code> e <code>description</code>
+      </dt>
+      <dd>
+        No item: <code>trailing</code> aparece depois do rótulo, fora do nome; <code>description</code> é texto oculto
+        que descreve o rádio por <code>aria-describedby</code>.
       </dd>
       <dt>Estado do segmento</dt>
       <dd>
-        O segmento leva <code>data-selected</code> quando escolhido e <code>data-disabled</code> quando desabilitado, e soma a{' '}
-        <code>className</code> do item.
+        O segmento leva <code>data-selected</code> quando escolhido e <code>data-disabled</code> quando desabilitado, e
+        soma a <code>className</code> do item.
       </dd>
       <dt>Rolagem</dt>
       <dd>Quando o trilho não cabe, o escolhido entra na vista ao montar e ao mudar, sem rolar a página.</dd>
@@ -238,7 +287,9 @@ export const pagina: Pagina = {
             label="Situação"
             size="sm"
           />
-          <Button size="sm" variant="secondary">Exportar</Button>
+          <Button size="sm" variant="secondary">
+            Exportar
+          </Button>
         </div>
       ),
       codigo:
@@ -281,7 +332,8 @@ export const pagina: Pagina = {
         <Select defaultValue="dia" label="Período" options={PERIODOS} />
       </div>
     ),
-    texto: 'Mais de cinco opções, ou opções longas, num trilho que não cabe. A escolha é um Select, como o de baixo. Para trocar um painel de conteúdo, Tabs.',
+    texto:
+      'Mais de cinco opções, ou opções longas, num trilho que não cabe. A escolha é um Select, como o de baixo. Para trocar um painel de conteúdo, Tabs.',
     codigo:
       '<SegmentedControl label="Período" items={periodos} size="sm" defaultValue="dia" />\n<Select label="Período" options={periodos} defaultValue="dia" />',
   },
@@ -292,34 +344,72 @@ export const pagina: Pagina = {
     { teclas: ['←', '→', '↑', '↓'], acao: 'Move para o segmento vizinho e o escolhe, pulando os desabilitados.' },
   ],
   garantias: [
-    { garantia: 'Pressão', como: <>O segmento mostra <code>:active</code> em qualquer ponteiro, e o hover só onde o ponteiro paira.</>, teste: 'mobile.test.ts' },
+    {
+      garantia: 'Pressão',
+      como: (
+        <>
+          O segmento mostra <code>:active</code> em qualquer ponteiro, e o hover só onde o ponteiro paira.
+        </>
+      ),
+      teste: 'mobile.test.ts',
+    },
     {
       garantia: 'Grupo nomeado',
-      como: <><code>role="radiogroup"</code> com o <code>label</code> em <code>aria-label</code>.</>,
+      como: (
+        <>
+          <code>role="radiogroup"</code> com o <code>label</code> em <code>aria-label</code>.
+        </>
+      ),
       teste: 'SegmentedControl.test.tsx',
     },
-    { garantia: 'Rádios nativos', como: 'Cada segmento é um rádio, nomeado pelo texto do item.', teste: 'SegmentedControl.test.tsx' },
+    {
+      garantia: 'Rádios nativos',
+      como: 'Cada segmento é um rádio, nomeado pelo texto do item.',
+      teste: 'SegmentedControl.test.tsx',
+    },
     {
       garantia: 'Nome sem texto visível',
-      como: <>Com <code>iconOnly</code>, o texto do item fica visualmente oculto e vira dica no foco.</>,
+      como: (
+        <>
+          Com <code>iconOnly</code>, o texto do item fica visualmente oculto e vira dica no foco.
+        </>
+      ),
       teste: 'SegmentedControl.test.tsx',
     },
-    { garantia: 'Formulário', como: <>O valor escolhido vai no envio pelo <code>name</code>.</>, teste: 'SegmentedControl.test.tsx' },
+    {
+      garantia: 'Formulário',
+      como: (
+        <>
+          O valor escolhido vai no envio pelo <code>name</code>.
+        </>
+      ),
+      teste: 'SegmentedControl.test.tsx',
+    },
   ],
   notaDaApi: 'As demais propriedades nativas de <div> e o ref vão ao contêiner do grupo.',
   api: [
     {
       nome: 'items',
       tipo: '{ label: string; value: string; icon?: ReactNode; disabled?: boolean; trailing?: ReactNode; description?: string; className?: string }[]',
-      descricao: 'Os segmentos. O label é o nome, mesmo com iconOnly; trailing fica fora do nome, e description descreve o rádio.',
+      descricao:
+        'Os segmentos. O label é o nome, mesmo com iconOnly; trailing fica fora do nome, e description descreve o rádio.',
     },
-    { nome: 'label', tipo: 'string', descricao: 'Nome do grupo, para o leitor de tela. Opcional quando há aria-labelledby ou aria-label.' },
+    {
+      nome: 'label',
+      tipo: 'string',
+      descricao: 'Nome do grupo, para o leitor de tela. Opcional quando há aria-labelledby ou aria-label.',
+    },
     { nome: 'value', tipo: 'string', descricao: 'Valor escolhido, no modo controlado.' },
     { nome: 'defaultValue', tipo: 'string', descricao: 'Valor inicial, no modo não controlado.' },
     { nome: 'onValueChange', tipo: '(value: string) => void', descricao: 'Avisa o segmento escolhido.' },
     { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Altura do Button do mesmo tamanho.' },
     { nome: 'iconOnly', tipo: 'boolean', padrao: 'false', descricao: 'Mostra só os ícones; o label vira dica.' },
-    { nome: 'name', tipo: 'string', padrao: 'gerado', descricao: 'Nome nativo dos rádios, usado no envio do formulário.' },
+    {
+      nome: 'name',
+      tipo: 'string',
+      padrao: 'gerado',
+      descricao: 'Nome nativo dos rádios, usado no envio do formulário.',
+    },
     { nome: 'disabled', tipo: 'boolean', padrao: 'false', descricao: 'Desabilita todos os segmentos.' },
   ],
 };

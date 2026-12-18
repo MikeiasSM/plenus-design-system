@@ -39,7 +39,9 @@ function linha(nome: string) {
 }
 
 function titulos() {
-  return screen.getAllByRole('row').map((row) => document.getElementById(row.getAttribute('aria-labelledby')!)?.textContent);
+  return screen
+    .getAllByRole('row')
+    .map((row) => document.getElementById(row.getAttribute('aria-labelledby')!)?.textContent);
 }
 
 describe('SortableList', () => {
@@ -55,7 +57,9 @@ describe('SortableList', () => {
 
   it('as setas, Home e End movem o foco e a escolha juntos', () => {
     const onSelectedKeyChange = vi.fn();
-    render(<SortableList items={blocos} label="Estrutura" onReorder={vi.fn()} onSelectedKeyChange={onSelectedKeyChange} />);
+    render(
+      <SortableList items={blocos} label="Estrutura" onReorder={vi.fn()} onSelectedKeyChange={onSelectedKeyChange} />,
+    );
 
     act(() => linha('Título').focus());
     fireEvent.keyDown(linha('Título'), { key: 'ArrowDown' });
@@ -73,7 +77,13 @@ describe('SortableList', () => {
   it('controlada, so muda a escolha quando o produto aceita', () => {
     const onSelectedKeyChange = vi.fn();
     render(
-      <SortableList items={blocos} label="Estrutura" onReorder={vi.fn()} onSelectedKeyChange={onSelectedKeyChange} selectedKey={null} />,
+      <SortableList
+        items={blocos}
+        label="Estrutura"
+        onReorder={vi.fn()}
+        onSelectedKeyChange={onSelectedKeyChange}
+        selectedKey={null}
+      />,
     );
 
     fireEvent.click(screen.getByText('Imagem'));
@@ -84,8 +94,13 @@ describe('SortableList', () => {
 
   it('o clique numa acao da linha nao escolhe a linha', () => {
     const onSelectedKeyChange = vi.fn();
-    const comAcao = blocos.map((bloco) => ({ ...bloco, actions: <button type="button">Excluir {bloco.title}</button> }));
-    render(<SortableList items={comAcao} label="Estrutura" onReorder={vi.fn()} onSelectedKeyChange={onSelectedKeyChange} />);
+    const comAcao = blocos.map((bloco) => ({
+      ...bloco,
+      actions: <button type="button">Excluir {bloco.title}</button>,
+    }));
+    render(
+      <SortableList items={comAcao} label="Estrutura" onReorder={vi.fn()} onSelectedKeyChange={onSelectedKeyChange} />,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Excluir Imagem' }));
 
@@ -93,7 +108,10 @@ describe('SortableList', () => {
   });
 
   it('as setas para os lados percorrem a alca e as acoes, fora da ordem do Tab', () => {
-    const comAcao = blocos.map((bloco) => ({ ...bloco, actions: <button type="button">Excluir {bloco.title}</button> }));
+    const comAcao = blocos.map((bloco) => ({
+      ...bloco,
+      actions: <button type="button">Excluir {bloco.title}</button>,
+    }));
     render(<SortableList items={comAcao} label="Estrutura" onReorder={vi.fn()} />);
     const excluir = screen.getByRole('button', { name: 'Excluir Título' });
 
@@ -141,7 +159,16 @@ describe('SortableList', () => {
       // Linhas de 40px empilhadas: o meio da linha i fica em 40 * i + 20.
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
         const indice = [...(this.parentElement?.children ?? [])].indexOf(this);
-        return { bottom: 40 * indice + 40, height: 40, left: 0, right: 200, top: 40 * indice, width: 200, x: 0, y: 40 * indice } as DOMRect;
+        return {
+          bottom: 40 * indice + 40,
+          height: 40,
+          left: 0,
+          right: 200,
+          top: 40 * indice,
+          width: 200,
+          x: 0,
+          y: 40 * indice,
+        } as DOMRect;
       });
     });
 

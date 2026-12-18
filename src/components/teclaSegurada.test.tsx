@@ -100,7 +100,14 @@ describe('tecla segurada nos elementos feitos à mão', () => {
   it('gráfico: a marca não é ativada pelo Enter nem pelo Espaço repetidos', () => {
     Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 640 });
     const onMarkClick = vi.fn();
-    render(<ChartBar categories={['A', 'B']} onMarkClick={onMarkClick} series={[{ label: 'S', values: [1, 2] }]} title="Barras" />);
+    render(
+      <ChartBar
+        categories={['A', 'B']}
+        onMarkClick={onMarkClick}
+        series={[{ label: 'S', values: [1, 2] }]}
+        title="Barras"
+      />,
+    );
     const marca = screen.getAllByRole('button', { name: /S, A/ })[0];
     act(() => marca.focus());
 

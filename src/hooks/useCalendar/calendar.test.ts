@@ -171,7 +171,9 @@ describe('teclado da grade de periodos', () => {
   });
 
   it('passa da borda para o ano vizinho', () => {
-    expect(movePeriodFocus(new CalendarDate(2026, 12, 1), 'ArrowRight', 'month', ano, {})?.toString()).toBe('2027-01-01');
+    expect(movePeriodFocus(new CalendarDate(2026, 12, 1), 'ArrowRight', 'month', ano, {})?.toString()).toBe(
+      '2027-01-01',
+    );
     expect(movePeriodFocus(new CalendarDate(2026, 2, 1), 'ArrowUp', 'month', ano, {})?.toString()).toBe('2025-11-01');
   });
 

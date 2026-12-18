@@ -129,7 +129,9 @@ describe('Accordion', () => {
 
   it('deixa o painel fechado na busca da pagina, e abre a secao quando a busca o encontra', () => {
     render(<Accordion items={secoes} />);
-    const painel = document.getElementById(screen.getByRole('button', { name: 'Pagamento' }).getAttribute('aria-controls')!)!;
+    const painel = document.getElementById(
+      screen.getByRole('button', { name: 'Pagamento' }).getAttribute('aria-controls')!,
+    )!;
 
     expect(painel).toHaveAttribute('hidden', 'until-found');
 
@@ -141,7 +143,9 @@ describe('Accordion', () => {
 
   it('a secao desabilitada fica fora da busca da pagina', () => {
     render(<Accordion items={secoes} />);
-    const painel = document.getElementById(screen.getByRole('button', { name: 'Antigo' }).getAttribute('aria-controls')!)!;
+    const painel = document.getElementById(
+      screen.getByRole('button', { name: 'Antigo' }).getAttribute('aria-controls')!,
+    )!;
 
     expect(painel).toHaveAttribute('hidden', '');
   });
@@ -191,7 +195,10 @@ describe('Accordion', () => {
 
   it('o cabecalho compacto nao usa caixa alta nem espacamento entre letras', () => {
     const { container } = render(<Accordion headerStyle="compact" items={secoes} />);
-    const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/Accordion/Accordion.module.css'), 'utf8');
+    const css = readFileSync(
+      resolve(process.cwd(), 'src/components/data-display/Accordion/Accordion.module.css'),
+      'utf8',
+    );
 
     expect(container.firstElementChild).toHaveClass(styles.compact!);
     expect(css).not.toMatch(/text-transform|letter-spacing/);
@@ -235,7 +242,10 @@ describe('Accordion', () => {
   });
 
   it('le as variaveis de superficie com o valor do sistema de reserva, sem declara-las', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/components/data-display/Accordion/Accordion.module.css'), 'utf8');
+    const css = readFileSync(
+      resolve(process.cwd(), 'src/components/data-display/Accordion/Accordion.module.css'),
+      'utf8',
+    );
 
     expect(css).toContain('var(--accordion-header-surface, var(--pl-color-surface))');
     expect(css).toContain('var(--accordion-panel-surface, var(--pl-color-surface))');

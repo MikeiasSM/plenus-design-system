@@ -81,7 +81,9 @@ function Linha({
           background: 'var(--pl-color-surface)',
         }}
       >
-        <Button aria-expanded={aberto} onClick={alternar} variant="secondary">{gatilho}</Button>
+        <Button aria-expanded={aberto} onClick={alternar} variant="secondary">
+          {gatilho}
+        </Button>
         <p style={{ color: 'var(--pl-color-text-secondary)' }}>A página continua usável com o painel aberto.</p>
       </div>
       {lado === 'right' && painel}
@@ -97,7 +99,13 @@ function janelaEstreita() {
   return typeof window.matchMedia === 'function' && window.matchMedia(JANELA_ESTREITA).matches;
 }
 
-function PainelDoPlayground({ registrar, valores }: { registrar: (evento: string) => void; valores: Record<string, string | number | boolean> }) {
+function PainelDoPlayground({
+  registrar,
+  valores,
+}: {
+  registrar: (evento: string) => void;
+  valores: Record<string, string | number | boolean>;
+}) {
   const [aberto, setAberto] = useState(() => !janelaEstreita());
 
   return (
@@ -147,8 +155,16 @@ const playground = definirPlayground({
 
     return [
       titulo
-        ? ({ nivel: 'ok', titulo: 'Região nomeada', detalhe: `"${titulo}", pelo título, ligado por aria-labelledby.` } as Verificacao)
-        : ({ nivel: 'falha', titulo: 'Sem título', detalhe: 'O título é o nome da região para o leitor de tela.' } as Verificacao),
+        ? ({
+            nivel: 'ok',
+            titulo: 'Região nomeada',
+            detalhe: `"${titulo}", pelo título, ligado por aria-labelledby.`,
+          } as Verificacao)
+        : ({
+            nivel: 'falha',
+            titulo: 'Sem título',
+            detalhe: 'O título é o nome da região para o leitor de tela.',
+          } as Verificacao),
       { nivel: 'ok', titulo: 'Não modal', detalhe: 'Sem foco preso nem fundo inerte; fechado, o painel fica inerte.' },
     ];
   },
@@ -157,20 +173,48 @@ const playground = definirPlayground({
 function ExemploDeFiltros() {
   const [aberto, setAberto] = useState(() => !janelaEstreita());
 
-  return <Linha aberto={aberto} alternar={() => setAberto(!aberto)} lado="right" onOpenChange={setAberto} tamanho="md" titulo="Filtros" />;
+  return (
+    <Linha
+      aberto={aberto}
+      alternar={() => setAberto(!aberto)}
+      lado="right"
+      onOpenChange={setAberto}
+      tamanho="md"
+      titulo="Filtros"
+    />
+  );
 }
 
 function ExemploAEsquerda() {
   const [aberto, setAberto] = useState(() => !janelaEstreita());
 
-  return <Linha aberto={aberto} alternar={() => setAberto(!aberto)} lado="left" onOpenChange={setAberto} rodape={false} tamanho="sm" titulo="Pastas" />;
+  return (
+    <Linha
+      aberto={aberto}
+      alternar={() => setAberto(!aberto)}
+      lado="left"
+      onOpenChange={setAberto}
+      rodape={false}
+      tamanho="sm"
+      titulo="Pastas"
+    />
+  );
 }
 
 /** Na coluna estreita do Faça e do Evite não cabem a página e o painel abertos: a prévia começa fechada. */
 function FiltrosFechados() {
   const [aberto, setAberto] = useState(false);
 
-  return <Linha aberto={aberto} alternar={() => setAberto(!aberto)} lado="right" onOpenChange={setAberto} tamanho="sm" titulo="Filtros" />;
+  return (
+    <Linha
+      aberto={aberto}
+      alternar={() => setAberto(!aberto)}
+      lado="right"
+      onOpenChange={setAberto}
+      tamanho="sm"
+      titulo="Filtros"
+    />
+  );
 }
 
 function ConfirmacaoNoPainel() {
@@ -211,7 +255,14 @@ function Variantes() {
           ))}
         </div>
       </div>
-      <Linha aberto={aberto} alternar={() => setAberto(!aberto)} lado="right" onOpenChange={setAberto} tamanho={tamanho} titulo="Filtros" />
+      <Linha
+        aberto={aberto}
+        alternar={() => setAberto(!aberto)}
+        lado="right"
+        onOpenChange={setAberto}
+        tamanho={tamanho}
+        titulo="Filtros"
+      />
       <VerCodigo codigo={CODIGO_DO_TAMANHO} />
     </div>
   );
@@ -220,16 +271,28 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>open</code>, <code>defaultOpen</code> e <code>onOpenChange</code></dt>
+      <dt>
+        <code>open</code>, <code>defaultOpen</code> e <code>onOpenChange</code>
+      </dt>
       <dd>
-        Controlado, o botão de fechar e o Escape chamam <code>onOpenChange(false)</code> e quem abriu decide. Fechado, o painel sai da largura e fica inerte.
+        Controlado, o botão de fechar e o Escape chamam <code>onOpenChange(false)</code> e quem abriu decide. Fechado, o
+        painel sai da largura e fica inerte.
       </dd>
-      <dt><code>side</code></dt>
-      <dd>O lado da página em que o painel fica. Ele vive numa linha flex, ao lado da página, e a página cede a largura.</dd>
+      <dt>
+        <code>side</code>
+      </dt>
+      <dd>
+        O lado da página em que o painel fica. Ele vive numa linha flex, ao lado da página, e a página cede a largura.
+      </dd>
       <dt>Foco</dt>
-      <dd>Ao abrir, o foco vai ao painel; ao fechar a partir de dentro, volta a quem abriu. Sem foco preso: a página continua usável.</dd>
+      <dd>
+        Ao abrir, o foco vai ao painel; ao fechar a partir de dentro, volta a quem abriu. Sem foco preso: a página
+        continua usável.
+      </dd>
       <dt>Celular</dt>
-      <dd>Abaixo de 900px não há espaço para empurrar: o painel passa a se comportar como o <code>Drawer</code>.</dd>
+      <dd>
+        Abaixo de 900px não há espaço para empurrar: o painel passa a se comportar como o <code>Drawer</code>.
+      </dd>
     </dl>
   );
 }
@@ -250,7 +313,8 @@ export const pagina: Pagina = {
       descricao: 'side="left" e size="sm", sem rodapé.',
       largo: true,
       Previa: ExemploAEsquerda,
-      codigo: '<SidePanel open={aberto} onOpenChange={setAberto} side="left" size="sm" title="Pastas">\n  …\n</SidePanel>',
+      codigo:
+        '<SidePanel open={aberto} onOpenChange={setAberto} side="left" size="sm" title="Pastas">\n  …\n</SidePanel>',
     },
   ],
   faca: {
@@ -263,7 +327,8 @@ export const pagina: Pagina = {
     Previa: ConfirmacaoNoPainel,
     texto: (
       <>
-        Uma decisão que precisa de resposta. Quem interrompe o fluxo é <code>Dialog</code>; um painel que bloqueia a página é <code>Drawer</code>.
+        Uma decisão que precisa de resposta. Quem interrompe o fluxo é <code>Dialog</code>; um painel que bloqueia a
+        página é <code>Drawer</code>.
       </>
     ),
     codigo:
@@ -276,21 +341,53 @@ export const pagina: Pagina = {
     { teclas: ['Esc'], acao: 'Fecha o painel e devolve o foco a quem abriu.' },
   ],
   garantias: [
-    { garantia: 'Região nomeada', como: <>Um <code>aside</code> nomeado pelo título, sem <code>aria-modal</code>.</>, teste: 'SidePanel.test.tsx' },
+    {
+      garantia: 'Região nomeada',
+      como: (
+        <>
+          Um <code>aside</code> nomeado pelo título, sem <code>aria-modal</code>.
+        </>
+      ),
+      teste: 'SidePanel.test.tsx',
+    },
     { garantia: 'Fechado, inerte', como: 'O painel fechado não recebe foco nem leitura.', teste: 'SidePanel.test.tsx' },
-    { garantia: 'Foco', como: 'Vai ao painel ao abrir e volta a quem abriu ao fechar de dentro.', teste: 'SidePanel.test.tsx' },
-    { garantia: 'Celular', como: <>Abaixo de 900px, passa a ser modal, como o Drawer, e repassa <code>id</code>, <code>className</code>, <code>data-*</code> e <code>aria-*</code> ao painel.</>, teste: 'SidePanel.test.tsx' },
+    {
+      garantia: 'Foco',
+      como: 'Vai ao painel ao abrir e volta a quem abriu ao fechar de dentro.',
+      teste: 'SidePanel.test.tsx',
+    },
+    {
+      garantia: 'Celular',
+      como: (
+        <>
+          Abaixo de 900px, passa a ser modal, como o Drawer, e repassa <code>id</code>, <code>className</code>,{' '}
+          <code>data-*</code> e <code>aria-*</code> ao painel.
+        </>
+      ),
+      teste: 'SidePanel.test.tsx',
+    },
   ],
-  notaDaApi: 'Além destas, as propriedades nativas de <aside> e o ref vão ao elemento do painel; o className soma ao do sistema.',
+  notaDaApi:
+    'Além destas, as propriedades nativas de <aside> e o ref vão ao elemento do painel; o className soma ao do sistema.',
   api: [
     { nome: 'open', tipo: 'boolean', descricao: 'Aberto, no modo controlado.' },
     { nome: 'defaultOpen', tipo: 'boolean', padrao: 'false', descricao: 'Aberto no início, no modo não controlado.' },
-    { nome: 'onOpenChange', tipo: '(open: boolean) => void', descricao: 'Recebe false no pedido de fechar: botão de fechar ou Escape.' },
+    {
+      nome: 'onOpenChange',
+      tipo: '(open: boolean) => void',
+      descricao: 'Recebe false no pedido de fechar: botão de fechar ou Escape.',
+    },
     { nome: 'title', tipo: 'string', descricao: 'Obrigatória. Título visível e nome acessível.' },
     { nome: 'children', tipo: 'ReactNode', descricao: 'Corpo, que rola quando passa da altura.' },
     { nome: 'footer', tipo: 'ReactNode', descricao: 'Rodapé fixo, com as ações.' },
     { nome: 'side', tipo: "'left' | 'right'", padrao: "'right'", descricao: 'Lado da página em que fica.' },
     { nome: 'size', tipo: "'sm' | 'md' | 'lg'", padrao: "'md'", descricao: 'Largura de 240, 272 ou 360px.' },
-    { nome: 'narrowBelow', tipo: 'number', padrao: 'o da navegação, ou 900', descricao: 'Largura, em pixels, abaixo da qual o painel vira gaveta. Sem ele, segue o narrowBelow do SidebarProvider ou do AppShell em volta.' },
+    {
+      nome: 'narrowBelow',
+      tipo: 'number',
+      padrao: 'o da navegação, ou 900',
+      descricao:
+        'Largura, em pixels, abaixo da qual o painel vira gaveta. Sem ele, segue o narrowBelow do SidebarProvider ou do AppShell em volta.',
+    },
   ],
 };

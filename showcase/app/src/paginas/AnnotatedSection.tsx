@@ -1,4 +1,14 @@
-import { AnnotatedSection, Button, Card, FieldRow, InputNumber, InputText, Select, Switch, Textarea } from '@plenustech/design-system';
+import {
+  AnnotatedSection,
+  Button,
+  Card,
+  FieldRow,
+  InputNumber,
+  InputText,
+  Select,
+  Switch,
+  Textarea,
+} from '@plenustech/design-system';
 import type { AnnotatedSectionProps } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
@@ -17,7 +27,9 @@ function CartaoDeAjustes() {
     <Card>
       <Card.Body flush>
         <FieldRow description="Até este valor, o pedido segue direto para separação." label="Desconto sem aprovação">
-          {({ describedBy, id }) => <InputNumber aria-describedby={describedBy} defaultValue={5} id={id} style={{ width: 96 }} unit="%" />}
+          {({ describedBy, id }) => (
+            <InputNumber aria-describedby={describedBy} defaultValue={5} id={id} style={{ width: 96 }} unit="%" />
+          )}
         </FieldRow>
         <FieldRow description="Cada carteira define os próprios limites." label="Limites por carteira">
           {({ describedBy, id }) => <Switch aria-describedby={describedBy} defaultChecked id={id} />}
@@ -72,8 +84,16 @@ const playground = definirPlayground({
   verificar: (valores) =>
     [
       valores.title.trim()
-        ? { nivel: 'ok', titulo: 'Região nomeada', detalhe: `A seção se chama "${valores.title.trim()}", pelo título em h${valores.headingLevel}.` }
-        : { nivel: 'falha', titulo: 'Seção sem título', detalhe: 'O título nomeia a região; sem ele, o leitor de tela não a distingue das vizinhas.' },
+        ? {
+            nivel: 'ok',
+            titulo: 'Região nomeada',
+            detalhe: `A seção se chama "${valores.title.trim()}", pelo título em h${valores.headingLevel}.`,
+          }
+        : {
+            nivel: 'falha',
+            titulo: 'Seção sem título',
+            detalhe: 'O título nomeia a região; sem ele, o leitor de tela não a distingue das vizinhas.',
+          },
     ] satisfies Verificacao[],
 });
 
@@ -88,8 +108,8 @@ function Modos() {
           </AnnotatedSection>
         </div>
         <p className="note">
-          Com 900px ou mais de largura própria, o título e a explicação ficam num trilho de 200 a 300px à esquerda, e o conteúdo ocupa o resto.
-          900px é o <code>--pl-bp-sm</code>.
+          Com 900px ou mais de largura própria, o título e a explicação ficam num trilho de 200 a 300px à esquerda, e o
+          conteúdo ocupa o resto. 900px é o <code>--pl-bp-sm</code>.
         </p>
         <VerCodigo
           codigo={`<AnnotatedSection title="Avisos" description="Quem fica sabendo de cada pedido em aprovação.">
@@ -105,8 +125,8 @@ function Modos() {
           </AnnotatedSection>
         </div>
         <p className="note">
-          A medida é a da própria seção, e não a da janela: abaixo de 900px, o trilho sobe para acima do conteúdo, e a ação segue abaixo da
-          explicação.
+          A medida é a da própria seção, e não a da janela: abaixo de 900px, o trilho sobe para acima do conteúdo, e a
+          ação segue abaixo da explicação.
         </p>
         <VerCodigo
           codigo={`<AnnotatedSection title="Avisos" description="Quem fica sabendo de cada pedido em aprovação.">
@@ -178,7 +198,10 @@ function FormularioPorAssunto() {
           </Card.Body>
         </Card>
       </AnnotatedSection>
-      <AnnotatedSection description="Prazo e observações que valem para os próximos pedidos." title="Condições comerciais">
+      <AnnotatedSection
+        description="Prazo e observações que valem para os próximos pedidos."
+        title="Condições comerciais"
+      >
         <Card>
           <Card.Body>
             <div style={{ display: 'grid', gap: 16 }}>
@@ -245,12 +268,45 @@ export const pagina: Pagina = {
 </AnnotatedSection>`,
   },
   Modos,
-  teclado: [{ teclas: ['Tab'], acao: 'A seção não é interativa: o foco segue direto para a ação e para os controles do conteúdo.' }],
+  teclado: [
+    {
+      teclas: ['Tab'],
+      acao: 'A seção não é interativa: o foco segue direto para a ação e para os controles do conteúdo.',
+    },
+  ],
   garantias: [
-    { garantia: 'Região nomeada', como: <>A <code>section</code> aponta para o título por <code>aria-labelledby</code>.</>, teste: 'AnnotatedSection.test.tsx' },
-    { garantia: 'Nível do título', como: <><code>h2</code> por padrão; <code>headingLevel</code> escolhe de <code>h2</code> a <code>h6</code>.</>, teste: 'AnnotatedSection.test.tsx' },
-    { garantia: 'Explicação e ação', como: <>Aparecem abaixo do título, só quando informadas.</>, teste: 'AnnotatedSection.test.tsx' },
-    { garantia: 'Propriedades nativas', como: <>As propriedades nativas, o <code>className</code> e o ref vão à <code>section</code>.</>, teste: 'AnnotatedSection.test.tsx' },
+    {
+      garantia: 'Região nomeada',
+      como: (
+        <>
+          A <code>section</code> aponta para o título por <code>aria-labelledby</code>.
+        </>
+      ),
+      teste: 'AnnotatedSection.test.tsx',
+    },
+    {
+      garantia: 'Nível do título',
+      como: (
+        <>
+          <code>h2</code> por padrão; <code>headingLevel</code> escolhe de <code>h2</code> a <code>h6</code>.
+        </>
+      ),
+      teste: 'AnnotatedSection.test.tsx',
+    },
+    {
+      garantia: 'Explicação e ação',
+      como: <>Aparecem abaixo do título, só quando informadas.</>,
+      teste: 'AnnotatedSection.test.tsx',
+    },
+    {
+      garantia: 'Propriedades nativas',
+      como: (
+        <>
+          As propriedades nativas, o <code>className</code> e o ref vão à <code>section</code>.
+        </>
+      ),
+      teste: 'AnnotatedSection.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <section> e o ref. O que vai em cada parte é do produto.',
   api: [
@@ -258,6 +314,11 @@ export const pagina: Pagina = {
     { nome: 'description', tipo: 'ReactNode', descricao: 'Explicação abaixo do título.' },
     { nome: 'action', tipo: 'ReactNode', descricao: 'Ação opcional, abaixo da explicação.' },
     { nome: 'children', tipo: 'ReactNode', descricao: 'Conteúdo livre: cartão, campos ou tabela.' },
-    { nome: 'headingLevel', tipo: '2 | 3 | 4 | 5 | 6', padrao: '2', descricao: 'Nível do título na hierarquia da página.' },
+    {
+      nome: 'headingLevel',
+      tipo: '2 | 3 | 4 | 5 | 6',
+      padrao: '2',
+      descricao: 'Nível do título na hierarquia da página.',
+    },
   ],
 };

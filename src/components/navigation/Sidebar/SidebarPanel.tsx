@@ -88,7 +88,22 @@ export function SidebarPanel({
   width,
   ...props
 }: SidebarPanelProps) {
-  const { accountId, accountOpen, collapsePanel, setAccountOpen, collapseRef, icons, isPanelVisible, labels, narrow, panelId, setMenuOpen, setPanelKind, side, submenuOpen } = useSidebarContext();
+  const {
+    accountId,
+    accountOpen,
+    collapsePanel,
+    setAccountOpen,
+    collapseRef,
+    icons,
+    isPanelVisible,
+    labels,
+    narrow,
+    panelId,
+    setMenuOpen,
+    setPanelKind,
+    side,
+    submenuOpen,
+  } = useSidebarContext();
   const [internalPath, setInternalPath] = useState<readonly string[]>(() => defaultEnteredPath ?? NO_PATH);
   const [shownLabel, setShownLabel] = useState(label);
   const previousLabel = useRef(label);
@@ -158,7 +173,11 @@ export function SidebarPanel({
         data-visible={visible}
         id={panelId}
         inert={!visible}
-        style={width === undefined ? style : ({ ...style, '--sidebar-panel-width': typeof width === 'number' ? `${width}px` : width } as CSSProperties)}
+        style={
+          width === undefined
+            ? style
+            : ({ ...style, '--sidebar-panel-width': typeof width === 'number' ? `${width}px` : width } as CSSProperties)
+        }
       >
         <div className={styles.inner} onClick={handleInnerClick}>
           {hasItems && (
@@ -217,7 +236,12 @@ export function SidebarGroup({ children, className, label, ...props }: SidebarGr
 
   return (
     <li {...props} className={[styles.group, className].filter(Boolean).join(' ')} data-part="group">
-      <span className={styles.groupTitle} data-part="group-title" hidden={stack.path.length > ancestors.length} id={titleId}>
+      <span
+        className={styles.groupTitle}
+        data-part="group-title"
+        hidden={stack.path.length > ancestors.length}
+        id={titleId}
+      >
         {label}
       </span>
       <ul aria-labelledby={titleId} className={styles.items}>
@@ -407,7 +431,13 @@ function StackedBranch({
   const depth = ancestors.length;
   const chain = [...ancestors, id];
   const onPath = stack.path[depth] === id && ancestors.every((ancestor, index) => stack.path[index] === ancestor);
-  const state = onPath ? (stack.path.length === depth + 1 ? 'entered' : 'through') : stack.path.length > depth ? 'off' : 'closed';
+  const state = onPath
+    ? stack.path.length === depth + 1
+      ? 'entered'
+      : 'through'
+    : stack.path.length > depth
+      ? 'off'
+      : 'closed';
   const itemRef = useRef<HTMLButtonElement>(null);
   const mergedItemRef = useMergedRefs(itemRef, ref);
   const backRef = useRef<HTMLButtonElement>(null);
@@ -430,7 +460,11 @@ function StackedBranch({
   });
 
   return (
-    <li className={state === 'entered' ? styles.stacked : state === 'through' ? undefined : styles.branch} data-part="branch" hidden={state === 'off'}>
+    <li
+      className={state === 'entered' ? styles.stacked : state === 'through' ? undefined : styles.branch}
+      data-part="branch"
+      hidden={state === 'off'}
+    >
       {shut ? (
         <SidebarAction
           {...props}
@@ -449,7 +483,13 @@ function StackedBranch({
           <IconChevronRight className={styles.chevron} size={15} />
         </SidebarAction>
       ) : state === 'entered' ? (
-        <button className={styles.back} data-part="back" onClick={() => stack.navigate([...ancestors], { id, target: 'item' })} ref={backRef} type="button">
+        <button
+          className={styles.back}
+          data-part="back"
+          onClick={() => stack.navigate([...ancestors], { id, target: 'item' })}
+          ref={backRef}
+          type="button"
+        >
           <span className={styles.backIcon}>{icons.back}</span>
           {parentLabel}
         </button>

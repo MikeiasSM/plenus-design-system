@@ -28,7 +28,9 @@ describe('AvatarGroup', () => {
   it('sem max, mostra todos, na ordem da lista, cada um com o proprio nome', () => {
     render(<AvatarGroup label="Responsáveis" people={PESSOAS} />);
 
-    const nomes = within(screen.getByRole('group')).getAllByRole('img').map((avatar) => avatar.getAttribute('aria-label') ?? avatar.getAttribute('alt'));
+    const nomes = within(screen.getByRole('group'))
+      .getAllByRole('img')
+      .map((avatar) => avatar.getAttribute('aria-label') ?? avatar.getAttribute('alt'));
     expect(nomes).toEqual(PESSOAS.map((pessoa) => pessoa.name));
   });
 
@@ -45,11 +47,9 @@ describe('AvatarGroup', () => {
     const grupo = screen.getByRole('group');
     const imagens = within(grupo).getAllByRole('img');
     expect(imagens).toHaveLength(4);
-    expect(imagens.slice(0, 3).map((avatar) => avatar.getAttribute('aria-label') ?? avatar.getAttribute('alt'))).toEqual([
-      'Ana Souza',
-      'Bruno Lima',
-      'Carla Dias',
-    ]);
+    expect(
+      imagens.slice(0, 3).map((avatar) => avatar.getAttribute('aria-label') ?? avatar.getAttribute('alt')),
+    ).toEqual(['Ana Souza', 'Bruno Lima', 'Carla Dias']);
     expect(within(grupo).getByRole('img', { name: 'e mais 4' })).toHaveTextContent('+4');
   });
 
@@ -82,7 +82,12 @@ describe('AvatarGroup', () => {
     expect(botao).toHaveAttribute('aria-expanded', 'true');
     expect(botao).toHaveAttribute('aria-controls', painel.id);
     const itens = within(painel).getAllByRole('listitem');
-    expect(itens.map((item) => item.textContent)).toEqual(['DRDiego Ramos', 'EMElisa Moura', 'FNFábio Nunes', 'GRGabriela Reis']);
+    expect(itens.map((item) => item.textContent)).toEqual([
+      'DRDiego Ramos',
+      'EMElisa Moura',
+      'FNFábio Nunes',
+      'GRGabriela Reis',
+    ]);
     // O nome ja esta escrito ao lado: o avatar da lista e decorativo.
     expect(within(painel).queryByRole('img')).not.toBeInTheDocument();
   });

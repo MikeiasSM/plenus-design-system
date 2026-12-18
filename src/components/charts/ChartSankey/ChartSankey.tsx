@@ -51,9 +51,7 @@ export interface ChartSankeyNodeClick {
 }
 
 /** Marca do Sankey, discriminada por `kind`: a ligacao ou o no. */
-export type ChartSankeyMark =
-  | ({ kind: 'flow' } & ChartSankeyFlow)
-  | ({ kind: 'node' } & ChartSankeyNodeClick);
+export type ChartSankeyMark = ({ kind: 'flow' } & ChartSankeyFlow) | ({ kind: 'node' } & ChartSankeyNodeClick);
 
 export interface ChartSankeyProps extends ChartRootProps, ChartCardProps {
   accent?: string;
@@ -194,9 +192,7 @@ export function ChartSankey({
       });
     });
 
-    return rotulos.map(
-      (rotulo) => nodes?.find((no) => no.label === rotulo) ?? ({ label: rotulo } as ChartSankeyNode),
-    );
+    return rotulos.map((rotulo) => nodes?.find((no) => no.label === rotulo) ?? ({ label: rotulo } as ChartSankeyNode));
   }, [flows, nodes]);
 
   // A cor sai da lista inteira e na ordem dos nos, para uma ligacao herdar
@@ -216,8 +212,11 @@ export function ChartSankey({
 
   const bandaDosRotulos = Math.min(widestLabel(saidas, font), width * CHART_LABEL_BAND) + CHART_LABEL_OFFSET;
   const removed = useFit(
-    width > 0 && alturaDoDesenho > 0 ? ['labels'] as const : [],
-    (partes) => ({ height: alturaDoDesenho, width: width - (showLabels && !partes.has('labels') ? bandaDosRotulos : 0) }),
+    width > 0 && alturaDoDesenho > 0 ? (['labels'] as const) : [],
+    (partes) => ({
+      height: alturaDoDesenho,
+      width: width - (showLabels && !partes.has('labels') ? bandaDosRotulos : 0),
+    }),
     CHART_MIN_PLOT,
   );
   const comRotulos = showLabels && !removed.has('labels');
@@ -253,7 +252,18 @@ export function ChartSankey({
       y0: 2,
       y1: alturaDoDesenho - 2,
     });
-  }, [alturaDoDesenho, bandaDireita, ciclico, declarados, flows, nodeAlign, nodePadding, nodeWidth, totalDoFluxo, width]);
+  }, [
+    alturaDoDesenho,
+    bandaDireita,
+    ciclico,
+    declarados,
+    flows,
+    nodeAlign,
+    nodePadding,
+    nodeWidth,
+    totalDoFluxo,
+    width,
+  ]);
 
   // As ligacoes ficam na linha 0 e os nos na 1: as setas verticais passam de uma a outra.
   const marcaDaLigacao = (column: number): ChartSankeyMark => ({ kind: 'flow', ...flows[grafo.links[column].index] });
@@ -269,7 +279,9 @@ export function ChartSankey({
   }
 
   const aoClicarNaLigacao =
-    clickableMarks.includes('flow') && onMarkClick ? (column: number) => onMarkClick(marcaDaLigacao(column)) : undefined;
+    clickableMarks.includes('flow') && onMarkClick
+      ? (column: number) => onMarkClick(marcaDaLigacao(column))
+      : undefined;
   const aoClicarNoNo =
     clickableMarks.includes('node') && onMarkClick ? (column: number) => onMarkClick(marcaDoNo(column)) : undefined;
 
@@ -355,11 +367,7 @@ export function ChartSankey({
 
   function rotuloDoNo(no: NoDoSankey) {
     const saida = saidas.includes(no.label);
-    const texto = truncateToWidth(
-      no.label,
-      font,
-      (saida ? bandaDireita : larguraDaEtapa) - CHART_LABEL_OFFSET,
-    );
+    const texto = truncateToWidth(no.label, font, (saida ? bandaDireita : larguraDaEtapa) - CHART_LABEL_OFFSET);
     const x = no.x1 + CHART_LABEL_OFFSET;
     const meio = (no.y0 + no.y1) / 2;
 
@@ -428,7 +436,10 @@ export function ChartSankey({
         <ChartTable
           columns={['Valor', 'Da saída da origem']}
           rows={grafo.links.map((ligacao, indice) => ({
-            cells: [formatValue(ligacao.value), saidaDaOrigem(ligacao) > 0 ? formatPercent(ligacao.value / saidaDaOrigem(ligacao)) : ''],
+            cells: [
+              formatValue(ligacao.value),
+              saidaDaOrigem(ligacao) > 0 ? formatPercent(ligacao.value / saidaDaOrigem(ligacao)) : '',
+            ],
             header: `${ligacao.source.label} → ${ligacao.target.label}`,
             key: String(indice),
           }))}
@@ -442,7 +453,10 @@ export function ChartSankey({
               columns: [{ format: formatTooltipValue ?? formatValue }],
               computed: 'none',
               rows: linhasDoBalao(),
-              title: emFoco === null ? undefined : `${grafo.links[emFoco]?.source.label} → ${grafo.links[emFoco]?.target.label}`,
+              title:
+                emFoco === null
+                  ? undefined
+                  : `${grafo.links[emFoco]?.source.label} → ${grafo.links[emFoco]?.target.label}`,
             }
           : undefined
       }
@@ -454,7 +468,9 @@ export function ChartSankey({
           {grafo.links.map((ligacao, indice) => (
             <path
               aria-label={descreverLigacao(ligacao)}
-              {...(aoClicarNaLigacao ? marcas.markProps({ column: indice, row: 0 }, classeDa(indice)) : { className: classeDa(indice), role: 'graphics-symbol' })}
+              {...(aoClicarNaLigacao
+                ? marcas.markProps({ column: indice, row: 0 }, classeDa(indice))
+                : { className: classeDa(indice), role: 'graphics-symbol' })}
               d={caminhoDa(ligacao)}
               key={indice}
               onMouseEnter={() => focarLigacao(indice)}
@@ -471,7 +487,9 @@ export function ChartSankey({
         {grafo.nodes.map((no, indice) => (
           <rect
             aria-label={no.label}
-            {...(aoClicarNoNo ? marcas.markProps({ column: indice, row: 1 }, styles.node) : { className: styles.node, role: 'graphics-symbol' })}
+            {...(aoClicarNoNo
+              ? marcas.markProps({ column: indice, row: 1 }, styles.node)
+              : { className: styles.node, role: 'graphics-symbol' })}
             fill={corDoNo(no.index)}
             height={Math.max(no.y1 - no.y0, 1)}
             key={no.label}

@@ -17,9 +17,18 @@ const referencias: ChartReference[] = [
 ];
 
 const graficos: [string, (props: Props) => ReactElement][] = [
-  ['ChartBar', (props) => <ChartBar categories={semanas} series={atendimentos} title="Atendimentos por semana" {...props} />],
-  ['ChartLine', (props) => <ChartLine categories={semanas} series={atendimentos} title="Atendimentos por semana" {...props} />],
-  ['ChartArea', (props) => <ChartArea categories={semanas} series={atendimentos} title="Atendimentos por semana" {...props} />],
+  [
+    'ChartBar',
+    (props) => <ChartBar categories={semanas} series={atendimentos} title="Atendimentos por semana" {...props} />,
+  ],
+  [
+    'ChartLine',
+    (props) => <ChartLine categories={semanas} series={atendimentos} title="Atendimentos por semana" {...props} />,
+  ],
+  [
+    'ChartArea',
+    (props) => <ChartArea categories={semanas} series={atendimentos} title="Atendimentos por semana" {...props} />,
+  ],
   [
     'ChartCombo',
     (props) => (
@@ -77,18 +86,20 @@ describe.each(graficos)('%s: linhas e faixas de referência', (_, montar) => {
     render(montar({ references: referencias }));
     const legenda = screen.getByRole('list');
 
-    expect(within(legenda).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'Atendimentos',
-      'Meta: 80',
-      'Faixa aceitável: 60 a 95',
-    ]);
+    expect(
+      within(legenda)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Atendimentos', 'Meta: 80', 'Faixa aceitável: 60 a 95']);
     expect(within(legenda).queryByRole('button', { name: /Meta/ })).not.toBeInTheDocument();
   });
 
   it('a escala se estende para incluir a meta, mesmo sem dado lá', () => {
     render(montar({ references: [{ label: 'Meta', type: 'line', value: 150 }] }));
 
-    const valores = rotulosDoEixo().map((rotulo) => Number(rotulo.replace(/\./g, ''))).filter(Number.isFinite);
+    const valores = rotulosDoEixo()
+      .map((rotulo) => Number(rotulo.replace(/\./g, '')))
+      .filter(Number.isFinite);
     expect(Math.max(...valores)).toBeGreaterThanOrEqual(150);
   });
 
@@ -97,16 +108,17 @@ describe.each(graficos)('%s: linhas e faixas de referência', (_, montar) => {
     fireEvent.click(screen.getByRole('button', { name: 'Ver como tabela' }));
     const tabela = screen.getByRole('table');
 
-    expect(within(tabela).getAllByRole('columnheader').map((cabecalho) => cabecalho.textContent)).toEqual([
-      'Atendimentos',
-      'Meta (80)',
-      'Faixa aceitável (60 a 95)',
-    ]);
-    expect(within(tabela).getAllByRole('row').slice(1).map((linha) => linha.textContent)).toEqual([
-      'S158abaixoabaixo',
-      'S272abaixodentro',
-      'S399acimaacima',
-    ]);
+    expect(
+      within(tabela)
+        .getAllByRole('columnheader')
+        .map((cabecalho) => cabecalho.textContent),
+    ).toEqual(['Atendimentos', 'Meta (80)', 'Faixa aceitável (60 a 95)']);
+    expect(
+      within(tabela)
+        .getAllByRole('row')
+        .slice(1)
+        .map((linha) => linha.textContent),
+    ).toEqual(['S158abaixoabaixo', 'S272abaixodentro', 'S399acimaacima']);
   });
 });
 
@@ -125,7 +137,12 @@ describe('referências: casos de borda', () => {
     const faixa: ChartReference = { from: 10, label: 'Faixa', to: 20, type: 'band' };
 
     expect([5, 10, 15].map((valor) => referencePosition(linha, valor))).toEqual(['abaixo', 'igual', 'acima']);
-    expect([9, 10, 20, 21].map((valor) => referencePosition(faixa, valor))).toEqual(['abaixo', 'dentro', 'dentro', 'acima']);
+    expect([9, 10, 20, 21].map((valor) => referencePosition(faixa, valor))).toEqual([
+      'abaixo',
+      'dentro',
+      'dentro',
+      'acima',
+    ]);
   });
 
   it('com mais de uma série, cada posição leva o nome da série', () => {

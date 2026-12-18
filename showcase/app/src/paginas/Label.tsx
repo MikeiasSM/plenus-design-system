@@ -3,7 +3,15 @@ import { InputText, Label } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 
-function RotuloDoCodigo({ children, onClick, required }: { children: string; onClick?: () => void; required: boolean }) {
+function RotuloDoCodigo({
+  children,
+  onClick,
+  required,
+}: {
+  children: string;
+  onClick?: () => void;
+  required: boolean;
+}) {
   const id = useId();
 
   return (
@@ -18,8 +26,19 @@ function RotuloDoCodigo({ children, onClick, required }: { children: string; onC
 
 function codigoDoRotulo(texto: string, required: boolean) {
   return [
-    gerarJsx('Label', [['htmlFor', 'codigo'], ['required', required, false]], texto),
-    gerarJsx('InputText', [['id', 'codigo'], ['placeholder', 'PRD-0001'], ['required', required, false]]),
+    gerarJsx(
+      'Label',
+      [
+        ['htmlFor', 'codigo'],
+        ['required', required, false],
+      ],
+      texto,
+    ),
+    gerarJsx('InputText', [
+      ['id', 'codigo'],
+      ['placeholder', 'PRD-0001'],
+      ['required', required, false],
+    ]),
   ].join('\n');
 }
 
@@ -39,7 +58,11 @@ const playground = definirPlayground({
     const texto = valores.children.trim();
     const verificacoes: Verificacao[] = [
       texto
-        ? { nivel: 'ok', titulo: 'Nome do controle', detalhe: `"${texto}", ligado por htmlFor; o clique no rótulo foca o campo.` }
+        ? {
+            nivel: 'ok',
+            titulo: 'Nome do controle',
+            detalhe: `"${texto}", ligado por htmlFor; o clique no rótulo foca o campo.`,
+          }
         : { nivel: 'falha', titulo: 'Rótulo vazio', detalhe: 'O campo fica sem nome acessível.' },
     ];
 
@@ -69,12 +92,18 @@ function RotuloAoLado() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>htmlFor</code></dt>
-      <dd>Liga o rótulo ao controle pelo id: o texto vira o nome acessível, e o clique no rótulo leva o foco ao controle.</dd>
-      <dt><code>required</code></dt>
+      <dt>
+        <code>htmlFor</code>
+      </dt>
       <dd>
-        Mostra o asterisco, fora do nome acessível. Não marca o controle: o <code>required</code> dele continua sendo de quem
-        o escreve.
+        Liga o rótulo ao controle pelo id: o texto vira o nome acessível, e o clique no rótulo leva o foco ao controle.
+      </dd>
+      <dt>
+        <code>required</code>
+      </dt>
+      <dd>
+        Mostra o asterisco, fora do nome acessível. Não marca o controle: o <code>required</code> dele continua sendo de
+        quem o escreve.
       </dd>
       <dt>Label ou Field</dt>
       <dd>
@@ -93,11 +122,13 @@ export const pagina: Pagina = {
       titulo: 'Rótulo ao lado do campo',
       descricao: 'Numa barra compacta, o rótulo fica na mesma linha; o campo vem sem o label próprio.',
       Previa: RotuloAoLado,
-      codigo: '<Label htmlFor="busca">Buscar</Label>\n<InputText id="busca" type="search" size="sm" placeholder="Nome ou e-mail" />',
+      codigo:
+        '<Label htmlFor="busca">Buscar</Label>\n<InputText id="busca" type="search" size="sm" placeholder="Nome ou e-mail" />',
     },
     {
       titulo: 'Obrigatório',
-      descricao: 'O asterisco não entra no nome: o leitor de tela ouve "Código do produto", e o required do campo diz o resto.',
+      descricao:
+        'O asterisco não entra no nome: o leitor de tela ouve "Código do produto", e o required do campo diz o resto.',
       Previa: () => <RotuloDoCodigo required>Código do produto</RotuloDoCodigo>,
       codigo: codigoDoRotulo('Código do produto', true),
     },
@@ -106,10 +137,22 @@ export const pagina: Pagina = {
   garantias: [
     {
       garantia: 'Associação ao controle',
-      como: <>Elemento <code>&lt;label&gt;</code> nativo, ligado por <code>htmlFor</code>.</>,
+      como: (
+        <>
+          Elemento <code>&lt;label&gt;</code> nativo, ligado por <code>htmlFor</code>.
+        </>
+      ),
       teste: 'Label.test.tsx',
     },
-    { garantia: 'Asterisco fora do nome', como: <>O indicador de obrigatório leva <code>aria-hidden</code>.</>, teste: 'Label.test.tsx' },
+    {
+      garantia: 'Asterisco fora do nome',
+      como: (
+        <>
+          O indicador de obrigatório leva <code>aria-hidden</code>.
+        </>
+      ),
+      teste: 'Label.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <label>; o className soma ao do sistema.',
   api: [

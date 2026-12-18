@@ -104,7 +104,11 @@ export function SidebarProvider({
 }: SidebarProviderProps) {
   const narrow = useNarrowViewport(narrowBelow);
   const [submenuOpen, setSubmenuOpenState] = useOpenState({ defaultOpen, onOpenChange, open: controlledOpen });
-  const [menuOpen, setMenuOpen] = useOpenState({ defaultOpen: defaultMenuOpen, onOpenChange: onMenuOpenChange, open: controlledMenuOpen });
+  const [menuOpen, setMenuOpen] = useOpenState({
+    defaultOpen: defaultMenuOpen,
+    onOpenChange: onMenuOpenChange,
+    open: controlledMenuOpen,
+  });
   const [accountOpen, setAccountOpen] = useOpenState({
     defaultOpen: defaultAccountOpen,
     onOpenChange: onAccountOpenChange,
@@ -120,7 +124,8 @@ export function SidebarProvider({
   const panelId = useId();
   const accountId = useId();
 
-  const isPanelVisible = (kind: SidebarPanelKind) => (kind === 'items' ? narrow || submenuOpen : kind === 'account' && accountOpen);
+  const isPanelVisible = (kind: SidebarPanelKind) =>
+    kind === 'items' ? narrow || submenuOpen : kind === 'account' && accountOpen;
 
   // A gaveta é coisa do celular: ao voltar à largura, ela não fica aberta à espera.
   useEffect(() => {
@@ -237,7 +242,8 @@ export function SidebarProvider({
 
 /** Lê e muda o estado da navegação. Só funciona dentro de `<SidebarProvider>` ou de `<AppShell>`. */
 export function useSidebar(): UseSidebarResult {
-  const { accountOpen, menuOpen, narrow, setAccountOpen, setMenuOpen, setSubmenuOpen, submenuOpen } = useSidebarContext();
+  const { accountOpen, menuOpen, narrow, setAccountOpen, setMenuOpen, setSubmenuOpen, submenuOpen } =
+    useSidebarContext();
 
   return {
     accountOpen,

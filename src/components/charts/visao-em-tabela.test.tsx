@@ -29,7 +29,13 @@ const itens = [
   { label: 'Beta', value: 70 },
 ];
 const arvore = [
-  { children: [{ label: 'Filho A', value: 10 }, { label: 'Filho B', value: 30 }], label: 'Grupo' },
+  {
+    children: [
+      { label: 'Filho A', value: 10 },
+      { label: 'Filho B', value: 30 },
+    ],
+    label: 'Grupo',
+  },
   { label: 'Solto', value: 60 },
 ];
 
@@ -37,15 +43,46 @@ const graficos: [string, Montar][] = [
   ['ChartBar', (props) => <ChartBar categories={categorias} series={serie} title="Gráfico" {...props} />],
   ['ChartLine', (props) => <ChartLine categories={categorias} series={serie} title="Gráfico" {...props} />],
   ['ChartArea', (props) => <ChartArea categories={categorias} series={serie} title="Gráfico" {...props} />],
-  ['ChartCombo', (props) => <ChartCombo categories={categorias} series={serie.map((item) => ({ ...item, kind: 'bar' as const }))} title="Gráfico" {...props} />],
-  ['ChartWaterfall', (props) => <ChartWaterfall steps={[{ label: 'Início', total: true, value: 100 }, { label: 'Custos', value: -40 }]} title="Gráfico" {...props} />],
-  ['ChartScatter', (props) => <ChartScatter series={[{ label: 'A', points: [{ x: 1, y: 2 }] }]} title="Gráfico" {...props} />],
+  [
+    'ChartCombo',
+    (props) => (
+      <ChartCombo
+        categories={categorias}
+        series={serie.map((item) => ({ ...item, kind: 'bar' as const }))}
+        title="Gráfico"
+        {...props}
+      />
+    ),
+  ],
+  [
+    'ChartWaterfall',
+    (props) => (
+      <ChartWaterfall
+        steps={[
+          { label: 'Início', total: true, value: 100 },
+          { label: 'Custos', value: -40 },
+        ]}
+        title="Gráfico"
+        {...props}
+      />
+    ),
+  ],
+  [
+    'ChartScatter',
+    (props) => <ChartScatter series={[{ label: 'A', points: [{ x: 1, y: 2 }] }]} title="Gráfico" {...props} />,
+  ],
   ['ChartPie', (props) => <ChartPie slices={itens} title="Gráfico" {...props} />],
   ['ChartDonut', (props) => <ChartDonut slices={itens} title="Gráfico" {...props} />],
-  ['ChartRadial', (props) => <ChartRadial title="Gráfico" tracks={[{ label: 'Meta', max: 100, value: 40 }]} {...props} />],
+  [
+    'ChartRadial',
+    (props) => <ChartRadial title="Gráfico" tracks={[{ label: 'Meta', max: 100, value: 40 }]} {...props} />,
+  ],
   ['ChartTreemap', (props) => <ChartTreemap nodes={arvore} title="Gráfico" {...props} />],
   ['ChartSunburst', (props) => <ChartSunburst nodes={arvore} title="Gráfico" {...props} />],
-  ['ChartSankey', (props) => <ChartSankey flows={[{ source: 'A', target: 'B', value: 5 }]} title="Gráfico" {...props} />],
+  [
+    'ChartSankey',
+    (props) => <ChartSankey flows={[{ source: 'A', target: 'B', value: 5 }]} title="Gráfico" {...props} />,
+  ],
   [
     'ChartTimeline',
     (props) => (
@@ -93,13 +130,20 @@ describe.each(graficos)('%s: visão em tabela', (_, montar) => {
 
 describe('o conteúdo da tabela', () => {
   const abrir = () => fireEvent.click(screen.getByRole('button', { name: 'Ver como tabela' }));
-  const linhas = () => within(screen.getByRole('table')).getAllByRole('row').map((linha) => linha.textContent);
+  const linhas = () =>
+    within(screen.getByRole('table'))
+      .getAllByRole('row')
+      .map((linha) => linha.textContent);
 
   it('cartesiano: uma linha por categoria, uma coluna por série, no formato do gráfico', () => {
     render(<ChartBar categories={categorias} formatValue={(valor) => `R$ ${valor}`} series={serie} title="Gráfico" />);
     abrir();
 
-    expect(within(screen.getByRole('table')).getAllByRole('columnheader').map((cabecalho) => cabecalho.textContent)).toEqual(['Receita', 'Custo']);
+    expect(
+      within(screen.getByRole('table'))
+        .getAllByRole('columnheader')
+        .map((cabecalho) => cabecalho.textContent),
+    ).toEqual(['Receita', 'Custo']);
     expect(linhas()).toEqual(['ReceitaCusto', 'janR$ 1000R$ 500', 'fevR$ 2000R$ 250']);
   });
 
@@ -110,7 +154,10 @@ describe('o conteúdo da tabela', () => {
         montar({
           formatRightValue: (valor: number) => `${valor}%`,
           formatValue: (valor: number) => `R$ ${valor}`,
-          series: [{ label: 'Receita', values: [1000, 2000] }, { axis: 'right', label: 'Margem', values: [5, 8] }],
+          series: [
+            { label: 'Receita', values: [1000, 2000] },
+            { axis: 'right', label: 'Margem', values: [5, 8] },
+          ],
         }),
       );
       abrir();
@@ -124,7 +171,10 @@ describe('o conteúdo da tabela', () => {
       <ChartLine
         categories={categorias}
         defaultHidden={['Custo']}
-        series={[{ label: 'Receita', values: [1, null] }, { label: 'Custo', values: [3, 4] }]}
+        series={[
+          { label: 'Receita', values: [1, null] },
+          { label: 'Custo', values: [3, 4] },
+        ]}
         title="Gráfico"
       />,
     );
@@ -150,7 +200,10 @@ describe('o conteúdo da tabela', () => {
         categories={['jan']}
         formatRightValue={(valor) => `${valor}%`}
         formatValue={(valor) => `R$ ${valor}`}
-        series={[{ kind: 'bar', label: 'Receita', values: [10] }, { axis: 'right', kind: 'line', label: 'Taxa', values: [5] }]}
+        series={[
+          { kind: 'bar', label: 'Receita', values: [10] },
+          { axis: 'right', kind: 'line', label: 'Taxa', values: [5] },
+        ]}
         title="Gráfico"
       />,
     );
@@ -167,7 +220,15 @@ describe('o conteúdo da tabela', () => {
   });
 
   it('cascata: a variação com sinal e o acumulado; o total só fecha a conta', () => {
-    render(<ChartWaterfall steps={[{ label: 'Início', total: true, value: 100 }, { label: 'Custos', value: -40 }]} title="Gráfico" />);
+    render(
+      <ChartWaterfall
+        steps={[
+          { label: 'Início', total: true, value: 100 },
+          { label: 'Custos', value: -40 },
+        ]}
+        title="Gráfico"
+      />,
+    );
     abrir();
 
     expect(linhas()).toEqual(['VariaçãoAcumulado', 'Início100', 'Custos-4060']);
@@ -177,13 +238,22 @@ describe('o conteúdo da tabela', () => {
     render(<ChartTreemap nodes={arvore} title="Gráfico" />);
     abrir();
 
-    expect(linhas()).toEqual(['Valor% do total', 'Grupo4040%', 'Grupo › Filho A1010%', 'Grupo › Filho B3030%', 'Solto6060%']);
+    expect(linhas()).toEqual([
+      'Valor% do total',
+      'Grupo4040%',
+      'Grupo › Filho A1010%',
+      'Grupo › Filho B3030%',
+      'Solto6060%',
+    ]);
   });
 
   it('fluxo: origem e destino no cabeçalho, o valor e a parte da saída da origem', () => {
     render(
       <ChartSankey
-        flows={[{ source: 'A', target: 'B', value: 30 }, { source: 'A', target: 'C', value: 70 }]}
+        flows={[
+          { source: 'A', target: 'B', value: 30 },
+          { source: 'A', target: 'C', value: 70 },
+        ]}
         title="Gráfico"
       />,
     );
@@ -200,7 +270,14 @@ describe('o conteúdo da tabela', () => {
   });
 
   it('dispersão: os pontos com as medidas nomeadas', () => {
-    render(<ChartScatter series={[{ label: 'A', points: [{ label: 'p1', x: 1, y: 2 }] }]} title="Gráfico" xLabel="Preço" yLabel="Vendas" />);
+    render(
+      <ChartScatter
+        series={[{ label: 'A', points: [{ label: 'p1', x: 1, y: 2 }] }]}
+        title="Gráfico"
+        xLabel="Preço"
+        yLabel="Vendas"
+      />,
+    );
     abrir();
 
     expect(linhas()).toEqual(['PreçoVendas', 'A, p112']);

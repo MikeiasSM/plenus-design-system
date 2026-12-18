@@ -1,11 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Breadcrumb } from './Breadcrumb';
 
-const trilha = [
-  { label: 'Inicio', href: '/' },
-  { label: 'Modulos', href: '/modulos' },
-  { label: 'Faturamento' },
-];
+const trilha = [{ label: 'Inicio', href: '/' }, { label: 'Modulos', href: '/modulos' }, { label: 'Faturamento' }];
 
 describe('Breadcrumb', () => {
   it('nomeia a navegacao e lista a trilha em ordem', () => {
@@ -26,7 +22,11 @@ describe('Breadcrumb', () => {
 
   it('aceita o componente de link da aplicacao, sem acoplar a um roteador', () => {
     function LinkDaApp({ href, children, ...props }: { href: string; children: React.ReactNode }) {
-      return <a data-roteador="app" href={href} {...props}>{children}</a>;
+      return (
+        <a data-roteador="app" href={href} {...props}>
+          {children}
+        </a>
+      );
     }
 
     render(<Breadcrumb as={LinkDaApp} items={trilha} />);
@@ -36,15 +36,14 @@ describe('Breadcrumb', () => {
 
   it('gera o link so com linkProps, para o roteador que pede to em vez de href', () => {
     function LinkComTo({ to, children, ...props }: { to: string; children: React.ReactNode }) {
-      return <a {...props} href={to}>{children}</a>;
+      return (
+        <a {...props} href={to}>
+          {children}
+        </a>
+      );
     }
 
-    render(
-      <Breadcrumb
-        as={LinkComTo}
-        items={[{ label: 'Inicio', linkProps: { to: '/' } }, { label: 'Clientes' }]}
-      />,
-    );
+    render(<Breadcrumb as={LinkComTo} items={[{ label: 'Inicio', linkProps: { to: '/' } }, { label: 'Clientes' }]} />);
 
     expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/');
   });
@@ -77,7 +76,10 @@ describe('Breadcrumb compact', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
     expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/');
     expect(screen.queryByRole('link', { name: 'Modulos' })).not.toBeInTheDocument();
-    expect(screen.getByText('Nota fiscal 1042 de um cliente com nome comprido')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Nota fiscal 1042 de um cliente com nome comprido')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   it('o botao diz os niveis recolhidos e abre um menu com eles', () => {
@@ -90,7 +92,11 @@ describe('Breadcrumb compact', () => {
 
     const menu = screen.getByRole('menu', { name: 'Níveis intermediários' });
     expect(menu).toBeInTheDocument();
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Modulos', 'Cadastros', 'Faturamento']);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Modulos',
+      'Cadastros',
+      'Faturamento',
+    ]);
     expect(screen.getByRole('menuitem', { name: 'Cadastros' })).toBeDisabled();
   });
 

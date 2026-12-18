@@ -94,11 +94,7 @@ describe('ChartWaterfall', () => {
 
   it('rotula a variacao com sinal, e o total sem ele', () => {
     render(
-      <ChartWaterfall
-        formatValue={(valor) => `${Math.round(Math.abs(valor) / 1000)}k`}
-        steps={dre}
-        title="DRE"
-      />,
+      <ChartWaterfall formatValue={(valor) => `${Math.round(Math.abs(valor) / 1000)}k`} steps={dre} title="DRE" />,
     );
 
     expect(rotulos()).toEqual(['+300k', '-80k', '-50k', '170k']);

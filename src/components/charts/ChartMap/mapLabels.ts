@@ -57,12 +57,17 @@ const EDGE = 8;
 /** A maior parte da regiao, pela area do anel externo: ilhas, como Fernando de Noronha, nao deslocam o rotulo. */
 export function largestPart(parts: readonly (readonly Ring[])[]): readonly Ring[] {
   const areaOf = (ring: Ring) =>
-    Math.abs(ring.reduce((sum, [x, y], index) => {
-      const [nx, ny] = ring[(index + 1) % ring.length];
-      return sum + x * ny - nx * y;
-    }, 0)) / 2;
+    Math.abs(
+      ring.reduce((sum, [x, y], index) => {
+        const [nx, ny] = ring[(index + 1) % ring.length];
+        return sum + x * ny - nx * y;
+      }, 0),
+    ) / 2;
 
-  return parts.reduce((largest, part) => (areaOf(part[0] ?? []) > areaOf(largest[0] ?? []) ? part : largest), parts[0] ?? []);
+  return parts.reduce(
+    (largest, part) => (areaOf(part[0] ?? []) > areaOf(largest[0] ?? []) ? part : largest),
+    parts[0] ?? [],
+  );
 }
 
 /** Largura do rotulo na coluna: a sigla e, ao lado, o valor. */
@@ -139,9 +144,7 @@ export function planLabels(candidates: readonly LabelCandidate[], options: Label
     }
 
     const center = labelCenter(mainPartOf(candidate), (titleWidth + BOX_PADDING * 2) / (lineHeight + BOX_PADDING));
-    const full = candidate.value
-      ? boxAt(center, Math.max(titleWidth, measure(candidate.value)), 2)
-      : undefined;
+    const full = candidate.value ? boxAt(center, Math.max(titleWidth, measure(candidate.value)), 2) : undefined;
     const short = boxAt(center, titleWidth, 1);
 
     if (full && fits(full, candidate)) {

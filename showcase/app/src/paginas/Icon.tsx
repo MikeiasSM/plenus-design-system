@@ -21,12 +21,16 @@ import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/t
 import { VerCodigo } from '../estrutura/VerCodigo';
 
 // Todos os icones exportados pelo pacote: um icone novo entra na grade sem editar esta pagina.
-const ICONES = Object.fromEntries(
-  Object.entries(ds).filter(([nome]) => /^Icon[A-Z]/.test(nome)),
-) as Record<string, ComponentType<IconProps>>;
+const ICONES = Object.fromEntries(Object.entries(ds).filter(([nome]) => /^Icon[A-Z]/.test(nome))) as Record<
+  string,
+  ComponentType<IconProps>
+>;
 const NOMES = Object.keys(ICONES);
 
-const SUITE = Object.entries(suite).filter(([nome]) => /^Icon[A-Z0-9]/.test(nome)) as [string, ComponentType<IconProps>][];
+const SUITE = Object.entries(suite).filter(([nome]) => /^Icon[A-Z0-9]/.test(nome)) as [
+  string,
+  ComponentType<IconProps>,
+][];
 const POR_PAGINA = 120;
 
 // Os oito nomes que existem nos dois conjuntos com desenhos diferentes: no principal, o nome diz o significado.
@@ -100,11 +104,18 @@ function SuiteCompleta() {
         />
       </div>
       <p className="note" role="status">
-        {copiado || `${achados.length.toLocaleString('pt-BR')} de ${SUITE.length.toLocaleString('pt-BR')} ícones. Clique para copiar o import.`}
+        {copiado ||
+          `${achados.length.toLocaleString('pt-BR')} de ${SUITE.length.toLocaleString('pt-BR')} ícones. Clique para copiar o import.`}
       </p>
       <div className="icon-grid">
         {achados.slice(0, limite).map(([nome, Desenho]) => (
-          <button aria-label={`Copiar o import de ${nome}`} className="icon-cell" key={nome} onClick={() => copiar(nome)} type="button">
+          <button
+            aria-label={`Copiar o import de ${nome}`}
+            className="icon-cell"
+            key={nome}
+            onClick={() => copiar(nome)}
+            type="button"
+          >
             <Desenho size={20} />
             <code>{nome}</code>
           </button>
@@ -141,13 +152,21 @@ const playground = definirPlayground({
 
     return [
       nome
-        ? { nivel: 'ok', titulo: 'Nomeado', detalhe: `role="img" com o nome "${nome}". Use quando o ícone carrega o sentido sozinho.` }
+        ? {
+            nivel: 'ok',
+            titulo: 'Nomeado',
+            detalhe: `role="img" com o nome "${nome}". Use quando o ícone carrega o sentido sozinho.`,
+          }
         : {
             nivel: 'ok',
             titulo: 'Decorativo',
             detalhe: 'aria-hidden: fora da árvore de acessibilidade. Certo quando o texto ao lado diz o mesmo.',
           },
-      { nivel: 'ok', titulo: 'Fora da tabulação', detalhe: 'focusable="false": o foco pertence ao controle, não ao ícone.' },
+      {
+        nivel: 'ok',
+        titulo: 'Fora da tabulação',
+        detalhe: 'focusable="false": o foco pertence ao controle, não ao ícone.',
+      },
     ] satisfies Verificacao[];
   },
 });
@@ -203,7 +222,9 @@ function Variantes() {
                 <ds.Table.Body items={CAMINHOS}>
                   {(linha) => (
                     <ds.Table.Row id={linha.id}>
-                      <ds.Table.Cell><code>{linha.caminho}</code></ds.Table.Cell>
+                      <ds.Table.Cell>
+                        <code>{linha.caminho}</code>
+                      </ds.Table.Cell>
                       <ds.Table.Cell>{linha.traz}</ds.Table.Cell>
                     </ds.Table.Row>
                   )}
@@ -212,9 +233,9 @@ function Variantes() {
             </ds.Card.Body>
           </ds.Card>
           <ds.Alert title="icons/<Nome> é sempre a suíte">
-            <code>icons/IconStar</code> é o módulo do <code>IconStar</code> da suíte, não o do ponto de entrada principal. Para
-            os oito nomes da tabela abaixo, o desenho muda: <code>icons/IconFilter</code> é o filtro do Bootstrap, e não o funil
-            da raiz.
+            <code>icons/IconStar</code> é o módulo do <code>IconStar</code> da suíte, não o do ponto de entrada
+            principal. Para os oito nomes da tabela abaixo, o desenho muda: <code>icons/IconFilter</code> é o filtro do
+            Bootstrap, e não o funil da raiz.
           </ds.Alert>
         </div>
         <p className="note">
@@ -225,9 +246,9 @@ function Variantes() {
       <div className="subsection">
         <h3>A suíte completa</h3>
         <p className="note">
-          Os 2.050 ícones do Bootstrap Icons, pelo nome do desenho, em <code>@plenustech/design-system/icons</code>. Servem
-          para categorizar conteúdo — assuntos, tipos de documento, seções — além das ações de interface. O bundle leva só
-          os importados.
+          Os 2.050 ícones do Bootstrap Icons, pelo nome do desenho, em <code>@plenustech/design-system/icons</code>.
+          Servem para categorizar conteúdo — assuntos, tipos de documento, seções — além das ações de interface. O
+          bundle leva só os importados.
         </p>
         <SuiteCompleta />
         <VerCodigo codigo={CODIGO_DA_SUITE} />
@@ -248,8 +269,12 @@ function Variantes() {
               <ds.Table.Body items={DIFERENCAS.map(([principal, naSuite]) => ({ id: principal, naSuite }))}>
                 {(linha) => (
                   <ds.Table.Row id={linha.id}>
-                    <ds.Table.Cell><code>{linha.id}</code></ds.Table.Cell>
-                    <ds.Table.Cell><code>{linha.naSuite}</code></ds.Table.Cell>
+                    <ds.Table.Cell>
+                      <code>{linha.id}</code>
+                    </ds.Table.Cell>
+                    <ds.Table.Cell>
+                      <code>{linha.naSuite}</code>
+                    </ds.Table.Cell>
                   </ds.Table.Row>
                 )}
               </ds.Table.Body>
@@ -272,19 +297,29 @@ function Variantes() {
           })}
         </div>
         <p className="note">
-          Os caminhos vêm do Bootstrap Icons, sob licença MIT. Estes são os de interface, nomeados pelo significado; onde
-          existe variante preenchida e ela lê bem no tamanho de interface, é a preenchida que vale.
+          Os caminhos vêm do Bootstrap Icons, sob licença MIT. Estes são os de interface, nomeados pelo significado;
+          onde existe variante preenchida e ela lê bem no tamanho de interface, é a preenchida que vale.
         </p>
         <VerCodigo codigo={CODIGO_DOS_DE_INTERFACE} />
       </div>
       <div className="subsection">
         <h3>Tamanho e cor</h3>
         <div className="demo-row">
-          <span style={{ fontSize: 12 }}><IconCalendar /> 12px</span>
-          <span style={{ fontSize: 16 }}><IconCalendar /> 16px</span>
-          <span style={{ fontSize: 24 }}><IconCalendar /> 24px</span>
-          <span style={{ color: 'var(--pl-color-danger)' }}><IconClose size={20} /></span>
-          <span style={{ color: 'var(--pl-color-success)' }}><IconArrowUp size={20} /></span>
+          <span style={{ fontSize: 12 }}>
+            <IconCalendar /> 12px
+          </span>
+          <span style={{ fontSize: 16 }}>
+            <IconCalendar /> 16px
+          </span>
+          <span style={{ fontSize: 24 }}>
+            <IconCalendar /> 24px
+          </span>
+          <span style={{ color: 'var(--pl-color-danger)' }}>
+            <IconClose size={20} />
+          </span>
+          <span style={{ color: 'var(--pl-color-success)' }}>
+            <IconArrowUp size={20} />
+          </span>
         </div>
         <p className="note">
           Sem medida declarada, o ícone acompanha o tamanho do texto ao redor, em <code>1em</code>. A cor vem sempre de{' '}
@@ -301,18 +336,18 @@ function Modos() {
     <dl className="modes">
       <dt>Decorativo</dt>
       <dd>
-        Sem <code>label</code>, sai com <code>aria-hidden</code> e sem papel. É o caso sempre que houver texto ao lado dizendo a
-        mesma coisa.
+        Sem <code>label</code>, sai com <code>aria-hidden</code> e sem papel. É o caso sempre que houver texto ao lado
+        dizendo a mesma coisa.
       </dd>
       <dt>Nomeado</dt>
       <dd>
-        Com <code>label</code>, ganha <code>role=&quot;img&quot;</code> e nome acessível, para quando carrega o significado
-        sozinho.
+        Com <code>label</code>, ganha <code>role=&quot;img&quot;</code> e nome acessível, para quando carrega o
+        significado sozinho.
       </dd>
       <dt>Num botão</dt>
       <dd>
-        O nome é do controle, não do ícone: o <code>ButtonIcon</code> exige <code>label</code> e o ícone dentro dele fica
-        decorativo.
+        O nome é do controle, não do ícone: o <code>ButtonIcon</code> exige <code>label</code> e o ícone dentro dele
+        fica decorativo.
       </dd>
     </dl>
   );
@@ -354,7 +389,8 @@ export const pagina: Pagina = {
           </span>
         </>
       ),
-      codigo: '<IconCheckCircle label="Concluído" size={20} />\n<IconExclamationTriangle label="Pendente" size={20} />\n<IconExclamationCircle label="Falhou" size={20} />',
+      codigo:
+        '<IconCheckCircle label="Concluído" size={20} />\n<IconExclamationTriangle label="Pendente" size={20} />\n<IconExclamationCircle label="Falhou" size={20} />',
     },
   ],
   faca: {
@@ -372,21 +408,59 @@ export const pagina: Pagina = {
         <IconCalendar label="Calendário" /> Vence em 12/11
       </span>
     ),
-    texto: 'Nomear o ícone que acompanha texto: o leitor de tela ouve "Calendário" antes de cada data, sem ganho algum.',
+    texto:
+      'Nomear o ícone que acompanha texto: o leitor de tela ouve "Calendário" antes de cada data, sem ganho algum.',
     codigo: '<IconCalendar label="Calendário" /> Vence em 12/11',
   },
   Variantes,
   Modos,
   garantias: [
-    { garantia: 'Decorativo fora da leitura', como: <>Sem <code>label</code>, <code>aria-hidden</code> e sem papel.</>, teste: 'icons.test.tsx' },
-    { garantia: 'Nome quando sozinho', como: <>Com <code>label</code>, <code>role=&quot;img&quot;</code> e nome acessível.</>, teste: 'icons.test.tsx' },
-    { garantia: 'Fora da tabulação', como: <><code>focusable=&quot;false&quot;</code>: o foco é do controle.</>, teste: 'icons.test.tsx' },
-    { garantia: 'Cor herdada', como: <><code>fill=&quot;currentColor&quot;</code>.</>, teste: 'icons.test.tsx' },
+    {
+      garantia: 'Decorativo fora da leitura',
+      como: (
+        <>
+          Sem <code>label</code>, <code>aria-hidden</code> e sem papel.
+        </>
+      ),
+      teste: 'icons.test.tsx',
+    },
+    {
+      garantia: 'Nome quando sozinho',
+      como: (
+        <>
+          Com <code>label</code>, <code>role=&quot;img&quot;</code> e nome acessível.
+        </>
+      ),
+      teste: 'icons.test.tsx',
+    },
+    {
+      garantia: 'Fora da tabulação',
+      como: (
+        <>
+          <code>focusable=&quot;false&quot;</code>: o foco é do controle.
+        </>
+      ),
+      teste: 'icons.test.tsx',
+    },
+    {
+      garantia: 'Cor herdada',
+      como: (
+        <>
+          <code>fill=&quot;currentColor&quot;</code>.
+        </>
+      ),
+      teste: 'icons.test.tsx',
+    },
   ],
   notaDaApi: 'Vale para todos os ícones. Além destas, as propriedades nativas de <svg>, exceto children e viewBox.',
   api: [
     { nome: 'label', tipo: 'string', descricao: 'Nome acessível. Sem ele, o ícone é decorativo.' },
-    { nome: 'size', tipo: 'number | string', padrao: "'1em'", descricao: 'Largura e altura. Sem medida, acompanha o texto ao redor.' },
+    {
+      nome: 'size',
+      tipo: 'number | string',
+      padrao: "'1em'",
+      descricao: 'Largura e altura. Sem medida, acompanha o texto ao redor.',
+    },
     { nome: 'className', tipo: 'string', descricao: 'Para o controle girar ou colorir o ícone.' },
   ],
 };

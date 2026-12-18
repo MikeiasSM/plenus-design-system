@@ -87,12 +87,16 @@ export function NovoPedido() {
     <Pagina caminho={['Vendas', 'Pedidos', 'Novo pedido']}>
       <SaveBar onDiscard={() => setRascunho(salvo)} onSave={salvar} open={alterado} saving={salvando} />
       <PageHeader maxWidth="1120px">
-        <PageHeader.Back href={`${CAMINHO_DAS_COMPOSICOES}/pedidos`} label="Voltar para Pedidos">Pedidos</PageHeader.Back>
+        <PageHeader.Back href={`${CAMINHO_DAS_COMPOSICOES}/pedidos`} label="Voltar para Pedidos">
+          Pedidos
+        </PageHeader.Back>
         <PageHeader.Title>Novo pedido</PageHeader.Title>
         <PageHeader.Badges>
           <Badge tone="neutral">Rascunho</Badge>
         </PageHeader.Badges>
-        <PageHeader.Description>Preencha o cliente e os itens. As alterações aguardam a barra de salvar.</PageHeader.Description>
+        <PageHeader.Description>
+          Preencha o cliente e os itens. As alterações aguardam a barra de salvar.
+        </PageHeader.Description>
       </PageHeader>
       <Coluna largura={1120}>
         <Columns>
@@ -123,17 +127,34 @@ export function NovoPedido() {
                   description="Produtos e quantidades do pedido."
                   headingLevel={2}
                   title="Itens"
-                  trailing={<Button onClick={adicionarItem} size="sm" variant="ghost"><IconPlus />Adicionar item</Button>}
+                  trailing={
+                    <Button onClick={adicionarItem} size="sm" variant="ghost">
+                      <IconPlus />
+                      Adicionar item
+                    </Button>
+                  }
                 />
                 <Card.Body flush>
                   <Table label="Itens do pedido" size="sm">
                     <Table.Header>
                       <Table.Column id="produto">Produto</Table.Column>
-                      <Table.Column id="quantidade" width="120px">Quantidade</Table.Column>
-                      <Table.Column hideBelow="md" id="total" numeric>Total</Table.Column>
-                      <Table.Column align="end" id="remover"><VisuallyHidden>Remover</VisuallyHidden></Table.Column>
+                      <Table.Column id="quantidade" width="120px">
+                        Quantidade
+                      </Table.Column>
+                      <Table.Column hideBelow="md" id="total" numeric>
+                        Total
+                      </Table.Column>
+                      <Table.Column align="end" id="remover">
+                        <VisuallyHidden>Remover</VisuallyHidden>
+                      </Table.Column>
                     </Table.Header>
-                    <Table.Body items={rascunho.itens.map((item, indice) => ({ ...item, id: String(item.chave), posicao: indice + 1 }))}>
+                    <Table.Body
+                      items={rascunho.itens.map((item, indice) => ({
+                        ...item,
+                        id: String(item.chave),
+                        posicao: indice + 1,
+                      }))}
+                    >
                       {(item) => (
                         <Table.Row id={item.id}>
                           <Table.Cell>
@@ -156,7 +177,9 @@ export function NovoPedido() {
                             <ButtonIcon
                               icon={<IconTrash />}
                               label={`Remover item ${item.posicao}, ${descricaoDe(item.produto)}`}
-                              onClick={() => alterar({ itens: rascunho.itens.filter((candidato) => candidato.chave !== item.chave) })}
+                              onClick={() =>
+                                alterar({ itens: rascunho.itens.filter((candidato) => candidato.chave !== item.chave) })
+                              }
                               size="sm"
                               variant="ghost"
                             />
@@ -187,7 +210,9 @@ export function NovoPedido() {
                   <DescriptionList layout="inline">
                     <DescriptionList.Item term="Subtotal">{formatCurrency(subtotal)}</DescriptionList.Item>
                     <DescriptionList.Item term="Desconto">− {formatCurrency(desconto)}</DescriptionList.Item>
-                    <DescriptionList.Item emphasis term="Total">{formatCurrency(subtotal - desconto)}</DescriptionList.Item>
+                    <DescriptionList.Item emphasis term="Total">
+                      {formatCurrency(subtotal - desconto)}
+                    </DescriptionList.Item>
                   </DescriptionList>
                 </Card.Footer>
               </Card>

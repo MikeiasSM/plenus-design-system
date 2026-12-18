@@ -1,19 +1,19 @@
-import { forwardRef, useId, type ButtonHTMLAttributes, type ElementType, type KeyboardEvent, type MouseEvent, type Ref } from 'react';
+import {
+  forwardRef,
+  useId,
+  type ButtonHTMLAttributes,
+  type ElementType,
+  type KeyboardEvent,
+  type MouseEvent,
+  type Ref,
+} from 'react';
 import { blockRepeatedPress } from '../../../utils/press/press';
 import { VisuallyHidden } from '../../accessibility/VisuallyHidden';
 import { Spinner } from '../../feedback/Spinner';
 import styles from './Button.module.css';
 
 export type ButtonVariant =
-  | 'primary'
-  | 'secondary'
-  | 'soft'
-  | 'ghost'
-  | 'neutral'
-  | 'link'
-  | 'danger'
-  | 'dangerSoft'
-  | 'dangerGhost';
+  'primary' | 'secondary' | 'soft' | 'ghost' | 'neutral' | 'link' | 'danger' | 'dangerSoft' | 'dangerGhost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -61,14 +61,14 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     ref,
   ) => {
     const reasonId = `button-reason-${useId()}`;
-    const classes = [styles.button, styles[variant], styles[size], className]
-      .filter(Boolean)
-      .join(' ');
+    const classes = [styles.button, styles[variant], styles[size], className].filter(Boolean).join(' ');
 
     const asLink = Link !== undefined || href !== undefined || linkProps !== undefined;
     // Desabilitado com motivo, o botao fica focavel para o motivo ser ouvido, e o proprio Button barra a ativacao.
     const explained = disabled && Boolean(disabledReason);
-    const describedBy = explained ? [props['aria-describedby'], reasonId].filter(Boolean).join(' ') : props['aria-describedby'];
+    const describedBy = explained
+      ? [props['aria-describedby'], reasonId].filter(Boolean).join(' ')
+      : props['aria-describedby'];
 
     function handleClick(event: MouseEvent<HTMLButtonElement>) {
       if (loading || explained || (asLink && disabled)) {

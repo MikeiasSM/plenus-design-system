@@ -22,7 +22,16 @@ interface TagDoPlaygroundProps {
   texto: string;
 }
 
-function TagDoPlayground({ alternavel, appearance, disabled, removivel, registrar, selecionadaNoInicio, size, texto }: TagDoPlaygroundProps) {
+function TagDoPlayground({
+  alternavel,
+  appearance,
+  disabled,
+  removivel,
+  registrar,
+  selecionadaNoInicio,
+  size,
+  texto,
+}: TagDoPlaygroundProps) {
   const [selecionada, setSelecionada] = useState(selecionadaNoInicio);
 
   function alternar(valor: boolean) {
@@ -45,7 +54,15 @@ function TagDoPlayground({ alternavel, appearance, disabled, removivel, registra
 }
 
 const playground = definirPlayground({
-  inicial: { children: 'Situação: ativo', size: 'md', appearance: 'outline', removivel: true, alternavel: false, selected: false, disabled: false },
+  inicial: {
+    children: 'Situação: ativo',
+    size: 'md',
+    appearance: 'outline',
+    removivel: true,
+    alternavel: false,
+    selected: false,
+    disabled: false,
+  },
   controles: [
     { tipo: 'texto', nome: 'children' },
     { tipo: 'opcoes', nome: 'size', opcoes: TAMANHOS },
@@ -86,9 +103,17 @@ const playground = definirPlayground({
     const verificacoes: Verificacao[] = [];
 
     if (!texto) {
-      verificacoes.push({ nivel: 'falha', titulo: 'Sem texto', detalhe: 'O botão de remover se chamaria só "Remover", sem dizer o quê.' });
+      verificacoes.push({
+        nivel: 'falha',
+        titulo: 'Sem texto',
+        detalhe: 'O botão de remover se chamaria só "Remover", sem dizer o quê.',
+      });
     } else if (valores.removivel) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Nome do remover', detalhe: `"Remover ${texto}", distinto das outras etiquetas.` });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Nome do remover',
+        detalhe: `"Remover ${texto}", distinto das outras etiquetas.`,
+      });
     }
 
     if (!valores.removivel && !valores.alternavel) {
@@ -100,11 +125,19 @@ const playground = definirPlayground({
     }
 
     if (valores.alternavel) {
-      verificacoes.push({ nivel: 'ok', titulo: 'Botão de alternar', detalhe: 'aria-pressed, e o visto ao lado do texto quando ligada.' });
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Botão de alternar',
+        detalhe: 'aria-pressed, e o visto ao lado do texto quando ligada.',
+      });
     }
 
     if (valores.disabled) {
-      verificacoes.push({ nivel: 'atencao', titulo: 'Desabilitada', detalhe: 'Não alterna nem remove, e os botões saem da tabulação.' });
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Desabilitada',
+        detalhe: 'Não alterna nem remove, e os botões saem da tabulação.',
+      });
     }
 
     return verificacoes;
@@ -216,26 +249,36 @@ function Variantes() {
 function Modos() {
   return (
     <dl className="modes">
-      <dt><code>onRemove</code></dt>
+      <dt>
+        <code>onRemove</code>
+      </dt>
       <dd>
-        Acrescenta o botão de remover, nomeado pelo <code>removeLabel</code> (&quot;Remover&quot;, por padrão) seguido do
-        texto da etiqueta. O botão fica acima da área de clique do alternar. Quem tira a etiqueta da tela é o produto, ao
-        receber o aviso.
+        Acrescenta o botão de remover, nomeado pelo <code>removeLabel</code> (&quot;Remover&quot;, por padrão) seguido
+        do texto da etiqueta. O botão fica acima da área de clique do alternar. Quem tira a etiqueta da tela é o
+        produto, ao receber o aviso.
       </dd>
-      <dt><code>selected</code>, <code>defaultSelected</code> ou <code>onSelectedChange</code></dt>
+      <dt>
+        <code>selected</code>, <code>defaultSelected</code> ou <code>onSelectedChange</code>
+      </dt>
       <dd>
-        Transforma o texto num botão de alternar, com <code>aria-pressed</code> e o visto ao lado do texto quando ligada: o
-        estado não depende só da cor. Com <code>selected</code> o valor é controlado; com <code>defaultSelected</code> a
-        etiqueta alterna sozinha. <code>onSelectedChange</code> recebe o novo estado.
+        Transforma o texto num botão de alternar, com <code>aria-pressed</code> e o visto ao lado do texto quando
+        ligada: o estado não depende só da cor. Com <code>selected</code> o valor é controlado; com{' '}
+        <code>defaultSelected</code> a etiqueta alterna sozinha. <code>onSelectedChange</code> recebe o novo estado.
       </dd>
       <dt>Os dois juntos</dt>
       <dd>
-        Os botões ficam lado a lado, sem botão dentro de botão. A área de clique do alternar cobre a pílula inteira, com o
-        respiro, e o de remover fica acima dela.
+        Os botões ficam lado a lado, sem botão dentro de botão. A área de clique do alternar cobre a pílula inteira, com
+        o respiro, e o de remover fica acima dela.
       </dd>
-      <dt><code>appearance=&quot;filled&quot;</code></dt>
-      <dd>Fundo neutro sem contorno e texto principal, para etiquetas sobre uma superfície com contorno, como um cartão.</dd>
-      <dt><code>disabled</code></dt>
+      <dt>
+        <code>appearance=&quot;filled&quot;</code>
+      </dt>
+      <dd>
+        Fundo neutro sem contorno e texto principal, para etiquetas sobre uma superfície com contorno, como um cartão.
+      </dd>
+      <dt>
+        <code>disabled</code>
+      </dt>
       <dd>Desabilita os dois botões: a etiqueta não alterna nem remove.</dd>
     </dl>
   );
@@ -280,7 +323,9 @@ export const pagina: Pagina = {
     Previa: () => (
       <>
         <Tag onRemove={() => undefined}>Situação: ativo</Tag>
-        <Tag onSelectedChange={() => undefined} selected>editor</Tag>
+        <Tag onSelectedChange={() => undefined} selected>
+          editor
+        </Tag>
       </>
     ),
     texto: 'Tag para o que é operado: removida, como o filtro ativo, ou ligada e desligada, como o papel escolhido.',
@@ -291,7 +336,9 @@ export const pagina: Pagina = {
     Previa: () => (
       <>
         <Tag>Ativo</Tag>
-        <Badge dot tone="success">Ativo</Badge>
+        <Badge dot tone="success">
+          Ativo
+        </Badge>
       </>
     ),
     texto: 'Tag sem controle para rotular um estado. Isso é papel do Badge, à direita.',
@@ -305,25 +352,92 @@ export const pagina: Pagina = {
     { teclas: ['Enter', 'Espaço'], acao: 'Alterna a etiqueta ou a remove, conforme o botão em foco.' },
   ],
   garantias: [
-    { garantia: 'Remover nomeado', como: 'O removeLabel, "Remover" por padrão, seguido do texto da etiqueta, distinto entre etiquetas.', teste: 'Tag.test.tsx' },
-    { garantia: 'Atributos de estado', como: <><code>data-selected</code> na raiz quando ligada e <code>data-disabled</code> quando desabilitada.</>, teste: 'Tag.test.tsx' },
-    { garantia: 'Área de clique', como: 'O alternar cobre a pílula inteira, com o botão de remover acima dele.', teste: 'Tag.test.tsx' },
-    { garantia: 'Estado de alternar', como: <><code>aria-pressed</code> no botão do texto.</>, teste: 'Tag.test.tsx' },
-    { garantia: 'Desabilitada', como: 'Os botões nativos ficam desabilitados e não disparam os avisos.', teste: 'Tag.test.tsx' },
-    { garantia: 'Só texto', como: 'Sem onRemove, selected, defaultSelected nem onSelectedChange, não há botão algum.', teste: 'Tag.test.tsx' },
+    {
+      garantia: 'Remover nomeado',
+      como: 'O removeLabel, "Remover" por padrão, seguido do texto da etiqueta, distinto entre etiquetas.',
+      teste: 'Tag.test.tsx',
+    },
+    {
+      garantia: 'Atributos de estado',
+      como: (
+        <>
+          <code>data-selected</code> na raiz quando ligada e <code>data-disabled</code> quando desabilitada.
+        </>
+      ),
+      teste: 'Tag.test.tsx',
+    },
+    {
+      garantia: 'Área de clique',
+      como: 'O alternar cobre a pílula inteira, com o botão de remover acima dele.',
+      teste: 'Tag.test.tsx',
+    },
+    {
+      garantia: 'Estado de alternar',
+      como: (
+        <>
+          <code>aria-pressed</code> no botão do texto.
+        </>
+      ),
+      teste: 'Tag.test.tsx',
+    },
+    {
+      garantia: 'Desabilitada',
+      como: 'Os botões nativos ficam desabilitados e não disparam os avisos.',
+      teste: 'Tag.test.tsx',
+    },
+    {
+      garantia: 'Só texto',
+      como: 'Sem onRemove, selected, defaultSelected nem onSelectedChange, não há botão algum.',
+      teste: 'Tag.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, as propriedades nativas de <span>, exceto children, que é obrigatório.',
   api: [
-    { nome: 'children', tipo: 'ReactNode', descricao: 'Obrigatório. O texto da etiqueta, que também nomeia o remover.' },
+    {
+      nome: 'children',
+      tipo: 'ReactNode',
+      descricao: 'Obrigatório. O texto da etiqueta, que também nomeia o remover.',
+    },
     { nome: 'onRemove', tipo: '() => void', descricao: 'Mostra o botão de remover.' },
-    { nome: 'removeLabel', tipo: 'string', padrao: "'Remover'", descricao: 'Verbo do botão de remover, antes do texto da etiqueta no nome dele.' },
-    { nome: 'appearance', tipo: "'outline' | 'filled'", padrao: "'outline'", descricao: 'Contorno sobre a superfície, ou fundo neutro sem contorno.' },
-    { nome: 'selected', tipo: 'boolean', descricao: 'Ligada, no modo controlado. Com ele, o texto vira botão de alternar.' },
-    { nome: 'defaultSelected', tipo: 'boolean', descricao: 'Ligada no início, no modo não controlado. Também torna o texto alternável.' },
-    { nome: 'onSelectedChange', tipo: '(selected: boolean) => void', descricao: 'Recebe o novo estado ao alternar. Sozinho, já torna o texto alternável.' },
+    {
+      nome: 'removeLabel',
+      tipo: 'string',
+      padrao: "'Remover'",
+      descricao: 'Verbo do botão de remover, antes do texto da etiqueta no nome dele.',
+    },
+    {
+      nome: 'appearance',
+      tipo: "'outline' | 'filled'",
+      padrao: "'outline'",
+      descricao: 'Contorno sobre a superfície, ou fundo neutro sem contorno.',
+    },
+    {
+      nome: 'selected',
+      tipo: 'boolean',
+      descricao: 'Ligada, no modo controlado. Com ele, o texto vira botão de alternar.',
+    },
+    {
+      nome: 'defaultSelected',
+      tipo: 'boolean',
+      descricao: 'Ligada no início, no modo não controlado. Também torna o texto alternável.',
+    },
+    {
+      nome: 'onSelectedChange',
+      tipo: '(selected: boolean) => void',
+      descricao: 'Recebe o novo estado ao alternar. Sozinho, já torna o texto alternável.',
+    },
     { nome: 'size', tipo: "'sm' | 'md'", padrao: "'md'", descricao: 'Tamanho da etiqueta.' },
     { nome: 'disabled', tipo: 'boolean', padrao: 'false', descricao: 'Impede alternar e remover.' },
-    { nome: 'data-selected / data-disabled', tipo: 'atributo', descricao: 'Na raiz: ligada, na etiqueta de alternar, e desabilitada.' },
-    { nome: '--pl-tag-radius / --pl-tag-bg / --pl-tag-shadow', tipo: 'variável CSS', descricao: 'Raio, fundo e sombra, lidos com o valor do sistema de reserva. A etiqueta ligada mantém o fundo de selecionada.' },
+    {
+      nome: 'data-selected / data-disabled',
+      tipo: 'atributo',
+      descricao: 'Na raiz: ligada, na etiqueta de alternar, e desabilitada.',
+    },
+    {
+      nome: '--pl-tag-radius / --pl-tag-bg / --pl-tag-shadow',
+      tipo: 'variável CSS',
+      descricao:
+        'Raio, fundo e sombra, lidos com o valor do sistema de reserva. A etiqueta ligada mantém o fundo de selecionada.',
+    },
   ],
 };

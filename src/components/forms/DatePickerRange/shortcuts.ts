@@ -1,7 +1,8 @@
 import { endOfMonth, getLocalTimeZone, startOfMonth, today, type CalendarDate } from '@internationalized/date';
 import type { DateRange, DateRangeShortcut } from './DatePickerRange';
 
-const startingAt = (days: number) => () => between(today(getLocalTimeZone()).subtract({ days }), today(getLocalTimeZone()));
+const startingAt = (days: number) => () =>
+  between(today(getLocalTimeZone()).subtract({ days }), today(getLocalTimeZone()));
 
 function between(start: CalendarDate, end: CalendarDate): DateRange {
   return { start: start.toString(), end: end.toString() };

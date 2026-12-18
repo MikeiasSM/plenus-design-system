@@ -20,7 +20,11 @@ const itens: MenuItem[] = [
 ];
 
 function montar() {
-  render(<Menu label="Acoes do modulo" items={itens}><Button>Acoes</Button></Menu>);
+  render(
+    <Menu label="Acoes do modulo" items={itens}>
+      <Button>Acoes</Button>
+    </Menu>,
+  );
   return screen.getByRole('button', { name: 'Acoes' });
 }
 
@@ -39,14 +43,20 @@ describe('Menu', () => {
     expect(gatilho).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it.each([[undefined, 'bottom start'], ['bottom end', 'bottom end'], ['top', 'top'], ['right', 'right']] as const)(
-    'posiciona o painel em %s como %s',
-    (placement, esperado) => {
-      render(<Menu items={itens} label="Acoes" open placement={placement}><Button>Acoes</Button></Menu>);
+  it.each([
+    [undefined, 'bottom start'],
+    ['bottom end', 'bottom end'],
+    ['top', 'top'],
+    ['right', 'right'],
+  ] as const)('posiciona o painel em %s como %s', (placement, esperado) => {
+    render(
+      <Menu items={itens} label="Acoes" open placement={placement}>
+        <Button>Acoes</Button>
+      </Menu>,
+    );
 
-      expect(vi.mocked(useOverlayPosition).mock.calls.at(-1)?.[0].placement).toBe(esperado);
-    },
-  );
+    expect(vi.mocked(useOverlayPosition).mock.calls.at(-1)?.[0].placement).toBe(esperado);
+  });
 
   it('foca a primeira opcao ao abrir e navega com as setas pulando desabilitados', () => {
     fireEvent.click(montar());
@@ -193,14 +203,21 @@ describe('Menu', () => {
     render(
       <Menu
         items={[
-          { key: 'transformar', title: 'Transformar em', items: [
-            { checked: true, key: 'paragrafo', label: 'Parágrafo' },
-            { checked: false, key: 'titulo', label: 'Título' },
-          ] },
-          { key: 'opcoes', items: [
-            { key: 'duplicar', label: 'Duplicar', shortcut: 'Ctrl+D' },
-            { key: 'remover', label: 'Remover bloco', tone: 'danger' },
-          ] },
+          {
+            key: 'transformar',
+            title: 'Transformar em',
+            items: [
+              { checked: true, key: 'paragrafo', label: 'Parágrafo' },
+              { checked: false, key: 'titulo', label: 'Título' },
+            ],
+          },
+          {
+            key: 'opcoes',
+            items: [
+              { key: 'duplicar', label: 'Duplicar', shortcut: 'Ctrl+D' },
+              { key: 'remover', label: 'Remover bloco', tone: 'danger' },
+            ],
+          },
         ]}
         label="Bloco"
       >
@@ -240,7 +257,11 @@ describe('Menu', () => {
 
   it('o Esc avisa o fechamento uma vez só', () => {
     const mudou = vi.fn();
-    render(<Menu items={itens} label="Acoes do modulo" onOpenChange={mudou}><Button>Acoes</Button></Menu>);
+    render(
+      <Menu items={itens} label="Acoes do modulo" onOpenChange={mudou}>
+        <Button>Acoes</Button>
+      </Menu>,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Acoes' }));
     mudou.mockClear();
 
@@ -250,7 +271,10 @@ describe('Menu', () => {
   });
 
   describe('foco nos itens sem rolar a página', () => {
-    const muitos: MenuItem[] = Array.from({ length: 10 }, (_, indice) => ({ key: `item-${indice}`, label: `Item ${indice}` }));
+    const muitos: MenuItem[] = Array.from({ length: 10 }, (_, indice) => ({
+      key: `item-${indice}`,
+      label: `Item ${indice}`,
+    }));
     const scrollIntoView = vi.fn();
 
     beforeEach(() => {
@@ -272,7 +296,11 @@ describe('Menu', () => {
 
     it('foca com preventScroll e rola só o painel para manter o item à vista', () => {
       const focar = vi.spyOn(HTMLElement.prototype, 'focus');
-      render(<Menu items={muitos} label="Lista"><Button>Lista</Button></Menu>);
+      render(
+        <Menu items={muitos} label="Lista">
+          <Button>Lista</Button>
+        </Menu>,
+      );
       fireEvent.click(screen.getByRole('button', { name: 'Lista' }));
       const menu = screen.getByRole('menu');
       medir(menu);
@@ -325,7 +353,11 @@ describe('Menu', () => {
       }
 
       render(
-        <Menu as={LinkDaAplicacao} items={[{ key: 'pedidos', label: 'Pedidos', linkProps: { to: '/pedidos' }, onSelect: escolheu }]} label="Ir">
+        <Menu
+          as={LinkDaAplicacao}
+          items={[{ key: 'pedidos', label: 'Pedidos', linkProps: { to: '/pedidos' }, onSelect: escolheu }]}
+          label="Ir"
+        >
           <Button>Ir</Button>
         </Menu>,
       );
@@ -348,7 +380,11 @@ describe('Menu', () => {
 
     it('o Espaço aciona o link, como o Enter', () => {
       const clicou = vi.fn((event: Event) => event.preventDefault());
-      render(<Menu items={[{ key: 'perfil', label: 'Perfil', href: '/perfil' }]} label="Conta"><Button>Conta</Button></Menu>);
+      render(
+        <Menu items={[{ key: 'perfil', label: 'Perfil', href: '/perfil' }]} label="Conta">
+          <Button>Conta</Button>
+        </Menu>,
+      );
       fireEvent.click(screen.getByRole('button', { name: 'Conta' }));
       const perfil = screen.getByRole('menuitem', { name: 'Perfil' });
       perfil.addEventListener('click', clicou);
@@ -359,7 +395,11 @@ describe('Menu', () => {
     });
 
     it('desabilitado, continua um botão inerte', () => {
-      render(<Menu items={[{ key: 'perfil', label: 'Perfil', href: '/perfil', disabled: true }]} label="Conta"><Button>Conta</Button></Menu>);
+      render(
+        <Menu items={[{ key: 'perfil', label: 'Perfil', href: '/perfil', disabled: true }]} label="Conta">
+          <Button>Conta</Button>
+        </Menu>,
+      );
       fireEvent.click(screen.getByRole('button', { name: 'Conta' }));
 
       expect(screen.getByRole('menuitem', { name: 'Perfil' })).toBeDisabled();
@@ -368,7 +408,10 @@ describe('Menu', () => {
 
   it('o detail aparece à direita e entra no nome do item depois de uma vírgula', () => {
     render(
-      <Menu items={[{ key: 'tema', label: 'Tema', detail: 'Escuro', items: [{ key: 'claro', label: 'Claro' }] }]} label="Preferências">
+      <Menu
+        items={[{ key: 'tema', label: 'Tema', detail: 'Escuro', items: [{ key: 'claro', label: 'Claro' }] }]}
+        label="Preferências"
+      >
         <Button>Preferências</Button>
       </Menu>,
     );
@@ -416,7 +459,11 @@ describe('Menu', () => {
     });
 
     it('sem header, o painel é a própria lista, como antes', () => {
-      render(<Menu items={itens} label="Conta"><Button>Conta</Button></Menu>);
+      render(
+        <Menu items={itens} label="Conta">
+          <Button>Conta</Button>
+        </Menu>,
+      );
       fireEvent.click(screen.getByRole('button', { name: 'Conta' }));
 
       const menu = screen.getByRole('menu');
@@ -441,7 +488,11 @@ describe('Menu', () => {
     ];
 
     function abrir() {
-      render(<Menu label="Acoes" items={comSubmenu}><Button>Acoes</Button></Menu>);
+      render(
+        <Menu label="Acoes" items={comSubmenu}>
+          <Button>Acoes</Button>
+        </Menu>,
+      );
       fireEvent.click(screen.getByRole('button', { name: 'Acoes' }));
       return screen.getByRole('menuitem', { name: 'Exportar' });
     }

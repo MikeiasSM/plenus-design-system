@@ -158,7 +158,9 @@ describe('Card', () => {
     render(
       <Card size="sm">
         <Card.Header className="meu-cabecalho" data-testid="cabecalho" title="Resumo" />
-        <Card.Body className="meu-corpo" data-testid="corpo">Conteudo</Card.Body>
+        <Card.Body className="meu-corpo" data-testid="corpo">
+          Conteudo
+        </Card.Body>
         <Card.Footer data-testid="rodape">Rodape</Card.Footer>
       </Card>,
     );
@@ -198,7 +200,11 @@ describe('Card', () => {
       trailingDesceDeLinha();
       render(
         <Card>
-          <Card.Header title="Valor Total de Compras" trailing={<button type="button">+14,6%</button>} trailingWhenNarrow="hide" />
+          <Card.Header
+            title="Valor Total de Compras"
+            trailing={<button type="button">+14,6%</button>}
+            trailingWhenNarrow="hide"
+          />
         </Card>,
       );
 
@@ -320,7 +326,11 @@ describe('Card', () => {
     });
 
     it('os filhos, com o start, ficam juntos no fim da linha', () => {
-      expect(regras.get('.footerEnd')).toMatchObject({ flex: '0 1 auto', 'min-width': '0', 'margin-inline-start': 'auto' });
+      expect(regras.get('.footerEnd')).toMatchObject({
+        flex: '0 1 auto',
+        'min-width': '0',
+        'margin-inline-start': 'auto',
+      });
     });
   });
 });
@@ -368,7 +378,9 @@ describe('Card.Header: nivel, icone e link', () => {
 
     const ladrilho = screen.getByTestId('icone').parentElement!;
     expect(ladrilho).toHaveAttribute('aria-hidden', 'true');
-    expect(ladrilho.compareDocumentPosition(screen.getByRole('heading')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      ladrilho.compareDocumentPosition(screen.getByRole('heading')) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Vendas' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Vendas' })).toBeInTheDocument();
     expect(container.querySelector('header')?.textContent).toBe('Vendas');

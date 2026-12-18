@@ -42,7 +42,9 @@ describe('Text', () => {
         <Text role="label">Rótulo</Text>
         <Text role="caption">Legenda</Text>
         <Text role="code">Código</Text>
-        <Text role="label" variant="micro">Explícito</Text>
+        <Text role="label" variant="micro">
+          Explícito
+        </Text>
       </>,
     );
 

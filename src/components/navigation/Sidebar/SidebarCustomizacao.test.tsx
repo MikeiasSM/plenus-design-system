@@ -43,7 +43,11 @@ function Navigation({ nestedMode }: { nestedMode?: 'expand' | 'stack' }) {
   );
 }
 
-function Frame({ children, nestedMode, ...props }: Omit<SidebarProviderProps, 'children'> & { children?: ReactNode; nestedMode?: 'expand' | 'stack' }) {
+function Frame({
+  children,
+  nestedMode,
+  ...props
+}: Omit<SidebarProviderProps, 'children'> & { children?: ReactNode; nestedMode?: 'expand' | 'stack' }) {
   return (
     <SidebarProvider {...props}>
       <div style={{ display: 'flex' }}>
@@ -112,7 +116,13 @@ describe('SidebarProvider: textos (labels)', () => {
     expect(screen.getByRole('navigation', { name: 'Conta' })).toBeInTheDocument();
     unmount();
 
-    render(<Frame defaultAccountOpen defaultMenuOpen labels={{ account: 'Account', menu: 'Navigation', modules: 'Modules' }} />);
+    render(
+      <Frame
+        defaultAccountOpen
+        defaultMenuOpen
+        labels={{ account: 'Account', menu: 'Navigation', modules: 'Modules' }}
+      />,
+    );
 
     expect(screen.getByRole('dialog', { name: 'Navigation' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Modules' })).toBeInTheDocument();
@@ -122,7 +132,11 @@ describe('SidebarProvider: textos (labels)', () => {
   it('a propriedade de cada peça ganha do labels', () => {
     stubViewport(true);
     render(
-      <SidebarProvider defaultAccountOpen defaultMenuOpen labels={{ account: 'Account', menu: 'Navigation', modules: 'Modules' }}>
+      <SidebarProvider
+        defaultAccountOpen
+        defaultMenuOpen
+        labels={{ account: 'Account', menu: 'Navigation', modules: 'Modules' }}
+      >
         <Sidebar menuLabel="Principal">
           <Sidebar.Rail label="Áreas">
             <Sidebar.RailItem current href="/vendas" icon="V" label="Vendas" />
@@ -393,8 +407,12 @@ function AccountReader() {
   return (
     <div>
       <output data-testid="conta">{String(accountOpen)}</output>
-      <button onClick={() => setAccountOpen(true)} type="button">abrir conta</button>
-      <button onClick={() => setAccountOpen(false)} type="button">fechar conta</button>
+      <button onClick={() => setAccountOpen(true)} type="button">
+        abrir conta
+      </button>
+      <button onClick={() => setAccountOpen(false)} type="button">
+        fechar conta
+      </button>
     </div>
   );
 }
@@ -414,7 +432,10 @@ describe('useSidebar: conta', () => {
 
     expect(conta()).toHaveTextContent('true');
     expect(screen.getByRole('button', { name: /Suporte/ })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('navigation', { name: 'Vendas' }).closest('[data-visible]')).toHaveAttribute('data-visible', 'true');
+    expect(screen.getByRole('navigation', { name: 'Vendas' }).closest('[data-visible]')).toHaveAttribute(
+      'data-visible',
+      'true',
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'fechar conta' }));
     expect(conta()).toHaveTextContent('false');
@@ -563,7 +584,11 @@ describe('SidebarProvider: lado (side)', () => {
   const trilho = () => screen.getByRole('navigation', { name: 'Módulos' });
 
   it('o padrão é a esquerda, em todas as partes', () => {
-    const { container } = render(<AppShell><Navigation /></AppShell>);
+    const { container } = render(
+      <AppShell>
+        <Navigation />
+      </AppShell>,
+    );
 
     expect(trilho().parentElement).toHaveAttribute('data-side', 'left');
     expect(painel()).toHaveAttribute('data-side', 'left');
@@ -571,7 +596,11 @@ describe('SidebarProvider: lado (side)', () => {
   });
 
   it('à direita, o trilho, o submenu e a moldura do AppShell seguem o lado', () => {
-    const { container } = render(<AppShell side="right"><Navigation /></AppShell>);
+    const { container } = render(
+      <AppShell side="right">
+        <Navigation />
+      </AppShell>,
+    );
 
     expect(trilho().parentElement).toHaveAttribute('data-side', 'right');
     expect(painel()).toHaveAttribute('data-side', 'right');
@@ -602,7 +631,10 @@ describe('SidebarProvider: lado (side)', () => {
 
     expect(frame.get(".navigation[data-side='right']")).toMatchObject({ 'flex-direction': 'row-reverse' });
     expect(frame.get(".menu[data-side='right']")).toMatchObject({ 'flex-direction': 'row-reverse' });
-    expect(panel.get(".panel[data-side='right'] .item[aria-current='page']::before")).toMatchObject({ left: 'auto', right: '-8px' });
+    expect(panel.get(".panel[data-side='right'] .item[aria-current='page']::before")).toMatchObject({
+      left: 'auto',
+      right: '-8px',
+    });
     expect(panel.get('.nested')).toMatchObject({
       'border-inline-start': '1px solid var(--pl-color-border-strong)',
       'margin-inline': '16px -8px',
@@ -622,8 +654,12 @@ describe('SidebarProvider: lado (side)', () => {
     expect(frame.get(".menu[data-side='right']:dir(rtl)")).toMatchObject({ 'flex-direction': 'row' });
     expect(shell.get('.appShell:dir(rtl)')).toMatchObject({ 'flex-direction': 'row-reverse' });
     expect(shell.get(".appShell[data-side='right']:dir(rtl)")).toMatchObject({ 'flex-direction': 'row' });
-    expect(panel.get(".panel[data-side='left'] .nested:dir(rtl) .item[aria-current='page']::before")).toMatchObject({ left: '-8px' });
-    expect(panel.get(".panel[data-side='right'] .nested:dir(rtl) .item[aria-current='page']::before")).toMatchObject({ right: '-6px' });
+    expect(panel.get(".panel[data-side='left'] .nested:dir(rtl) .item[aria-current='page']::before")).toMatchObject({
+      left: '-8px',
+    });
+    expect(panel.get(".panel[data-side='right'] .nested:dir(rtl) .item[aria-current='page']::before")).toMatchObject({
+      right: '-6px',
+    });
   });
 
   it('com a escrita da direita para a esquerda, o chevron, o link externo e a seta de voltar espelham', () => {
@@ -643,11 +679,18 @@ describe('SidebarProvider: lado (side)', () => {
 
   it('o terceiro nível em pilha entra pelo lado oposto com side right, e sem animação com movimento reduzido', () => {
     const panel = regrasDaFolha('src/components/navigation/Sidebar/SidebarPanel.module.css');
-    const folha = readFileSync(resolve(process.cwd(), 'src/components/navigation/Sidebar/SidebarPanel.module.css'), 'utf8');
+    const folha = readFileSync(
+      resolve(process.cwd(), 'src/components/navigation/Sidebar/SidebarPanel.module.css'),
+      'utf8',
+    );
 
     expect(panel.get(".panel[data-side='right'] .stacked")).toEqual({ 'animation-name': 'stack-in-end' });
-    expect(folha).toMatch(/@keyframes stack-in-end \{\s*from \{\s*transform: translateX\(calc\(-1 \* var\(--sidebar-stack-offset, 16px\)\)\)/);
-    expect(folha).toMatch(/@keyframes stack-in \{\s*from \{\s*transform: translateX\(var\(--sidebar-stack-offset, 16px\)\)/);
+    expect(folha).toMatch(
+      /@keyframes stack-in-end \{\s*from \{\s*transform: translateX\(calc\(-1 \* var\(--sidebar-stack-offset, 16px\)\)\)/,
+    );
+    expect(folha).toMatch(
+      /@keyframes stack-in \{\s*from \{\s*transform: translateX\(var\(--sidebar-stack-offset, 16px\)\)/,
+    );
     expect(folha).toMatch(/prefers-reduced-motion: reduce\) \{[\s\S]*\.stacked \{\s*animation: none;/);
   });
 
@@ -702,7 +745,9 @@ describe('SidebarProvider: ícones (icons)', () => {
   it('troca o ícone de recolher', () => {
     render(<Frame icons={{ collapse: marca('recolher') }} />);
 
-    expect(within(screen.getByRole('button', { name: 'Recolher submenu' })).getByTestId('recolher')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('button', { name: 'Recolher submenu' })).getByTestId('recolher'),
+    ).toBeInTheDocument();
   });
 
   it('troca o ícone de fechar a gaveta', () => {

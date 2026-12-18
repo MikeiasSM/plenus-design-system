@@ -187,7 +187,11 @@ describe('Sidebar: header no trilho e no submenu', () => {
     expect(lista).not.toContainElement(busca);
     expect(screen.getByText('Gestor').compareDocumentPosition(busca) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(busca.compareDocumentPosition(lista) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(regrasDaFolha('src/components/navigation/Sidebar/SidebarPanel.module.css').get(".navigation[data-covered='true'] .header")).toEqual({
+    expect(
+      regrasDaFolha('src/components/navigation/Sidebar/SidebarPanel.module.css').get(
+        ".navigation[data-covered='true'] .header",
+      ),
+    ).toEqual({
       display: 'none',
     });
   });
@@ -302,7 +306,9 @@ describe('Sidebar: variáveis de aparência', () => {
     expect(painel().get('.branch > .item')?.['font-weight']).toBe(
       'var(--sidebar-branch-weight, var(--sidebar-item-weight, var(--pl-type-label-weight)))',
     );
-    expect(painel().get('.nested .branch > .item')?.['font-weight']).toBe('var(--sidebar-branch-weight, var(--pl-type-body-weight))');
+    expect(painel().get('.nested .branch > .item')?.['font-weight']).toBe(
+      'var(--sidebar-branch-weight, var(--pl-type-body-weight))',
+    );
     expect(painel().get('.panel')).not.toHaveProperty('--sidebar-icon-color');
     expect(painel().get('.panel')).not.toHaveProperty('--sidebar-stack-offset');
   });

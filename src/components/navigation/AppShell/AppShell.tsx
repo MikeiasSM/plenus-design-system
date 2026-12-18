@@ -71,7 +71,9 @@ function AppShellRoot({
 
   useEffect(() => {
     if (ignoresStateProps && isDevelopment()) {
-      console.warn('AppShell: um <SidebarProvider> externo guarda o estado e a configuração da navegação; as props de navegação do AppShell são ignoradas.');
+      console.warn(
+        'AppShell: um <SidebarProvider> externo guarda o estado e a configuração da navegação; as props de navegação do AppShell são ignoradas.',
+      );
     }
   }, [ignoresStateProps]);
 
@@ -85,11 +87,7 @@ function AppShellRoot({
     return frame;
   }
 
-  return (
-    <SidebarProvider {...providerProps}>
-      {frame}
-    </SidebarProvider>
-  );
+  return <SidebarProvider {...providerProps}>{frame}</SidebarProvider>;
 }
 
 export const AppShell = Object.assign(AppShellRoot, {
