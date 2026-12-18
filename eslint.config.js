@@ -62,7 +62,7 @@ export default tseslint.config(
     files: ['**/*.tsx'],
   },
   {
-    files: ['**/*.test.ts', '**/*.test.tsx', 'src/test/**'],
+    files: ['**/*.test.ts', '**/*.test.tsx', '**/*.test.mjs', 'src/test/**'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
