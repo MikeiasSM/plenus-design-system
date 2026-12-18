@@ -14,12 +14,13 @@ concurrency:
 
 permissions:
   contents: read
-  # A atestacao de procedencia assina com a identidade do fluxo.
+  # O id-token autentica a publicacao no npm (publicador confiavel, OIDC).
   id-token: write
 
 jobs:
   publicar:
     runs-on: ubuntu-latest
+    environment: npm
 
     steps:
       - uses: actions/checkout@v4
@@ -38,10 +39,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
-          # Escreve o `.npmrc` que o `npm publish` le, apontando para o registro
-          # publico. O token entra por `NODE_AUTH_TOKEN`, mais abaixo.
           registry-url: 'https://registry.npmjs.org'
 
       - name: Instalar dependencias
@@ -92,21 +91,14 @@ jobs:
       - name: Conferir o contraste dos tokens
         run: npm run check:contraste
 
-      # Falhar aqui, com o motivo escrito, vale mais do que falhar no `publish`
-      # com um codigo de saida mudo.
-      - name: Conferir a credencial
+      - name: Conferir a versao do npm
         run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::error::O segredo NPM_TOKEN chegou vazio."
-            echo "Confira que ele esta em Settings > Secrets and variables > Actions,"
-            echo "na aba **Secrets** e nao na aba **Variables**, com o nome exato NPM_TOKEN."
+          versao=$(npm --version)
+          if ! node -e 'const a=process.argv[1].split(".").map(Number),b=[11,5,1];for(let i=0;i<3;i++){if(a[i]!==b[i])process.exit(a[i]>b[i]?0:1)}' "$versao"; then
+            echo "::error::O npm $versao nao publica por publicador confiavel; e preciso a 11.5.1 ou mais."
             exit 1
           fi
-          # Fora da substituicao: dentro dela, a falha do `whoami` nao derrubava o passo.
-          usuario=$(npm whoami)
-          echo "Autenticado no npm como: $usuario"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          echo "npm $versao."
 
       # O pacote conferido vira o arquivo que sera publicado. Publicar a pasta
       # rodava o `prepare` e levava ao registro um build que ninguem conferiu.
@@ -114,12 +106,6 @@ jobs:
         run: echo "tarball=$(npm pack --ignore-scripts | tail -n 1)" >> "$GITHUB_OUTPUT"
         id: pacote
 
-      # O token precisa ser **granular**, com escrita no escopo `@plenustech` e
-      # a dispensa de 2FA marcada: o token classico exige o codigo de seis
-      # digitos, que nenhuma automacao consegue responder.
-      # A procedencia so existe para repositorio publico; no privado, pedi-la
-      # derrubaria a publicacao.
+      # Autentica por OIDC (publicador confiavel no npmjs.com: publicar.yml, ambiente npm); a procedencia e automatica.
       - name: Publicar
-        run: npm publish "./${{ steps.pacote.outputs.tarball }}" ${{ !github.event.repository.private && '--provenance' || '' }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish "./${{ steps.pacote.outputs.tarball }}"
