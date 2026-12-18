@@ -90,7 +90,7 @@ Sem essa importação os componentes são renderizados sem estilo.
 
 ### CSS só dos componentes que a tela usa
 
-`styles.css` continua sendo a folha inteira (cerca de 26 KB comprimida com gzip). Quem quer carregar só o CSS dos componentes que usa importa a base e uma folha por componente:
+`styles.css` continua sendo a folha inteira (cerca de 40 KB comprimida com gzip). Quem quer carregar só o CSS dos componentes que usa importa a base e uma folha por componente:
 
 ```ts
 import '@plenustech/design-system/styles/base.css';
@@ -104,7 +104,7 @@ import '@plenustech/design-system/styles/Select.css';
 - Um componente que recebe outros como filhos, como o `Dialog` com um `Button` dentro, não traz o CSS dos filhos: importe a folha de cada um que a tela usa.
 - Não misture com `styles.css`, que já contém tudo.
 
-Para uma tela com `Button`, `InputText`, `Select`, `Dialog` e `Table`, a base e as folhas somam cerca de 8 KB comprimidos com gzip. A base sozinha tem 3 KB e a folha do `Button`, menos de 1 KB.
+Para uma tela com `Button`, `InputText`, `Select`, `Dialog` e `Table`, a base e as folhas somam cerca de 11 KB comprimidos com gzip. A base sozinha tem cerca de 3,3 KB e a folha do `Button`, com as que ela importa, cerca de 1,5 KB.
 
 Há uma segunda folha, **opcional**, com a base de página do sistema — tipografia do corpo, títulos, links, controles nativos e barra de rolagem:
 
