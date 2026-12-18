@@ -1,0 +1,12 @@
+dist
+dist-showcase
+coverage
+node_modules
+package-lock.json
+*.tsbuildinfo
+**/*.md
+src/components/icons/suite.tsx
+showcase/app/public/dados-mapa
+showcase/app/src/dadosDoMapa.ts
+**/*.css
+scripts/contraste-tokens.mjs

@@ -85,6 +85,8 @@
     "test:coverage": "vitest run --coverage",
     "preview": "vite preview",
     "preview:showcase": "vite preview --config showcase/vite.config.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "build:pacote": "tsc -p tsconfig.app.json && vite build && tsc -p tsconfig.build.json && node scripts/finaliza-pacote.mjs && node scripts/gerar-docs-agentes.mjs"
   },
   "dependencies": {
@@ -118,6 +120,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "bootstrap-icons": "1.11.3",
     "jsdom": "^26.1.0",
+    "prettier": "^3.10.3",
     "publint": "^0.3.25",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
