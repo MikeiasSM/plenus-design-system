@@ -2,6 +2,8 @@ import {
   createContext,
   useContext,
   useEffect,
+  useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -17,6 +19,7 @@ import { mergeHandlers } from '../mergeHandlers';
 import { usePortalContainer } from '../Portal/PortalContext';
 import styles from './Popover.module.css';
 import { thinScrollbar } from '../../../utils/scrollbar/scrollbar';
+import { isDevelopment } from '../../../utils/isDevelopment';
 
 export type PopoverPlacement =
   'top' | 'top start' | 'top end' | 'bottom' | 'bottom start' | 'bottom end' | 'left' | 'right';
@@ -72,6 +75,8 @@ function isTopPanel(panel: PanelRef) {
 type PopoverContentProps = Omit<PopoverProps, 'defaultOpen' | 'onOpenChange' | 'open'> & { onClose: () => void };
 
 function PopoverContent({
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
   children,
   className,
   offset = 8,
@@ -85,6 +90,37 @@ function PopoverContent({
   const ref = useRef<HTMLDivElement>(null);
   const mergedRef = useMergedRefs(ref, refDoConsumidor);
   const parent = useContext(ParentPanelContext);
+  const named = Boolean(ariaLabel || ariaLabelledby);
+  const fallbackId = useId();
+  const [triggerId, setTriggerId] = useState<string>();
+
+  useLayoutEffect(() => {
+    if (named) {
+      return;
+    }
+
+    const trigger = triggerRef.current;
+    if (!trigger) {
+      if (isDevelopment()) {
+        console.warn(
+          'Popover: painel sem nome acessível. O nome vem de `aria-label`, `aria-labelledby` ou do gatilho em `triggerRef`, que não está montado.',
+        );
+      }
+      return;
+    }
+
+    const ownId = !trigger.id;
+    if (ownId) {
+      trigger.id = fallbackId;
+    }
+    setTriggerId(trigger.id);
+
+    return () => {
+      if (ownId && trigger.id === fallbackId) {
+        trigger.removeAttribute('id');
+      }
+    };
+  }, [fallbackId, named, triggerRef]);
 
   const dismiss = useOverlayClickGuard(onClose);
   const { overlayProps } = useOverlay(
@@ -154,6 +190,8 @@ function PopoverContent({
         {...props}
         {...mergeHandlers(props, overlayProps)}
         ref={mergedRef}
+        aria-label={ariaLabel}
+        aria-labelledby={named ? ariaLabelledby : triggerId}
         className={[styles.popover, thinScrollbar, className].filter(Boolean).join(' ')}
         // Camada de cima: o `ariaHideOutside` do Dialog ignora quem a declara.
         data-react-aria-top-layer="true"

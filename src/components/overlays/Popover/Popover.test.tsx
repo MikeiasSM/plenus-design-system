@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { useRef, useState } from 'react';
+import { createRef, useRef, useState } from 'react';
+import { esperarAviso } from '../../../test/avisos';
 import { Button } from '../../actions/Button';
 import { Menu } from '../Menu';
 import { Popover } from './Popover';
@@ -42,6 +43,75 @@ describe('Popover', () => {
     const popover = screen.getByRole('dialog', { name: 'Filtros' });
     expect(popover).toBeInTheDocument();
     expect(popover.style.position).toBe('absolute');
+  });
+
+  describe('nome acessivel', () => {
+    function Painel(props: { 'aria-label'?: string; 'aria-labelledby'?: string; idDoGatilho?: string }) {
+      const { idDoGatilho, ...nome } = props;
+      const gatilho = useRef<HTMLButtonElement>(null);
+      const [open, setOpen] = useState(true);
+
+      return (
+        <>
+          <Button id={idDoGatilho} ref={gatilho} onClick={() => setOpen(true)}>
+            Filtros
+          </Button>
+          <Popover {...nome} open={open} onOpenChange={setOpen} triggerRef={gatilho}>
+            <h2 id="titulo">Período</h2>
+          </Popover>
+        </>
+      );
+    }
+
+    it('sem rotulo, e nomeado pelo gatilho, que ganha um id so enquanto o painel esta aberto', () => {
+      render(<Painel />);
+      const gatilho = screen.getByRole('button', { name: 'Filtros' });
+      const painel = screen.getByRole('dialog', { name: 'Filtros' });
+
+      expect(gatilho.id).not.toBe('');
+      expect(painel).toHaveAttribute('aria-labelledby', gatilho.id);
+
+      fireEvent.keyDown(painel, { key: 'Escape' });
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(gatilho).not.toHaveAttribute('id');
+    });
+
+    it('usa o id que o gatilho ja tem, sem trocar', () => {
+      render(<Painel idDoGatilho="filtros" />);
+
+      expect(screen.getByRole('dialog', { name: 'Filtros' })).toHaveAttribute('aria-labelledby', 'filtros');
+
+      fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+      expect(screen.getByRole('button', { name: 'Filtros' })).toHaveAttribute('id', 'filtros');
+    });
+
+    it('o aria-label de quem usa vale sobre o gatilho', () => {
+      render(<Painel aria-label="Opções" />);
+
+      const painel = screen.getByRole('dialog', { name: 'Opções' });
+      expect(painel).not.toHaveAttribute('aria-labelledby');
+      expect(screen.getByRole('button', { name: 'Filtros' })).not.toHaveAttribute('id');
+    });
+
+    it('o aria-labelledby de quem usa vale sobre o gatilho', () => {
+      render(<Painel aria-labelledby="titulo" />);
+
+      expect(screen.getByRole('dialog', { name: 'Período' })).toHaveAttribute('aria-labelledby', 'titulo');
+    });
+
+    it('avisa em desenvolvimento quando nao ha nome nem gatilho montado', () => {
+      esperarAviso('Popover: painel sem nome acessível');
+
+      render(
+        <Popover open triggerRef={createRef<HTMLElement>()}>
+          Conteúdo
+        </Popover>,
+      );
+
+      expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-labelledby');
+    });
   });
 
   it('fecha pelo Escape e devolve o foco ao gatilho', () => {
