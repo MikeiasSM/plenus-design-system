@@ -278,13 +278,50 @@ describe('Rating', () => {
       warn.mockRestore();
     });
 
-    it('warns when a prop of the other mode is passed', () => {
+    it('warns about input props in display mode and keeps them out of the DOM', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const exibicao = { readOnly: true, value: 4, clearable: true } as unknown as Parameters<typeof Rating>[0];
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const daEntrada = {
+        clearable: true,
+        defaultValue: 2,
+        error: 'Erro',
+        hint: 'Dica',
+        label: 'Atendimento',
+        name: 'nota',
+        onHover: () => {},
+        onValueChange: () => {},
+        required: true,
+        step: 0.5,
+        valueLabels: NOMES,
+      };
+      const exibicao = { readOnly: true, value: 4, ...daEntrada } as unknown as Parameters<typeof Rating>[0];
       render(<Rating {...exibicao} />);
 
-      expect(warn).toHaveBeenCalledWith(expect.stringContaining('`clearable` só se aplica à entrada'));
-      expect(screen.getByRole('img')).not.toHaveAttribute('clearable');
+      const atributos = screen.getByRole('img').getAttributeNames();
+      for (const chave of Object.keys(daEntrada)) {
+        expect(atributos).not.toContain(chave.toLowerCase());
+      }
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('`clearable`, `defaultValue`'));
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('só se aplicam à entrada'));
+      expect(error).not.toHaveBeenCalled();
+      error.mockRestore();
+      warn.mockRestore();
+    });
+
+    it('warns about display props in input mode and keeps them out of the DOM', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const daExibicao = { compact: true, count: 12 };
+      const entrada = { label: 'Atendimento', ...daExibicao } as unknown as Parameters<typeof Rating>[0];
+      render(<Rating {...entrada} />);
+
+      const atributos = screen.getByRole('radiogroup').getAttributeNames();
+      for (const chave of Object.keys(daExibicao)) {
+        expect(atributos).not.toContain(chave.toLowerCase());
+      }
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('`compact`, `count` só se aplicam à exibição'));
+      expect(error).not.toHaveBeenCalled();
+      error.mockRestore();
       warn.mockRestore();
     });
 
