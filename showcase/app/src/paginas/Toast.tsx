@@ -1,4 +1,4 @@
-import { Alert, Button, ToastProvider, ToastRegion, showToast, useToast, type ToastOptions, type ToastTone } from '@plenustech/design-system';
+import { Button, ToastProvider, ToastRegion, showToast, useToast, type ToastOptions, type ToastTone } from '@plenustech/design-system';
 import { definirPlayground, type Pagina, type Valores, type Verificacao } from '../estrutura/tipos';
 import { VerCodigo } from '../estrutura/VerCodigo';
 

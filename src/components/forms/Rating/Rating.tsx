@@ -308,7 +308,6 @@ function RatingInput({
   const nomes = valueLabels && valueLabels.length === max ? valueLabels : undefined;
   const shown = hovered ?? value;
   const describedBy = [ariaDescribedBy, error || hint ? messageId : undefined].filter(Boolean).join(' ') || undefined;
-  const values = Array.from({ length: max / step }, (_, index) => (index + 1) * step);
 
   function nameOf(nota: number) {
     const base = labels.item(nota, formatted(nota));

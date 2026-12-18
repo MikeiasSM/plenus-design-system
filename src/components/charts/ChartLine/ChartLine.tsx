@@ -50,7 +50,6 @@ import { resolveSeriesColors, type ChartPalette, type SeriesAppearance } from '.
 import { domainOf, mergeDomains, pointScale, ticksFor } from '../scales';
 import { formatNumber } from '../../../utils/formatters';
 import chartStyles from '../core/Chart.module.css';
-import styles from './ChartLine.module.css';
 /**
  * Ponto sem vizinho desenhado. A curva entre ele e o nada nao tem tracado, e o
  * marcador so no hover deixaria o dado invisivel — entao ele aparece sempre.

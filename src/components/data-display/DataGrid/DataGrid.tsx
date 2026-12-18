@@ -1898,7 +1898,6 @@ export function DataGrid<Row>({
   }
 
   const status = useMemo(() => selectionStatus({ selectedKeys: selectedSet }, selectableItems), [selectedSet, selectableItems]);
-  const hostColumnId = columnIds[0];
   const multiple = selectionMode === 'multiple';
   const filterBuilder = useMemo(
     () => ({

@@ -68,7 +68,7 @@ describe('Sidebar: renderização no servidor', () => {
     const erro = vi.spyOn(console, 'error').mockImplementation(() => {});
     stubViewport(narrow);
 
-    const { container, descartar } = await hydrate();
+    const { descartar } = await hydrate();
 
     expect(erro).not.toHaveBeenCalled();
     expect(document.body.querySelector(narrow ? '[role="dialog"]' : '[aria-expanded="true"]')).not.toBeNull();
