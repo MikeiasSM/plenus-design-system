@@ -308,7 +308,7 @@ describe('DataGrid', () => {
 
       expect([...screen.getByRole('grid').querySelectorAll('[tabindex="0"]')]).toEqual([header]);
 
-      header.focus();
+      act(() => header.focus());
       fireEvent.keyDown(header, { key: 'ArrowDown' });
       fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
       fireEvent.keyDown(document.activeElement!, { key: 'End', ctrlKey: true });
@@ -331,7 +331,7 @@ describe('DataGrid', () => {
       });
       const cell = screen.getByRole('gridcell', { name: 'Abrir P-1' });
 
-      cell.focus();
+      act(() => cell.focus());
       fireEvent.keyDown(cell, { key: 'Enter' });
       expect(screen.getByRole('button', { name: 'Abrir P-1' })).toHaveFocus();
 
@@ -421,7 +421,7 @@ describe('DataGrid', () => {
     const cell = screen.getByRole('gridcell', { name: 'Atacado Sul' });
 
     fireEvent.focus(screen.getByRole('grid'));
-    cell.focus();
+    act(() => cell.focus());
     rerender(<DataGrid columns={columns} getRowId={getRowId} label="Pedidos" rows={orders.slice(1)} />);
 
     expect(screen.getByRole('gridcell', { name: 'Óleos Brasil' })).toHaveFocus();
@@ -729,7 +729,7 @@ describe('DataGrid', () => {
       renderGrid({ columns: [columns[0], { ...columns[1], filter: 'set' }, columns[2]] });
 
       const boxes = within(openFilter('Cliente')).getAllByRole('checkbox');
-      boxes[0].focus();
+      act(() => boxes[0].focus());
 
       expect(fireEvent.keyDown(boxes[0], { key: 'ArrowDown' })).toBe(false);
       expect(boxes[1]).toHaveFocus();
@@ -1079,7 +1079,7 @@ describe('DataGrid', () => {
       expect(screen.getByRole('status')).toHaveTextContent('XLSX exportado');
     });
 
-    it('exports only the selected rows when asked', () => {
+    it('exports only the selected rows when asked', async () => {
       const exporter = { id: 'csv', label: 'CSV', export: vi.fn() };
       renderGrid({
         children: <DataGrid.TableMenu />,
@@ -1089,6 +1089,7 @@ describe('DataGrid', () => {
       });
 
       exportVia('CSV da selecionada');
+      await screen.findByText('CSV exportado');
 
       const model = exporter.export.mock.calls[0][0];
       expect(model.scope).toBe('selected');
@@ -1096,13 +1097,14 @@ describe('DataGrid', () => {
       expect(model.summary).toBeUndefined();
     });
 
-    it('downloads a CSV by default', () => {
+    it('downloads a CSV by default', async () => {
       const createObjectURL = vi.fn(() => 'blob:x');
       const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
       vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL, revokeObjectURL: vi.fn() }));
       renderGrid({ children: <DataGrid.TableMenu /> });
 
       exportVia('CSV');
+      await screen.findByText('CSV exportado');
 
       expect(createObjectURL).toHaveBeenCalledWith(expect.any(Blob));
       expect(click).toHaveBeenCalled();

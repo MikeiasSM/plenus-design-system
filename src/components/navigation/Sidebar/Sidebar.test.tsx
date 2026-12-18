@@ -1,11 +1,15 @@
 import { useState, type CSSProperties } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { AppShell, type AppShellProps } from '../AppShell';
+import { esperarAviso } from '../../../test/avisos';
 import { regrasDaFolha } from '../../../test/folha';
 import { Sidebar } from './Sidebar';
 import styles from './Sidebar.module.css';
 import panelStyles from './SidebarPanel.module.css';
 import type { SidebarAccountMode, SidebarNestedMode } from './SidebarPanel.context';
+
+/** O clique num link real faz o jsdom tentar navegar, o que ele nao implementa. */
+const NAVEGACAO_DO_JSDOM = 'Not implemented: navigation';
 
 function stubViewport(narrow: boolean) {
   vi.stubGlobal('matchMedia', () => ({ matches: narrow, addEventListener: () => {}, removeEventListener: () => {} }));
@@ -133,6 +137,7 @@ describe('Sidebar', () => {
 
   describe('submenu', () => {
     it('alterna ao clicar no módulo atual, sem navegar, e navega nos outros', () => {
+      esperarAviso(NAVEGACAO_DO_JSDOM);
       render(<Example />);
       const rail = screen.getByRole('navigation', { name: 'Módulos' });
 
@@ -230,6 +235,7 @@ describe('Sidebar', () => {
     });
 
     it('fecha ao escolher uma opção', () => {
+      esperarAviso(NAVEGACAO_DO_JSDOM);
       render(<Example />);
       fireEvent.click(screen.getByRole('button', { name: /Suporte/ }));
 
@@ -370,6 +376,7 @@ describe('Sidebar', () => {
     });
 
     it('fecha pelo Escape e ao escolher um item', () => {
+      esperarAviso(NAVEGACAO_DO_JSDOM);
       render(<Example />);
       fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }));
       fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
@@ -394,6 +401,7 @@ describe('Sidebar', () => {
     });
 
     it('sem submenu, o módulo que só aciona algo mantém a gaveta, e o que navega a fecha', () => {
+      esperarAviso(NAVEGACAO_DO_JSDOM);
       render(
         <AppShell>
           <Sidebar>

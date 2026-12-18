@@ -369,7 +369,7 @@ describe('Dialog', () => {
   });
 
   describe('titulo e descricao como no', () => {
-    it('o titulo com enfase nomeia o dialogo e o corpo que rola, e a descricao o descreve', () => {
+    it('o titulo com enfase nomeia o dialogo e o corpo que rola, e a descricao o descreve', async () => {
       transbordar();
       render(
         <Dialog
@@ -392,10 +392,13 @@ describe('Dialog', () => {
       const dialogo = screen.getByRole('dialog', { name: 'Excluir Pedido 12' });
 
       expect(dialogo).toHaveAccessibleDescription('O pedido 12 sai da lista.');
-      expect(screen.getByRole('region', { name: 'Conteúdo de Excluir Pedido 12' })).toHaveAttribute('tabindex', '0');
+      expect(await screen.findByRole('region', { name: 'Conteúdo de Excluir Pedido 12' })).toHaveAttribute(
+        'tabindex',
+        '0',
+      );
     });
 
-    it('sem titulo, o corpo que rola continua nomeado pelo aria-label', () => {
+    it('sem titulo, o corpo que rola continua nomeado pelo aria-label', async () => {
       transbordar();
       render(
         <Dialog aria-label="Buscar no sistema" open>
@@ -403,7 +406,7 @@ describe('Dialog', () => {
         </Dialog>,
       );
 
-      expect(screen.getByRole('region', { name: 'Conteúdo de Buscar no sistema' })).toBeInTheDocument();
+      expect(await screen.findByRole('region', { name: 'Conteúdo de Buscar no sistema' })).toBeInTheDocument();
     });
   });
 
@@ -473,7 +476,7 @@ describe('Dialog', () => {
   });
 
   describe('corpo que rola', () => {
-    it('fica focável e nomeado quando transborda, sem tirar o foco inicial do botão de fechar', () => {
+    it('fica focável e nomeado quando transborda, sem tirar o foco inicial do botão de fechar', async () => {
       transbordar();
       render(
         <Dialog open title="Termos">
@@ -481,7 +484,7 @@ describe('Dialog', () => {
         </Dialog>,
       );
 
-      const corpo = screen.getByRole('region', { name: 'Conteúdo de Termos' });
+      const corpo = await screen.findByRole('region', { name: 'Conteúdo de Termos' });
 
       expect(corpo).toHaveAttribute('tabindex', '0');
       expect(screen.getByRole('button', { name: 'Fechar' })).toHaveFocus();

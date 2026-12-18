@@ -1,6 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import chartStyles from '../core/Chart.module.css';
 import { ChartLine, type ChartLineSeries } from './ChartLine';
+import { comPointerEvent } from '../../../test/pointerEvent';
+
+comPointerEvent();
 
 const meses = ['04/26', '05/26', '06/26'];
 

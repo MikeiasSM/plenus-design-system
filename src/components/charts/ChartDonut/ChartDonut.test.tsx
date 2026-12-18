@@ -1,5 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ChartDonut, type ChartDonutSlice } from './ChartDonut';
+import { comPointerEvent } from '../../../test/pointerEvent';
+
+comPointerEvent();
 
 const custos: ChartDonutSlice[] = [
   { label: 'Devoluções de vendas', value: 400 },

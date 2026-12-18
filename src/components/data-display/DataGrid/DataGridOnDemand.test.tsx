@@ -58,7 +58,7 @@ describe('DataGrid, copy', () => {
   it('copies the selected rows as tab-separated text, with the titles when asked', () => {
     renderGrid({ copyable: true, copyHeaders: true, defaultSelectedIds: ['P-3', 'P-1'], selectionMode: 'multiple' });
     const target = cell('Atacado Sul');
-    target.focus();
+    act(() => target.focus());
 
     const { data, prevented } = copyFrom(target);
 
@@ -137,7 +137,7 @@ describe('DataGrid, pinned rows', () => {
     expect(screen.getAllByRole('checkbox', { name: /Selecionar/ })).toHaveLength(2);
 
     const header = screen.getByRole('columnheader', { name: 'Nº' });
-    header.focus();
+    act(() => header.focus());
     fireEvent.keyDown(header, { key: 'ArrowDown' });
     expect(document.activeElement).toHaveTextContent('T');
     expect(document.activeElement).toHaveAttribute('tabindex', '0');
@@ -163,7 +163,7 @@ describe('DataGrid, cell editing', () => {
 
   function startEdit(name: string | RegExp, key = 'Enter') {
     const target = cell(name);
-    target.focus();
+    act(() => target.focus());
     fireEvent.keyDown(target, { key });
     return target;
   }
@@ -281,7 +281,7 @@ describe('DataGrid, cell editing', () => {
 
     startEdit(/80,00/);
     const region = screen.getAllByRole('gridcell', { name: 'Sul' })[0];
-    region.focus();
+    act(() => region.focus());
     fireEvent.keyDown(region, { key: 'F2' });
     expect(screen.queryByRole('textbox')).toBeNull();
   });
@@ -424,7 +424,7 @@ describe('DataGrid, group by column', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Sul expandido');
 
     const cellOfGroup = within(south).getAllByRole('gridcell')[0];
-    cellOfGroup.focus();
+    act(() => cellOfGroup.focus());
     fireEvent.keyDown(cellOfGroup, { key: 'Enter' });
     expect(south).toHaveAttribute('aria-expanded', 'false');
     fireEvent.keyDown(cellOfGroup, { key: ' ' });
@@ -460,7 +460,7 @@ describe('DataGrid, group by column', () => {
     renderGrid({ defaultGroupBy: [], onGroupByChange });
     const header = screen.getByRole('columnheader', { name: 'Região' });
 
-    header.focus();
+    act(() => header.focus());
     fireEvent.keyDown(header, { key: 'Enter', ctrlKey: true });
     fireEvent.click(screen.getByRole('menuitem', { name: 'Agrupar linhas por esta coluna' }));
 
@@ -478,7 +478,7 @@ describe('DataGrid, group by column', () => {
     renderGrid();
     const header = screen.getByRole('columnheader', { name: 'Cliente' });
 
-    header.focus();
+    act(() => header.focus());
     fireEvent.keyDown(header, { key: 'Enter', ctrlKey: true });
 
     expect(screen.queryByRole('menuitem', { name: /Agrupar linhas/ })).toBeNull();
@@ -728,7 +728,7 @@ describe('DataGrid, column virtualization', () => {
     renderMany();
     const first = screen.getByRole('gridcell', { name: 'v-c0' });
 
-    first.focus();
+    act(() => first.focus());
     fireEvent.keyDown(first, { key: 'End' });
 
     expect(screen.getByRole('gridcell', { name: 'v-c39' })).toHaveFocus();

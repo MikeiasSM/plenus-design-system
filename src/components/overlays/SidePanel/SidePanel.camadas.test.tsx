@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ComboBox } from '../../forms/ComboBox/ComboBox';
 import { DatePicker } from '../../forms/DatePicker/DatePicker';
 import { DatePickerRange } from '../../forms/DatePickerRange/DatePickerRange';
@@ -68,7 +68,7 @@ const camadas: Camada[] = [
     montar: () => <ComboBox label="Cidade" options={opcoes} />,
     abrir: () => {
       const campo = screen.getByRole('combobox');
-      campo.focus();
+      act(() => campo.focus());
       fireEvent.keyDown(campo, { key: 'ArrowDown' });
     },
     aberta: () => screen.queryByRole('listbox') !== null,
@@ -78,7 +78,7 @@ const camadas: Camada[] = [
     montar: () => <ComboBox defaultValue={['sp']} label="Cidades" options={opcoes} selectionMode="multiple" />,
     abrir: () => {
       const campo = screen.getByRole('combobox');
-      campo.focus();
+      act(() => campo.focus());
       fireEvent.keyDown(campo, { key: 'ArrowDown' });
     },
     aberta: () => screen.queryByRole('listbox') !== null,
@@ -122,7 +122,7 @@ const camadas: Camada[] = [
     ),
     abrir: () => {
       const gatilho = screen.getByRole('button', { name: 'Ações' });
-      gatilho.focus();
+      act(() => gatilho.focus());
       fireEvent.click(gatilho);
     },
     aberta: () => screen.queryByRole('menu') !== null,
@@ -131,7 +131,7 @@ const camadas: Camada[] = [
     nome: 'DataGrid, filtro da coluna',
     montar: () => grade,
     abrir: () => {
-      cabecalho().focus();
+      act(() => cabecalho().focus());
       fireEvent.keyDown(cabecalho(), { key: 'ArrowDown', altKey: true });
     },
     aberta: () => screen.queryByRole('dialog', { name: 'Filtro de Cliente' }) !== null,
@@ -147,7 +147,7 @@ const camadas: Camada[] = [
     montar: () => grade,
     abrir: () => {
       const celula = screen.getByRole('gridcell', { name: 'Atacado Sul' });
-      celula.focus();
+      act(() => celula.focus());
       fireEvent.keyDown(celula, { key: 'Enter' });
     },
     aberta: () => screen.queryByRole('textbox', { name: /Cliente/ }) !== null,
@@ -163,7 +163,7 @@ const camadas: Camada[] = [
         <button type="button">marca</button>
       </ChartTooltip>
     ),
-    abrir: () => screen.getByRole('button', { name: 'marca' }).focus(),
+    abrir: () => act(() => screen.getByRole('button', { name: 'marca' }).focus()),
     aberta: () => screen.queryByText('Distribuição') !== null,
   },
   {
@@ -180,7 +180,7 @@ const camadas: Camada[] = [
     ),
     abrir: () => {
       const alca = screen.getByRole('button', { name: 'Reordenar Título' });
-      alca.focus();
+      act(() => alca.focus());
       window.PointerEvent = class extends MouseEvent {
         pointerId = 1;
       } as typeof PointerEvent;
@@ -212,7 +212,7 @@ const camadas: Camada[] = [
     ),
     abrir: () => {
       const gatilho = screen.getByRole('button', { name: /Suporte/ });
-      gatilho.focus();
+      act(() => gatilho.focus());
       fireEvent.click(gatilho);
     },
     aberta: () => screen.getByRole('button', { name: /Suporte/ }).getAttribute('aria-expanded') === 'true',

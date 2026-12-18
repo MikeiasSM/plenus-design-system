@@ -4,6 +4,9 @@ import { ChartsProvider } from '../ChartsProvider';
 import type { ChartMapFeature } from './mapGeometry';
 import legendStyles from '../core/ColorLegend.module.css';
 import styles from './ChartMap.module.css';
+import { comPointerEvent } from '../../../test/pointerEvent';
+
+comPointerEvent();
 
 type Ring = number[][];
 
@@ -727,7 +730,7 @@ describe('ChartMap', () => {
 
     it('as setas sem Shift seguem percorrendo as marcas, e o Shift nao as percorre', () => {
       render(map({ onMarkClick: () => undefined, zoomable: true }));
-      regionNamed('Alfa').focus();
+      act(() => regionNamed('Alfa').focus());
 
       fireEvent.keyDown(regionNamed('Alfa'), { key: 'ArrowRight', shiftKey: true });
       expect(document.activeElement).toBe(regionNamed('Alfa'));
