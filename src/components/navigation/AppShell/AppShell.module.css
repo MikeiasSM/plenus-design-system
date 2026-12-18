@@ -38,9 +38,6 @@
   border-radius: var(--pl-sheet-radius, var(--pl-radius-md));
   background: var(--pl-color-surface);
   box-shadow: var(--pl-sheet-shadow, var(--pl-sh-1));
-}
-
-.page {
   display: flex;
   flex: 1;
   flex-direction: column;
