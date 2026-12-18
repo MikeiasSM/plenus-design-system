@@ -1,0 +1,32 @@
+name: Pedido de componente
+description: Propor um componente novo, ou uma variação de um existente.
+labels: [pedido]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        O design system reúne padrões compartilhados entre aplicações. Antes de pedir, veja o `docs/COMPONENTS-CATALOG.md`: talvez um componente existente, ou a composição de alguns, já resolva.
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema
+      description: Que necessidade de interface o componente resolve? Onde ela aparece?
+    validations:
+      required: true
+  - type: textarea
+    id: aplicacoes
+    attributes:
+      label: Uso em mais de uma aplicação
+      description: O padrão é compartilhado? Em que telas ou produtos ele se repete?
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: O que já foi tentado
+      description: Componentes existentes avaliados e por que não atendem.
+  - type: textarea
+    id: referencias
+    attributes:
+      label: Referências
+      description: Componentes equivalentes em outros design systems (React Aria, Radix, Material, Fluent...).
