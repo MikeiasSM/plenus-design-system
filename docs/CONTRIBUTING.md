@@ -234,6 +234,8 @@ O tipo de uma propriedade de entrada pode ser ampliado sem ser incompatível: ac
 
 Correção de acessibilidade que muda a medida visual só onde ela reprovava, como um contraste abaixo do mínimo, é correção, e não incompatível. A entrada do `CHANGELOG.md` diz o que muda na tela.
 
+Correção de acessibilidade que muda o papel ARIA ou o nome acessível só onde ele faltava ou estava errado, como um painel sem nome ou uma parada de Tab sem função, é correção, e não incompatível. A entrada do `CHANGELOG.md` diz o que muda para os testes do consumidor.
+
 - Na série `0.x`, mudança incompatível sobe a versão menor (`0.2.5` → `0.3.0`). Correção e adição compatível sobem a correção.
 - A partir da `1.0.0`, mudança incompatível sobe a versão maior, adição compatível sobe a menor e correção sobe a correção.
 - Mudança incompatível nunca sai numa versão de correção. Se ela não puder esperar a próxima menor, a menor é antecipada.
