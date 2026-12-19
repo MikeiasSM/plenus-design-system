@@ -4,7 +4,7 @@
       "count": 1
     }
   },
-  "showcase/app/src/composicoes/telas/Produtos.tsx": {
+  "showcase/app/src/composicoes/telas/ProdutosPecas.tsx": {
     "jsx-a11y/no-autofocus": {
       "count": 1
     }

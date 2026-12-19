@@ -1,4 +1,20 @@
 import type { ComponentType, ReactNode } from 'react';
+import { fragmentsDeConciliacao } from './fragments/Conciliacao';
+import {
+  fragmentsDeConfiguracaoAnotada,
+  fragmentsDeConfiguracaoComIndice,
+  fragmentsDeConfiguracaoEmpilhada,
+} from './fragments/ConfiguracaoSecao';
+import { fragmentsDeConfiguracoes } from './fragments/Configuracoes';
+import { fragmentsDeContas } from './fragments/Contas';
+import { fragmentsDePedidos } from './fragments/Pedidos';
+import { fragmentsDeProdutos } from './fragments/Produtos';
+import { fragmentsDeInicio } from './fragments/Inicio';
+import { fragmentsDePedido } from './fragments/Pedido';
+import { fragmentsDeNovoPedido } from './fragments/NovoPedido';
+import { fragmentsDeClientesBase } from './fragments/ClientesBase';
+import { fragmentsDeNovoCliente } from './fragments/NovoCliente';
+import { fragmentsDeDepositos } from './fragments/Depositos';
 import { ClientesBase } from './telas/ClientesBase';
 import { Conciliacao } from './telas/Conciliacao';
 import { ConfiguracaoSecao } from './telas/ConfiguracaoSecao';
@@ -12,11 +28,28 @@ import { Pedido } from './telas/Pedido';
 import { Pedidos } from './telas/Pedidos';
 import { Produtos } from './telas/Produtos';
 
+/** Um trecho da tela que a pessoa copia e usa sozinho, com a prévia que funciona. */
+export interface Fragmento {
+  /** O trecho que a pessoa copia, no mesmo estilo do `codigo` da tela. */
+  codigo: string;
+  /** Os componentes da biblioteca que o trecho usa. */
+  componentes: readonly string[];
+  descricao: string;
+  id: string;
+  /** Liga a troca de largura da prévia, que passa a rodar numa janela própria. */
+  largura?: boolean;
+  nome: string;
+  /** O id do pattern que o trecho ilustra. */
+  pattern?: string;
+  Previa: ComponentType;
+}
+
 export interface Tela {
   Componente: ComponentType;
   /** Os componentes da biblioteca que a tela monta. */
   componentes: readonly string[];
   codigo: string;
+  fragments?: readonly Fragmento[];
   id: string;
   /** A rota do item do submenu que marca a tela atual. */
   item: string;
@@ -59,6 +92,7 @@ export const telas: readonly Tela[] = [
     modulo: 'inicio',
     item: 'inicio',
     Componente: Inicio,
+    fragments: fragmentsDeInicio,
     componentes: [
       'AppShell',
       'Sidebar',
@@ -134,6 +168,7 @@ export const telas: readonly Tela[] = [
     modulo: 'vendas',
     item: 'pedidos',
     Componente: Pedidos,
+    fragments: fragmentsDePedidos,
     componentes: [
       'AppShell',
       'Sidebar',
@@ -187,6 +222,7 @@ export const telas: readonly Tela[] = [
     modulo: 'vendas',
     item: 'pedido',
     Componente: Pedido,
+    fragments: fragmentsDePedido,
     componentes: [
       'AppShell',
       'Sidebar',
@@ -236,6 +272,7 @@ export const telas: readonly Tela[] = [
     modulo: 'vendas',
     item: 'novo-pedido',
     Componente: NovoPedido,
+    fragments: fragmentsDeNovoPedido,
     componentes: [
       'AppShell',
       'Sidebar',
@@ -285,6 +322,7 @@ export const telas: readonly Tela[] = [
     modulo: 'clientes',
     item: 'clientes-base',
     Componente: ClientesBase,
+    fragments: fragmentsDeClientesBase,
     componentes: [
       'AppShell',
       'Sidebar',
@@ -330,6 +368,7 @@ export const telas: readonly Tela[] = [
     modulo: 'clientes',
     item: 'novo-cliente',
     Componente: NovoCliente,
+    fragments: fragmentsDeNovoCliente,
     componentes: [
       'AppShell',
       'Sidebar',
@@ -382,6 +421,7 @@ export const telas: readonly Tela[] = [
     modulo: 'estoque',
     item: 'depositos',
     Componente: Depositos,
+    fragments: fragmentsDeDepositos,
     componentes: [
       'AppShell',
       'Sidebar',
@@ -415,6 +455,7 @@ export const telas: readonly Tela[] = [
     modulo: 'estoque',
     item: 'produtos',
     Componente: Produtos,
+    fragments: fragmentsDeProdutos,
     componentes: [
       'AppShell',
       'Sidebar',
@@ -453,6 +494,7 @@ export const telas: readonly Tela[] = [
     modulo: 'financeiro',
     item: 'conciliacao',
     Componente: Conciliacao,
+    fragments: fragmentsDeConciliacao,
     componentes: [
       'AppShell',
       'Sidebar',
@@ -498,6 +540,7 @@ export const telas: readonly Tela[] = [
     modulo: 'financeiro',
     item: 'contas',
     Componente: Contas,
+    fragments: fragmentsDeContas,
     componentes: [
       'AppShell',
       'Sidebar',
@@ -542,6 +585,7 @@ export const telas: readonly Tela[] = [
     modulo: 'configuracoes',
     item: 'configuracoes',
     Componente: Configuracoes,
+    fragments: fragmentsDeConfiguracoes,
     componentes: [
       'AppShell',
       'Sidebar',
@@ -585,6 +629,7 @@ export const telas: readonly Tela[] = [
     modulo: 'configuracoes',
     item: 'configuracao-anotada',
     Componente: configuracao('anotado'),
+    fragments: fragmentsDeConfiguracaoAnotada,
     componentes: ['AnnotatedSection', ...SECAO_DE_CONFIGURACAO],
     nota: (
       <>
@@ -614,6 +659,7 @@ export const telas: readonly Tela[] = [
     modulo: 'configuracoes',
     item: 'configuracao-anotada',
     Componente: configuracao('empilhado'),
+    fragments: fragmentsDeConfiguracaoEmpilhada,
     componentes: [...SECAO_DE_CONFIGURACAO, 'Stack'],
     nota: (
       <>
@@ -634,6 +680,7 @@ export const telas: readonly Tela[] = [
     modulo: 'configuracoes',
     item: 'configuracao-anotada',
     Componente: configuracao('indice'),
+    fragments: fragmentsDeConfiguracaoComIndice,
     componentes: ['Columns', ...SECAO_DE_CONFIGURACAO, 'Stack'],
     nota: (
       <>

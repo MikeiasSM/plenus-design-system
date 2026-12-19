@@ -142,14 +142,6 @@ body {
   cursor: pointer;
 }
 
-.sidebar-title-link {
-  text-decoration: none;
-}
-
-.sidebar-title-link[aria-current='page'] {
-  color: var(--pl-color-text);
-}
-
 .sidebar-title:hover {
   background: var(--pl-color-surface-muted);
   color: var(--pl-color-text);
@@ -658,6 +650,104 @@ body {
   color: var(--pl-color-text-secondary);
   font-size: var(--pl-type-caption-size);
   line-height: var(--pl-type-body-line-height);
+}
+
+/* ---- Moldura de demonstracao ---------------------------------------------- */
+
+.demo {
+  overflow: hidden;
+  border: 1px solid var(--pl-color-border);
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-color-surface);
+}
+
+.demo-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pl-space-2) var(--pl-space-3);
+  padding: var(--pl-space-2) var(--pl-space-3);
+  border-bottom: 1px solid var(--pl-color-border);
+}
+
+.demo-nome {
+  font-size: var(--pl-type-label-size);
+  font-weight: var(--pl-type-label-weight);
+}
+
+.demo-ligacao {
+  font-size: var(--pl-type-caption-size);
+}
+
+.demo-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pl-space-2);
+  margin-left: auto;
+}
+
+.demo-larguras {
+  display: flex;
+  gap: var(--pl-space-1);
+}
+
+.demo-corpo {
+  display: flex;
+  justify-content: center;
+  padding: var(--pl-space-5);
+  background: var(--pl-color-surface-subtle);
+}
+
+.demo-corpo[hidden] {
+  display: none;
+}
+
+.demo-corpo > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.demo-corpo:not(.demo-corpo-solto) > * {
+  flex: 1;
+}
+
+.demo-corpo-solto {
+  display: block;
+  padding: 0;
+}
+
+.demo-codigo {
+  border: 0;
+  border-radius: 0;
+}
+
+/* Como na previa do playground, a borda fica por fora: a largura e a altura sao as da janela de dentro, sem rolagem. */
+.demo-janela {
+  display: block;
+  box-sizing: content-box;
+  width: calc(100% - 2px);
+  border: 1px solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-color-background);
+  transition: max-width var(--pl-speed-2) var(--pl-ease);
+}
+
+.example .demo,
+.dodont .demo {
+  border: 0;
+  border-radius: 0;
+}
+
+.example .example-preview,
+.dodont .dodont-preview {
+  border-bottom: 0;
+}
+
+.demo-corpo-solto:has(> .demo-janela) {
+  display: flex;
+  justify-content: center;
+  padding: var(--pl-space-4);
 }
 
 /* ---- Variantes e modos -------------------------------------------------- */

@@ -3,24 +3,39 @@ import { createRoot } from 'react-dom/client';
 import '@plenustech/design-system/styles.css';
 import '@plenustech/design-system/reset.css';
 import { App } from './App';
+import { PreviaDaComposicao } from './composicoes/PreviaDaComposicao';
 import { Previa } from './estrutura/Previa';
-import { ROTA_DA_PREVIA } from './estrutura/janela';
+import { ROTA_DA_PREVIA, ROTA_DA_PREVIA_DA_COMPOSICAO } from './estrutura/janela';
 import './showcase.css';
 
-/** `#/previa/<Componente>` e a pagina do iframe do playground: so a previa, sem a casca do Showcase. */
-function lerPrevia() {
-  const [rota = '', componente = ''] = window.location.hash.replace(/^#\/?/, '').split('/');
+type RotaDePrevia =
+  { componente: string; tipo: 'componente' } | { fragment?: string; tela: string; tipo: 'composicao' };
 
-  if (rota !== ROTA_DA_PREVIA) {
-    return undefined;
-  }
-
-  // Um `%` solto no endereco nao pode derrubar a pagina: o nome fica como veio e a previa diz que nao o conhece.
+/** Um `%` solto no endereco nao pode derrubar a pagina: o nome fica como veio e a previa diz que nao o conhece. */
+function decodificar(valor: string) {
   try {
-    return decodeURIComponent(componente);
+    return decodeURIComponent(valor);
   } catch {
-    return componente;
+    return valor;
   }
+}
+
+/**
+ * `#/previa/<Componente>` e `#/previa-composicao/<tela>[/<fragment>]` sao as paginas dos iframes: so a previa, sem a
+ * casca do Showcase.
+ */
+function lerPrevia(): RotaDePrevia | undefined {
+  const [rota = '', primeiro = '', segundo = ''] = window.location.hash.replace(/^#\/?/, '').split('/');
+
+  if (rota === ROTA_DA_PREVIA) {
+    return { componente: decodificar(primeiro), tipo: 'componente' };
+  }
+
+  if (rota === ROTA_DA_PREVIA_DA_COMPOSICAO) {
+    return { fragment: segundo ? decodificar(segundo) : undefined, tela: decodificar(primeiro), tipo: 'composicao' };
+  }
+
+  return undefined;
 }
 
 function Raiz() {
@@ -32,7 +47,15 @@ function Raiz() {
     return () => window.removeEventListener('hashchange', atualizar);
   }, []);
 
-  return previa === undefined ? <App /> : <Previa componente={previa} key={previa} />;
+  if (!previa) {
+    return <App />;
+  }
+
+  return previa.tipo === 'componente' ? (
+    <Previa componente={previa.componente} key={previa.componente} />
+  ) : (
+    <PreviaDaComposicao fragment={previa.fragment} key={`${previa.tela}/${previa.fragment}`} tela={previa.tela} />
+  );
 }
 
 createRoot(document.getElementById('root')!).render(

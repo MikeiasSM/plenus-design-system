@@ -4,29 +4,20 @@
   padding: var(--pl-space-5) var(--pl-space-5) var(--pl-space-7);
 }
 
-.composicao {
-  max-width: 1500px;
+.page-content.composicao {
+  max-width: 1400px;
 }
 
-/* A moldura ocupa a janela, menos o título da página: só a lista do submenu, o corpo da página e os painéis rolam. */
+/* A moldura ocupa a janela, menos o título da página; em tablet e celular, a janela da prévia fica na altura do palco. */
+.palco,
+.demo-corpo:has(> .demo-janela-fixa) {
+  height: clamp(560px, calc(100vh - 290px), 980px);
+}
+
 .palco {
   position: relative;
-  height: clamp(560px, calc(100vh - 290px), 980px);
-  margin-top: var(--pl-space-4);
   overflow: hidden;
-  border: 1px solid var(--pl-color-border);
-  border-radius: var(--pl-radius-md);
   background: var(--pl-color-background);
-}
-
-.palco-controle {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: var(--pl-space-3);
-}
-
-.palco-controle + .palco {
-  margin-top: var(--pl-space-2);
 }
 
 .palco-moldura {
@@ -61,20 +52,12 @@
   min-height: 0;
 }
 
-.apoio {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: var(--pl-space-5);
+.section.apoio > h2:not(:first-child) {
   margin-top: var(--pl-space-5);
 }
 
-.apoio h2 {
-  margin: 0 0 var(--pl-space-2);
-  font-family: var(--pl-font-heading);
-  font-size: var(--pl-type-title-size);
-}
-
 .apoio p {
+  max-width: 720px;
   margin: 0 0 var(--pl-space-3);
   color: var(--pl-color-text-secondary);
 }
@@ -88,12 +71,70 @@
   list-style: none;
 }
 
-@media (max-width: 900px) {
-  .apoio {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.apoio-ligacao {
+  text-decoration: none;
+}
 
-  .palco:not(.palco-janela) {
+.toc .toc-fundo {
+  padding-left: var(--pl-space-5);
+}
+
+.fragmentos {
+  display: grid;
+  gap: var(--pl-space-6);
+}
+
+.fragmento {
+  scroll-margin-top: 81px;
+}
+
+.fragmento h3 {
+  margin: 0 0 var(--pl-space-1);
+  font-family: var(--pl-font-heading);
+  font-size: var(--pl-type-title-size);
+  font-weight: 600;
+}
+
+.fragmento-descricao,
+.fragmento-componentes {
+  max-width: 720px;
+  margin: 0 0 var(--pl-space-2);
+  color: var(--pl-color-text-secondary);
+}
+
+.fragmento-componentes {
+  margin-bottom: var(--pl-space-3);
+  color: var(--pl-color-text-tertiary);
+  font-size: var(--pl-type-caption-size);
+}
+
+/* O painel de filtros vive numa linha flex, ao lado da página: a prévia monta essa linha. */
+.fragmento-painel {
+  display: flex;
+  min-height: 380px;
+}
+
+.fragmento-painel-pagina {
+  flex: 1;
+  min-width: 0;
+}
+
+.previa-fragmento {
+  padding: var(--pl-space-4);
+  background: var(--pl-color-surface-subtle);
+}
+
+.demo-janela-fixa {
+  height: calc(100% - 2px);
+}
+
+.previa-tela {
+  height: 100vh;
+}
+
+@media (max-width: 900px) {
+  .palco:not(.palco-janela),
+  .demo-corpo:has(> .demo-janela-fixa) {
     height: 680px;
   }
 }

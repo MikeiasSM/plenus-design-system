@@ -1,0 +1,38 @@
+/* Leiaute da página de entrada. Estilo de componente é da biblioteca; aqui só ficam coluna e espaçamento. */
+
+.inicio {
+  display: flex;
+  justify-content: center;
+  padding: calc(var(--pl-space-7) * 2) var(--pl-space-5);
+}
+
+.inicio:focus {
+  outline: none;
+}
+
+.inicio-conteudo {
+  display: grid;
+  gap: var(--pl-space-5);
+  width: 100%;
+  max-width: 720px;
+}
+
+.inicio-conteudo h1 {
+  margin: 0;
+  font-family: var(--pl-font-heading);
+  font-size: var(--pl-type-display-large-size);
+  font-weight: 600;
+}
+
+.inicio-lead {
+  margin: 0;
+  color: var(--pl-color-text-secondary);
+  font-size: var(--pl-type-title-size);
+  line-height: 26px;
+}
+
+.inicio-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pl-space-3);
+}

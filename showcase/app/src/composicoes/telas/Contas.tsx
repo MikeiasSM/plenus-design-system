@@ -1,29 +1,10 @@
 import { useState } from 'react';
-import {
-  Button,
-  Card,
-  EmptyState,
-  IconPlus,
-  IconUpload,
-  NumberedList,
-  PageHeader,
-  Stack,
-  Table,
-} from '@plenustech/design-system';
-import { IconBank } from '@plenustech/design-system/icons';
-import { CONTA_ATIVA } from '../dados';
-import { Coluna, Pagina, SeloDaSituacao } from '../Pagina';
-
-const PRIMEIRA_CONTA = {
-  id: 'horizonte',
-  apelido: 'Conta principal',
-  banco: 'Banco Horizonte',
-  agencia: '1020',
-  conta: '40213-7',
-};
+import { Button, Card, IconPlus, PageHeader, Stack } from '@plenustech/design-system';
+import { Coluna, Pagina } from '../Pagina';
+import { ComoFunciona, PRIMEIRA_CONTA, TabelaDeContas, VazioDasContas, type Conta } from './ContasPecas';
 
 export function Contas() {
-  const [contas, setContas] = useState<(typeof PRIMEIRA_CONTA)[]>([]);
+  const [contas, setContas] = useState<Conta[]>([]);
 
   return (
     <Pagina caminho={['Financeiro', 'Contas bancárias']}>
@@ -45,55 +26,15 @@ export function Contas() {
             {contas.length === 0 ? (
               <>
                 <Card.Body>
-                  <EmptyState
-                    actions={
-                      <>
-                        <Button variant="secondary">
-                          <IconUpload />
-                          Importar de uma planilha
-                        </Button>
-                        <Button onClick={() => setContas([PRIMEIRA_CONTA])}>Registrar a primeira conta</Button>
-                      </>
-                    }
-                    description="Com uma conta registrada, o sistema confere o extrato com os pedidos e mostra o saldo no fluxo de caixa."
-                    icon={<IconBank />}
-                    title="Nenhuma conta bancária registrada"
-                  />
+                  <VazioDasContas aoRegistrar={() => setContas([PRIMEIRA_CONTA])} />
                 </Card.Body>
                 <Card.Body>
-                  <NumberedList aria-label="Como funciona" layout="grid">
-                    <NumberedList.Item description="Banco, agência e número." title="Registre a conta" />
-                    <NumberedList.Item description="Arquivo OFX do internet banking." title="Envie o extrato" />
-                    <NumberedList.Item description="O sistema sugere os pares." title="Concilie" />
-                  </NumberedList>
+                  <ComoFunciona />
                 </Card.Body>
               </>
             ) : (
               <Card.Body flush>
-                <Table label="Contas bancárias">
-                  <Table.Header>
-                    <Table.Column id="apelido">Conta</Table.Column>
-                    <Table.Column id="banco">Banco</Table.Column>
-                    <Table.Column hideBelow="sm" id="numero">
-                      Agência / conta
-                    </Table.Column>
-                    <Table.Column id="situacao">Situação</Table.Column>
-                  </Table.Header>
-                  <Table.Body items={contas}>
-                    {(conta) => (
-                      <Table.Row id={conta.id}>
-                        <Table.Cell>{conta.apelido}</Table.Cell>
-                        <Table.Cell>{conta.banco}</Table.Cell>
-                        <Table.Cell>
-                          {conta.agencia} / {conta.conta}
-                        </Table.Cell>
-                        <Table.Cell>
-                          <SeloDaSituacao situacao={CONTA_ATIVA} />
-                        </Table.Cell>
-                      </Table.Row>
-                    )}
-                  </Table.Body>
-                </Table>
+                <TabelaDeContas contas={contas} />
               </Card.Body>
             )}
           </Card>

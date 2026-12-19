@@ -2,22 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { familias } from '../catalogo';
 import {
   aplicarTemaNoDocumento,
-  CHAVE_DO_TEMA,
   mensagemConfiavel,
+  temaGuardado,
   type MensagemDaPrevia,
   type MensagemParaAPrevia,
-  type TemaDoDocumento,
 } from './janela';
 import type { Valores } from './tipos';
-
-function temaGuardado(): TemaDoDocumento {
-  try {
-    const guardado = localStorage.getItem(CHAVE_DO_TEMA);
-    return guardado === 'dark' || guardado === 'light' ? guardado : 'system';
-  } catch {
-    return 'system';
-  }
-}
 
 function avisar(mensagem: MensagemDaPrevia) {
   // Fora de um iframe, `parent` e a propria janela: ninguem ouve, e nada quebra.

@@ -1,9 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
-import { Badge, Button, Card, CodeBlock, LinkList } from '@plenustech/design-system';
+import { Badge, Button, Card, LinkList } from '@plenustech/design-system';
+import { Demonstracao } from '../estrutura/Demonstracao';
+import { CAMINHO_DOS_PATTERNS } from '../patterns/catalogo';
+import { paginaDoComponente } from '../patterns/Patterns';
 import { CAMINHO_DAS_COMPOSICOES } from './menu';
 import { Moldura } from './Moldura';
-import { telas } from './telas';
+import { telas, type Fragmento } from './telas';
 import './composicoes.css';
+
+function DemonstracaoDoFragmento({ fragmento, tela }: { fragmento: Fragmento; tela: string }) {
+  const { Previa } = fragmento;
+
+  return (
+    <section aria-labelledby={`titulo-fragment-${fragmento.id}`} className="fragmento" id={`fragment-${fragmento.id}`}>
+      <h3 id={`titulo-fragment-${fragmento.id}`}>{fragmento.nome}</h3>
+      <p className="fragmento-descricao">{fragmento.descricao}</p>
+      <p className="fragmento-componentes">Usa {fragmento.componentes.join(', ')}.</p>
+      <Demonstracao
+        codigo={fragmento.codigo}
+        janela={fragmento.largura ? { rota: `${tela}/${fragmento.id}` } : undefined}
+        ligacao={
+          fragmento.pattern
+            ? { href: `${CAMINHO_DOS_PATTERNS}/${fragmento.pattern}`, rotulo: 'Ver o pattern' }
+            : undefined
+        }
+        nome={fragmento.nome}
+      >
+        <Previa />
+      </Demonstracao>
+    </section>
+  );
+}
 
 function IndiceDasComposicoes() {
   return (
@@ -86,57 +113,109 @@ export function Composicoes({ tela: id }: { tela: string }) {
   }
 
   const { Componente } = tela;
+  const caminho = `${CAMINHO_DAS_COMPOSICOES}/${tela.id}`;
+  const fragments = tela.fragments ?? [];
 
   return (
-    <article className="composicao">
-      <p className="crumb">Composições</p>
-      <div className="page-title">
-        <h1>{tela.nome}</h1>
-      </div>
-      <p className="page-lead">{tela.resumo}</p>
-      <div className="palco-controle">
-        <Button onClick={() => setJanelaInteira(true)} ref={botaoDeOcupar} size="sm" variant="secondary">
-          Ocupar a janela
-        </Button>
-      </div>
-      <div
-        aria-label={janelaInteira ? `${tela.nome}, em janela inteira` : undefined}
-        aria-modal={janelaInteira || undefined}
-        className={janelaInteira ? 'palco palco-janela' : 'palco'}
-        ref={palco}
-        role={janelaInteira ? 'dialog' : undefined}
-      >
-        {janelaInteira && (
-          <div className="palco-janela-barra">
-            <Button onClick={() => setJanelaInteira(false)} ref={botaoDeSair} size="sm" variant="secondary">
-              Sair da janela inteira (Esc)
-            </Button>
-          </div>
-        )}
-        <div className="palco-moldura">
-          <Moldura item={tela.item} modulo={tela.modulo}>
-            <Componente key={tela.id} />
-          </Moldura>
+    <div className="page">
+      <article className="page-content composicao">
+        <p className="crumb">Composições</p>
+        <div className="page-title">
+          <h1>{tela.nome}</h1>
         </div>
-      </div>
-      <div className="apoio">
-        <section aria-labelledby="regra-de-composicao">
-          <h2 id="regra-de-composicao">Regra de composição</h2>
+        <p className="page-lead">{tela.resumo}</p>
+
+        {fragments.length > 0 && (
+          <section aria-labelledby="titulo-fragments" className="section" id="fragments">
+            <h2 id="titulo-fragments">Fragments</h2>
+            <p className="section-sub">
+              Os trechos da tela que dá para copiar e usar sozinhos, cada um com a prévia funcionando.
+            </p>
+            <div className="fragmentos">
+              {fragments.map((fragmento) => (
+                <DemonstracaoDoFragmento fragmento={fragmento} key={fragmento.id} tela={tela.id} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="titulo-exemplo-completo" className="section" id="exemplo-completo">
+          <h2 id="titulo-exemplo-completo">Exemplo completo</h2>
+          <p className="section-sub">A tela inteira, dentro do AppShell da aplicação de exemplo.</p>
+          <Demonstracao
+            acao={
+              <Button onClick={() => setJanelaInteira(true)} ref={botaoDeOcupar} size="sm" variant="ghost">
+                Ocupar a janela
+              </Button>
+            }
+            codigo={tela.codigo}
+            direta={janelaInteira}
+            janela={{ alturaDaPagina: true, rota: tela.id }}
+            nome={tela.nome}
+            semRecuo
+          >
+            <div
+              aria-label={janelaInteira ? `${tela.nome}, em janela inteira` : undefined}
+              aria-modal={janelaInteira || undefined}
+              className={janelaInteira ? 'palco palco-janela' : 'palco'}
+              ref={palco}
+              role={janelaInteira ? 'dialog' : undefined}
+            >
+              {janelaInteira && (
+                <div className="palco-janela-barra">
+                  <Button onClick={() => setJanelaInteira(false)} ref={botaoDeSair} size="sm" variant="secondary">
+                    Sair da janela inteira (Esc)
+                  </Button>
+                </div>
+              )}
+              <div className="palco-moldura">
+                <Moldura item={tela.item} modulo={tela.modulo}>
+                  <Componente key={tela.id} />
+                </Moldura>
+              </div>
+            </div>
+          </Demonstracao>
+        </section>
+
+        <section aria-labelledby="titulo-regra" className="section apoio" id="regra-de-composicao">
+          <h2 id="titulo-regra">Regra de composição</h2>
           <p>{tela.nota}</p>
           <h2>Componentes da biblioteca</h2>
           <ul className="apoio-componentes">
-            {tela.componentes.map((componente) => (
-              <li key={componente}>
-                <Badge tone="neutral">{componente}</Badge>
-              </li>
-            ))}
+            {tela.componentes.map((componente) => {
+              const href = paginaDoComponente(componente);
+
+              return (
+                <li key={componente}>
+                  {href ? (
+                    <a className="apoio-ligacao" href={href}>
+                      <Badge tone="neutral">{componente}</Badge>
+                    </a>
+                  ) : (
+                    <Badge tone="neutral">{componente}</Badge>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
-        <section aria-labelledby="estrutura-da-tela">
-          <h2 id="estrutura-da-tela">Estrutura</h2>
-          <CodeBlock code={tela.codigo} syntax="tsx" />
-        </section>
-      </div>
-    </article>
+      </article>
+
+      <nav aria-label="Nesta página" className="toc">
+        <p>Nesta página</p>
+        {fragments.length > 0 && (
+          <>
+            <a href={`${caminho}/fragments`}>Fragments</a>
+            {fragments.map((fragmento) => (
+              <a className="toc-fundo" href={`${caminho}/fragment-${fragmento.id}`} key={fragmento.id}>
+                {fragmento.nome}
+              </a>
+            ))}
+          </>
+        )}
+        <a href={`${caminho}/exemplo-completo`}>Exemplo completo</a>
+        <a href={`${caminho}/regra-de-composicao`}>Regra de composição</a>
+      </nav>
+    </div>
   );
 }

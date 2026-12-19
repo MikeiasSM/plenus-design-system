@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, CodeBlock, InputText, SegmentedControl, Select, Switch } from '@plenustech/design-system';
 import {
-  lerTemaDoDocumento,
+  useTemaDoDocumento,
   mensagemConfiavel,
   ROTA_DA_PREVIA,
   type MensagemDaPrevia,
@@ -107,19 +107,6 @@ function CampoDoControle({
 
 /** Altura de partida do iframe, ate a previa dizer a do conteudo. */
 const ALTURA_INICIAL = 320;
-
-/** O tema do documento, acompanhado em tempo real: o iframe o recebe junto dos valores. */
-function useTemaDoDocumento() {
-  const [tema, setTema] = useState(lerTemaDoDocumento);
-
-  useEffect(() => {
-    const observador = new MutationObserver(() => setTema(lerTemaDoDocumento()));
-    observador.observe(document.documentElement, { attributeFilter: ['data-theme'], attributes: true });
-    return () => observador.disconnect();
-  }, []);
-
-  return tema;
-}
 
 interface JanelaProps {
   componente: string;

@@ -11,7 +11,7 @@ const COMPONENTES_DO_CATALOGO = new Set(
 );
 
 /** `AppShell.Page` leva à página do `AppShell`: o que vem antes do ponto é o componente. */
-function paginaDoComponente(nome: string) {
+export function paginaDoComponente(nome: string) {
   const base = nome.split('.')[0];
 
   return COMPONENTES_DO_CATALOGO.has(base) ? `#/${base.toLowerCase()}` : undefined;
