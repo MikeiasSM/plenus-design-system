@@ -30,7 +30,7 @@ npm run check:contraste   # mede o contraste dos tokens nos dois temas
 npm run check:consumo     # instala o pacote em apps mínimos e confere o consumo real
 ```
 
-A publicação repete os testes, o build, o `check:pacote` e o `check:contraste` antes de enviar o pacote ao npm. O `check:consumo` roda na máquina, com o Chrome instalado, depois do build.
+A publicação por tag roda as mesmas verificações do CI antes de enviar o pacote ao npm.
 
 ## 2. Estrutura de um componente
 
