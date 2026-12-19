@@ -18,7 +18,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TAMANHOS = ['sm', 'md'] as const;
 const SELECOES = ['ausente', 'false', 'true'] as const;
@@ -214,7 +214,7 @@ const CODIGO_DAS_VARIANTES = `<ButtonTile icon={<IconFile />} label="Arquivo" si
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="matrix">
         <div className="matrix-row matrix-head">
           <span>size</span>
@@ -241,8 +241,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

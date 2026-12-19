@@ -25,7 +25,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx, type Atributo } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import { accentDa, OPCOES_DE_ACCENT, VISIBILIDADES } from '../dadosDosGraficos';
 import { DecomposicaoDoTimeline } from '../estrutura/decomposicao';
 
@@ -788,7 +788,7 @@ const CODIGO_DAS_VARIANTES = `<ChartTimeline
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         {(['md', 'sm'] as const).map((density) => (
           <div className="demo-box" key={density}>
@@ -808,8 +808,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 
@@ -864,11 +863,7 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Largura de celular</h3>
-        <div style={{ maxWidth: 358 }}>
-          <ChartTimeline {...JORNADA_DA_QUINZENA} density="sm" legend="none" referenceLines={undefined} />
-        </div>
-        <p className="note">Em 358px o resumo desce para baixo do dia e o desenho rola de lado, com os dias fixos.</p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<ChartTimeline
   title="Jornada de trabalho, 01/10 a 12/10/2026"
   timeScale="dayHours"
@@ -883,16 +878,16 @@ function Modos() {
   density="sm"
   legend="none"
 />`}
-        />
+        >
+          <div style={{ maxWidth: 358 }}>
+            <ChartTimeline {...JORNADA_DA_QUINZENA} density="sm" legend="none" referenceLines={undefined} />
+          </div>
+        </Demonstracao>
+        <p className="note">Em 358px o resumo desce para baixo do dia e o desenho rola de lado, com os dias fixos.</p>
       </div>
       <div className="subsection">
         <h3>Estados, juntando os iguais</h3>
-        <ChartTimeline {...SERVICOS_EM_ESTADOS} density="sm" legend="bottom" showSegmentLabels="hidden" />
-        <p className="note">
-          As mesmas leituras do exemplo de disponibilidade, com <code>mergeConsecutive</code> ligado: cada estado vira
-          uma região contínua.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<ChartTimeline
   title="Disponibilidade dos serviços em 18/10/2026"
   timeScale="dayHours"
@@ -908,15 +903,22 @@ function Modos() {
   density="sm"
   legend="bottom"
 />`}
-        />
+        >
+          <ChartTimeline {...SERVICOS_EM_ESTADOS} density="sm" legend="bottom" showSegmentLabels="hidden" />
+        </Demonstracao>
+        <p className="note">
+          As mesmas leituras do exemplo de disponibilidade, com <code>mergeConsecutive</code> ligado: cada estado vira
+          uma região contínua.
+        </p>
       </div>
       <div className="subsection">
         <h3>Sem dados</h3>
-        <ChartTimeline rows={[]} series={SERIES_DA_JORNADA} title="Jornada de trabalho" />
+        <Demonstracao codigo={`<ChartTimeline title="Jornada de trabalho" rows={[]} series={series} />`}>
+          <ChartTimeline rows={[]} series={SERIES_DA_JORNADA} title="Jornada de trabalho" />
+        </Demonstracao>
         <p className="note">
           Sem intervalos, faixas ou instantes, o gráfico anuncia a ausência com <code>emptyMessage</code>.
         </p>
-        <VerCodigo codigo={`<ChartTimeline title="Jornada de trabalho" rows={[]} series={series} />`} />
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const PERIODOS = [
   { label: 'Dia', value: 'dia' },
@@ -133,7 +133,7 @@ const CODIGO_DAS_VARIANTES = `<SegmentedControl label="Período" items={periodos
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="matrix">
         <div className="matrix-row matrix-head">
           <span>size</span>
@@ -186,8 +186,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

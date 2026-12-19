@@ -11,7 +11,7 @@ import {
 } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 /** Faz o papel do link do roteador: aqui, um href de verdade trocaria a página do Showcase. */
 function LinkDaDemonstracao(props: ComponentPropsWithoutRef<'a'>) {
@@ -81,42 +81,7 @@ function Modos() {
     <>
       <div className="subsection">
         <h3>Linhas e grade</h3>
-        <div className="stack" style={{ width: '100%' }}>
-          <Card>
-            <Card.Body flush>
-              <LinkList aria-label="Em linhas" as={LinkDaDemonstracao}>
-                <LinkList.Item
-                  description="Parados na fila do gerente"
-                  href="/a"
-                  icon={<IconClock />}
-                  title="Pedidos aguardando aprovação"
-                  trailing={<Badge>3</Badge>}
-                />
-                <LinkList.Item
-                  description="Extrato de outubro"
-                  href="/b"
-                  icon={<IconFile />}
-                  title="Lançamentos para conciliar"
-                  trailing={<Badge>112</Badge>}
-                />
-              </LinkList>
-            </Card.Body>
-          </Card>
-          <Card>
-            <Card.Body>
-              <LinkList aria-label="Em grade" as={LinkDaDemonstracao} layout="grid">
-                <LinkList.Item description="Razão social, CNPJ e logotipo" href="/a" title="Dados da empresa" />
-                <LinkList.Item description="12 usuários, 4 perfis" href="/b" title="Usuários e permissões" />
-                <LinkList.Item description="Matriz e 4 lojas" href="/c" title="Filiais" />
-              </LinkList>
-            </Card.Body>
-          </Card>
-        </div>
-        <p className="note">
-          Em linhas, a seta ao fim e a divisória entre os itens. Em grade, as células se ajustam à largura e não levam
-          seta.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Card>
   <Card.Body flush>
     <LinkList as={Link} aria-label="Em linhas">
@@ -146,35 +111,47 @@ function Modos() {
     </LinkList>
   </Card.Body>
 </Card>`}
-        />
+        >
+          <div className="stack" style={{ width: '100%' }}>
+            <Card>
+              <Card.Body flush>
+                <LinkList aria-label="Em linhas" as={LinkDaDemonstracao}>
+                  <LinkList.Item
+                    description="Parados na fila do gerente"
+                    href="/a"
+                    icon={<IconClock />}
+                    title="Pedidos aguardando aprovação"
+                    trailing={<Badge>3</Badge>}
+                  />
+                  <LinkList.Item
+                    description="Extrato de outubro"
+                    href="/b"
+                    icon={<IconFile />}
+                    title="Lançamentos para conciliar"
+                    trailing={<Badge>112</Badge>}
+                  />
+                </LinkList>
+              </Card.Body>
+            </Card>
+            <Card>
+              <Card.Body>
+                <LinkList aria-label="Em grade" as={LinkDaDemonstracao} layout="grid">
+                  <LinkList.Item description="Razão social, CNPJ e logotipo" href="/a" title="Dados da empresa" />
+                  <LinkList.Item description="12 usuários, 4 perfis" href="/b" title="Usuários e permissões" />
+                  <LinkList.Item description="Matriz e 4 lojas" href="/c" title="Filiais" />
+                </LinkList>
+              </Card.Body>
+            </Card>
+          </div>
+        </Demonstracao>
+        <p className="note">
+          Em linhas, a seta ao fim e a divisória entre os itens. Em grade, as células se ajustam à largura e não levam
+          seta.
+        </p>
       </div>
       <div className="subsection">
         <h3>Tom</h3>
-        <Card>
-          <Card.Body flush>
-            <LinkList aria-label="Tom" as={LinkDaDemonstracao}>
-              <LinkList.Item
-                description="Reponha antes de faltar"
-                href="/a"
-                icon={<IconFile />}
-                title="Estoque baixo"
-              />
-              <LinkList.Item
-                description="Renove para não parar a emissão"
-                href="/b"
-                icon={<IconExclamationTriangle />}
-                title="Certificado digital vence em 18 dias"
-                tone="danger"
-                trailing={<Badge tone="danger">1</Badge>}
-              />
-            </LinkList>
-          </Card.Body>
-        </Card>
-        <p className="note">
-          <code>tone=&quot;danger&quot;</code> pinta o ícone e a descrição; o nome acessível continua sendo o texto do
-          item.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Card>
   <Card.Body flush>
     <LinkList as={Link} aria-label="Tom">
@@ -190,7 +167,32 @@ function Modos() {
     </LinkList>
   </Card.Body>
 </Card>`}
-        />
+        >
+          <Card>
+            <Card.Body flush>
+              <LinkList aria-label="Tom" as={LinkDaDemonstracao}>
+                <LinkList.Item
+                  description="Reponha antes de faltar"
+                  href="/a"
+                  icon={<IconFile />}
+                  title="Estoque baixo"
+                />
+                <LinkList.Item
+                  description="Renove para não parar a emissão"
+                  href="/b"
+                  icon={<IconExclamationTriangle />}
+                  title="Certificado digital vence em 18 dias"
+                  tone="danger"
+                  trailing={<Badge tone="danger">1</Badge>}
+                />
+              </LinkList>
+            </Card.Body>
+          </Card>
+        </Demonstracao>
+        <p className="note">
+          <code>tone=&quot;danger&quot;</code> pinta o ícone e a descrição; o nome acessível continua sendo o texto do
+          item.
+        </p>
       </div>
     </>
   );

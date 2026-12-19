@@ -14,7 +14,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import {
   COMPOSICAO,
   CONVERSAO,
@@ -221,7 +221,7 @@ function Variantes() {
   ] as const;
 
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         {combinacoes.map(({ curve, showDots }) => (
           <div className="demo-box" key={`${curve}-${showDots}`}>
@@ -237,8 +237,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 
@@ -276,9 +275,10 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Sem dados</h3>
-        <ChartLine categories={[]} series={[]} title="Evolução do faturamento" />
+        <Demonstracao codigo={'<ChartLine title="Evolução do faturamento" categories={[]} series={[]} />'}>
+          <ChartLine categories={[]} series={[]} title="Evolução do faturamento" />
+        </Demonstracao>
         <p className="note">Sem dados, o gráfico anuncia a ausência em vez de desenhar eixos vazios.</p>
-        <VerCodigo codigo={'<ChartLine title="Evolução do faturamento" categories={[]} series={[]} />'} />
       </div>
     </div>
   );

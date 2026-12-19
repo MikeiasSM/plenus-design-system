@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Card, InputText, SaveStatus, type SaveStatusValue } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const SITUACOES = ['idle', 'dirty', 'saving', 'saved', 'error'] as const;
 
@@ -60,19 +60,20 @@ function Variantes() {
   return (
     <div className="subsection">
       <h3>Os cinco estados</h3>
-      <Situacoes />
-      <p className="note">
-        <code>saving</code> mostra o indicador de progresso, <code>saved</code> um sinal de pronto no tom de sucesso e{' '}
-        <code>error</code> um sinal de erro no tom de perigo. <code>dirty</code> e <code>idle</code> ficam só com o
-        texto, em tom terciário.
-      </p>
-      <VerCodigo
+      <Demonstracao
         codigo={`<SaveStatus status="idle">Sem alterações</SaveStatus>
 <SaveStatus status="dirty">Alterações não salvas</SaveStatus>
 <SaveStatus status="saving">Salvando rascunho…</SaveStatus>
 <SaveStatus status="saved">Rascunho salvo às 10:42</SaveStatus>
 <SaveStatus status="error">Não foi possível salvar</SaveStatus>`}
-      />
+      >
+        <Situacoes />
+      </Demonstracao>
+      <p className="note">
+        <code>saving</code> mostra o indicador de progresso, <code>saved</code> um sinal de pronto no tom de sucesso e{' '}
+        <code>error</code> um sinal de erro no tom de perigo. <code>dirty</code> e <code>idle</code> ficam só com o
+        texto, em tom terciário.
+      </p>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ColorField, InputText, type InputTextSize } from '@plenustech/design-system';
 import { gerarJsx, expr } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const SUGESTOES = [
   { color: '#E85D1F', label: 'Laranja do logo' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
@@ -113,7 +113,7 @@ const CODIGO_DAS_VARIANTES = `<ColorField label="Cor" size="sm" defaultValue="#E
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="matrix">
         <div className="matrix-row matrix-head">
           <span>size</span>
@@ -148,8 +148,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

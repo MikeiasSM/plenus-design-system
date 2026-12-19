@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, IconPlus, Tabs, type TabItem, type TabsOrientation } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const ORIENTACOES = ['horizontal', 'vertical'] as const;
 const APARENCIAS = ['underline', 'segmented'] as const;
@@ -147,89 +147,81 @@ function Variantes() {
         <h3>
           <code>horizontal</code>
         </h3>
-        <Tabs items={ABAS_DO_MODULO} label="Configurações do módulo" />
-        <VerCodigo codigo={'<Tabs label="Configurações do módulo" items={abas} />'} />
+        <Demonstracao codigo={'<Tabs label="Configurações do módulo" items={abas} />'}>
+          <Tabs items={ABAS_DO_MODULO} label="Configurações do módulo" />
+        </Demonstracao>
       </div>
       <div className="subsection">
         <h3>
           <code>vertical</code>
         </h3>
-        <Tabs items={ABAS_DA_CONTA} label="Preferências da conta" orientation="vertical" />
-        <p className="note">
-          A lista vira coluna ao lado do painel e as setas passam a ser cima e baixo. Vale a partir de cerca de seis
-          seções, ou antes se algum rótulo passar de duas palavras.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Tabs
   label="Preferências da conta"
   items={abas}
   orientation="vertical"
 />`}
-        />
+        >
+          <Tabs items={ABAS_DA_CONTA} label="Preferências da conta" orientation="vertical" />
+        </Demonstracao>
+        <p className="note">
+          A lista vira coluna ao lado do painel e as setas passam a ser cima e baixo. Vale a partir de cerca de seis
+          seções, ou antes se algum rótulo passar de duas palavras.
+        </p>
       </div>
       <div className="subsection">
         <h3>
           <code>appearance="segmented"</code>
         </h3>
-        <Tabs appearance="segmented" items={ABAS_DO_MODULO} label="Configurações do módulo" />
+        <Demonstracao codigo={'<Tabs appearance="segmented" label="Configurações do módulo" items={abas} />'}>
+          <Tabs appearance="segmented" items={ABAS_DO_MODULO} label="Configurações do módulo" />
+        </Demonstracao>
         <p className="note">
           O trilho do <code>SegmentedControl</code>, com a mesma semântica de abas: <code>tablist</code>,{' '}
           <code>tabpanel</code> e as setas.
         </p>
-        <VerCodigo codigo={'<Tabs appearance="segmented" label="Configurações do módulo" items={abas} />'} />
       </div>
       <div className="subsection">
         <h3>
           <code>overflow="menu"</code> e <code>closable</code>
         </h3>
-        <RegistrosAbertos />
-        <p className="note">
-          Arraste o canto da caixa para estreitar. As abas que não cabem vão para o botão "Mais (N)", que abre um menu;
-          a escolhida fica sempre na faixa e, escolhida pelo menu, toma o lugar da última visível. O × e o Delete pedem
-          o fechamento por <code>onClose</code>; a aba some quando sai de <code>items</code>.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Tabs
   label="Registros abertos"
   overflow="menu"
   items={abertos.map((r) => ({ key: r.id, label: r.nome, content: <Registro id={r.id} />, closable: true }))}
   onClose={(key) => fechar(key)}
 />`}
-        />
+        >
+          <RegistrosAbertos />
+        </Demonstracao>
+        <p className="note">
+          Arraste o canto da caixa para estreitar. As abas que não cabem vão para o botão "Mais (N)", que abre um menu;
+          a escolhida fica sempre na faixa e, escolhida pelo menu, toma o lugar da última visível. O × e o Delete pedem
+          o fechamento por <code>onClose</code>; a aba some quando sai de <code>items</code>.
+        </p>
       </div>
       <div className="subsection">
         <h3>
           <code>overflow="scroll"</code>
         </h3>
-        <div style={{ maxWidth: 360 }}>
-          <Tabs
-            defaultSelectedKey="r5"
-            items={REGISTROS.map((registro) => ({ ...registro, closable: false }))}
-            label="Registros"
-            overflow="scroll"
-          />
-        </div>
+        <Demonstracao codigo={'<Tabs label="Registros" overflow="scroll" items={abas} />'}>
+          <div style={{ maxWidth: 360 }}>
+            <Tabs
+              defaultSelectedKey="r5"
+              items={REGISTROS.map((registro) => ({ ...registro, closable: false }))}
+              label="Registros"
+              overflow="scroll"
+            />
+          </div>
+        </Demonstracao>
         <p className="note">A faixa rola na horizontal e leva a aba escolhida para a vista.</p>
-        <VerCodigo codigo={'<Tabs label="Registros" overflow="scroll" items={abas} />'} />
       </div>
       <div className="subsection">
         <h3>
           <code>fillHeight</code> na vertical
         </h3>
-        <div style={{ height: 180 }}>
-          <Tabs
-            fillHeight
-            items={ABAS_DA_CONTA.map((aba) => ({
-              ...aba,
-              content: Array.from({ length: 8 }, (_, indice) => <p key={indice}>{aba.content}</p>),
-            }))}
-            label="Preferências da conta"
-            orientation="vertical"
-            style={{ height: '100%' }}
-          />
-        </div>
-        <p className="note">O painel ocupa a altura dada às abas e rola por dentro; a lista fica no lugar.</p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Tabs
   fillHeight
   orientation="vertical"
@@ -237,7 +229,21 @@ function Variantes() {
   items={abas}
   style={{ height: 180 }}
 />`}
-        />
+        >
+          <div style={{ height: 180 }}>
+            <Tabs
+              fillHeight
+              items={ABAS_DA_CONTA.map((aba) => ({
+                ...aba,
+                content: Array.from({ length: 8 }, (_, indice) => <p key={indice}>{aba.content}</p>),
+              }))}
+              label="Preferências da conta"
+              orientation="vertical"
+              style={{ height: '100%' }}
+            />
+          </div>
+        </Demonstracao>
+        <p className="note">O painel ocupa a altura dada às abas e rola por dentro; a lista fica no lugar.</p>
       </div>
     </div>
   );

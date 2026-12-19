@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Avatar, Button, Skeleton, type SkeletonShape } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const FORMAS = ['line', 'circle', 'block'] as const;
 
@@ -113,7 +113,7 @@ const CODIGO_DAS_VARIANTES = `<Skeleton shape="line" />
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         {FORMAS.map((forma) => (
           <div className="demo-box stack" key={forma}>
@@ -122,8 +122,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

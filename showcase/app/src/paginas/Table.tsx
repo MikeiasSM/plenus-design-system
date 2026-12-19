@@ -18,7 +18,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 interface Membro {
   email: string;
@@ -461,27 +461,28 @@ function TabelaCurta({
   return (
     <div className="subsection">
       <h3>{titulo}</h3>
-      <Card>
-        <Card.Body flush>
-          <Table {...props} label={titulo} rows={vendas}>
-            <Table.Header>
-              <Table.Column id="pedido">Pedido</Table.Column>
-              <Table.Column id="valor" numeric>
-                Valor
-              </Table.Column>
-            </Table.Header>
-            <Table.Body items={vendas}>
-              {(venda) => (
-                <Table.Row id={venda.id} label={`Selecionar ${venda.pedido}`}>
-                  <Table.Cell>{venda.pedido}</Table.Cell>
-                  <Table.Cell>{venda.valor}</Table.Cell>
-                </Table.Row>
-              )}
-            </Table.Body>
-          </Table>
-        </Card.Body>
-      </Card>
-      <VerCodigo codigo={codigoDaTabelaCurta(titulo, atributos)} />
+      <Demonstracao codigo={codigoDaTabelaCurta(titulo, atributos)}>
+        <Card>
+          <Card.Body flush>
+            <Table {...props} label={titulo} rows={vendas}>
+              <Table.Header>
+                <Table.Column id="pedido">Pedido</Table.Column>
+                <Table.Column id="valor" numeric>
+                  Valor
+                </Table.Column>
+              </Table.Header>
+              <Table.Body items={vendas}>
+                {(venda) => (
+                  <Table.Row id={venda.id} label={`Selecionar ${venda.pedido}`}>
+                    <Table.Cell>{venda.pedido}</Table.Cell>
+                    <Table.Cell>{venda.valor}</Table.Cell>
+                  </Table.Row>
+                )}
+              </Table.Body>
+            </Table>
+          </Card.Body>
+        </Card>
+      </Demonstracao>
     </div>
   );
 }

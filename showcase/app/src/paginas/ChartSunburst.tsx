@@ -9,7 +9,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import {
   DESPESAS,
   OPCOES_DE_ACCENT,
@@ -175,9 +175,10 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Sem dados</h3>
-        <ChartSunburst nodes={[]} title="Estrutura de despesas" />
+        <Demonstracao codigo={`<ChartSunburst title="Estrutura de despesas" nodes={[]} />`}>
+          <ChartSunburst nodes={[]} title="Estrutura de despesas" />
+        </Demonstracao>
         <p className="note">Sem nós, o gráfico anuncia a ausência em vez de desenhar anéis vazios.</p>
-        <VerCodigo codigo={`<ChartSunburst title="Estrutura de despesas" nodes={[]} />`} />
       </div>
     </div>
   );

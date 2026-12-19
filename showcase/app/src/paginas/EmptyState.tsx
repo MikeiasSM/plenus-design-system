@@ -8,7 +8,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TAMANHOS = ['sm', 'md', 'lg'] as const;
 const TONS = ['neutral', 'danger'] as const;
@@ -114,20 +114,23 @@ const CODIGO_DA_FALHA = `<EmptyState
 function Variantes() {
   return (
     <div className="stack">
-      <EmptyState description="Tente outro termo de busca." size="sm" title="Nenhum estado encontrado" />
-      <EmptyState
-        actions={<Button variant="secondary">Limpar filtros</Button>}
-        description="Não há registros para exibir. Se houver busca ou filtros aplicados, experimente ajustá-los."
-        title="Nenhum registro encontrado"
-      />
-      <EmptyState
-        actions={<Button size="lg">Criar coleção</Button>}
-        description="Coleções agrupam seções e documentos e definem quem pode ver cada um."
-        icon={<IconPlusCircle />}
-        size="lg"
-        title="Nenhuma coleção ainda"
-      />
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
+      <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
+        <div className="stack">
+          <EmptyState description="Tente outro termo de busca." size="sm" title="Nenhum estado encontrado" />
+          <EmptyState
+            actions={<Button variant="secondary">Limpar filtros</Button>}
+            description="Não há registros para exibir. Se houver busca ou filtros aplicados, experimente ajustá-los."
+            title="Nenhum registro encontrado"
+          />
+          <EmptyState
+            actions={<Button size="lg">Criar coleção</Button>}
+            description="Coleções agrupam seções e documentos e definem quem pode ver cada um."
+            icon={<IconPlusCircle />}
+            size="lg"
+            title="Nenhuma coleção ainda"
+          />
+        </div>
+      </Demonstracao>
       <p className="note">
         O pequeno serve a listas, painéis e gráficos, sem os cartões; o médio, a tabelas e cartões; o grande, a uma
         página inteira.
@@ -141,18 +144,19 @@ function Modos() {
     <>
       <div className="subsection">
         <h3>Falha ao carregar</h3>
-        <EmptyState
-          actions={<Button variant="secondary">Tentar de novo</Button>}
-          description="A conexão com o servidor falhou. Seus dados estão seguros; tente de novo em instantes."
-          icon={<IconClose />}
-          title="Não foi possível carregar os registros"
-          tone="danger"
-        />
+        <Demonstracao codigo={CODIGO_DA_FALHA}>
+          <EmptyState
+            actions={<Button variant="secondary">Tentar de novo</Button>}
+            description="A conexão com o servidor falhou. Seus dados estão seguros; tente de novo em instantes."
+            icon={<IconClose />}
+            title="Não foi possível carregar os registros"
+            tone="danger"
+          />
+        </Demonstracao>
         <p className="note">
           No tom <code>danger</code> o bloco sai com <code>role=&quot;alert&quot;</code> e sem os cartões, porque a
           falha não é conteúdo a caminho.
         </p>
-        <VerCodigo codigo={CODIGO_DA_FALHA} />
       </div>
       <div className="subsection">
         <h3>Movimento</h3>

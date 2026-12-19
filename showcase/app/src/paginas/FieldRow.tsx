@@ -12,7 +12,7 @@ import {
 } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const CONTROLES = ['Switch', 'InputNumber', 'Select', 'Button'] as const;
 type Controle = (typeof CONTROLES)[number];
@@ -126,27 +126,28 @@ function Modos() {
     <div className="stack">
       <div className="subsection">
         <h3>Grupo de opções</h3>
-        <Card>
-          <Card.Body flush>
-            <FieldRow description="Quando o resumo chega." label="Frequência dos resumos">
-              {({ describedBy, labelId }) => (
-                <SegmentedControl
-                  aria-describedby={describedBy}
-                  aria-labelledby={labelId}
-                  defaultValue="semanal"
-                  items={PERIODOS}
-                />
-              )}
-            </FieldRow>
-          </Card.Body>
-        </Card>
-        <VerCodigo
+        <Demonstracao
           codigo={`<FieldRow label="Frequência dos resumos" description="Quando o resumo chega.">
   {({ describedBy, labelId }) => (
     <SegmentedControl aria-labelledby={labelId} aria-describedby={describedBy} items={periodos} />
   )}
 </FieldRow>`}
-        />
+        >
+          <Card>
+            <Card.Body flush>
+              <FieldRow description="Quando o resumo chega." label="Frequência dos resumos">
+                {({ describedBy, labelId }) => (
+                  <SegmentedControl
+                    aria-describedby={describedBy}
+                    aria-labelledby={labelId}
+                    defaultValue="semanal"
+                    items={PERIODOS}
+                  />
+                )}
+              </FieldRow>
+            </Card.Body>
+          </Card>
+        </Demonstracao>
         <p className="note">
           O grupo de opções é um <code>div</code>, e o rótulo não o nomeia por <code>htmlFor</code>: o controle recebe o{' '}
           <code>labelId</code> em <code>aria-labelledby</code>, sem repetir o rótulo.
@@ -154,24 +155,7 @@ function Modos() {
       </div>
       <div className="subsection">
         <h3>Várias linhas</h3>
-        <Card>
-          <Card.Body flush>
-            <FieldRow description="Assim que o pedido entra na fila." label="Avisar o aprovador por e-mail">
-              {({ describedBy, id }) => <Switch aria-describedby={describedBy} defaultChecked id={id} />}
-            </FieldRow>
-            <FieldRow
-              description="Às 18h, os pedidos aprovados e recusados no dia."
-              label="Resumo diário para a gerência"
-            >
-              {({ describedBy, id }) => <Switch aria-describedby={describedBy} id={id} />}
-            </FieldRow>
-          </Card.Body>
-        </Card>
-        <p className="note">
-          Linhas seguidas se separam por uma linha fina. O corpo do cartão vai sem respiro (<code>flush</code>): a linha
-          já traz o dela.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Card>
   <Card.Body flush>
     <FieldRow
@@ -192,27 +176,29 @@ function Modos() {
     </FieldRow>
   </Card.Body>
 </Card>`}
-        />
-      </div>
-      <div className="subsection">
-        <h3>Largura estreita</h3>
-        <div style={{ maxWidth: 300 }}>
+        >
           <Card>
             <Card.Body flush>
-              <FieldRow description="Quando o pedido muda de situação." label="Frequência dos avisos">
-                {({ describedBy, id }) => (
-                  <Select aria-describedby={describedBy} defaultValue="diario" id={id} options={PERIODOS} />
-                )}
+              <FieldRow description="Assim que o pedido entra na fila." label="Avisar o aprovador por e-mail">
+                {({ describedBy, id }) => <Switch aria-describedby={describedBy} defaultChecked id={id} />}
+              </FieldRow>
+              <FieldRow
+                description="Às 18h, os pedidos aprovados e recusados no dia."
+                label="Resumo diário para a gerência"
+              >
+                {({ describedBy, id }) => <Switch aria-describedby={describedBy} id={id} />}
               </FieldRow>
             </Card.Body>
           </Card>
-        </div>
+        </Demonstracao>
         <p className="note">
-          A medida é a da linha, não a da janela. Com menos de 560px por dentro da linha, todo controle desce para sob a
-          explicação, e as linhas de uma lista descem juntas. Acima disso, desce só o controle que não cabe ao lado de
-          260px de texto.
+          Linhas seguidas se separam por uma linha fina. O corpo do cartão vai sem respiro (<code>flush</code>): a linha
+          já traz o dela.
         </p>
-        <VerCodigo
+      </div>
+      <div className="subsection">
+        <h3>Largura estreita</h3>
+        <Demonstracao
           codigo={`<Card>
   <Card.Body flush>
     <FieldRow
@@ -230,7 +216,24 @@ function Modos() {
     </FieldRow>
   </Card.Body>
 </Card>`}
-        />
+        >
+          <div style={{ maxWidth: 300 }}>
+            <Card>
+              <Card.Body flush>
+                <FieldRow description="Quando o pedido muda de situação." label="Frequência dos avisos">
+                  {({ describedBy, id }) => (
+                    <Select aria-describedby={describedBy} defaultValue="diario" id={id} options={PERIODOS} />
+                  )}
+                </FieldRow>
+              </Card.Body>
+            </Card>
+          </div>
+        </Demonstracao>
+        <p className="note">
+          A medida é a da linha, não a da janela. Com menos de 560px por dentro da linha, todo controle desce para sob a
+          explicação, e as linhas de uma lista descem juntas. Acima disso, desce só o controle que não cabe ao lado de
+          260px de texto.
+        </p>
       </div>
     </div>
   );

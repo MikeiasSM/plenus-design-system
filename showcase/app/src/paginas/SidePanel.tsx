@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Button, Checkbox, SidePanel, type SidePanelSide, type SidePanelSize } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const LADOS = ['right', 'left'] as const;
 const TAMANHOS = ['sm', 'md', 'lg'] as const;
@@ -244,26 +244,31 @@ function Variantes() {
   const [aberto, setAberto] = useState(() => !janelaEstreita());
 
   return (
-    <div className="stack">
-      <div className="subsection">
-        <h3>size</h3>
-        <div className="demo-row">
-          {TAMANHOS.map((valor) => (
-            <Button key={valor} onClick={() => setTamanho(valor)} variant={valor === tamanho ? 'primary' : 'secondary'}>
-              {valor} · {LARGURAS[valor]}
-            </Button>
-          ))}
+    <div className="subsection">
+      <h3>size</h3>
+      <Demonstracao codigo={CODIGO_DO_TAMANHO}>
+        <div className="stack">
+          <div className="demo-row">
+            {TAMANHOS.map((valor) => (
+              <Button
+                key={valor}
+                onClick={() => setTamanho(valor)}
+                variant={valor === tamanho ? 'primary' : 'secondary'}
+              >
+                {valor} · {LARGURAS[valor]}
+              </Button>
+            ))}
+          </div>
+          <Linha
+            aberto={aberto}
+            alternar={() => setAberto(!aberto)}
+            lado="right"
+            onOpenChange={setAberto}
+            tamanho={tamanho}
+            titulo="Filtros"
+          />
         </div>
-      </div>
-      <Linha
-        aberto={aberto}
-        alternar={() => setAberto(!aberto)}
-        lado="right"
-        onOpenChange={setAberto}
-        tamanho={tamanho}
-        titulo="Filtros"
-      />
-      <VerCodigo codigo={CODIGO_DO_TAMANHO} />
+      </Demonstracao>
     </div>
   );
 }

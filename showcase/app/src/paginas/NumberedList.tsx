@@ -1,7 +1,7 @@
 import { Card, NumberedList, Steps, type NumberedListLayout } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const PASSOS = [
   { titulo: 'Registre a conta', descricao: 'Banco, agência e número.' },
@@ -44,22 +44,7 @@ function Modos() {
   return (
     <div className="subsection">
       <h3>Lista e grade</h3>
-      <div className="stack" style={{ width: '100%' }}>
-        <NumberedList aria-label="Em lista">
-          {PASSOS.slice(0, 3).map((passo) => (
-            <NumberedList.Item description={passo.descricao} key={passo.titulo} title={passo.titulo} />
-          ))}
-        </NumberedList>
-        <NumberedList aria-label="Em grade" layout="grid">
-          {PASSOS.slice(0, 3).map((passo) => (
-            <NumberedList.Item description={passo.descricao} key={passo.titulo} title={passo.titulo} />
-          ))}
-        </NumberedList>
-      </div>
-      <p className="note">
-        Em lista, os passos descem um abaixo do outro. Em grade, viram ladrilhos que se ajustam à largura.
-      </p>
-      <VerCodigo
+      <Demonstracao
         codigo={`<NumberedList aria-label="Em lista">
   <NumberedList.Item title="Registre a conta" description="Banco, agência e número." />
   <NumberedList.Item title="Envie o extrato" description="Arquivo OFX do internet banking." />
@@ -70,7 +55,23 @@ function Modos() {
   <NumberedList.Item title="Envie o extrato" description="Arquivo OFX do internet banking." />
   <NumberedList.Item title="Concilie" description="O sistema sugere os pares." />
 </NumberedList>`}
-      />
+      >
+        <div className="stack" style={{ width: '100%' }}>
+          <NumberedList aria-label="Em lista">
+            {PASSOS.slice(0, 3).map((passo) => (
+              <NumberedList.Item description={passo.descricao} key={passo.titulo} title={passo.titulo} />
+            ))}
+          </NumberedList>
+          <NumberedList aria-label="Em grade" layout="grid">
+            {PASSOS.slice(0, 3).map((passo) => (
+              <NumberedList.Item description={passo.descricao} key={passo.titulo} title={passo.titulo} />
+            ))}
+          </NumberedList>
+        </div>
+      </Demonstracao>
+      <p className="note">
+        Em lista, os passos descem um abaixo do outro. Em grade, viram ladrilhos que se ajustam à largura.
+      </p>
     </div>
   );
 }

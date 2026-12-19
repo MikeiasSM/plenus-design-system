@@ -1,13 +1,18 @@
 import type { ReactNode } from 'react';
-import { Badge, Card, CodeBlock, EmptyState, Table } from '@plenustech/design-system';
-import type { ComponenteDoCatalogo } from '../catalogo';
+import { Badge, Card, CodeBlock, EmptyState, Table, VisuallyHidden } from '@plenustech/design-system';
+import { fundamentos, idDaFamilia, type ComponenteDoCatalogo } from '../catalogo';
+import { CAMINHO_DA_VISAO_GERAL } from '../inicio/Inicio';
+import { Cabecalho } from './Cabecalho';
 import { Demonstracao } from './Demonstracao';
+import { IndiceLateral, IndiceRecolhido } from './NestaPagina';
 import { Playground } from './Playground';
 import type { Exemplo, FacaOuEvite, Garantia, LinhaDaApi, Pagina, Tecla } from './tipos';
 
 interface Secao {
   conteudo: ReactNode;
   id: string;
+  /** O título fica só para o leitor de tela: a seção abre direto na demonstração. */
+  oculto?: boolean;
   subtitulo: string;
   titulo: string;
 }
@@ -16,17 +21,13 @@ function CartaoDeExemplo({ exemplo }: { exemplo: Exemplo }) {
   const { Previa } = exemplo;
 
   return (
-    <article className={exemplo.largo ? 'example example-wide' : 'example'}>
-      <Demonstracao codigo={exemplo.codigo} semRecuo>
+    <div className={exemplo.largo ? 'example example-wide' : 'example'}>
+      <Demonstracao codigo={exemplo.codigo} descricao={exemplo.descricao} semRecuo titulo={exemplo.titulo}>
         <div className="example-preview">
           <Previa />
         </div>
       </Demonstracao>
-      <div className="example-body">
-        <h3>{exemplo.titulo}</h3>
-        <p>{exemplo.descricao}</p>
-      </div>
-    </article>
+    </div>
   );
 }
 
@@ -34,17 +35,17 @@ function Quadro({ item, tipo }: { item: FacaOuEvite; tipo: 'faca' | 'evite' }) {
   const { Previa } = item;
 
   return (
-    <article className="dodont">
-      <header className={`dodont-head dodont-${tipo}`}>{tipo === 'faca' ? 'Faça' : 'Evite'}</header>
-      <Demonstracao codigo={item.codigo} semRecuo>
-        <div className="dodont-preview">
-          <Previa />
-        </div>
-      </Demonstracao>
-      <div className="dodont-body">
-        <p>{item.texto}</p>
+    <Demonstracao
+      codigo={item.codigo}
+      descricao={item.texto}
+      semRecuo
+      titulo={tipo === 'faca' ? 'Faça' : 'Evite'}
+      tom={tipo}
+    >
+      <div className="example-preview">
+        <Previa />
       </div>
-    </article>
+    </Demonstracao>
   );
 }
 
@@ -93,7 +94,7 @@ function TabelaDeGarantias({ garantias }: { garantias: readonly Garantia[] }) {
               Garantia
             </Table.Column>
             <Table.Column id="como">Como</Table.Column>
-            <Table.Column hideBelow="sm" id="teste" width="200px">
+            <Table.Column id="teste" width="200px">
               Teste
             </Table.Column>
           </Table.Header>
@@ -122,9 +123,13 @@ function TabelaDaApi({ linhas }: { linhas: readonly LinhaDaApi[] }) {
       <Card.Body flush>
         <Table label="Propriedades">
           <Table.Header>
-            <Table.Column id="nome">Propriedade</Table.Column>
-            <Table.Column id="tipo">Tipo</Table.Column>
-            <Table.Column hideBelow="sm" id="padrao">
+            <Table.Column id="nome" width="150px">
+              Propriedade
+            </Table.Column>
+            <Table.Column id="tipo" width="200px">
+              Tipo
+            </Table.Column>
+            <Table.Column id="padrao" width="110px">
               Padrão
             </Table.Column>
             <Table.Column id="descricao">Descrição</Table.Column>
@@ -138,8 +143,10 @@ function TabelaDaApi({ linhas }: { linhas: readonly LinhaDaApi[] }) {
                 <Table.Cell>
                   <code className="api-type">{linha.tipo}</code>
                 </Table.Cell>
-                <Table.Cell>{linha.padrao ? <code>{linha.padrao}</code> : '—'}</Table.Cell>
-                <Table.Cell>{linha.descricao}</Table.Cell>
+                <Table.Cell>{linha.padrao ? <code className="api-padrao">{linha.padrao}</code> : '—'}</Table.Cell>
+                <Table.Cell>
+                  <span className="api-descricao">{linha.descricao}</span>
+                </Table.Cell>
               </Table.Row>
             )}
           </Table.Body>
@@ -149,27 +156,48 @@ function TabelaDaApi({ linhas }: { linhas: readonly LinhaDaApi[] }) {
   );
 }
 
-function secoesDa(pagina: Pagina, nome: string): Secao[] {
+function secoesDa(pagina: Pagina, componente: ComponenteDoCatalogo): Secao[] {
   const secoes: Secao[] = [];
   const { Modos, Variantes } = pagina;
+  const [primeiro, ...demais] = pagina.exemplos ?? [];
+  const exemplos = pagina.playground ? (pagina.exemplos ?? []) : demais;
 
-  if (pagina.playground) {
+  if (pagina.playground || primeiro) {
     secoes.push({
-      conteudo: <Playground componente={nome} definicao={pagina.playground} />,
-      id: 'playground',
-      subtitulo:
-        'Mude as propriedades e use o componente de verdade: o código, os eventos e as verificações acompanham.',
-      titulo: 'Playground',
+      conteudo: pagina.playground ? (
+        <Playground componente={componente.nome} definicao={pagina.playground} />
+      ) : (
+        <CartaoDeExemplo exemplo={primeiro} />
+      ),
+      id: 'previa',
+      oculto: true,
+      subtitulo: '',
+      titulo: 'Prévia',
     });
   }
 
-  if (pagina.exemplos?.length || pagina.faca) {
+  if (!componente.previsto) {
+    secoes.push({
+      conteudo: (
+        <CodeBlock
+          code={`import { ${componente.importa ?? componente.nome} } from '@plenustech/design-system';`}
+          language="Importação"
+          syntax="typescript"
+        />
+      ),
+      id: 'importacao',
+      subtitulo: '',
+      titulo: 'Importação',
+    });
+  }
+
+  if (exemplos.length || pagina.faca) {
     secoes.push({
       conteudo: (
         <>
-          {pagina.exemplos?.length ? (
+          {exemplos.length ? (
             <div className="examples">
-              {pagina.exemplos.map((exemplo) => (
+              {exemplos.map((exemplo) => (
                 <CartaoDeExemplo exemplo={exemplo} key={exemplo.titulo} />
               ))}
             </div>
@@ -233,26 +261,25 @@ function secoesDa(pagina: Pagina, nome: string): Secao[] {
 }
 
 export function PaginaDoComponente({ componente, familia }: { componente: ComponenteDoCatalogo; familia: string }) {
-  const secoes = componente.pagina ? secoesDa(componente.pagina, componente.nome) : [];
+  const secoes = componente.pagina ? secoesDa(componente.pagina, componente) : [];
   const caminho = `#/${componente.nome.toLowerCase()}`;
+  const itens = secoes.map((secao) => ({ href: `${caminho}/${secao.id}`, rotulo: secao.titulo }));
+  const trilha =
+    familia === fundamentos.nome
+      ? [{ href: '#/fundamentos', label: 'Fundamentos' }, { label: componente.nome }]
+      : [
+          { href: CAMINHO_DA_VISAO_GERAL, label: 'Componentes' },
+          { href: `${CAMINHO_DA_VISAO_GERAL}/familia-${idDaFamilia(familia)}`, label: familia },
+          { label: componente.nome },
+        ];
 
   return (
     <div className="page">
+      {secoes.length > 1 && <IndiceLateral itens={itens} />}
       <article className="page-content">
-        <p className="crumb">{familia}</p>
-        <div className="page-title">
-          <h1>{componente.nome}</h1>
-          {componente.previsto ? <Badge>Previsto</Badge> : <Badge tone="success">Disponível</Badge>}
-        </div>
-        <p className="page-lead">{componente.papel}</p>
-        {!componente.previsto && (
-          <CodeBlock
-            className="page-import"
-            code={`import { ${componente.importa ?? componente.nome} } from '@plenustech/design-system';`}
-            language="Importação"
-            syntax="typescript"
-          />
-        )}
+        <Cabecalho resumo={componente.papel} titulo={componente.nome} trilha={trilha} />
+        {componente.previsto && <Badge>Previsto</Badge>}
+        {secoes.length > 1 && <IndiceRecolhido itens={itens} />}
 
         {secoes.length === 0 && (
           <EmptyState
@@ -267,8 +294,19 @@ export function PaginaDoComponente({ componente, familia }: { componente: Compon
         )}
 
         {secoes.map((secao) => (
-          <section aria-labelledby={`secao-${secao.id}`} className="section" id={secao.id} key={secao.id}>
-            <h2 id={`secao-${secao.id}`}>{secao.titulo}</h2>
+          <section
+            aria-labelledby={`secao-${secao.id}`}
+            className={secao.oculto ? 'section section-previa' : 'section'}
+            id={secao.id}
+            key={secao.id}
+          >
+            {secao.oculto ? (
+              <VisuallyHidden>
+                <h2 id={`secao-${secao.id}`}>{secao.titulo}</h2>
+              </VisuallyHidden>
+            ) : (
+              <h2 id={`secao-${secao.id}`}>{secao.titulo}</h2>
+            )}
             {secao.subtitulo && <p className="section-sub">{secao.subtitulo}</p>}
             {secao.id === 'api' && componente.pagina?.notaDaApi && (
               <p className="section-sub">{componente.pagina.notaDaApi}</p>
@@ -277,17 +315,6 @@ export function PaginaDoComponente({ componente, familia }: { componente: Compon
           </section>
         ))}
       </article>
-
-      {secoes.length > 1 && (
-        <nav aria-label="Nesta página" className="toc">
-          <p>Nesta página</p>
-          {secoes.map((secao) => (
-            <a href={`${caminho}/${secao.id}`} key={secao.id}>
-              {secao.titulo}
-            </a>
-          ))}
-        </nav>
-      )}
     </div>
   );
 }

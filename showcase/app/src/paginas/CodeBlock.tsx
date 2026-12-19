@@ -1,7 +1,7 @@
 import { CodeBlock, type CodeSyntax } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const SINTAXES = [
   'java',
@@ -186,14 +186,13 @@ const CODIGO_DAS_VARIANTES = `<CodeBlock code={trechoJava} copyable={false} synt
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         {(Object.keys(TRECHOS) as CodeSyntax[]).map((sintaxe) => (
           <CodeBlock code={TRECHOS[sintaxe]} copyable={false} key={sintaxe} syntax={sintaxe} />
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 
@@ -202,12 +201,7 @@ function Modos() {
     <div className="stack">
       <div className="subsection">
         <h3>Numeração e destaque</h3>
-        <CodeBlock code={TRECHOS.java} fileName="Licenca.java" highlightedLines={[6, 7]} lineNumbers syntax="java" />
-        <p className="note">
-          Os números são gerados pelo CSS e não entram na seleção, na cópia nem na leitura. A linha destacada é{' '}
-          <code>&lt;mark&gt;</code>, com borda à esquerda: a ênfase não depende só da cor e chega ao leitor de tela.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<CodeBlock
   code={licenca}
   fileName="Licenca.java"
@@ -215,31 +209,44 @@ function Modos() {
   lineNumbers
   highlightedLines={[6, 7]}
 />`}
-        />
+        >
+          <CodeBlock code={TRECHOS.java} fileName="Licenca.java" highlightedLines={[6, 7]} lineNumbers syntax="java" />
+        </Demonstracao>
+        <p className="note">
+          Os números são gerados pelo CSS e não entram na seleção, na cópia nem na leitura. A linha destacada é{' '}
+          <code>&lt;mark&gt;</code>, com borda à esquerda: a ênfase não depende só da cor e chega ao leitor de tela.
+        </p>
       </div>
       <div className="subsection">
         <h3>Com quebra de linha, sem cabeçalho</h3>
-        <CodeBlock code="npm install @plenustech/design-system && npm run build" copyable={false} syntax="shell" wrap />
-        <p className="note">
-          Sem <code>fileName</code>, sem rótulo e sem cópia, o cabeçalho não aparece. Com <code>wrap</code>, a linha
-          longa quebra e o bloco não precisa de foco.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<CodeBlock
   code="npm install @plenustech/design-system && npm run build"
   syntax="shell"
   copyable={false}
   wrap
 />`}
-        />
+        >
+          <CodeBlock
+            code="npm install @plenustech/design-system && npm run build"
+            copyable={false}
+            syntax="shell"
+            wrap
+          />
+        </Demonstracao>
+        <p className="note">
+          Sem <code>fileName</code>, sem rótulo e sem cópia, o cabeçalho não aparece. Com <code>wrap</code>, a linha
+          longa quebra e o bloco não precisa de foco.
+        </p>
       </div>
       <div className="subsection">
         <h3>Linguagem fora do realce</h3>
-        <CodeBlock code={'fun soma(a: Int, b: Int) = a + b'} language="Kotlin" />
+        <Demonstracao codigo={'<CodeBlock code="fun soma(a: Int, b: Int) = a + b" language="Kotlin" />'}>
+          <CodeBlock code={'fun soma(a: Int, b: Int) = a + b'} language="Kotlin" />
+        </Demonstracao>
         <p className="note">
           Sem <code>syntax</code>, o código sai numa cor só; <code>language</code> dá o rótulo que o produto quiser.
         </p>
-        <VerCodigo codigo={'<CodeBlock code="fun soma(a: Int, b: Int) = a + b" language="Kotlin" />'} />
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Button, ButtonIcon, IconSearch, Tooltip, type TooltipPlacement } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const POSICOES = ['top', 'bottom', 'left', 'right'] as const;
 const ABERTURAS = ['não controlado', 'true', 'false'] as const;
@@ -134,14 +134,15 @@ const CODIGO_DAS_POSICOES = `<Tooltip content='placement="top"' placement="top">
 function Variantes() {
   return (
     <>
-      <div className="demo-row">
-        {POSICOES.map((posicao) => (
-          <Tooltip content={`placement="${posicao}"`} key={posicao} placement={posicao}>
-            <Button variant="secondary">{posicao}</Button>
-          </Tooltip>
-        ))}
-      </div>
-      <VerCodigo codigo={CODIGO_DAS_POSICOES} />
+      <Demonstracao codigo={CODIGO_DAS_POSICOES}>
+        <div className="demo-row">
+          {POSICOES.map((posicao) => (
+            <Tooltip content={`placement="${posicao}"`} key={posicao} placement={posicao}>
+              <Button variant="secondary">{posicao}</Button>
+            </Tooltip>
+          ))}
+        </div>
+      </Demonstracao>
       <p className="note">Passe o ponteiro ou chegue pelo Tab. Sem espaço do lado pedido, o balão inverte.</p>
     </>
   );

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { List, Select, type ListItem, type ListSelectionMode } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import { ESTADOS } from '../dadosDeExemplo';
 
 const REGISTROS = Array.from({ length: 10000 }, (_, indice) => ({
@@ -195,7 +195,7 @@ const CODIGO_DAS_VARIANTES = `<List items={estados} label="Estados, none" select
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         {(['none', 'single', 'multiple'] as const).map((modo) => (
           <div className="stack" key={modo}>
@@ -212,8 +212,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

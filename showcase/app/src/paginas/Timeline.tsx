@@ -1,7 +1,7 @@
 import { Timeline, type TimelineItem, type TimelineProps } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const FLUXO_DE_PUBLICACAO: TimelineItem[] = [
   { key: 'rascunho', label: 'Rascunho', description: 'Criado por Ana Lima', date: '12/10/2026 09:14' },
@@ -99,17 +99,18 @@ function Variantes() {
           <h3>
             <code>size=&quot;{tamanho}&quot;</code>
           </h3>
-          <div style={{ width: 280 }}>
-            <Timeline
-              current="revisao"
-              items={FLUXO_DE_PUBLICACAO}
-              label={`Fluxo de publicação, ${tamanho}`}
-              size={tamanho}
-            />
-          </div>
-          <VerCodigo
+          <Demonstracao
             codigo={`<Timeline label="Fluxo de publicação" items={estados} current="revisao" size="${tamanho}" />`}
-          />
+          >
+            <div style={{ width: 280 }}>
+              <Timeline
+                current="revisao"
+                items={FLUXO_DE_PUBLICACAO}
+                label={`Fluxo de publicação, ${tamanho}`}
+                size={tamanho}
+              />
+            </div>
+          </Demonstracao>
         </div>
       ))}
       {CHAVES.map((chave) => (
@@ -117,10 +118,11 @@ function Variantes() {
           <h3>
             <code>current=&quot;{chave}&quot;</code>
           </h3>
-          <div style={{ width: 280 }}>
-            <Timeline current={chave} items={FLUXO_DE_PUBLICACAO} label={`Fluxo de publicação, em ${chave}`} />
-          </div>
-          <VerCodigo codigo={`<Timeline label="Fluxo de publicação" items={estados} current="${chave}" />`} />
+          <Demonstracao codigo={`<Timeline label="Fluxo de publicação" items={estados} current="${chave}" />`}>
+            <div style={{ width: 280 }}>
+              <Timeline current={chave} items={FLUXO_DE_PUBLICACAO} label={`Fluxo de publicação, em ${chave}`} />
+            </div>
+          </Demonstracao>
         </div>
       ))}
     </div>

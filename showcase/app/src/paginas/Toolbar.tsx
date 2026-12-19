@@ -19,7 +19,7 @@ import {
 } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const ORIENTACOES = ['horizontal', 'vertical'] as const;
 const APARENCIAS = ['floating', 'flat'] as const;
@@ -274,7 +274,7 @@ const CODIGO_DAS_VARIANTES = `<Toolbar label="Alinhamento" appearance="floating"
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="matrix">
         <div className="matrix-row matrix-head">
           <span>appearance</span>
@@ -306,8 +306,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

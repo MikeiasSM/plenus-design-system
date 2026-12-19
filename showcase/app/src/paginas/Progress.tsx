@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button, Progress, Spinner, type ProgressSize } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TAMANHOS = ['sm', 'md'] as const;
 const ALTURAS: Record<ProgressSize, number> = { sm: 4, md: 8 };
@@ -110,12 +110,13 @@ function Variantes() {
           <h3>
             <code>{tamanho}</code> · {ALTURAS[tamanho]}px
           </h3>
-          <div className="demo-grid">
-            <Progress label="Envio" size={tamanho} value={40} />
-            <Progress label="Importação" showValue size={tamanho} value={82} />
-            <Progress label="Processando" size={tamanho} />
-          </div>
-          <VerCodigo codigo={CODIGO_POR_TAMANHO[tamanho]} />
+          <Demonstracao codigo={CODIGO_POR_TAMANHO[tamanho]}>
+            <div className="demo-grid">
+              <Progress label="Envio" size={tamanho} value={40} />
+              <Progress label="Importação" showValue size={tamanho} value={82} />
+              <Progress label="Processando" size={tamanho} />
+            </div>
+          </Demonstracao>
         </div>
       ))}
     </div>

@@ -17,7 +17,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx, type Atributo } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import { accentDa, OPCOES_DE_ACCENT, VISIBILIDADES } from '../dadosDosGraficos';
 import { MALHA_DAS_UFS } from '../dadosDoMapa';
 import { DecomposicaoDoMap } from '../estrutura/decomposicao';
@@ -800,26 +800,28 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Largura de celular</h3>
-        <div style={{ maxWidth: 358 }}>
-          <ChartMap
-            {...MALHA}
-            data={VENDAS}
-            formatValue={moedaCompacta}
-            legend="right"
-            title="Vendas por UF"
-            valueLabel="Vendas"
-          />
-        </div>
+        <Demonstracao codigo={CODIGO_DA_LARGURA_DE_CELULAR}>
+          <div style={{ maxWidth: 358 }}>
+            <ChartMap
+              {...MALHA}
+              data={VENDAS}
+              formatValue={moedaCompacta}
+              legend="right"
+              title="Vendas por UF"
+              valueLabel="Vendas"
+            />
+          </div>
+        </Demonstracao>
         <p className="note">Em 358px a legenda lateral desce para baixo e a altura encolhe até a proporção do país.</p>
-        <VerCodigo codigo={CODIGO_DA_LARGURA_DE_CELULAR} />
       </div>
       <div className="subsection">
         <h3>Sem dados</h3>
-        <ChartMap {...MALHA} data={[]} title="Vendas por UF" />
+        <Demonstracao codigo={CODIGO_DO_MAPA_SEM_DADOS}>
+          <ChartMap {...MALHA} data={[]} title="Vendas por UF" />
+        </Demonstracao>
         <p className="note">
           Sem valor em região alguma, o gráfico anuncia a ausência com <code>emptyMessage</code>.
         </p>
-        <VerCodigo codigo={CODIGO_DO_MAPA_SEM_DADOS} />
       </div>
     </div>
   );

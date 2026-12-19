@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Button, Grid, InputText, type GridGap } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const NOMES = ['Rascunho', 'Em análise', 'Aprovado', 'Publicado', 'Arquivado', 'Cancelado', 'Revisado', 'Enviado'];
 
@@ -128,18 +128,7 @@ function Variantes() {
     <div className="stack">
       <div className="subsection">
         <h3>Quantas couberem</h3>
-        <div style={{ width: '100%' }}>
-          <Estreitavel>
-            <Grid minColumnWidth={140}>
-              <Blocos quantidade={6} />
-            </Grid>
-          </Estreitavel>
-        </div>
-        <p className="note">
-          Sem <code>columns</code>, entram quantas colunas couberem, cada uma com ao menos <code>minColumnWidth</code>.
-          Estreite a caixa pelo canto: a grade perde colunas até chegar a uma.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Grid minColumnWidth={140}>
   <Card>…Rascunho…</Card>
   <Card>…Em análise…</Card>
@@ -148,22 +137,23 @@ function Variantes() {
   <Card>…Arquivado…</Card>
   <Card>…Cancelado…</Card>
 </Grid>`}
-        />
+        >
+          <div style={{ width: '100%' }}>
+            <Estreitavel>
+              <Grid minColumnWidth={140}>
+                <Blocos quantidade={6} />
+              </Grid>
+            </Estreitavel>
+          </div>
+        </Demonstracao>
+        <p className="note">
+          Sem <code>columns</code>, entram quantas colunas couberem, cada uma com ao menos <code>minColumnWidth</code>.
+          Estreite a caixa pelo canto: a grade perde colunas até chegar a uma.
+        </p>
       </div>
       <div className="subsection">
         <h3>Com limite de colunas</h3>
-        <div style={{ width: '100%' }}>
-          <Estreitavel>
-            <Grid columns={3} minColumnWidth={140}>
-              <Blocos quantidade={6} />
-            </Grid>
-          </Estreitavel>
-        </div>
-        <p className="note">
-          Com <code>columns</code>, a grade nunca passa desse número, por mais larga que fique, e perde colunas ao
-          estreitar.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Grid columns={3} minColumnWidth={140}>
   <Card>…Rascunho…</Card>
   <Card>…Em análise…</Card>
@@ -172,7 +162,19 @@ function Variantes() {
   <Card>…Arquivado…</Card>
   <Card>…Cancelado…</Card>
 </Grid>`}
-        />
+        >
+          <div style={{ width: '100%' }}>
+            <Estreitavel>
+              <Grid columns={3} minColumnWidth={140}>
+                <Blocos quantidade={6} />
+              </Grid>
+            </Estreitavel>
+          </div>
+        </Demonstracao>
+        <p className="note">
+          Com <code>columns</code>, a grade nunca passa desse número, por mais larga que fique, e perde colunas ao
+          estreitar.
+        </p>
       </div>
     </div>
   );
@@ -183,12 +185,7 @@ function Modos() {
     <div className="stack">
       <div className="subsection">
         <h3>Células de várias colunas</h3>
-        <Painel />
-        <p className="note">
-          Com 4 colunas, as duas primeiras células ocupam metade da linha. Com menos de 2 colunas, passam a ocupar a
-          linha inteira. A grade nunca cria uma coluna a mais.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Grid columns={4} minColumnWidth={120}>
   <Grid.Item span={2}>
     <Card>…Receita…</Card>
@@ -201,7 +198,13 @@ function Modos() {
   <Card>…Vencido…</Card>
   <Card>…A vencer…</Card>
 </Grid>`}
-        />
+        >
+          <Painel />
+        </Demonstracao>
+        <p className="note">
+          Com 4 colunas, as duas primeiras células ocupam metade da linha. Com menos de 2 colunas, passam a ocupar a
+          linha inteira. A grade nunca cria uma coluna a mais.
+        </p>
       </div>
     </div>
   );

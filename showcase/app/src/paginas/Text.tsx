@@ -1,7 +1,7 @@
 import { Text, type TextTone, type TextVariant } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const VARIANTES = ['body', 'label', 'caption', 'micro', 'title', 'code'] as const;
 const TONS = ['default', 'secondary', 'tertiary', 'danger'] as const;
@@ -50,23 +50,7 @@ function Variantes() {
   return (
     <div className="subsection">
       <h3>Papéis e tons</h3>
-      <div className="stack">
-        {VARIANTES.map((variante) => (
-          <Text as="div" key={variante} variant={variante}>
-            {variante}: Conciliação bancária de novembro
-          </Text>
-        ))}
-        {TONS.map((tom) => (
-          <Text as="div" key={tom} tone={tom}>
-            {tom}: Conciliação bancária de novembro
-          </Text>
-        ))}
-      </div>
-      <p className="note">
-        Cada papel traz tamanho, entrelinha e peso dos tokens de tipografia. O tom troca só a cor: padrão, secundário,
-        terciário e o de erro, os que existem como cor de texto.
-      </p>
-      <VerCodigo
+      <Demonstracao
         codigo={`<Text as="div" variant="body">body: Conciliação bancária de novembro</Text>
 <Text as="div" variant="label">label: Conciliação bancária de novembro</Text>
 <Text as="div" variant="caption">caption: Conciliação bancária de novembro</Text>
@@ -77,7 +61,24 @@ function Variantes() {
 <Text as="div" tone="secondary">secondary: Conciliação bancária de novembro</Text>
 <Text as="div" tone="tertiary">tertiary: Conciliação bancária de novembro</Text>
 <Text as="div" tone="danger">danger: Conciliação bancária de novembro</Text>`}
-      />
+      >
+        <div className="stack">
+          {VARIANTES.map((variante) => (
+            <Text as="div" key={variante} variant={variante}>
+              {variante}: Conciliação bancária de novembro
+            </Text>
+          ))}
+          {TONS.map((tom) => (
+            <Text as="div" key={tom} tone={tom}>
+              {tom}: Conciliação bancária de novembro
+            </Text>
+          ))}
+        </div>
+      </Demonstracao>
+      <p className="note">
+        Cada papel traz tamanho, entrelinha e peso dos tokens de tipografia. O tom troca só a cor: padrão, secundário,
+        terciário e o de erro, os que existem como cor de texto.
+      </p>
     </div>
   );
 }
@@ -86,26 +87,27 @@ function Modos() {
   return (
     <div className="subsection">
       <h3>Truncar e alinhar números</h3>
-      <div className="stack" style={{ width: 260 }}>
-        <Text truncate>Pagamento de fornecedor referente à parcela 3 de 12 do contrato</Text>
-        <Text as="div" numeric>
-          1.111,11
-          <br />
-          8.888,88
-        </Text>
-      </div>
-      <p className="note">
-        <code>truncate</code> corta em uma linha, com reticências, na largura que o pai der. <code>numeric</code> usa
-        algarismos tabulares: os dígitos têm a mesma largura e as colunas de valores se alinham.
-      </p>
-      <VerCodigo
+      <Demonstracao
         codigo={`<Text truncate>Pagamento de fornecedor referente à parcela 3 de 12 do contrato</Text>
 <Text as="div" numeric>
   1.111,11
   <br />
   8.888,88
 </Text>`}
-      />
+      >
+        <div className="stack" style={{ width: 260 }}>
+          <Text truncate>Pagamento de fornecedor referente à parcela 3 de 12 do contrato</Text>
+          <Text as="div" numeric>
+            1.111,11
+            <br />
+            8.888,88
+          </Text>
+        </div>
+      </Demonstracao>
+      <p className="note">
+        <code>truncate</code> corta em uma linha, com reticências, na largura que o pai der. <code>numeric</code> usa
+        algarismos tabulares: os dígitos têm a mesma largura e as colunas de valores se alinham.
+      </p>
     </div>
   );
 }

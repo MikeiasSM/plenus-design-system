@@ -10,7 +10,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import {
   DESPESAS_POR_TIPO,
   OPCOES_DE_ACCENT,
@@ -194,9 +194,10 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Sem dados</h3>
-        <ChartPie slices={[]} title="Composição da receita" />
+        <Demonstracao codigo={`<ChartPie title="Composição da receita" slices={[]} />`}>
+          <ChartPie slices={[]} title="Composição da receita" />
+        </Demonstracao>
         <p className="note">Sem fatia positiva, o gráfico anuncia a ausência em vez de desenhar uma pizza vazia.</p>
-        <VerCodigo codigo={`<ChartPie title="Composição da receita" slices={[]} />`} />
       </div>
     </div>
   );

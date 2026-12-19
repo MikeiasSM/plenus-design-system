@@ -13,7 +13,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Valores, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const LADOS = ['right', 'left', 'bottom'] as const;
 const TAMANHOS = ['sm', 'md', 'lg'] as const;
@@ -418,25 +418,27 @@ function Variantes() {
     <div className="stack">
       <div className="subsection">
         <h3>size</h3>
-        <div className="demo-row">
-          {TAMANHOS.map((tamanho) => (
-            <Button key={tamanho} onClick={() => setAberta({ side: 'right', size: tamanho })} variant="secondary">
-              {tamanho} · {LARGURAS[tamanho]}
-            </Button>
-          ))}
-        </div>
-        <VerCodigo codigo={CODIGO_DO_TAMANHO} />
+        <Demonstracao codigo={CODIGO_DO_TAMANHO}>
+          <div className="demo-row">
+            {TAMANHOS.map((tamanho) => (
+              <Button key={tamanho} onClick={() => setAberta({ side: 'right', size: tamanho })} variant="secondary">
+                {tamanho} · {LARGURAS[tamanho]}
+              </Button>
+            ))}
+          </div>
+        </Demonstracao>
       </div>
       <div className="subsection">
         <h3>side</h3>
-        <div className="demo-row">
-          {LADOS.map((lado) => (
-            <Button key={lado} onClick={() => setAberta({ side: lado, size: 'md' })} variant="secondary">
-              {lado}
-            </Button>
-          ))}
-        </div>
-        <VerCodigo codigo={CODIGO_DO_LADO} />
+        <Demonstracao codigo={CODIGO_DO_LADO}>
+          <div className="demo-row">
+            {LADOS.map((lado) => (
+              <Button key={lado} onClick={() => setAberta({ side: lado, size: 'md' })} variant="secondary">
+                {lado}
+              </Button>
+            ))}
+          </div>
+        </Demonstracao>
       </div>
       <Drawer
         description={

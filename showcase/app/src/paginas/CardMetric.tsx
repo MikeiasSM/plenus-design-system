@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Card, CardMetric, formatCurrency, type CardTrailingWhenNarrow } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const moeda = (valor: number) => formatCurrency(valor);
 const moedaCompacta = (valor: number) => formatCurrency(valor, { compact: 'symbol' });
@@ -318,90 +318,93 @@ function Modos() {
     <div className="stack">
       <div className="subsection">
         <h3>Uma linha de cartões</h3>
-        <Linha>
-          <CardMetric onActivate={() => undefined}>
-            <Card.Header
-              description="Vendas faturadas no período"
-              title="Faturamento"
-              trailing={<CardMetric.Trend comparisons={COMPARACOES} />}
-            />
-            <CardMetric.Body>
-              <CardMetric.Value formatTooltipValue={moeda} formatValue={moedaCompacta} value={1523400.5} />
-            </CardMetric.Body>
-          </CardMetric>
-          <CardMetric>
-            <Card.Header description="Dias entre a venda e o recebimento" title="Prazo médio de recebimento" />
-            <CardMetric.Body>
-              <CardMetric.Value formatValue={(dias) => `${dias} dias`} value={38} />
-              <CardMetric.Trend
-                comparisons={[{ change: -0.08, label: 'vs. mês anterior', polarity: 'lowerIsBetter' }]}
+        <Demonstracao codigo={CODIGO_DA_LINHA_DE_CARTOES}>
+          <Linha>
+            <CardMetric onActivate={() => undefined}>
+              <Card.Header
+                description="Vendas faturadas no período"
+                title="Faturamento"
+                trailing={<CardMetric.Trend comparisons={COMPARACOES} />}
               />
-            </CardMetric.Body>
-          </CardMetric>
-          <CardMetric onActivate={() => undefined}>
-            <Card.Header
-              title="Contas a receber"
-              trailing={
+              <CardMetric.Body>
+                <CardMetric.Value formatTooltipValue={moeda} formatValue={moedaCompacta} value={1523400.5} />
+              </CardMetric.Body>
+            </CardMetric>
+            <CardMetric>
+              <Card.Header description="Dias entre a venda e o recebimento" title="Prazo médio de recebimento" />
+              <CardMetric.Body>
+                <CardMetric.Value formatValue={(dias) => `${dias} dias`} value={38} />
                 <CardMetric.Trend
-                  comparisons={[{ change: 0.052, label: 'vs. mês anterior', polarity: 'lowerIsBetter' }]}
+                  comparisons={[{ change: -0.08, label: 'vs. mês anterior', polarity: 'lowerIsBetter' }]}
                 />
-              }
-            />
-            <CardMetric.Body>
-              <CardMetric.Value
-                formatTooltipValue={moeda}
-                formatValue={moedaCompacta}
-                label="Total em aberto"
-                value={1043000}
+              </CardMetric.Body>
+            </CardMetric>
+            <CardMetric onActivate={() => undefined}>
+              <Card.Header
+                title="Contas a receber"
+                trailing={
+                  <CardMetric.Trend
+                    comparisons={[{ change: 0.052, label: 'vs. mês anterior', polarity: 'lowerIsBetter' }]}
+                  />
+                }
               />
-              <CardMetric.Bar formatValue={moeda} segments={TITULOS} title="Situação dos títulos" />
-            </CardMetric.Body>
-          </CardMetric>
-          <CardMetric onActivate={() => undefined}>
-            <Card.Header description="Por venda, nos últimos 30 dias" title="Ticket médio" />
-            <CardMetric.Body orientation="horizontal">
-              <CardMetric.Value formatValue={moeda} value={187.4} />
-              <CardMetric.Chart
-                categories={DIAS}
-                formatValue={moeda}
-                showTooltip
-                title="Ticket médio diário"
-                values={TICKET}
-              />
-            </CardMetric.Body>
-          </CardMetric>
-        </Linha>
+              <CardMetric.Body>
+                <CardMetric.Value
+                  formatTooltipValue={moeda}
+                  formatValue={moedaCompacta}
+                  label="Total em aberto"
+                  value={1043000}
+                />
+                <CardMetric.Bar formatValue={moeda} segments={TITULOS} title="Situação dos títulos" />
+              </CardMetric.Body>
+            </CardMetric>
+            <CardMetric onActivate={() => undefined}>
+              <Card.Header description="Por venda, nos últimos 30 dias" title="Ticket médio" />
+              <CardMetric.Body orientation="horizontal">
+                <CardMetric.Value formatValue={moeda} value={187.4} />
+                <CardMetric.Chart
+                  categories={DIAS}
+                  formatValue={moeda}
+                  showTooltip
+                  title="Ticket médio diário"
+                  values={TICKET}
+                />
+              </CardMetric.Body>
+            </CardMetric>
+          </Linha>
+        </Demonstracao>
         <p className="note">
           Os cartões de uma linha têm a mesma altura, e o valor fica ancorado no rodapé. O gráfico ocupa o que sobra; a
           tendência vai no cabeçalho ou junto do valor, como o produto montar. No balão da tendência do faturamento,
           cada comparação leva o próprio tom, favorável, desfavorável ou neutra, e a explicação quebra livre abaixo
           dela.
         </p>
-        <VerCodigo codigo={CODIGO_DA_LINHA_DE_CARTOES} />
       </div>
       <div className="subsection">
         <h3>Máscara da tendência</h3>
-        <Linha>
-          {MASCARAS.map(({ badgeMask, layout, mask, titulo }) => (
-            <CardMetric key={titulo}>
-              <Card.Header
-                description={mask ?? `layout="${layout}"`}
-                title={titulo}
-                trailing={
-                  <CardMetric.Trend
-                    badgeMask={badgeMask}
-                    comparisons={COMPARACOES_EXPLICADAS}
-                    layout={layout}
-                    mask={mask}
-                  />
-                }
-              />
-              <CardMetric.Body>
-                <CardMetric.Value formatTooltipValue={moeda} formatValue={moedaCompacta} value={1523400.5} />
-              </CardMetric.Body>
-            </CardMetric>
-          ))}
-        </Linha>
+        <Demonstracao codigo={CODIGO_DA_MASCARA}>
+          <Linha>
+            {MASCARAS.map(({ badgeMask, layout, mask, titulo }) => (
+              <CardMetric key={titulo}>
+                <Card.Header
+                  description={mask ?? `layout="${layout}"`}
+                  title={titulo}
+                  trailing={
+                    <CardMetric.Trend
+                      badgeMask={badgeMask}
+                      comparisons={COMPARACOES_EXPLICADAS}
+                      layout={layout}
+                      mask={mask}
+                    />
+                  }
+                />
+                <CardMetric.Body>
+                  <CardMetric.Value formatTooltipValue={moeda} formatValue={moedaCompacta} value={1523400.5} />
+                </CardMetric.Body>
+              </CardMetric>
+            ))}
+          </Linha>
+        </Demonstracao>
         <p className="note">
           A máscara diz quais partes de cada comparação aparecem e em que ordem: <code>{'{change}'}</code>,{' '}
           <code>{'{magnitude}'}</code>, <code>{'{icon}'}</code>, <code>{'{label}'}</code>, <code>{'{value}'}</code> e{' '}
@@ -410,56 +413,57 @@ function Modos() {
           geometria: em bloco cada linha flui; em tabela a primeira linha vira colunas alinhadas. Passe o ponteiro ou o
           foco no selo para abrir o balão.
         </p>
-        <VerCodigo codigo={CODIGO_DA_MASCARA} />
       </div>
       <div className="subsection">
         <h3>Vários indicadores num cartão</h3>
-        <div style={{ maxWidth: 320 }}>
-          <CardMetric>
-            <Card.Header title="Como o negócio está" />
-            <CardMetric.Body>
-              <CardMetric.Value formatValue={moeda} label="Vendas do mês" value={412380} />
-              <CardMetric.Trend comparisons={[{ change: 0.082, label: 'vs. mês anterior' }]} />
-            </CardMetric.Body>
-            <CardMetric.Body>
-              <CardMetric.Value formatValue={moeda} label="Ticket médio" value={187.4} />
-            </CardMetric.Body>
-            <CardMetric.Body>
-              <CardMetric.Value formatValue={moeda} label="Contas a receber vencidas" value={38950} />
-            </CardMetric.Body>
-          </CardMetric>
-        </div>
+        <Demonstracao codigo={CODIGO_DE_VARIOS_INDICADORES}>
+          <div style={{ maxWidth: 320 }}>
+            <CardMetric>
+              <Card.Header title="Como o negócio está" />
+              <CardMetric.Body>
+                <CardMetric.Value formatValue={moeda} label="Vendas do mês" value={412380} />
+                <CardMetric.Trend comparisons={[{ change: 0.082, label: 'vs. mês anterior' }]} />
+              </CardMetric.Body>
+              <CardMetric.Body>
+                <CardMetric.Value formatValue={moeda} label="Ticket médio" value={187.4} />
+              </CardMetric.Body>
+              <CardMetric.Body>
+                <CardMetric.Value formatValue={moeda} label="Contas a receber vencidas" value={38950} />
+              </CardMetric.Body>
+            </CardMetric>
+          </div>
+        </Demonstracao>
         <p className="note">
           Cada indicador é um <code>CardMetric.Body</code> com o próprio <code>CardMetric.Value</code>, nomeado pelo{' '}
           <code>label</code>. Os corpos se empilham do topo, separados por uma linha.
         </p>
-        <VerCodigo codigo={CODIGO_DE_VARIOS_INDICADORES} />
       </div>
       <div className="subsection">
         <h3>Barra vertical</h3>
-        <div style={{ maxWidth: 320 }}>
-          <CardMetric>
-            <Card.Header description="Saldo atual em caixa e nas contas bancárias." title="Caixa e Banco Agora" />
-            <CardMetric.Body>
-              <CardMetric.Value formatTooltipValue={moeda} formatValue={moedaCompacta} value={46871.75} />
-              <CardMetric.Bar
-                formatValue={moeda}
-                orientation="vertical"
-                palette={{ base: '#67BD50' }} // pl-verificar-ignorar cor-fixa a cor-base da paleta é o dado do exemplo
-                paletteOrder="byValue"
-                segments={[
-                  { label: 'Conta Banco Horizonte', value: 38420.5 },
-                  { label: 'Conta Coop. Vale Verde', value: 6215.3 },
-                  { label: 'Caixa da loja', value: 1840.75 },
-                  { label: 'Caixa da retaguarda', value: 395.2 },
-                ]}
-                smallSegmentThreshold={0.05}
-                title="Composição do saldo"
-              />
-            </CardMetric.Body>
-          </CardMetric>
-        </div>
-        <VerCodigo codigo={CODIGO_DA_BARRA_VERTICAL} />
+        <Demonstracao codigo={CODIGO_DA_BARRA_VERTICAL}>
+          <div style={{ maxWidth: 320 }}>
+            <CardMetric>
+              <Card.Header description="Saldo atual em caixa e nas contas bancárias." title="Caixa e Banco Agora" />
+              <CardMetric.Body>
+                <CardMetric.Value formatTooltipValue={moeda} formatValue={moedaCompacta} value={46871.75} />
+                <CardMetric.Bar
+                  formatValue={moeda}
+                  orientation="vertical"
+                  palette={{ base: '#67BD50' }} // pl-verificar-ignorar cor-fixa a cor-base da paleta é o dado do exemplo
+                  paletteOrder="byValue"
+                  segments={[
+                    { label: 'Conta Banco Horizonte', value: 38420.5 },
+                    { label: 'Conta Coop. Vale Verde', value: 6215.3 },
+                    { label: 'Caixa da loja', value: 1840.75 },
+                    { label: 'Caixa da retaguarda', value: 395.2 },
+                  ]}
+                  smallSegmentThreshold={0.05}
+                  title="Composição do saldo"
+                />
+              </CardMetric.Body>
+            </CardMetric>
+          </div>
+        </Demonstracao>
       </div>
     </div>
   );

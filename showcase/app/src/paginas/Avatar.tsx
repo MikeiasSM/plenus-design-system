@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { Avatar, type AvatarSize } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TAMANHOS = ['xs', 'sm', 'md', 'lg'] as const;
 const MEDIDAS: Record<AvatarSize, number> = { xs: 24, sm: 32, md: 40, lg: 56 };
@@ -111,7 +111,7 @@ const CODIGO_DAS_VARIANTES = `<Avatar name="Maria Costa" size="xs" />
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-row">
         {TAMANHOS.map((tamanho) => (
           <div className="cell-person" key={tamanho}>
@@ -123,8 +123,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

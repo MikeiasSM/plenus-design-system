@@ -39,7 +39,7 @@ export function Rodape() {
         <div className="rodape-marca">
           <span className="brand">
             <span aria-hidden="true" className="brand-mark">
-              P
+              DS
             </span>
             PlenusDS
           </span>

@@ -8,7 +8,7 @@ import {
   type ToastTone,
 } from '@plenustech/design-system';
 import { definirPlayground, type Pagina, type Valores, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TONS = ['info', 'success', 'warning', 'danger'] as const;
 const DURACOES = ['padrão', '3000', '10000', 'null'] as const;
@@ -118,7 +118,7 @@ showToast({
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-row">
         <Button
           onClick={() =>
@@ -156,8 +156,7 @@ function Variantes() {
           Erro com ação
         </Button>
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

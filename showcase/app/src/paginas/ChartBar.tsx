@@ -14,7 +14,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import {
   COMPOSICAO,
   CONVERSAO,
@@ -262,7 +262,7 @@ function Variantes() {
   ] as const;
 
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         {combinacoes.map(({ orientation, stacked }) => (
           <div className="demo-box" key={`${orientation}-${stacked}`}>
@@ -278,8 +278,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 
@@ -334,36 +333,39 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Séries controladas</h3>
-        <SeriesControladas />
+        <Demonstracao codigo={CODIGO_DAS_SERIES_CONTROLADAS}>
+          <SeriesControladas />
+        </Demonstracao>
         <p className="note">
           Sem <code>hidden</code> o componente guarda o que está oculto; com ele, obedece ao produto. Nos dois casos
           avisa a mudança por <code>onHiddenChange</code>. A série recolhe em movimento e as demais repartem a faixa.
         </p>
-        <VerCodigo codigo={CODIGO_DAS_SERIES_CONTROLADAS} />
       </div>
       <div className="subsection">
         <h3>Altura do contêiner</h3>
-        <div className="demo-box" style={{ height: 320, overflow: 'auto', resize: 'vertical' }}>
-          <ChartBar
-            categories={MESES}
-            formatValue={formatarCompacto}
-            height="fill"
-            series={[{ label: 'Faturamento', values: FATURAMENTO }]}
-            title="Faturamento mensal"
-          />
-        </div>
+        <Demonstracao codigo={CODIGO_DA_ALTURA_DO_CONTEINER}>
+          <div className="demo-box" style={{ height: 320, overflow: 'auto', resize: 'vertical' }}>
+            <ChartBar
+              categories={MESES}
+              formatValue={formatarCompacto}
+              height="fill"
+              series={[{ label: 'Faturamento', values: FATURAMENTO }]}
+              title="Faturamento mensal"
+            />
+          </div>
+        </Demonstracao>
         <p className="note">
           Com <code>height=&quot;fill&quot;</code> a altura vem de quem envolve. Arraste o canto inferior da caixa.
         </p>
-        <VerCodigo codigo={CODIGO_DA_ALTURA_DO_CONTEINER} />
       </div>
       <div className="subsection">
         <h3>Sem dados</h3>
-        <ChartBar categories={[]} series={[]} title="Faturamento por vendedor" />
+        <Demonstracao codigo={'<ChartBar title="Faturamento por vendedor" categories={[]} series={[]} />'}>
+          <ChartBar categories={[]} series={[]} title="Faturamento por vendedor" />
+        </Demonstracao>
         <p className="note">
           Sem dados, o gráfico anuncia a ausência com <code>emptyMessage</code> em vez de desenhar eixos vazios.
         </p>
-        <VerCodigo codigo={'<ChartBar title="Faturamento por vendedor" categories={[]} series={[]} />'} />
       </div>
     </div>
   );

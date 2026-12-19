@@ -1,7 +1,7 @@
 import { Meter, Progress } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const IDEAIS = ['abaixo', 'acima', 'no meio'] as const;
 type Ideal = (typeof IDEAIS)[number];
@@ -123,23 +123,25 @@ function Variantes() {
     <div>
       <div className="subsection">
         <h3>Ideal embaixo · armazenamento</h3>
-        <div className="demo-grid">
-          <Meter label="Sucesso" value={3} max={10} low={5} high={8} optimum={0} valueLabel="3 de 10 GB" />
-          <Meter label="Atenção" value={6.5} max={10} low={5} high={8} optimum={0} valueLabel="6,5 de 10 GB" />
-          <Meter label="Perigo" value={9.4} max={10} low={5} high={8} optimum={0} valueLabel="9,4 de 10 GB" />
-        </div>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Meter label="Sucesso" value={3} max={10} low={5} high={8} optimum={0} valueLabel="3 de 10 GB" />
 <Meter label="Atenção" value={6.5} max={10} low={5} high={8} optimum={0} valueLabel="6,5 de 10 GB" />
 <Meter label="Perigo" value={9.4} max={10} low={5} high={8} optimum={0} valueLabel="9,4 de 10 GB" />`}
-        />
+        >
+          <div className="demo-grid">
+            <Meter label="Sucesso" value={3} max={10} low={5} high={8} optimum={0} valueLabel="3 de 10 GB" />
+            <Meter label="Atenção" value={6.5} max={10} low={5} high={8} optimum={0} valueLabel="6,5 de 10 GB" />
+            <Meter label="Perigo" value={9.4} max={10} low={5} high={8} optimum={0} valueLabel="9,4 de 10 GB" />
+          </div>
+        </Demonstracao>
       </div>
       <div className="subsection">
         <h3>Sem faixas · cor da marca</h3>
-        <div className="demo-grid">
-          <Meter label="Ocupação da sala" value={64} />
-        </div>
-        <VerCodigo codigo={'<Meter label="Ocupação da sala" value={64} />'} />
+        <Demonstracao codigo={'<Meter label="Ocupação da sala" value={64} />'}>
+          <div className="demo-grid">
+            <Meter label="Ocupação da sala" value={64} />
+          </div>
+        </Demonstracao>
       </div>
     </div>
   );

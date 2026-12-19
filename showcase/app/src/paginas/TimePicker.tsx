@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, TimePicker, type TimePickerSize } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -150,7 +150,7 @@ const CODIGO_DAS_VARIANTES = `<TimePicker label="Médio" />
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         <TimePicker label="Médio" />
         <TimePicker label="Pequeno" size="sm" />
@@ -159,8 +159,7 @@ function Variantes() {
         <TimePicker label="Obrigatório" required />
         <TimePicker disabled label="Desabilitado" value="09:30" />
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

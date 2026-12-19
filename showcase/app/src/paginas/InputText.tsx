@@ -10,7 +10,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TAMANHOS = ['sm', 'md', 'lg'] as const;
 const TIPOS = ['text', 'search', 'email', 'tel', 'url'] as const;
@@ -267,7 +267,7 @@ const CODIGO_DAS_VARIANTES = `<InputText label='size="sm"' placeholder="Nome do 
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         {TAMANHOS.map((tamanho) => (
           <InputText key={tamanho} label={`size="${tamanho}"`} placeholder="Nome do módulo" size={tamanho} />
@@ -283,8 +283,7 @@ function Variantes() {
           />
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 
@@ -293,34 +292,36 @@ function Modos() {
     <div className="stack">
       <div className="subsection">
         <h3>Estados</h3>
-        <div className="demo-grid">
-          <InputText hint="Aparece no relatório mensal." label="Com ajuda" />
-          <InputText error="Campo obrigatório." label="Com erro" />
-          <InputText label="Obrigatório" required />
-          <InputText defaultValue="Somente leitura" disabled label="Desabilitado" />
-        </div>
-        <VerCodigo
+        <Demonstracao
           codigo={`<InputText label="Com ajuda" hint="Aparece no relatório mensal." />
 <InputText label="Com erro" error="Campo obrigatório." />
 <InputText label="Obrigatório" required />
 <InputText label="Desabilitado" defaultValue="Somente leitura" disabled />`}
-        />
+        >
+          <div className="demo-grid">
+            <InputText hint="Aparece no relatório mensal." label="Com ajuda" />
+            <InputText error="Campo obrigatório." label="Com erro" />
+            <InputText label="Obrigatório" required />
+            <InputText defaultValue="Somente leitura" disabled label="Desabilitado" />
+          </div>
+        </Demonstracao>
       </div>
       <div className="subsection">
         <h3>Contador de caracteres</h3>
-        <div className="demo-grid">
-          <InputText defaultValue="Texto inicial" label="Com limite" maxLength={80} showCharacterCount />
-          <InputText defaultValue="Texto inicial" label="Sem limite" showCharacterCount />
-        </div>
+        <Demonstracao
+          codigo={`<InputText label="Com limite" defaultValue="Texto inicial" maxLength={80} showCharacterCount />
+<InputText label="Sem limite" defaultValue="Texto inicial" showCharacterCount />`}
+        >
+          <div className="demo-grid">
+            <InputText defaultValue="Texto inicial" label="Com limite" maxLength={80} showCharacterCount />
+            <InputText defaultValue="Texto inicial" label="Sem limite" showCharacterCount />
+          </div>
+        </Demonstracao>
         <p className="note">
           Conta em unidades UTF-16, a mesma medida do maxLength nativo: o número bate com o ponto em que o navegador
           corta, e um emoji conta 2. Controlado ou não, o contador acompanha o valor e volta ao inicial no reset do
           formulário.
         </p>
-        <VerCodigo
-          codigo={`<InputText label="Com limite" defaultValue="Texto inicial" maxLength={80} showCharacterCount />
-<InputText label="Sem limite" defaultValue="Texto inicial" showCharacterCount />`}
-        />
       </div>
       <div className="subsection">
         <h3>Número e dinheiro</h3>

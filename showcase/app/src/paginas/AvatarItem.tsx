@@ -1,7 +1,7 @@
 import { Avatar, AvatarItem } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const playground = definirPlayground({
   inicial: { title: 'Ana Prado', description: 'Aprovadora', mostrarDescricao: true },
@@ -31,25 +31,26 @@ function Modos() {
   return (
     <div className="subsection">
       <h3>Texto longo</h3>
-      <div style={{ width: 200 }}>
-        <AvatarItem
-          avatar={<Avatar name="Comércio Aurora" size="sm" />}
-          description="financeiro.comercio.aurora@exemplo.com.br"
-          title="Comércio Aurora de Materiais e Serviços Ltda."
-        />
-      </div>
-      <p className="note">
-        Título e descrição ficam numa linha só e terminam em reticências quando não cabem, como no AvatarItem do
-        Atlassian. A altura da linha não muda, o que importa numa célula de tabela; o texto inteiro deve estar
-        disponível em outro lugar da tela.
-      </p>
-      <VerCodigo
+      <Demonstracao
         codigo={`<AvatarItem
   avatar={<Avatar name="Comércio Aurora" size="sm" />}
   title="Comércio Aurora de Materiais e Serviços Ltda."
   description="financeiro.comercio.aurora@exemplo.com.br"
 />`}
-      />
+      >
+        <div style={{ width: 200 }}>
+          <AvatarItem
+            avatar={<Avatar name="Comércio Aurora" size="sm" />}
+            description="financeiro.comercio.aurora@exemplo.com.br"
+            title="Comércio Aurora de Materiais e Serviços Ltda."
+          />
+        </div>
+      </Demonstracao>
+      <p className="note">
+        Título e descrição ficam numa linha só e terminam em reticências quando não cabem, como no AvatarItem do
+        Atlassian. A altura da linha não muda, o que importa numa célula de tabela; o texto inteiro deve estar
+        disponível em outro lugar da tela.
+      </p>
     </div>
   );
 }

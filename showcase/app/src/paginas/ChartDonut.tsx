@@ -12,7 +12,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import {
   DESPESAS_POR_TIPO,
   OPCOES_DE_ACCENT,
@@ -242,7 +242,7 @@ const CODIGO_DAS_VARIANTES = `<ChartDonut title="Receita" slices={receita} thick
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         {[0.22, 0.38, 0.6].map((espessura) => (
           <div className="demo-box" key={espessura}>
@@ -257,8 +257,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 
@@ -286,9 +285,10 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Sem dados</h3>
-        <ChartDonut slices={[]} title="Estrutura de custos" />
+        <Demonstracao codigo={'<ChartDonut title="Estrutura de custos" slices={[]} />'}>
+          <ChartDonut slices={[]} title="Estrutura de custos" />
+        </Demonstracao>
         <p className="note">Sem fatia positiva, o gráfico anuncia a ausência em vez de desenhar um anel vazio.</p>
-        <VerCodigo codigo={'<ChartDonut title="Estrutura de custos" slices={[]} />'} />
       </div>
     </div>
   );

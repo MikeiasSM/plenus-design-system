@@ -1,7 +1,7 @@
 import { Button, Spinner, type SpinnerSize } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TAMANHOS = ['sm', 'md', 'lg'] as const;
 const MEDIDAS: Record<SpinnerSize, number> = { sm: 14, md: 20, lg: 28 };
@@ -35,7 +35,7 @@ const CODIGO_DOS_TAMANHOS = `<Spinner label="Carregando" size="sm" />
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DOS_TAMANHOS}>
       <div className="demo-row">
         {TAMANHOS.map((tamanho) => (
           <div className="demo-box stack" key={tamanho} style={{ justifyItems: 'center' }}>
@@ -46,8 +46,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DOS_TAMANHOS} />
-    </>
+    </Demonstracao>
   );
 }
 
