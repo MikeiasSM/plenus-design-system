@@ -284,6 +284,7 @@ Todo pull request para a `main` passa pelo CI e só entra com o check `gate` ver
 - **Avisos nos testes.** Um teste falha em `console.error` ou `console.warn` que ele não declarou. O aviso esperado se declara com `esperarAviso`, de `src/test/avisos.ts`.
 - **Conformidade.** Todo componente exportado tem entrada em `src/test/conformidade/componentes.tsx`, que confere axe, `ref`, `className`, renderização no servidor e foco.
 - **API publicada e orçamento.** Mudança intencional na API pública atualiza `scripts/exports.snapshot.txt`, com `node scripts/check-exports.mjs --atualizar`. Crescimento aceito de tamanho atualiza `scripts/orcamento.json`, com `node scripts/check-pacote.mjs --atualizar-orcamento`. As duas mudanças aparecem no diff do PR, para revisão.
+- **Prévia do pacote.** Todo PR e todo push na `main` publicam no `pkg.pr.new` o mesmo pacote que o job `pacote` conferiu, e o PR recebe um comentário com o comando `npm i` que o instala. A prévia fica fora do `gate`: falha do serviço não bloqueia o merge. Mudança que o produto precisa validar antes da versão é testada por essa prévia.
 
 ## 13. Revisão
 
