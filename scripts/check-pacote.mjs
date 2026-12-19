@@ -533,6 +533,7 @@ const DOCS_DO_PACOTE = [
   'docs/CHANGELOG.md',
   'docs/COMPONENTS-CATALOG.md',
   'docs/CONTRIBUTING.md',
+  'docs/USO.md',
   'docs/TOKENS.md',
   'docs/TOKENS-REFERENCE-COLORS.md',
   'docs/TOKENS-REFERENCE-TYPOGRAPHY.md',

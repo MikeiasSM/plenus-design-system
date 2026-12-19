@@ -1,7 +1,24 @@
 {
   "name": "@plenustech/design-system",
   "version": "0.7.7",
-  "description": "Design System centralizado para os produtos web da Plenustech.",
+  "description": "Componentes React acessíveis, tokens e temas para construir interfaces web consistentes.",
+  "keywords": [
+    "design-system",
+    "component-library",
+    "react",
+    "react-components",
+    "ui-components",
+    "design-tokens",
+    "accessibility",
+    "a11y",
+    "wai-aria",
+    "typescript",
+    "dark-mode"
+  ],
+  "homepage": "https://mikeiassm.github.io/plenus-design-system/",
+  "bugs": {
+    "url": "https://github.com/MikeiasSM/plenus-design-system/issues"
+  },
   "license": "SEE LICENSE IN LICENSE",
   "publishConfig": {
     "access": "public"
@@ -65,6 +82,7 @@
     "docs/CHANGELOG.md",
     "docs/COMPONENTS-CATALOG.md",
     "docs/CONTRIBUTING.md",
+    "docs/USO.md",
     "docs/TOKENS.md",
     "docs/TOKENS-REFERENCE-COLORS.md",
     "docs/TOKENS-REFERENCE-TYPOGRAPHY.md"

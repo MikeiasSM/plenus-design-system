@@ -2,7 +2,7 @@
 
 Este documento é para quem cria componentes ou tokens do design system. Quem usa o pacote parte do `README.md` e do `docs/COMPONENTS-CATALOG.md`.
 
-Este documento descreve as decisões arquiteturais e os limites do Plenustech Design System.
+Este documento descreve as decisões arquiteturais e os limites do Plenus Design System.
 
 O objetivo é garantir que o Design System permaneça reutilizável, previsível e independente das regras de negócio dos produtos consumidores.
 

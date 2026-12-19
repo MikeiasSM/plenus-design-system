@@ -1,6 +1,6 @@
 # Diretrizes Tipograficas e Arquitetura de Fontes
 
-Este documento define a referencia tipografica do Plenustech Design System.
+Este documento define a referencia tipografica do Plenus Design System.
 
 Ele complementa `TOKENS.md` detalhando as familias de fontes, os papeis tipograficos, a escala de tamanhos, os pesos permitidos e as regras de conformidade. Os componentes devem consumir tokens tipograficos e nao definir familias ou pesos arbitrarios.
 

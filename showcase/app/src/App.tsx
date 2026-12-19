@@ -141,7 +141,7 @@ export function App() {
           <span aria-hidden="true" className="brand-mark">
             P
           </span>
-          Plenustech DS
+          PlenusDS
         </a>
         <div className="topbar-search">
           <InputText

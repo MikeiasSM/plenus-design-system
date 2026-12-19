@@ -377,7 +377,7 @@ export function Fundamentos() {
   return (
     <div className="page">
       <article className="page-content">
-        <p className="crumb">Plenustech Design System</p>
+        <p className="crumb">Plenus Design System</p>
         <div className="page-title">
           <h1>Fundamentos</h1>
         </div>
