@@ -27,6 +27,7 @@ export default defineConfig(({ command }) => {
 
   return {
     root: resolve(__dirname, 'app'),
+    base: command === 'build' ? './' : '/',
     plugins: [react()],
     resolve: {
       alias: [
