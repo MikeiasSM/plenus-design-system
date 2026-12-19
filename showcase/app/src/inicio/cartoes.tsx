@@ -191,7 +191,7 @@ function RegistrarRecebimento() {
       titulo="Registrar recebimento"
     >
       <InputCurrency label="Valor" onValueChange={setValor} value={valor} />
-      <div className="cartao-par">
+      <div className="inicio-par-ajustavel">
         <Select
           label="Forma"
           onValueChange={setForma}
@@ -241,7 +241,7 @@ const GIRO = [58, 55, 56, 51, 52, 49, 47, 48, 45, 44, 42];
 
 function GiroEAtendimento() {
   return (
-    <div className="cartao-par">
+    <div className="inicio-par-ajustavel">
       <CardMetric>
         <Card.Header title="Giro médio" />
         <CardMetric.Body>
@@ -445,17 +445,16 @@ function ResultadoDoMes() {
 }
 
 const ETAPAS = [
-  { key: 'lancamentos', label: 'Lançamentos' },
-  { key: 'conciliacao', label: 'Conciliação' },
-  { key: 'impostos', label: 'Impostos' },
-  { key: 'fechamento', label: 'Fechamento' },
+  { key: 'lancar', label: 'Lançar' },
+  { key: 'conciliar', label: 'Conciliar' },
+  { key: 'fechar', label: 'Fechar' },
 ];
 
 function FechamentoDoMes() {
-  const [etapa, setEtapa] = useState('conciliacao');
+  const [etapa, setEtapa] = useState('conciliar');
 
   return (
-    <Cartao descricao="Etapa 2 de 4, com 38 itens a conciliar." titulo="Fechamento do mês">
+    <Cartao descricao="Etapa 2 de 3, com 38 itens a conciliar." titulo="Fechamento do mês">
       <Steps current={etapa} items={ETAPAS} label="Etapas do fechamento" layout="stacked" onCurrentChange={setEtapa} />
     </Cartao>
   );
@@ -595,6 +594,7 @@ function Cliente() {
           },
         ]}
         label="Seções do cliente"
+        overflow="menu"
       />
     </Cartao>
   );
@@ -634,7 +634,6 @@ export const COLUNAS: readonly (readonly { id: string; conteudo: ReactNode }[])[
     { conteudo: <GiroEAtendimento />, id: 'giro' },
     { conteudo: <Equipe />, id: 'equipe' },
     { conteudo: <CertificadoDigital />, id: 'certificado' },
-    { conteudo: <FechamentoDoMes />, id: 'fechamento' },
     { conteudo: <Plantao />, id: 'plantao' },
   ],
   [
@@ -656,6 +655,7 @@ export const COLUNAS: readonly (readonly { id: string; conteudo: ReactNode }[])[
     { conteudo: <ImportarPlanilha />, id: 'importar' },
     { conteudo: <ResultadoDoMes />, id: 'resultado' },
     { conteudo: <NotasFiscais />, id: 'notas' },
+    { conteudo: <FechamentoDoMes />, id: 'fechamento' },
     { conteudo: <Cliente />, id: 'cliente' },
     { conteudo: <EtiquetaDaPrateleira />, id: 'etiquetas' },
   ],

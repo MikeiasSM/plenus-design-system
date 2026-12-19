@@ -1,7 +1,7 @@
 /* Leiaute da página de entrada: hero, esteira, famílias e rodapé. Estilo de componente é da biblioteca. */
 
 .inicio {
-  --inicio-janela: 960px;
+  --inicio-janela: 620px;
   --inicio-largura: 1320px;
 
   display: block;
@@ -30,7 +30,7 @@
   align-items: center;
   max-width: var(--inicio-largura);
   margin: 0 auto;
-  padding: var(--pl-space-6) var(--pl-space-6) var(--pl-space-5);
+  padding: var(--pl-space-6) var(--pl-space-6) 0;
 }
 
 .inicio-hero::before {
@@ -321,18 +321,13 @@
   padding: 0 var(--pl-space-6);
 }
 
-.esteira-barra {
-  display: flex;
-  justify-content: flex-end;
-  padding-bottom: var(--pl-space-2);
-}
-
 .esteira-janela {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* A quarta coluna não fica mais estreita que o Calendar da Agenda: sete dias de 2,5rem, o respiro do Card e a borda. */
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(calc(7 * 2.5rem + 2 * var(--pl-space-5) + 2px), 1fr);
   gap: var(--pl-space-4);
   height: var(--inicio-janela);
-  mask-image: linear-gradient(transparent, black 8%, black 78%, transparent);
+  mask-image: linear-gradient(transparent, black 10%, black 85%, transparent);
 }
 
 .esteira-coluna {
@@ -341,7 +336,7 @@
 }
 
 .esteira-trilho {
-  animation: esteira-sobe linear infinite;
+  animation: esteira-sobe var(--inicio-duracao, 200s) linear infinite;
   will-change: transform;
 }
 
@@ -354,8 +349,7 @@
 }
 
 .esteira-janela:hover .esteira-trilho,
-.esteira-janela:focus-within .esteira-trilho,
-.esteira[data-pausada] .esteira-trilho {
+.esteira-janela:focus-within .esteira-trilho {
   animation-play-state: paused;
 }
 
@@ -371,8 +365,7 @@
     will-change: auto;
   }
 
-  .esteira-copia,
-  .esteira-barra {
+  .esteira-copia {
     display: none;
   }
 }
@@ -393,6 +386,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--pl-space-3);
+}
+
+.inicio-par-ajustavel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   gap: var(--pl-space-3);
 }
 
@@ -431,7 +430,7 @@
   justify-items: center;
   max-width: var(--inicio-largura);
   margin: 0 auto;
-  padding: var(--pl-space-7) var(--pl-space-6) calc(var(--pl-space-7) * 1.5);
+  padding: var(--pl-space-5) var(--pl-space-6) calc(var(--pl-space-7) * 1.5);
   text-align: center;
 }
 
@@ -581,6 +580,7 @@
 
 .inicio-mini-dialogo {
   position: relative;
+  isolation: isolate;
   display: grid;
   flex: none;
   width: 170px;
@@ -590,15 +590,16 @@
 
 .inicio-mini-fundo {
   position: absolute;
-  inset: 0 var(--pl-space-1) var(--pl-space-1) calc(var(--pl-space-1) * -1);
+  z-index: 0;
+  inset: calc(var(--pl-space-2) * -1) 14px var(--pl-space-3) -14px;
   border: 1px solid var(--pl-color-border);
   border-radius: var(--pl-radius-md);
   background: var(--pl-color-surface-muted);
-  transform: translate(-10px, -8px);
 }
 
 .inicio-mini-dialogo > section {
   position: relative;
+  z-index: 1;
 }
 
 .inicio-mini-amostras {
@@ -900,7 +901,22 @@
 
 /* ---- Larguras menores ---------------------------------------------------- */
 
+/* Abaixo disto, quatro colunas deixam os cartões estreitos demais para os componentes. */
+@media (width <= 1320px) {
+  .esteira-janela {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .esteira-coluna:nth-child(n + 4) {
+    display: none;
+  }
+}
+
 @media (width <= 1100px) {
+  .inicio {
+    --inicio-janela: 560px;
+  }
+
   .esteira-janela {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -956,6 +972,10 @@
   .rodape-corpo,
   .rodape-base {
     padding-inline: var(--pl-space-4);
+  }
+
+  .inicio {
+    --inicio-janela: 480px;
   }
 
   .inicio-hero {
