@@ -33,6 +33,22 @@ describe('barra de rolagem dos contêineres', () => {
     expect(css).not.toContain('::-webkit-scrollbar');
   });
 
+  it('o reset aplica a mesma barra fina à página toda, e o ::-webkit-scrollbar só vale onde o padrão não existe', () => {
+    const reset = ler('styles/reset.css');
+    const [padrao, antigo] = reset.split('@supports not (scrollbar-width: thin)');
+
+    expect(padrao).toMatch(/\* \{\s*scrollbar-width: thin;\s*scrollbar-color: transparent transparent;/);
+    expect(padrao).toMatch(/\*:focus-within \{\s*scrollbar-color: var\(--pl-scrollbar-thumb\) transparent;/);
+    expect(padrao).toMatch(
+      /@media \(hover: hover\) \{\s*\*:hover \{\s*scrollbar-color: var\(--pl-scrollbar-thumb\) transparent;/,
+    );
+    expect(padrao).not.toContain('::-webkit-scrollbar');
+    expect(antigo).toMatch(/::-webkit-scrollbar \{\s*width: 6px;\s*height: 6px;/);
+    expect(antigo).toMatch(/::-webkit-scrollbar-thumb \{\s*background: transparent;/);
+    expect(antigo).toMatch(/\*:hover::-webkit-scrollbar-thumb \{\s*background: var\(--pl-scrollbar-thumb\);/);
+    expect(reset).not.toContain('--pl-color-border-strong');
+  });
+
   it('o token tem um valor por tema, recalculado em cada escopo', () => {
     const scroll = ler('tokens/semantic/scroll.css');
 
