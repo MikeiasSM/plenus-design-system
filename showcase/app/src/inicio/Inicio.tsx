@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { Badge, Button, CopyField, Text, createPalette, nearestPaletteColor } from '@plenustech/design-system';
 import { version } from '../../../../package.json';
-import { familias } from '../catalogo';
+import { todasAsFamilias } from '../catalogo';
 import { Esteira } from './Esteira';
 import { Familias } from './Familias';
 import { GITHUB } from './enderecos';
@@ -19,7 +19,7 @@ const PALETAS_PRONTAS = [
 
 type Paleta = { nome: (typeof PALETAS_PRONTAS)[number]['nome'] } | { cor: string };
 
-const totalDeComponentes = familias
+const totalDeComponentes = todasAsFamilias
   .flatMap((familia) => familia.componentes)
   .filter((componente) => !componente.previsto).length;
 

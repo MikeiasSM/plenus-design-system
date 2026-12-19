@@ -81,11 +81,12 @@
 
 .fragmentos {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--pl-space-6);
 }
 
 .fragmento {
-  scroll-margin-top: 81px;
+  scroll-margin-top: var(--showcase-ancora);
 }
 
 .fragmento h3 {

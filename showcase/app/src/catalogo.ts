@@ -30,7 +30,7 @@ export function idDaFamilia(nome: string) {
     .replace(/[^a-z0-9]+/g, '-');
 }
 
-/** As familias e os papeis de `COMPONENTS-CATALOG.md`, na mesma ordem. */
+/** As familias de componentes e os papeis de `COMPONENTS-CATALOG.md`, na mesma ordem. */
 export const familias: readonly Familia[] = [
   {
     nome: 'Ações',
@@ -214,24 +214,6 @@ export const familias: readonly Familia[] = [
     ],
   },
   {
-    nome: 'Fundamentos',
-    componentes: [
-      componente(
-        'Paletas',
-        'Paletas de marca prontas e próprias, por data-palette e createPalette, e o esquema de cor, por useColorScheme.',
-        { importa: 'createPalette' },
-      ),
-    ],
-  },
-  {
-    nome: 'Ícones',
-    componentes: [componente('Icon', 'Biblioteca oficial de ícones do Design System.', { importa: 'IconSearch' })],
-  },
-  {
-    nome: 'Tipografia',
-    componentes: [componente('Text', 'Texto com papel tipográfico e tom, em uma linha ou truncado.')],
-  },
-  {
     nome: 'Acessibilidade',
     componentes: [
       componente(
@@ -257,3 +239,20 @@ export const familias: readonly Familia[] = [
     ],
   },
 ];
+
+/** Paletas, ícones e tipografia: componentes que o Showcase mostra em Fundamentos, e não entre as famílias. */
+export const fundamentos: Familia = {
+  nome: 'Fundamentos',
+  componentes: [
+    componente(
+      'Paletas',
+      'Paletas de marca prontas e próprias, por data-palette e createPalette, e o esquema de cor, por useColorScheme.',
+      { importa: 'createPalette' },
+    ),
+    componente('Icon', 'Biblioteca oficial de ícones do Design System.', { importa: 'IconSearch' }),
+    componente('Text', 'Texto com papel tipográfico e tom, em uma linha ou truncado.'),
+  ],
+};
+
+/** Toda página de componente, de qualquer família ou de Fundamentos. */
+export const todasAsFamilias: readonly Familia[] = [...familias, fundamentos];

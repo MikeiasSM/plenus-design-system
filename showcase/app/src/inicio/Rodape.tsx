@@ -6,7 +6,7 @@ import { GITHUB, NPM } from './enderecos';
 const GRUPOS = [
   {
     links: [
-      { href: '#/visao-geral', rotulo: 'Visão geral' },
+      { href: '#/visao-geral', rotulo: 'Introdução' },
       { href: '#/fundamentos', rotulo: 'Fundamentos' },
       { href: CAMINHO_DOS_PATTERNS, rotulo: 'Patterns' },
       { href: CAMINHO_DAS_COMPOSICOES, rotulo: 'Composições' },

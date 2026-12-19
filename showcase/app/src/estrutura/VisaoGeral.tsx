@@ -5,7 +5,7 @@ export function VisaoGeral({ familias }: { familias: readonly Familia[] }) {
     <article className="page-content overview">
       <p className="crumb">Plenus Design System</p>
       <div className="page-title">
-        <h1>Componentes</h1>
+        <h1>Introdução</h1>
       </div>
       <p className="page-lead">
         Cada componente tem a própria página: playground ao vivo, exemplos de uso, variantes, modos e estados,
