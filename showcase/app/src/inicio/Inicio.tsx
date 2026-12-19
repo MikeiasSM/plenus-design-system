@@ -5,7 +5,6 @@ import { familias } from '../catalogo';
 import { Esteira } from './Esteira';
 import { Familias } from './Familias';
 import { GITHUB } from './enderecos';
-import { Pilha } from './Pilha';
 import { Rodape } from './Rodape';
 import './inicio.css';
 
@@ -98,10 +97,8 @@ export function Inicio() {
             </div>
           </div>
         </div>
-        <Pilha />
+        <Esteira />
       </section>
-
-      <Esteira />
 
       <Familias total={totalDeComponentes} />
 

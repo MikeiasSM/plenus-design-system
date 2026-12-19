@@ -1,7 +1,7 @@
 /* Leiaute da página de entrada: hero, esteira, famílias e rodapé. Estilo de componente é da biblioteca. */
 
 .inicio {
-  --inicio-janela: 620px;
+  --inicio-topo: 61px;
   --inicio-largura: 1320px;
 
   display: block;
@@ -23,14 +23,29 @@
 /* ---- Hero ---------------------------------------------------------------- */
 
 .inicio-hero {
+  /* As colunas da esteira têm a largura de quando eram quatro no conteúdo; a da Agenda cabe o Calendar. */
+  --esteira-agenda: calc(7 * 2.5rem + 2 * var(--pl-space-5) + 2px);
+  --esteira-coluna: calc(
+    (var(--inicio-largura) - 2 * var(--pl-space-6) - 3 * var(--pl-space-4) - var(--esteira-agenda)) / 3
+  );
+  --esteira-nitidas: calc(var(--esteira-coluna) + var(--pl-space-4) + var(--esteira-agenda));
+  --esteira-largura: calc(var(--esteira-coluna) + var(--pl-space-4) + var(--esteira-nitidas));
+  --inicio-texto: 520px;
+  --inicio-degrade: calc(var(--inicio-texto) * 0.2);
+
   position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: var(--pl-space-5);
-  align-items: center;
+  grid-template-columns: minmax(
+    0,
+    min(var(--inicio-texto), 100% - var(--esteira-nitidas) - var(--pl-space-4) - var(--inicio-degrade))
+  );
+  align-items: stretch;
   max-width: var(--inicio-largura);
+  min-height: calc(100vh - var(--inicio-topo));
+  min-height: calc(100dvh - var(--inicio-topo));
   margin: 0 auto;
-  padding: var(--pl-space-6) var(--pl-space-6) 0;
+  padding: 0 var(--pl-space-6);
 }
 
 .inicio-hero::before {
@@ -47,6 +62,10 @@
 }
 
 .inicio-hero-texto {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  padding-block: var(--pl-space-6);
   display: grid;
   gap: var(--pl-space-4);
   justify-items: start;
@@ -150,184 +169,48 @@
   cursor: pointer;
 }
 
-/* Pilha isométrica das quatro camadas */
-.inicio-palco {
-  display: grid;
-  height: 540px;
-  padding-top: 230px;
-  place-items: center;
-  perspective: 1600px;
-}
-
-.pilha {
-  position: relative;
-  width: 300px;
-  height: 180px;
-  transform: rotateX(58deg) rotateZ(-38deg);
-  transform-style: preserve-3d;
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.inicio-palco:hover .pilha {
-  transform: rotateX(52deg) rotateZ(-30deg) scale(1.03);
-}
-
-.camada {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  align-content: start;
-  gap: var(--pl-space-3);
-  padding: var(--pl-space-4);
-  overflow: hidden;
-  border: 1px solid var(--pl-color-border);
-  border-radius: var(--pl-radius-md);
-  background: color-mix(in oklab, var(--pl-color-surface) 94%, transparent);
-  box-shadow: var(--pl-sh-3);
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.camada-2 {
-  transform: translateZ(90px);
-}
-
-.camada-3 {
-  transform: translateZ(180px);
-}
-
-.camada-4 {
-  transform: translateZ(270px);
-}
-
-.inicio-palco:hover .camada-2 {
-  transform: translateZ(100px);
-}
-
-.inicio-palco:hover .camada-3 {
-  transform: translateZ(200px);
-}
-
-.inicio-palco:hover .camada-4 {
-  transform: translateZ(300px);
-}
-
-.camada-rotulo {
-  position: absolute;
-  right: var(--pl-space-3);
-  bottom: var(--pl-space-2);
-  font-weight: 600;
-}
-
-.camada-linha {
-  display: flex;
-  align-items: center;
-  gap: var(--pl-space-2);
-}
-
-.camada-linha-entre {
-  justify-content: space-between;
-}
-
-.inicio-amostras {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--pl-space-2);
-}
-
-.inicio-amostras i {
-  height: 54px;
-  border-radius: var(--pl-radius-sm);
-}
-
-.tipos {
-  display: flex;
-  align-items: baseline;
-  gap: var(--pl-space-3);
-}
-
-.tipo-grande {
-  font-family: var(--pl-font-heading);
-  font-size: var(--pl-type-headline-large-size);
-  font-weight: 600;
-}
-
-.tela {
-  display: grid;
-  grid-template-columns: 34px 1fr;
-  gap: var(--pl-space-3);
-}
-
-.tela-menu,
-.tela-linhas {
-  display: grid;
-  gap: var(--pl-space-2);
-  align-content: start;
-}
-
-.tela-menu i {
-  height: 14px;
-  border-radius: var(--pl-radius-sm);
-  background: var(--pl-color-surface-muted);
-}
-
-.tela-menu i:first-child {
-  background: var(--pl-color-primary);
-}
-
-.tela-linhas div {
-  display: flex;
-  align-items: center;
-  gap: var(--pl-space-2);
-}
-
-.tela-linhas i {
-  width: 14px;
-  height: 14px;
-  border-radius: var(--pl-radius-sm);
-  background: var(--pl-color-primary-container);
-}
-
-.tela-linhas b {
-  flex: 1;
-  height: 8px;
-  border-radius: var(--pl-radius-full);
-  background: var(--pl-color-surface-muted);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .pilha {
-    animation: flutua 7s ease-in-out infinite;
-  }
-
-  @keyframes flutua {
-    50% {
-      translate: 0 -10px;
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pilha,
-  .camada {
-    transition: none;
-  }
-}
-
 /* ---- Esteira ------------------------------------------------------------- */
 
+/* A coluna de fundo passa sob o texto. O véu da cor da página fica quase opaco até o fim do texto, pelo contraste, e some
+   a 70% da largura das colunas. */
 .esteira {
-  max-width: var(--inicio-largura);
-  margin: 0 auto;
-  padding: 0 var(--pl-space-6);
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.esteira::after {
+  --fim-do-texto: calc(
+    var(--pl-space-6) +
+      min(
+        var(--inicio-texto),
+        100% - var(--pl-space-6) + 0.3 * var(--esteira-largura) - var(--esteira-nitidas) - var(--pl-space-4) -
+          var(--inicio-degrade)
+      )
+  );
+  --resto: calc(100% - var(--fim-do-texto));
+
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--pl-space-6) + 0.3 * var(--esteira-largura)) 0 0;
+  background: linear-gradient(
+    to right,
+    var(--pl-color-background),
+    color-mix(in srgb, var(--pl-color-background) 92%, transparent) var(--fim-do-texto),
+    color-mix(in srgb, var(--pl-color-background) 62%, transparent) calc(var(--fim-do-texto) + 0.3 * var(--resto)),
+    color-mix(in srgb, var(--pl-color-background) 28%, transparent) calc(var(--fim-do-texto) + 0.65 * var(--resto)),
+    transparent
+  );
+  pointer-events: none;
 }
 
 .esteira-janela {
+  position: absolute;
+  inset: 0 var(--pl-space-6) 0 auto;
   display: grid;
-  /* A quarta coluna não fica mais estreita que o Calendar da Agenda: sete dias de 2,5rem, o respiro do Card e a borda. */
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(calc(7 * 2.5rem + 2 * var(--pl-space-5) + 2px), 1fr);
+  grid-template-columns: var(--esteira-coluna) var(--esteira-coluna) var(--esteira-agenda);
   gap: var(--pl-space-4);
-  height: var(--inicio-janela);
-  mask-image: linear-gradient(transparent, black 10%, black 85%, transparent);
+  mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
 }
 
 .esteira-coluna {
@@ -430,7 +313,7 @@
   justify-items: center;
   max-width: var(--inicio-largura);
   margin: 0 auto;
-  padding: var(--pl-space-5) var(--pl-space-6) calc(var(--pl-space-7) * 1.5);
+  padding: var(--pl-space-7) var(--pl-space-6) calc(var(--pl-space-7) * 1.5);
   text-align: center;
 }
 
@@ -440,14 +323,14 @@
   line-height: 1.15;
 }
 
-.inicio-numero {
-  font-variant-numeric: tabular-nums;
-}
-
 .inicio-familias > p {
   margin: 0 0 var(--pl-space-4);
   color: var(--pl-color-text-secondary);
   font-size: var(--pl-type-title-size);
+}
+
+.inicio-numero {
+  font-variant-numeric: tabular-nums;
 }
 
 .inicio-familias-grade {
@@ -472,8 +355,8 @@
 
 .inicio-familia {
   display: grid;
+  grid-template-rows: 1fr auto;
   gap: var(--pl-space-3);
-  align-content: start;
   padding: var(--pl-space-3);
   border: 1px solid var(--pl-color-border);
   border-radius: var(--pl-radius-md);
@@ -506,7 +389,7 @@
   gap: var(--pl-space-2);
   align-items: center;
   justify-content: center;
-  height: 112px;
+  min-height: 136px;
   padding: var(--pl-space-3);
   overflow: hidden;
   border-radius: var(--pl-radius-md);
@@ -584,6 +467,7 @@
   display: grid;
   flex: none;
   width: 170px;
+  margin-block: calc(var(--pl-space-5) * -1);
   padding: var(--pl-space-3);
   scale: 0.68;
 }
@@ -616,9 +500,8 @@
 }
 
 .inicio-mini-icones {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: var(--pl-space-3) var(--pl-space-4);
+  display: flex;
+  gap: var(--pl-space-3);
   color: var(--pl-color-text-secondary);
 }
 
@@ -635,10 +518,26 @@
   line-height: 1;
 }
 
-.inicio-mini-foco {
-  padding: var(--pl-space-1);
-  border-radius: var(--pl-radius-md);
-  outline: 2px solid var(--pl-color-primary-outline);
+.inicio-mini-dados {
+  width: 100%;
+  max-width: 520px;
+  text-align: start;
+}
+
+/* O contêiner é o containing block do canto fixo; o canto o preenche e centra o aviso na altura. */
+.inicio-mini-toast {
+  flex: 1;
+  align-self: stretch;
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+  transform: translateZ(0);
+}
+
+.inicio-mini-toast > .inicio-mini-toast-canto {
+  inset: 0;
+  width: auto;
+  justify-content: center;
 }
 
 .inicio-mini-blocos {
@@ -901,30 +800,22 @@
 
 /* ---- Larguras menores ---------------------------------------------------- */
 
-/* Abaixo disto, quatro colunas deixam os cartões estreitos demais para os componentes. */
-@media (width <= 1320px) {
-  .esteira-janela {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+/* Abaixo disto, a Agenda não cabe ao lado do texto: ficam a coluna de fundo e a primeira. */
+@media (width <= 1240px) {
+  .inicio-hero {
+    --esteira-nitidas: var(--esteira-coluna);
   }
 
-  .esteira-coluna:nth-child(n + 4) {
+  .esteira-janela {
+    grid-template-columns: var(--esteira-coluna) var(--esteira-coluna);
+  }
+
+  .esteira-coluna:nth-child(3) {
     display: none;
   }
 }
 
 @media (width <= 1100px) {
-  .inicio {
-    --inicio-janela: 560px;
-  }
-
-  .esteira-janela {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .esteira-coluna:nth-child(n + 3) {
-    display: none;
-  }
-
   .inicio-familias-grade {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -944,7 +835,22 @@
 
 @media (width <= 900px) {
   .inicio-hero {
+    grid-template-rows: auto minmax(360px, 1fr);
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .esteira {
+    position: relative;
+    inset: auto;
+  }
+
+  .esteira::after {
+    display: none;
+  }
+
+  .esteira-janela {
+    inset: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .inicio-hero::before {
@@ -954,49 +860,26 @@
       transparent 70%
     );
   }
-
-  .inicio-palco {
-    height: 390px;
-    padding-top: 168px;
-  }
-
-  .pilha {
-    scale: 0.8;
-  }
 }
 
 @media (width <= 640px) {
   .inicio-hero,
-  .esteira,
   .inicio-familias,
   .rodape-corpo,
   .rodape-base {
     padding-inline: var(--pl-space-4);
   }
 
-  .inicio {
-    --inicio-janela: 480px;
-  }
-
-  .inicio-hero {
-    padding-top: var(--pl-space-6);
-  }
-
   .esteira-janela {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .esteira-coluna:nth-child(n + 2) {
+  .esteira-coluna:nth-child(1) {
     display: none;
   }
 
-  .inicio-palco {
-    height: 330px;
-    padding-top: 152px;
-  }
-
-  .pilha {
-    scale: 0.72;
+  .inicio-familias-grade {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .rodape-corpo {

@@ -1,13 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import {
-  Alert,
   Badge,
   Breadcrumb,
   Button,
   ButtonIcon,
   Card,
   ChartBar,
-  Checkbox,
   IconCalendar,
   IconFilter,
   IconLightning,
@@ -19,77 +17,30 @@ import {
   IconTrash,
   InputText,
   Kbd,
-  Pagination,
-  Progress,
   SegmentedControl,
-  Sparkline,
-  Switch,
   Tag,
+  Table,
   Text,
   VisuallyHidden,
+  ToastProvider,
+  ToastRegion,
+  useToast,
+  formatCurrency,
 } from '@plenustech/design-system';
 import { familias, idDaFamilia } from '../catalogo';
 import { telas } from '../composicoes/telas';
 import { patterns } from '../patterns/catalogo';
+import { useAoEntrar, useContagem } from './useContagem';
 
-const DURACAO_DA_CONTAGEM = 1000;
 const ACENTO = 'var(--pl-color-primary)';
-const semMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** Verdadeiro, para sempre, a partir da primeira vez que o elemento aparece na tela. */
-function useAoEntrar<T extends Element>() {
-  const ref = useRef<T>(null);
-  const [visivel, setVisivel] = useState(false);
-
-  useEffect(() => {
-    const elemento = ref.current;
-    if (!elemento) {
-      return;
-    }
-    const observador = new IntersectionObserver(
-      ([entrada]) => {
-        if (entrada.isIntersecting) {
-          setVisivel(true);
-          observador.disconnect();
-        }
-      },
-      { threshold: 0.15 },
-    );
-    observador.observe(elemento);
-    return () => observador.disconnect();
-  }, []);
-
-  return [ref, visivel] as const;
-}
-
-/** Conta de 0 a `total` uma vez, quando `ativo`; sem movimento, mostra o total desde o início. */
-function useContagem(total: number, ativo: boolean) {
-  const [valor, setValor] = useState(() => (semMovimento() ? total : 0));
-
-  useEffect(() => {
-    if (!ativo || semMovimento()) {
-      return;
-    }
-    let quadro = 0;
-    let inicio: number | undefined;
-    const passo = (agora: number) => {
-      inicio ??= agora;
-      const andamento = Math.min((agora - inicio) / DURACAO_DA_CONTAGEM, 1);
-      setValor(Math.round(total * (1 - (1 - andamento) ** 3)));
-      if (andamento < 1) {
-        quadro = requestAnimationFrame(passo);
-      }
-    };
-    quadro = requestAnimationFrame(passo);
-    return () => cancelAnimationFrame(quadro);
-  }, [ativo, total]);
-
-  return valor;
-}
 
 const MESES = ['J', 'A', 'S', 'O', 'N', 'D'];
-const TENDENCIA = [3, 5, 4, 7, 6, 9, 8, 11];
 const AMOSTRAS = [10, 30, 40, 50, 80];
+const PEDIDOS = [
+  { cliente: 'Aurora Ltda', id: '1042', situacao: 'Pago', tom: 'success', valor: 4820 },
+  { cliente: 'Casa Verde', id: '1043', situacao: 'Aberto', tom: 'warning', valor: 1290.5 },
+  { cliente: 'Ótica Sol', id: '1044', situacao: 'Atrasado', tom: 'danger', valor: 760 },
+] as const;
 const ICONES = [IconSearch, IconStar, IconCalendar, IconFilter, IconPencil, IconTrash, IconLink, IconLightning];
 
 function Barras({ quantidade }: { quantidade: number }) {
@@ -102,27 +53,30 @@ function Barras({ quantidade }: { quantidade: number }) {
   );
 }
 
+/** O contêiner prende o `position: fixed` do canto de avisos, e o `ToastProvider` local o isola do resto da página. */
+function MiniaturaDoToast() {
+  const { dismissToast, showToast } = useToast();
+
+  useEffect(() => {
+    const id = showToast({ duration: null, title: 'Pedido salvo', tone: 'success' });
+    return () => dismissToast(id);
+  }, [dismissToast, showToast]);
+
+  return (
+    <div className="inicio-mini-toast">
+      <ToastRegion className="inicio-mini-toast-canto" />
+    </div>
+  );
+}
+
 const MINIATURAS: Record<string, () => ReactNode> = {
   Ações: () => (
-    <>
-      <div className="inicio-mini-linha">
-        <Button size="sm">Salvar</Button>
-        <ButtonIcon icon={<IconPlus />} label="Adicionar" size="sm" />
-      </div>
-      <Button size="sm" variant="secondary">
-        Cancelar
-      </Button>
-    </>
+    <div className="inicio-mini-linha">
+      <Button size="sm">Salvar</Button>
+      <ButtonIcon icon={<IconPlus />} label="Adicionar" size="sm" />
+    </div>
   ),
-  Formulários: () => (
-    <>
-      <InputText aria-label="Nome" placeholder="Nome" size="sm" />
-      <div className="inicio-mini-linha">
-        <Checkbox aria-label="Aceito" checked onCheckedChange={() => undefined} />
-        <Switch aria-label="Ativo" checked onCheckedChange={() => undefined} />
-      </div>
-    </>
-  ),
+  Formulários: () => <InputText aria-label="Nome" placeholder="Nome" size="sm" />,
   'Listagem e escolha': () => (
     <SegmentedControl
       items={[
@@ -136,25 +90,39 @@ const MINIATURAS: Record<string, () => ReactNode> = {
     />
   ),
   Dados: () => (
-    <>
-      <div className="inicio-mini-linha inicio-mini-entre">
-        <Text variant="caption">#1042</Text>
-        <Badge tone="success">Pago</Badge>
-      </div>
-      <div className="inicio-mini-linha inicio-mini-entre">
-        <Text variant="caption">#1043</Text>
-        <Badge tone="warning">Aberto</Badge>
-      </div>
-      <Tag>Cliente</Tag>
-    </>
+    <div className="inicio-mini-dados">
+      <Table label="Pedidos" size="sm">
+        <Table.Header>
+          <Table.Column id="pedido">Pedido</Table.Column>
+          <Table.Column hideBelow={500} id="cliente">
+            Cliente
+          </Table.Column>
+          <Table.Column hideBelow={360} id="valor" numeric>
+            Valor
+          </Table.Column>
+          <Table.Column id="situacao">Situação</Table.Column>
+        </Table.Header>
+        <Table.Body items={PEDIDOS}>
+          {(pedido) => (
+            <Table.Row id={pedido.id}>
+              <Table.Cell>#{pedido.id}</Table.Cell>
+              <Table.Cell>{pedido.cliente}</Table.Cell>
+              <Table.Cell>{formatCurrency(pedido.valor)}</Table.Cell>
+              <Table.Cell>
+                <Badge tone={pedido.tom}>{pedido.situacao}</Badge>
+              </Table.Cell>
+            </Table.Row>
+          )}
+        </Table.Body>
+      </Table>
+    </div>
   ),
   Gráficos: () => (
     <div className="inicio-mini-graficos">
-      <Sparkline data={TENDENCIA} label="Tendência" width="100%" />
       <ChartBar
         accent={ACENTO}
         categories={MESES}
-        height={64}
+        height={72}
         hideTitle
         legend="none"
         series={[{ label: 'Vendas', values: [4, 6, 5, 8, 7, 10] }]}
@@ -164,19 +132,11 @@ const MINIATURAS: Record<string, () => ReactNode> = {
     </div>
   ),
   Feedback: () => (
-    <>
-      <Alert title="Salvo" tone="success">
-        Tudo certo.
-      </Alert>
-      <Progress label="Envio" size="sm" value={65} />
-    </>
+    <ToastProvider>
+      <MiniaturaDoToast />
+    </ToastProvider>
   ),
-  Navegação: () => (
-    <>
-      <Breadcrumb items={[{ label: 'Pedidos' }, { label: '1042' }]} label="Trilha" />
-      <Pagination compact onPageChange={() => undefined} page={2} pageCount={8} />
-    </>
-  ),
+  Navegação: () => <Breadcrumb items={[{ label: 'Pedidos' }, { label: '1042' }]} label="Trilha" />,
   Sobreposições: () => (
     <div className="inicio-mini-dialogo">
       <span className="inicio-mini-fundo" />
@@ -216,17 +176,10 @@ const MINIATURAS: Record<string, () => ReactNode> = {
     </div>
   ),
   Acessibilidade: () => (
-    <>
-      <div className="inicio-mini-linha">
-        <Kbd keys={['Tab']} />
-        <Kbd keys={['Enter']} />
-      </div>
-      <span className="inicio-mini-foco">
-        <Button size="sm" variant="secondary">
-          Foco
-        </Button>
-      </span>
-    </>
+    <div className="inicio-mini-linha">
+      <Kbd keys={['Tab']} />
+      <Kbd keys={['Enter']} />
+    </div>
   ),
   Leiaute: () => (
     <div className="inicio-mini-blocos">
