@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FileUpload, Switch, type FileUploadItem } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const MB = 1024 ** 2;
 
@@ -200,13 +200,12 @@ const CODIGO_DAS_VARIANTES = `<FileUpload
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         <FileUpload accept=".pdf,image/*" label="Um arquivo" maxSize={5 * MB} onFilesSelected={() => undefined} />
         <FileUpload accept="image/*" label="Galeria" maxSize={10 * MB} multiple onFilesSelected={() => undefined} />
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 
@@ -215,21 +214,7 @@ function Modos() {
     <div className="stack">
       <div className="subsection">
         <h3>Estados da zona</h3>
-        <div className="demo-grid">
-          <FileUpload
-            accept="video/*"
-            error="O arquivo passa de 200 MB."
-            label="Com erro"
-            maxSize={200 * MB}
-            onFilesSelected={() => undefined}
-          />
-          <FileUpload accept=".pdf" disabled label="Desabilitado" onFilesSelected={() => undefined} />
-        </div>
-        <p className="note">
-          Arrastar por cima troca o tracejado por linha cheia na cor principal. Solto na zona desabilitada, o arquivo é
-          ignorado.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<FileUpload
   label="Com erro"
   accept="video/*"
@@ -238,25 +223,26 @@ function Modos() {
   onFilesSelected={receber}
 />
 <FileUpload label="Desabilitado" accept=".pdf" disabled onFilesSelected={receber} />`}
-        />
+        >
+          <div className="demo-grid">
+            <FileUpload
+              accept="video/*"
+              error="O arquivo passa de 200 MB."
+              label="Com erro"
+              maxSize={200 * MB}
+              onFilesSelected={() => undefined}
+            />
+            <FileUpload accept=".pdf" disabled label="Desabilitado" onFilesSelected={() => undefined} />
+          </div>
+        </Demonstracao>
+        <p className="note">
+          Arrastar por cima troca o tracejado por linha cheia na cor principal. Solto na zona desabilitada, o arquivo é
+          ignorado.
+        </p>
       </div>
       <div className="subsection">
         <h3>Estados de cada envio</h3>
-        <div style={{ maxWidth: 520 }}>
-          <FileUpload
-            items={ESTADOS}
-            label="Arquivos"
-            onCancel={() => undefined}
-            onFilesSelected={() => undefined}
-            onRemove={() => undefined}
-            onRetry={() => undefined}
-          />
-        </div>
-        <p className="note">
-          Subindo: Progress e cancelar. Enviado: remover. Com erro: a mensagem do produto, tentar de novo quando houver
-          onRetry, e remover. Cada ação só aparece com o callback dela.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<FileUpload
   label="Arquivos"
   items={envios}
@@ -265,7 +251,22 @@ function Modos() {
   onRetry={reenviar}
   onRemove={remover}
 />`}
-        />
+        >
+          <div style={{ maxWidth: 520 }}>
+            <FileUpload
+              items={ESTADOS}
+              label="Arquivos"
+              onCancel={() => undefined}
+              onFilesSelected={() => undefined}
+              onRemove={() => undefined}
+              onRetry={() => undefined}
+            />
+          </div>
+        </Demonstracao>
+        <p className="note">
+          Subindo: Progress e cancelar. Enviado: remover. Com erro: a mensagem do produto, tentar de novo quando houver
+          onRetry, e remover. Cada ação só aparece com o callback dela.
+        </p>
       </div>
     </div>
   );

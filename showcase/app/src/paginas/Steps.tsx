@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, Steps, type StepItem } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const ETAPAS_DO_EMAIL: StepItem[] = [
   { key: 'conta', label: 'Conta', description: 'Remetente e nome' },
@@ -141,14 +141,15 @@ function Variantes() {
           <h3>
             <code>current=&quot;{chave}&quot;</code>
           </h3>
-          <Steps current={chave} items={ETAPAS_DO_EMAIL} label={`Etapas do e-mail, em ${chave}`} />
-          <VerCodigo
+          <Demonstracao
             codigo={`<Steps
   label="Etapas do e-mail"
   items={etapas}
   current="${chave}"
 />`}
-          />
+          >
+            <Steps current={chave} items={ETAPAS_DO_EMAIL} label={`Etapas do e-mail, em ${chave}`} />
+          </Demonstracao>
         </div>
       ))}
     </div>

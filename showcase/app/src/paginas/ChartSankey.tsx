@@ -8,7 +8,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import { OPCOES_DE_ACCENT, accentDa, formatarCompacto, FORMATOS } from '../dadosDosGraficos';
 import { DecomposicaoDoSankey } from '../estrutura/decomposicao';
 
@@ -201,18 +201,7 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Fluxo com ciclo</h3>
-        <ChartSankey
-          flows={[
-            { source: 'Em análise', target: 'Devolvido', value: 40 },
-            { source: 'Devolvido', target: 'Em análise', value: 25 },
-          ]}
-          title="Propostas devolvidas"
-        />
-        <p className="note">
-          Um diagrama de fluxo é acíclico. O ciclo, e também o autolaço, é anunciado com <code>cyclicMessage</code> em
-          vez de derrubar a página ou descartar ligações pelas costas.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<ChartSankey
   title="Propostas devolvidas"
   flows={[
@@ -220,7 +209,19 @@ function Modos() {
     { source: 'Devolvido', target: 'Em análise', value: 25 },
   ]}
 />`}
-        />
+        >
+          <ChartSankey
+            flows={[
+              { source: 'Em análise', target: 'Devolvido', value: 40 },
+              { source: 'Devolvido', target: 'Em análise', value: 25 },
+            ]}
+            title="Propostas devolvidas"
+          />
+        </Demonstracao>
+        <p className="note">
+          Um diagrama de fluxo é acíclico. O ciclo, e também o autolaço, é anunciado com <code>cyclicMessage</code> em
+          vez de derrubar a página ou descartar ligações pelas costas.
+        </p>
       </div>
     </div>
   );

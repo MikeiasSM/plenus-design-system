@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Badge, Button, Card, LinkList } from '@plenustech/design-system';
+import { Badge, Button, Card, LinkList, VisuallyHidden } from '@plenustech/design-system';
+import { Cabecalho } from '../estrutura/Cabecalho';
 import { Demonstracao } from '../estrutura/Demonstracao';
+import { IndiceLateral, IndiceRecolhido } from '../estrutura/NestaPagina';
 import { CAMINHO_DOS_PATTERNS } from '../patterns/catalogo';
 import { paginaDoComponente } from '../patterns/Patterns';
 import { CAMINHO_DAS_COMPOSICOES } from './menu';
@@ -12,12 +14,14 @@ function DemonstracaoDoFragmento({ fragmento, tela }: { fragmento: Fragmento; te
   const { Previa } = fragmento;
 
   return (
-    <section aria-labelledby={`titulo-fragment-${fragmento.id}`} className="fragmento" id={`fragment-${fragmento.id}`}>
-      <h3 id={`titulo-fragment-${fragmento.id}`}>{fragmento.nome}</h3>
-      <p className="fragmento-descricao">{fragmento.descricao}</p>
-      <p className="fragmento-componentes">Usa {fragmento.componentes.join(', ')}.</p>
+    <section aria-label={fragmento.nome} className="fragmento" id={`fragment-${fragmento.id}`}>
       <Demonstracao
         codigo={fragmento.codigo}
+        descricao={
+          <>
+            {fragmento.descricao} <span className="fragmento-componentes">Usa {fragmento.componentes.join(', ')}.</span>
+          </>
+        }
         janela={fragmento.largura ? { rota: `${tela}/${fragmento.id}` } : undefined}
         ligacao={
           fragmento.pattern
@@ -25,6 +29,7 @@ function DemonstracaoDoFragmento({ fragmento, tela }: { fragmento: Fragmento; te
             : undefined
         }
         nome={fragmento.nome}
+        titulo={fragmento.nome}
       >
         <Previa />
       </Demonstracao>
@@ -35,14 +40,11 @@ function DemonstracaoDoFragmento({ fragmento, tela }: { fragmento: Fragmento; te
 function IndiceDasComposicoes() {
   return (
     <article className="page-content overview">
-      <p className="crumb">Composições</p>
-      <div className="page-title">
-        <h1>Composições de tela</h1>
-      </div>
-      <p className="page-lead">
-        Telas completas montadas só com os componentes da biblioteca, dentro de um <code>AppShell</code>. Os dados são
-        de exemplo e ficam no Showcase. Cada tela traz a regra de composição, os componentes que usa e a estrutura.
-      </p>
+      <Cabecalho
+        resumo="Telas completas montadas só com os componentes da biblioteca."
+        titulo="Composições de tela"
+        trilha={[{ label: 'Composições' }]}
+      />
       <Card>
         <Card.Body flush>
           <LinkList aria-label="Composições de tela" layout="grid">
@@ -57,6 +59,10 @@ function IndiceDasComposicoes() {
           </LinkList>
         </Card.Body>
       </Card>
+      <p className="note">
+        Cada tela roda dentro de um <code>AppShell</code>, com dados de exemplo que ficam no Showcase, e traz a regra de
+        composição, os componentes que usa e a estrutura.
+      </p>
     </article>
   );
 }
@@ -115,33 +121,36 @@ export function Composicoes({ tela: id }: { tela: string }) {
   const { Componente } = tela;
   const caminho = `${CAMINHO_DAS_COMPOSICOES}/${tela.id}`;
   const fragments = tela.fragments ?? [];
+  const itens = [
+    { href: `${caminho}/exemplo-completo`, rotulo: 'Exemplo completo' },
+    ...(fragments.length > 0
+      ? [
+          { href: `${caminho}/fragments`, rotulo: 'Fragments' },
+          ...fragments.map((fragmento) => ({
+            href: `${caminho}/fragment-${fragmento.id}`,
+            recuado: true,
+            rotulo: fragmento.nome,
+          })),
+        ]
+      : []),
+    { href: `${caminho}/regra-de-composicao`, rotulo: 'Regra de composição' },
+  ];
 
   return (
     <div className="page">
+      <IndiceLateral itens={itens} />
       <article className="page-content composicao">
-        <p className="crumb">Composições</p>
-        <div className="page-title">
-          <h1>{tela.nome}</h1>
-        </div>
-        <p className="page-lead">{tela.resumo}</p>
+        <Cabecalho
+          resumo={tela.resumo}
+          titulo={tela.nome}
+          trilha={[{ href: CAMINHO_DAS_COMPOSICOES, label: 'Composições' }, { label: tela.nome }]}
+        />
+        <IndiceRecolhido itens={itens} />
 
-        {fragments.length > 0 && (
-          <section aria-labelledby="titulo-fragments" className="section" id="fragments">
-            <h2 id="titulo-fragments">Fragments</h2>
-            <p className="section-sub">
-              Os trechos da tela que dá para copiar e usar sozinhos, cada um com a prévia funcionando.
-            </p>
-            <div className="fragmentos">
-              {fragments.map((fragmento) => (
-                <DemonstracaoDoFragmento fragmento={fragmento} key={fragmento.id} tela={tela.id} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section aria-labelledby="titulo-exemplo-completo" className="section" id="exemplo-completo">
-          <h2 id="titulo-exemplo-completo">Exemplo completo</h2>
-          <p className="section-sub">A tela inteira, dentro do AppShell da aplicação de exemplo.</p>
+        <section aria-labelledby="titulo-exemplo-completo" className="section section-previa" id="exemplo-completo">
+          <VisuallyHidden>
+            <h2 id="titulo-exemplo-completo">Exemplo completo</h2>
+          </VisuallyHidden>
           <Demonstracao
             acao={
               <Button onClick={() => setJanelaInteira(true)} ref={botaoDeOcupar} size="sm" variant="ghost">
@@ -177,6 +186,20 @@ export function Composicoes({ tela: id }: { tela: string }) {
           </Demonstracao>
         </section>
 
+        {fragments.length > 0 && (
+          <section aria-labelledby="titulo-fragments" className="section" id="fragments">
+            <h2 id="titulo-fragments">Fragments</h2>
+            <p className="section-sub">
+              Os trechos da tela que dá para copiar e usar sozinhos, cada um com a prévia funcionando.
+            </p>
+            <div className="fragmentos">
+              {fragments.map((fragmento) => (
+                <DemonstracaoDoFragmento fragmento={fragmento} key={fragmento.id} tela={tela.id} />
+              ))}
+            </div>
+          </section>
+        )}
+
         <section aria-labelledby="titulo-regra" className="section apoio" id="regra-de-composicao">
           <h2 id="titulo-regra">Regra de composição</h2>
           <p>{tela.nota}</p>
@@ -200,22 +223,6 @@ export function Composicoes({ tela: id }: { tela: string }) {
           </ul>
         </section>
       </article>
-
-      <nav aria-label="Nesta página" className="toc">
-        <p>Nesta página</p>
-        {fragments.length > 0 && (
-          <>
-            <a href={`${caminho}/fragments`}>Fragments</a>
-            {fragments.map((fragmento) => (
-              <a className="toc-fundo" href={`${caminho}/fragment-${fragmento.id}`} key={fragmento.id}>
-                {fragmento.nome}
-              </a>
-            ))}
-          </>
-        )}
-        <a href={`${caminho}/exemplo-completo`}>Exemplo completo</a>
-        <a href={`${caminho}/regra-de-composicao`}>Regra de composição</a>
-      </nav>
     </div>
   );
 }

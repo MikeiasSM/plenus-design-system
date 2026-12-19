@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { ColorPicker, Select, type ColorPickerSize } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const CORES = [
   { color: '#3F4143', label: 'Grafite', value: 'grafite' }, // pl-verificar-ignorar cor-fixa cores do seletor são o dado do exemplo
@@ -123,7 +123,7 @@ const CODIGO_DAS_VARIANTES = `<ColorPicker label="Cor" size="sm" defaultValue="a
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="matrix">
         <div className="matrix-row matrix-head">
           <span>size</span>
@@ -156,8 +156,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

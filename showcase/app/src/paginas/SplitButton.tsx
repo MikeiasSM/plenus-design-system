@@ -8,7 +8,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const VARIANTES = ['primary', 'secondary'] as const;
 const TAMANHOS = ['sm', 'md', 'lg'] as const;
@@ -137,7 +137,7 @@ const CODIGO_DAS_VARIANTES = `<SplitButton label="Salvar" variant="primary" item
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="matrix">
         <div className="matrix-row matrix-head">
           <span>variant</span>
@@ -162,8 +162,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

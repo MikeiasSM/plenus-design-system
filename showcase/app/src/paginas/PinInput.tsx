@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, PinInput, type PinInputSize, type PinInputType } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TIPOS = ['numeric', 'alphanumeric'] as const;
 const GRUPOS = ['nenhum', '3 e 3', '2, 2 e 2'] as const;
@@ -204,31 +204,33 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Estados</h3>
-        <div className="demo-grid">
-          <PinInput hint="Enviado por mensagem." label="Com ajuda" length={4} />
-          <PinInput defaultValue="48" error="Código incompleto." label="Com erro" length={4} />
-          <PinInput defaultValue="4829" label="Com máscara" length={4} mask />
-          <PinInput defaultValue="4829" disabled label="Desabilitado" length={4} />
-        </div>
-        <VerCodigo
+        <Demonstracao
           codigo={`<PinInput label="Com ajuda" length={4} hint="Enviado por mensagem." />
 <PinInput label="Com erro" length={4} error="Código incompleto." />
 <PinInput label="Com máscara" length={4} defaultValue="4829" mask />
 <PinInput label="Desabilitado" length={4} disabled />`}
-        />
+        >
+          <div className="demo-grid">
+            <PinInput hint="Enviado por mensagem." label="Com ajuda" length={4} />
+            <PinInput defaultValue="48" error="Código incompleto." label="Com erro" length={4} />
+            <PinInput defaultValue="4829" label="Com máscara" length={4} mask />
+            <PinInput defaultValue="4829" disabled label="Desabilitado" length={4} />
+          </div>
+        </Demonstracao>
       </div>
       <div className="subsection">
         <h3>Tamanhos</h3>
-        <div className="stack">
-          <PinInput label="Pequeno" length={4} size="sm" />
-          <PinInput label="Médio" length={4} />
-          <PinInput label="Grande" length={4} size="lg" />
-        </div>
-        <VerCodigo
+        <Demonstracao
           codigo={`<PinInput label="Pequeno" length={4} size="sm" />
 <PinInput label="Médio" length={4} />
 <PinInput label="Grande" length={4} size="lg" />`}
-        />
+        >
+          <div className="stack">
+            <PinInput label="Pequeno" length={4} size="sm" />
+            <PinInput label="Médio" length={4} />
+            <PinInput label="Grande" length={4} size="lg" />
+          </div>
+        </Demonstracao>
       </div>
     </div>
   );

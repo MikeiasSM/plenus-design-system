@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, DateTimePicker, formatDate, formatTime, type DateTimePickerSize } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -170,7 +170,7 @@ const CODIGO_DAS_VARIANTES = `<DateTimePicker label="Médio" />
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         <DateTimePicker label="Médio" />
         <DateTimePicker label="Pequeno" size="sm" />
@@ -179,8 +179,7 @@ function Variantes() {
         <DateTimePicker label="Obrigatório" required />
         <DateTimePicker disabled label="Desabilitado" value="2026-03-09T18:40" />
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

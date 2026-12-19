@@ -19,7 +19,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import { accentDa, OPCOES_DE_ACCENT, VISIBILIDADES } from '../dadosDosGraficos';
 import { DecomposicaoDoGauge } from '../estrutura/decomposicao';
 
@@ -572,7 +572,7 @@ const CODIGO_DAS_VARIANTES = `<ChartGauge title="SLA de atendimento" value={87.4
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         {(['fill', 'needle', 'fillAndNeedle'] as const).map((indicator) => (
           <div className="demo-box" key={indicator}>
@@ -591,8 +591,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 
@@ -603,54 +602,60 @@ const CODIGO_DOS_ESTADOS = `<ChartGauge title="Acima do máximo" value={112} max
 function Modos() {
   return (
     <div className="stack">
-      <dl className="modes">
-        <dt>Escala e faixas</dt>
-        <dd>
-          <code>min</code> e <code>max</code> delimitam a escala; cada faixa vai do fim da anterior até o seu{' '}
-          <code>to</code>, a primeira a partir de <code>min</code> e a última, sem <code>to</code>, até <code>max</code>
-          . Faixa com limite inválido, ou menor que o anterior, é ignorada.
-        </dd>
-        <dt>
-          <code>origin</code>
-        </dt>
-        <dd>
-          Numa escala que cruza o zero, o arco parte do zero, com uma marca ali. Sem cruzar, parte de <code>min</code>.
-        </dd>
-        <dt>Fora da escala</dt>
-        <dd>
-          O arco e o ponteiro saturam no limite; o centro mostra o valor real com a seta e &quot;acima do máximo&quot;.
-          A escala nunca se move sozinha: mover o máximo mudaria o tamanho de todas as faixas.
-        </dd>
-        <dt>
-          <code>valueDisplay</code> e <code>segmentUnit</code>
-        </dt>
-        <dd>
-          Com meta, o centro e a escala podem mostrar o atingimento, calculado pelo componente, e as faixas podem ser
-          declaradas em fração da meta: <code>to: 0.7</code> é 70%. Qualquer uma das duas em{' '}
-          <code>percentOfTarget</code> liga a outra leitura no centro, a linha Atingido no balão e as duas leituras no{' '}
-          <code>aria-valuetext</code>. Sem <code>max</code> e com meta, a escala vai a 120% dela.
-        </dd>
-        <dt>
-          <code>size=&quot;compact&quot;</code>
-        </dt>
-        <dd>Para linha de tabela e cartão pequeno: marcas, rótulos, a meta escrita e a variação saem do desenho.</dd>
-      </dl>
-      <div className="demo-grid">
-        <div className="demo-box">
-          <ChartGauge {...DEMONSTRACAO} height={180} title="Acima do máximo" value={112} />
+      <Demonstracao codigo={CODIGO_DOS_ESTADOS}>
+        <div className="stack">
+          <dl className="modes">
+            <dt>Escala e faixas</dt>
+            <dd>
+              <code>min</code> e <code>max</code> delimitam a escala; cada faixa vai do fim da anterior até o seu{' '}
+              <code>to</code>, a primeira a partir de <code>min</code> e a última, sem <code>to</code>, até{' '}
+              <code>max</code>. Faixa com limite inválido, ou menor que o anterior, é ignorada.
+            </dd>
+            <dt>
+              <code>origin</code>
+            </dt>
+            <dd>
+              Numa escala que cruza o zero, o arco parte do zero, com uma marca ali. Sem cruzar, parte de{' '}
+              <code>min</code>.
+            </dd>
+            <dt>Fora da escala</dt>
+            <dd>
+              O arco e o ponteiro saturam no limite; o centro mostra o valor real com a seta e &quot;acima do
+              máximo&quot;. A escala nunca se move sozinha: mover o máximo mudaria o tamanho de todas as faixas.
+            </dd>
+            <dt>
+              <code>valueDisplay</code> e <code>segmentUnit</code>
+            </dt>
+            <dd>
+              Com meta, o centro e a escala podem mostrar o atingimento, calculado pelo componente, e as faixas podem
+              ser declaradas em fração da meta: <code>to: 0.7</code> é 70%. Qualquer uma das duas em{' '}
+              <code>percentOfTarget</code> liga a outra leitura no centro, a linha Atingido no balão e as duas leituras
+              no <code>aria-valuetext</code>. Sem <code>max</code> e com meta, a escala vai a 120% dela.
+            </dd>
+            <dt>
+              <code>size=&quot;compact&quot;</code>
+            </dt>
+            <dd>
+              Para linha de tabela e cartão pequeno: marcas, rótulos, a meta escrita e a variação saem do desenho.
+            </dd>
+          </dl>
+          <div className="demo-grid">
+            <div className="demo-box">
+              <ChartGauge {...DEMONSTRACAO} height={180} title="Acima do máximo" value={112} />
+            </div>
+            <div className="demo-box">
+              <ChartGauge {...DEMONSTRACAO} height={180} loading title="Carregando" />
+            </div>
+            <div className="demo-box">
+              <ChartGauge {...DEMONSTRACAO} height={180} title="Sem dado" value={null} />
+            </div>
+          </div>
         </div>
-        <div className="demo-box">
-          <ChartGauge {...DEMONSTRACAO} height={180} loading title="Carregando" />
-        </div>
-        <div className="demo-box">
-          <ChartGauge {...DEMONSTRACAO} height={180} title="Sem dado" value={null} />
-        </div>
-      </div>
+      </Demonstracao>
       <p className="note">
         Carregando, o trilho pulsa, sem pulsar com movimento reduzido. Sem dado, a escala continua legível e o desenho
         vira <code>role=&quot;img&quot;</code>: um medidor sem valor não existe.
       </p>
-      <VerCodigo codigo={CODIGO_DOS_ESTADOS} />
     </div>
   );
 }

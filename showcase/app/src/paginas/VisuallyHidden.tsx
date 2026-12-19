@@ -1,6 +1,6 @@
 import { Button, ButtonIcon, Card, IconTrash, Table, VisuallyHidden } from '@plenustech/design-system';
 import { definirPlayground, type Pagina } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const lancamentos = [
   { id: 'l1', descricao: 'Aluguel do galpão', valor: 'R$ 4.800,00' },
@@ -95,20 +95,21 @@ function Modos() {
   return (
     <div className="subsection">
       <h3>Elemento</h3>
-      <p>
-        Saldo em conta: R$ 1.200,00
-        <VisuallyHidden as="strong"> (positivo)</VisuallyHidden>
-      </p>
-      <p className="note">
-        O padrão é <code>span</code>; <code>as</code> troca o elemento quando a semântica pede outro. O texto oculto
-        acima, &quot;(positivo)&quot;, só o leitor de tela ouve.
-      </p>
-      <VerCodigo
+      <Demonstracao
         codigo={`<p>
   Saldo em conta: R$ 1.200,00
   <VisuallyHidden as="strong"> (positivo)</VisuallyHidden>
 </p>`}
-      />
+      >
+        <p>
+          Saldo em conta: R$ 1.200,00
+          <VisuallyHidden as="strong"> (positivo)</VisuallyHidden>
+        </p>
+      </Demonstracao>
+      <p className="note">
+        O padrão é <code>span</code>; <code>as</code> troca o elemento quando a semântica pede outro. O texto oculto
+        acima, &quot;(positivo)&quot;, só o leitor de tela ouve.
+      </p>
     </div>
   );
 }

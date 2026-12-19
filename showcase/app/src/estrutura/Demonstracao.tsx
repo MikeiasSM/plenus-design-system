@@ -114,6 +114,11 @@ function useCopiar(codigo: string) {
   return { ...estado, copiar };
 }
 
+interface Largura {
+  maxima: string;
+  rotulo: string;
+}
+
 interface DemonstracaoProps {
   /** Um controle a mais na barra, só na Prévia, como "Ocupar a janela". */
   acao?: ReactNode;
@@ -121,8 +126,15 @@ interface DemonstracaoProps {
   children: ReactNode;
   /** O que o Copiar leva e a aba Codigo mostra. */
   codigo: string;
+  /** Uma ou duas frases sobre o exemplo, acima da moldura. */
+  descricao?: ReactNode;
   /** Mantem a previa direta mesmo com uma largura escolhida. */
   direta?: boolean;
+  /**
+   * Liga a troca de largura. `true` estreita a previa na propria pagina; uma funcao devolve a previa pronta para a
+   * largura escolhida, como o iframe do playground.
+   */
+  larguras?: boolean | ((largura: Largura) => ReactNode);
   /**
    * Liga a troca de largura: a rota da previa em janela, como `pedidos/visoes-salvas`. Com `alturaDaPagina`, a altura
    * vem do CSS da pagina (`.demo-janela-fixa`), e nao do conteudo.
@@ -132,78 +144,116 @@ interface DemonstracaoProps {
   nome?: string;
   /** Sem o respiro em volta da previa, para a que ja traz o proprio leiaute. */
   semRecuo?: boolean;
+  /** O titulo do exemplo, acima da moldura. */
+  titulo?: string;
+  /** Colore o titulo do que se faz ou se evita. */
+  tom?: 'evite' | 'faca';
 }
 
-/** A moldura de uma demonstracao: barra com Previa/Codigo, larguras e Copiar, e o corpo sobre um fundo neutro. */
-export function Demonstracao({ acao, children, codigo, direta, janela, ligacao, nome, semRecuo }: DemonstracaoProps) {
+/** A moldura de uma demonstracao: titulo e descricao acima, e a barra com Previa/Codigo, larguras e Copiar sobre o corpo. */
+export function Demonstracao({
+  acao,
+  children,
+  codigo,
+  descricao,
+  direta,
+  janela,
+  larguras,
+  ligacao,
+  nome,
+  semRecuo,
+  titulo,
+  tom,
+}: DemonstracaoProps) {
   const [modo, setModo] = useState<'codigo' | 'previa'>('previa');
   const [largura, setLargura] = useState<(typeof LARGURAS)[number]['chave']>('desktop');
   const { contagem, copiar, situacao } = useCopiar(codigo);
   const escolhida = LARGURAS.find((item) => item.chave === largura) ?? LARGURAS[0];
-  const emJanela = Boolean(janela) && largura !== 'desktop' && !direta;
+  const comLarguras = Boolean(janela) || Boolean(larguras);
+  const estreita = comLarguras && largura !== 'desktop' && !direta;
   const copiado = situacao === 'copiado';
+  const rotuloDoModo = nome ?? titulo;
+
+  function previa() {
+    if (estreita && janela) {
+      return (
+        <JanelaDaPrevia
+          alturaDaPagina={janela.alturaDaPagina}
+          largura={escolhida.maxima}
+          rota={janela.rota}
+          titulo={`Prévia${rotuloDoModo ? ` de ${rotuloDoModo}` : ''}, ${escolhida.rotulo}`}
+        />
+      );
+    }
+
+    if (estreita && typeof larguras === 'function') {
+      return larguras(escolhida);
+    }
+
+    return larguras === true ? (
+      <div className="demo-estreita" style={{ maxWidth: estreita ? escolhida.maxima : undefined }}>
+        {children}
+      </div>
+    ) : (
+      children
+    );
+  }
 
   return (
-    <div className="demo">
-      <div className="demo-barra">
-        {nome && <span className="demo-nome">{nome}</span>}
-        {ligacao && (
-          <a className="demo-ligacao" href={ligacao.href}>
-            {ligacao.rotulo}
-          </a>
-        )}
-        <div className="demo-controles">
+    <div className="demo-exemplo">
+      {titulo && <h3 className={tom ? `demo-titulo demo-titulo-${tom}` : 'demo-titulo'}>{titulo}</h3>}
+      {descricao && <p className="demo-descricao">{descricao}</p>}
+      <div className="demo">
+        <div className="demo-barra">
           <SegmentedControl
             items={[
               { label: 'Prévia', value: 'previa' },
               { label: 'Código', value: 'codigo' },
             ]}
-            label={nome ? `Modo de ${nome}` : 'Modo da demonstração'}
+            label={rotuloDoModo ? `Modo de ${rotuloDoModo}` : 'Modo da demonstração'}
             onValueChange={(valor) => setModo(valor as 'codigo' | 'previa')}
             size="sm"
             value={modo}
           />
-          {janela && modo === 'previa' && !direta && (
-            <div aria-label="Largura da prévia" className="demo-larguras" role="group">
-              {LARGURAS.map(({ chave, Icone, rotulo }) => (
-                <ButtonIcon
-                  aria-pressed={largura === chave}
-                  icon={<Icone />}
-                  key={chave}
-                  label={rotulo}
-                  onClick={() => setLargura(chave)}
-                  size="sm"
-                  variant={largura === chave ? 'secondary' : 'ghost'}
-                />
-              ))}
-            </div>
+          {ligacao && (
+            <a className="demo-ligacao" href={ligacao.href}>
+              {ligacao.rotulo}
+            </a>
           )}
-          {modo === 'previa' && acao}
-          <Button onClick={() => void copiar()} size="sm" variant="ghost">
-            {copiado ? 'Copiado' : 'Copiar'}
-          </Button>
-          <VisuallyHidden>
-            <span role="status">
-              {situacao !== 'parado' && (
-                <span key={contagem}>{copiado ? 'Código copiado' : 'Não foi possível copiar o código'}</span>
-              )}
-            </span>
-          </VisuallyHidden>
+          <div className="demo-controles">
+            {comLarguras && modo === 'previa' && !direta && (
+              <div aria-label="Largura da prévia" className="demo-larguras" role="group">
+                {LARGURAS.map(({ chave, Icone, rotulo }) => (
+                  <ButtonIcon
+                    aria-pressed={largura === chave}
+                    icon={<Icone />}
+                    key={chave}
+                    label={rotulo}
+                    onClick={() => setLargura(chave)}
+                    size="sm"
+                    variant={largura === chave ? 'secondary' : 'ghost'}
+                  />
+                ))}
+              </div>
+            )}
+            {modo === 'previa' && acao}
+            <Button onClick={() => void copiar()} size="sm" variant="ghost">
+              {copiado ? 'Copiado' : 'Copiar'}
+            </Button>
+            <VisuallyHidden>
+              <span role="status">
+                {situacao !== 'parado' && (
+                  <span key={contagem}>{copiado ? 'Código copiado' : 'Não foi possível copiar o código'}</span>
+                )}
+              </span>
+            </VisuallyHidden>
+          </div>
         </div>
+        <div className={semRecuo ? 'demo-corpo demo-corpo-solto' : 'demo-corpo'} hidden={modo !== 'previa'}>
+          {previa()}
+        </div>
+        {modo === 'codigo' && <CodeBlock className="demo-codigo" code={codigo} copyable={false} syntax="tsx" />}
       </div>
-      <div className={semRecuo ? 'demo-corpo demo-corpo-solto' : 'demo-corpo'} hidden={modo !== 'previa'}>
-        {emJanela && janela ? (
-          <JanelaDaPrevia
-            alturaDaPagina={janela.alturaDaPagina}
-            largura={escolhida.maxima}
-            rota={janela.rota}
-            titulo={`Prévia${nome ? ` de ${nome}` : ''}, ${escolhida.rotulo}`}
-          />
-        ) : (
-          children
-        )}
-      </div>
-      {modo === 'codigo' && <CodeBlock className="demo-codigo" code={codigo} copyable={false} syntax="tsx" />}
     </div>
   );
 }

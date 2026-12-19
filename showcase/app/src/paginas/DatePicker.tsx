@@ -8,7 +8,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -213,7 +213,7 @@ const CODIGO_DAS_VARIANTES = `<DatePicker label="Médio" />
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         <DatePicker label="Médio" />
         <DatePicker label="Pequeno" size="sm" />
@@ -222,8 +222,7 @@ function Variantes() {
         <DatePicker label="Obrigatório" required />
         <DatePicker disabled label="Desabilitado" value="2026-03-09" />
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

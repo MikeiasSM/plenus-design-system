@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { InputCurrency, type InputTextSize } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const MOEDAS = ['BRL', 'USD', 'EUR'] as const;
 const TAMANHOS = ['sm', 'md'] as const;
@@ -141,13 +141,7 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Estados</h3>
-        <div className="demo-grid">
-          <InputCurrency defaultValue={165789} label="Valor inteiro" />
-          <InputCurrency hint="A vírgula determina os centavos." label="Com ajuda" placeholder="0,00" />
-          <InputCurrency error="Informe o valor do pedido." label="Com erro" />
-          <InputCurrency defaultValue={2500} disabled label="Desabilitado" />
-        </div>
-        <VerCodigo
+        <Demonstracao
           codigo={`<InputCurrency label="Valor inteiro" defaultValue={165789} />
 <InputCurrency
   label="Com ajuda"
@@ -156,7 +150,14 @@ function Modos() {
 />
 <InputCurrency label="Com erro" error="Informe o valor do pedido." />
 <InputCurrency label="Desabilitado" defaultValue={2500} disabled />`}
-        />
+        >
+          <div className="demo-grid">
+            <InputCurrency defaultValue={165789} label="Valor inteiro" />
+            <InputCurrency hint="A vírgula determina os centavos." label="Com ajuda" placeholder="0,00" />
+            <InputCurrency error="Informe o valor do pedido." label="Com erro" />
+            <InputCurrency defaultValue={2500} disabled label="Desabilitado" />
+          </div>
+        </Demonstracao>
       </div>
     </div>
   );

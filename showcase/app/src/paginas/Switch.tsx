@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ButtonIcon, IconInfoCircle, Switch } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const playground = definirPlayground({
   inicial: { label: 'Notificações por e-mail', hint: '', error: '', defaultChecked: false, disabled: false },
@@ -96,7 +96,7 @@ const CODIGO_DAS_VARIANTES = `<Switch label="Desligado" />
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         <Switch label="Desligado" />
         <Switch defaultChecked label="Ligado" />
@@ -105,8 +105,7 @@ function Variantes() {
         <Switch disabled label="Desabilitado" />
         <Switch defaultChecked disabled label="Desabilitado e ligado" />
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

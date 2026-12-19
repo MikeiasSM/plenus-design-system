@@ -89,24 +89,8 @@
   scroll-margin-top: var(--showcase-ancora);
 }
 
-.fragmento h3 {
-  margin: 0 0 var(--pl-space-1);
-  font-family: var(--pl-font-heading);
-  font-size: var(--pl-type-title-size);
-  font-weight: 600;
-}
-
-.fragmento-descricao,
 .fragmento-componentes {
-  max-width: 720px;
-  margin: 0 0 var(--pl-space-2);
-  color: var(--pl-color-text-secondary);
-}
-
-.fragmento-componentes {
-  margin-bottom: var(--pl-space-3);
   color: var(--pl-color-text-tertiary);
-  font-size: var(--pl-type-caption-size);
 }
 
 /* O painel de filtros vive numa linha flex, ao lado da página: a prévia monta essa linha. */

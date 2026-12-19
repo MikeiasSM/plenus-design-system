@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Container, PageHeader } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 function Folha({ children }: { children: ReactNode }) {
   return (
@@ -68,16 +68,7 @@ function Variantes() {
   return (
     <div className="subsection">
       <h3>Largura máxima</h3>
-      <div style={{ display: 'grid', gap: 16, width: '100%' }}>
-        <Coluna />
-        <Coluna maxWidth={600} />
-        <Coluna maxWidth="30rem" />
-      </div>
-      <p className="note">
-        Sem <code>maxWidth</code>, usa a largura toda. Com ele, a coluna fica centrada. Número é em px; um texto vale
-        como CSS, como <code>30rem</code>.
-      </p>
-      <VerCodigo
+      <Demonstracao
         codigo={`<Container>
   {conteudo}
 </Container>
@@ -89,7 +80,17 @@ function Variantes() {
 <Container maxWidth="30rem">
   {conteudo}
 </Container>`}
-      />
+      >
+        <div style={{ display: 'grid', gap: 16, width: '100%' }}>
+          <Coluna />
+          <Coluna maxWidth={600} />
+          <Coluna maxWidth="30rem" />
+        </div>
+      </Demonstracao>
+      <p className="note">
+        Sem <code>maxWidth</code>, usa a largura toda. Com ele, a coluna fica centrada. Número é em px; um texto vale
+        como CSS, como <code>30rem</code>.
+      </p>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, ButtonIcon, IconInfoCircle, Radio, RadioGroup } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const PAGAMENTOS = [
   { label: 'Pix', value: 'pix' },
@@ -171,7 +171,7 @@ const CODIGO_DAS_VARIANTES = `<RadioGroup label="Padrão" defaultValue="mensal">
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         <RadioGroup defaultValue="mensal" label="Padrão">
           <Radio label="Mensal" value="mensal" />
@@ -194,8 +194,7 @@ function Variantes() {
           <Radio disabled label="Anual" value="anual" />
         </RadioGroup>
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

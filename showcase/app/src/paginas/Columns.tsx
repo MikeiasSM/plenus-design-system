@@ -1,7 +1,7 @@
 import { Badge, Card, Columns } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const PARTES = ['coluna lateral', 'índice'] as const;
 
@@ -110,12 +110,27 @@ function Modos() {
     <div className="stack">
       <div className="subsection">
         <h3>Duas colunas</h3>
-        <PrincipalComLateral />
+        <Demonstracao
+          codigo={`<Columns>
+  <Columns.Main>
+    <Card>…Itens do pedido…</Card>
+    <Card>…Entrega…</Card>
+  </Columns.Main>
+  <Columns.Aside>
+    <Card>…Resumo…</Card>
+  </Columns.Aside>
+</Columns>`}
+        >
+          <PrincipalComLateral />
+        </Demonstracao>
         <p className="note">
           Com 900px ou mais de largura própria, a coluna lateral ocupa um terço, e o conteúdo principal, dois. 900px é o{' '}
           <code>--pl-bp-sm</code>.
         </p>
-        <VerCodigo
+      </div>
+      <div className="subsection">
+        <h3>Uma coluna</h3>
+        <Demonstracao
           codigo={`<Columns>
   <Columns.Main>
     <Card>…Itens do pedido…</Card>
@@ -125,37 +140,19 @@ function Modos() {
     <Card>…Resumo…</Card>
   </Columns.Aside>
 </Columns>`}
-        />
-      </div>
-      <div className="subsection">
-        <h3>Uma coluna</h3>
-        <div style={{ maxWidth: 420 }}>
-          <PrincipalComLateral />
-        </div>
+        >
+          <div style={{ maxWidth: 420 }}>
+            <PrincipalComLateral />
+          </div>
+        </Demonstracao>
         <p className="note">
           A medida é a do próprio Columns, e não a da janela: abaixo de 900px, a coluna lateral desce para baixo do
           conteúdo e o índice some.
         </p>
-        <VerCodigo
-          codigo={`<Columns>
-  <Columns.Main>
-    <Card>…Itens do pedido…</Card>
-    <Card>…Entrega…</Card>
-  </Columns.Main>
-  <Columns.Aside>
-    <Card>…Resumo…</Card>
-  </Columns.Aside>
-</Columns>`}
-        />
       </div>
       <div className="subsection">
         <h3>Índice acompanhando a rolagem</h3>
-        <PrincipalComIndice prefixo="modo" />
-        <p className="note">
-          O índice acompanha a rolagem do corpo da página, não a da janela: a seção que cruza a linha, um pouco abaixo
-          do topo do índice, fica marcada. Em uma coluna, o índice some.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Columns>
   <Columns.Main>
     <Card id="geral">…</Card>
@@ -164,7 +161,13 @@ function Modos() {
   </Columns.Main>
   <Columns.Index items={secoes} />
 </Columns>`}
-        />
+        >
+          <PrincipalComIndice prefixo="modo" />
+        </Demonstracao>
+        <p className="note">
+          O índice acompanha a rolagem do corpo da página, não a da janela: a seção que cruza a linha, um pouco abaixo
+          do topo do índice, fica marcada. Em uma coluna, o índice some.
+        </p>
       </div>
     </div>
   );

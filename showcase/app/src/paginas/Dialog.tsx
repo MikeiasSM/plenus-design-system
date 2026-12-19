@@ -13,7 +13,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Valores, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import { RESULTADOS_DO_ACERVO } from '../dadosDeExemplo';
 
 const TAMANHOS = ['sm', 'md', 'lg', 'xl'] as const;
@@ -374,7 +374,7 @@ function Variantes() {
   const [tamanho, setTamanho] = useState<DialogSize | null>(null);
 
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-row">
         {TAMANHOS.map((opcao) => (
           <Button key={opcao} onClick={() => setTamanho(opcao)} variant="secondary">
@@ -392,8 +392,7 @@ function Variantes() {
           A altura acompanha o conteúdo até o limite da tela; daí em diante só o corpo rola.
         </Dialog>
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, CodeBlock, InputText, SegmentedControl, Select, Switch } from '@plenustech/design-system';
+import {
+  Accordion,
+  Button,
+  Card,
+  InputText,
+  SegmentedControl,
+  Select,
+  Switch,
+  type AccordionItem,
+} from '@plenustech/design-system';
+import { Demonstracao } from './Demonstracao';
 import {
   useTemaDoDocumento,
   mensagemConfiavel,
@@ -8,12 +18,6 @@ import {
   type MensagemParaAPrevia,
 } from './janela';
 import type { Controle, DefinicaoDoPlayground, NivelDaVerificacao, Valores } from './tipos';
-
-const LARGURAS = [
-  { label: 'Livre', value: 'livre', maxima: '100%' },
-  { label: 'Tablet', value: 'tablet', maxima: '768px' },
-  { label: 'Celular', value: 'celular', maxima: '390px' },
-] as const;
 
 const MARCAS: Record<NivelDaVerificacao, string> = { ok: '✓', atencao: '!', falha: '✕' };
 
@@ -162,7 +166,7 @@ function JanelaDaPrevia({ componente, largura, registrar, titulo, valores }: Jan
 
   return (
     <iframe
-      className="pg-janela"
+      className="demo-janela"
       ref={quadro}
       src={`${window.location.pathname}${window.location.search}#/${ROTA_DA_PREVIA}/${encodeURIComponent(componente)}`}
       style={{ height: altura, maxWidth: largura }}
@@ -174,12 +178,8 @@ function JanelaDaPrevia({ componente, largura, registrar, titulo, valores }: Jan
 /** Previa do componente com as propriedades editaveis, o codigo que a reproduz, os eventos disparados e as verificacoes. */
 export function Playground({ componente, definicao }: { componente: string; definicao: DefinicaoDoPlayground }) {
   const [valores, setValores] = useState<Valores>(definicao.inicial);
-  const [largura, setLargura] = useState<(typeof LARGURAS)[number]['value']>('livre');
   const [eventos, setEventos] = useState<Evento[]>([]);
   const verificacoes = definicao.verificar?.(valores) ?? [];
-  const escolhida = LARGURAS.find((item) => item.value === largura) ?? LARGURAS[0];
-  // Em Livre, a previa segue a janela de verdade; so as larguras fixas precisam de uma janela propria.
-  const emJanela = definicao.emJanela && largura !== 'livre';
   const pendentes = verificacoes.filter((verificacao) => verificacao.nivel !== 'ok').length;
 
   function registrar(nome: string) {
@@ -190,65 +190,14 @@ export function Playground({ componente, definicao }: { componente: string; defi
     setEventos((atuais) => [{ hora, id, nome }, ...atuais].slice(0, LIMITE_DE_EVENTOS));
   }
 
-  return (
-    <div className="pg">
-      <div className="pg-main">
-        <div className="pg-stage-wrap">
-          <div className="pg-toolbar">
-            <SegmentedControl
-              items={LARGURAS.map(({ label, value }) => ({ label, value }))}
-              label="Largura da prévia"
-              onValueChange={(valor) => setLargura(valor as typeof largura)}
-              size="sm"
-              value={largura}
-            />
-            <span className="pg-caption">
-              {definicao.emJanela
-                ? 'Em Livre, a prévia segue a janela; em Tablet e Celular, roda numa janela dessa largura, e as consultas de mídia valem dentro dela.'
-                : 'A largura estreita a prévia; as consultas de mídia seguem a janela.'}
-            </span>
-          </div>
-          <div className="pg-stage-bg">
-            {emJanela ? (
-              <JanelaDaPrevia
-                componente={componente}
-                largura={escolhida.maxima}
-                registrar={registrar}
-                titulo={`Prévia de ${componente} na largura de ${escolhida.label.toLowerCase()}`}
-                valores={valores}
-              />
-            ) : (
-              <div className="pg-stage" style={{ maxWidth: escolhida.maxima }}>
-                {definicao.renderizar(valores, registrar)}
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="pg-controls">
-          {definicao.controles.map((controle) => (
-            <CampoDoControle
-              controle={controle}
-              key={controle.nome}
-              mudar={(valor) => setValores((atuais) => ({ ...atuais, [controle.nome]: valor }))}
-              valor={valores[controle.nome]}
-            />
-          ))}
-          <Button onClick={() => setValores(definicao.inicial)} size="sm" variant="ghost">
-            Restaurar padrão
-          </Button>
-        </div>
-      </div>
-      <div className="pg-code">
-        <CodeBlock code={definicao.codigo(valores)} language="Código" syntax="tsx" />
-      </div>
-      <div className="pg-bottom">
-        <section aria-labelledby="pg-eventos" className="pg-panel">
-          <header className="pg-panel-head">
-            <h3 id="pg-eventos">Eventos</h3>
-            <Button disabled={eventos.length === 0} onClick={() => setEventos([])} size="sm" variant="ghost">
-              Limpar
-            </Button>
-          </header>
+  const paineis: AccordionItem[] = [
+    {
+      key: 'eventos',
+      label: 'Eventos',
+      end: <span className="pg-summary">{eventos.length === 0 ? 'nenhum ainda' : String(eventos.length)}</span>,
+      endLabel: eventos.length === 0 ? 'nenhum ainda' : `${eventos.length} registrados`,
+      content: (
+        <div className="pg-panel">
           <div aria-live="off" className="pg-log" role="log">
             {eventos.length === 0 && (
               <p className="pg-empty">Interaja com a prévia. Cada callback disparado aparece aqui.</p>
@@ -260,27 +209,80 @@ export function Playground({ componente, definicao }: { componente: string; defi
               </div>
             ))}
           </div>
-        </section>
-        {verificacoes.length > 0 && (
-          <section aria-labelledby="pg-verificacoes" className="pg-panel">
-            <header className="pg-panel-head">
-              <h3 id="pg-verificacoes">Verificações</h3>
-              <span className="pg-summary">{pendentes === 0 ? 'tudo certo' : `${pendentes} para olhar`}</span>
-            </header>
-            {verificacoes.map((verificacao) => (
-              <div className="pg-check" key={verificacao.titulo}>
-                <span aria-hidden="true" className={`pg-mark pg-mark-${verificacao.nivel}`}>
-                  {MARCAS[verificacao.nivel]}
-                </span>
-                <div>
-                  <strong>{verificacao.titulo}</strong>
-                  <small>{verificacao.detalhe}</small>
-                </div>
+          <Button disabled={eventos.length === 0} onClick={() => setEventos([])} size="sm" variant="ghost">
+            Limpar
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
+  if (verificacoes.length > 0) {
+    const resumo = pendentes === 0 ? 'tudo certo' : `${pendentes} para olhar`;
+
+    paineis.push({
+      key: 'verificacoes',
+      label: 'Verificações',
+      end: <span className="pg-summary">{resumo}</span>,
+      endLabel: resumo,
+      content: (
+        <div className="pg-panel">
+          {verificacoes.map((verificacao) => (
+            <div className="pg-check" key={verificacao.titulo}>
+              <span aria-hidden="true" className={`pg-mark pg-mark-${verificacao.nivel}`}>
+                {MARCAS[verificacao.nivel]}
+              </span>
+              <div>
+                <strong>{verificacao.titulo}</strong>
+                <small>{verificacao.detalhe}</small>
               </div>
+            </div>
+          ))}
+        </div>
+      ),
+    });
+  }
+
+  return (
+    <div className="pg">
+      <Demonstracao
+        codigo={definicao.codigo(valores)}
+        larguras={
+          definicao.emJanela
+            ? ({ maxima, rotulo }) => (
+                <JanelaDaPrevia
+                  componente={componente}
+                  largura={maxima}
+                  registrar={registrar}
+                  titulo={`Prévia de ${componente}, ${rotulo}`}
+                  valores={valores}
+                />
+              )
+            : true
+        }
+        nome={componente}
+        titulo="Playground"
+      >
+        <div className="pg-stage">{definicao.renderizar(valores, registrar)}</div>
+      </Demonstracao>
+      <Card>
+        <Card.Body>
+          <div className="pg-controls">
+            {definicao.controles.map((controle) => (
+              <CampoDoControle
+                controle={controle}
+                key={controle.nome}
+                mudar={(valor) => setValores((atuais) => ({ ...atuais, [controle.nome]: valor }))}
+                valor={valores[controle.nome]}
+              />
             ))}
-          </section>
-        )}
-      </div>
+            <Button onClick={() => setValores(definicao.inicial)} size="sm" variant="ghost">
+              Restaurar padrão
+            </Button>
+          </div>
+        </Card.Body>
+      </Card>
+      <Accordion appearance="separated" items={paineis} multiple />
     </div>
   );
 }

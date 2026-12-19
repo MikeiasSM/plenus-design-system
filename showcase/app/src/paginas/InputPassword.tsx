@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { InputPassword } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const AUTOCOMPLETES = ['current-password', 'new-password'] as const;
 const TAMANHOS = ['sm', 'md', 'lg'] as const;
@@ -193,18 +193,19 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Estados</h3>
-        <div className="demo-grid">
-          <InputPassword hint="Use uma senha segura." label="Com ajuda" />
-          <InputPassword error="Senha obrigatória." label="Com erro" />
-          <InputPassword label="Sem revelação" showToggle={false} />
-          <InputPassword defaultValue="segredo" disabled label="Desabilitado" />
-        </div>
-        <VerCodigo
+        <Demonstracao
           codigo={`<InputPassword label="Com ajuda" hint="Use uma senha segura." />
 <InputPassword label="Com erro" error="Senha obrigatória." />
 <InputPassword label="Sem revelação" showToggle={false} />
 <InputPassword label="Desabilitado" defaultValue="segredo" disabled />`}
-        />
+        >
+          <div className="demo-grid">
+            <InputPassword hint="Use uma senha segura." label="Com ajuda" />
+            <InputPassword error="Senha obrigatória." label="Com erro" />
+            <InputPassword label="Sem revelação" showToggle={false} />
+            <InputPassword defaultValue="segredo" disabled label="Desabilitado" />
+          </div>
+        </Demonstracao>
       </div>
     </div>
   );

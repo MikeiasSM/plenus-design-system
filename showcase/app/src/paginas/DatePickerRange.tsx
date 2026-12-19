@@ -8,7 +8,7 @@ import {
   type DateRangeShortcut,
 } from '@plenustech/design-system';
 import type { Pagina } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const ATALHOS_DO_PRODUTO: readonly DateRangeShortcut[] = [
   {
@@ -116,15 +116,14 @@ const CODIGO_DAS_VARIANTES = `<DatePickerRange label="Médio" />
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         <DatePickerRange label="Médio" />
         <DatePickerRange label="Pequeno" size="sm" />
         <DatePickerRange error="Informe o período." label="Com erro" />
         <DatePickerRange defaultValue={{ start: '2026-03-09', end: '2026-03-13' }} disabled label="Desabilitado" />
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

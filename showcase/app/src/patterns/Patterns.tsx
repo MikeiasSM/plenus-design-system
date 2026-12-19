@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
-import { Card, LinkList, Table } from '@plenustech/design-system';
+import { Card, LinkList, Table, VisuallyHidden } from '@plenustech/design-system';
 import { todasAsFamilias } from '../catalogo';
-import { useVerCodigo } from '../estrutura/VerCodigo';
+import { Cabecalho } from '../estrutura/Cabecalho';
+import { Demonstracao } from '../estrutura/Demonstracao';
+import { IndiceLateral, IndiceRecolhido } from '../estrutura/NestaPagina';
 import { CAMINHO_DOS_PATTERNS, patterns } from './catalogo';
 import type { ExemploDoPattern, Pattern } from './tipos';
 import './patterns.css';
@@ -20,16 +22,11 @@ export function paginaDoComponente(nome: string) {
 function IndiceDosPatterns() {
   return (
     <article className="page-content overview">
-      <p className="crumb">Patterns</p>
-      <div className="page-title">
-        <h1>Patterns</h1>
-      </div>
-      <p className="page-lead">
-        Um pattern é a forma recomendada de montar um aspecto comum da interface com os componentes que já existem, como
-        o painel de filtros, o menu de ações de uma página ou o controle do usuário. Não é componente: não tem API, não
-        é exportado pelo pacote e muda junto com os componentes que combina. O produto copia a montagem e a adapta ao
-        seu caso.
-      </p>
+      <Cabecalho
+        resumo="A forma recomendada de montar um aspecto comum da interface com os componentes que já existem."
+        titulo="Patterns"
+        trilha={[{ label: 'Patterns' }]}
+      />
       <Card>
         <Card.Body flush>
           <LinkList aria-label="Patterns" layout="grid">
@@ -44,6 +41,11 @@ function IndiceDosPatterns() {
           </LinkList>
         </Card.Body>
       </Card>
+      <p className="note">
+        Um pattern não é componente: não tem API, não é exportado pelo pacote e muda junto com os componentes que
+        combina. O produto copia a montagem e a adapta ao seu caso, como o painel de filtros, o menu de ações de uma
+        página ou o controle do usuário.
+      </p>
     </article>
   );
 }
@@ -59,31 +61,28 @@ function Lista({ itens }: { itens: readonly ReactNode[] }) {
 }
 
 function CartaoDoExemplo({ exemplo }: { exemplo: ExemploDoPattern }) {
-  const { bloco, botao } = useVerCodigo(exemplo.codigo, 'example-code');
   const { Componente } = exemplo;
 
   return (
-    <article className="example example-wide">
-      <div
-        className={
-          exemplo.altura ? 'example-preview pattern-preview pattern-preview-moldura' : 'example-preview pattern-preview'
-        }
-      >
-        {exemplo.altura ? (
-          <div className="pattern-moldura" style={{ height: exemplo.altura }}>
+    <div className="example example-wide">
+      <Demonstracao codigo={exemplo.codigo} descricao={exemplo.descricao} semRecuo titulo={exemplo.titulo}>
+        <div
+          className={
+            exemplo.altura
+              ? 'example-preview pattern-preview pattern-preview-moldura'
+              : 'example-preview pattern-preview'
+          }
+        >
+          {exemplo.altura ? (
+            <div className="pattern-moldura" style={{ height: exemplo.altura }}>
+              <Componente />
+            </div>
+          ) : (
             <Componente />
-          </div>
-        ) : (
-          <Componente />
-        )}
-      </div>
-      <div className="example-body">
-        <h3>{exemplo.titulo}</h3>
-        <p>{exemplo.descricao}</p>
-        {botao}
-      </div>
-      {bloco}
-    </article>
+          )}
+        </div>
+      </Demonstracao>
+    </div>
   );
 }
 
@@ -129,6 +128,8 @@ function TabelaDosComponentes({ pattern }: { pattern: Pattern }) {
 interface Secao {
   conteudo: ReactNode;
   id: string;
+  /** O título fica só para o leitor de tela: a seção abre direto na demonstração. */
+  oculto?: boolean;
   subtitulo?: ReactNode;
   titulo: string;
 }
@@ -136,25 +137,9 @@ interface Secao {
 function secoesDe(pattern: Pattern): Secao[] {
   return [
     {
-      id: 'problema',
-      titulo: 'O problema e quando usar',
-      conteudo: (
-        <>
-          <p className="pattern-texto">{pattern.problema}</p>
-          <Lista itens={pattern.quando} />
-        </>
-      ),
-    },
-    {
-      id: 'componentes',
-      titulo: 'Componentes que combina',
-      subtitulo: 'O papel de cada um segue o catálogo; o pattern só os põe na ordem e no arranjo certos.',
-      conteudo: <TabelaDosComponentes pattern={pattern} />,
-    },
-    {
       id: 'exemplo',
+      oculto: true,
       titulo: pattern.exemplos.length > 1 ? 'Exemplos e código' : 'Exemplo e código',
-      subtitulo: 'Funciona de verdade, e o código é o do próprio exemplo: copie e adapte.',
       conteudo: (
         <>
           <div className="examples">
@@ -170,6 +155,22 @@ function secoesDe(pattern: Pattern): Secao[] {
           )}
         </>
       ),
+    },
+    {
+      id: 'problema',
+      titulo: 'Quando usar',
+      conteudo: (
+        <>
+          <p className="pattern-texto">{pattern.problema}</p>
+          <Lista itens={pattern.quando} />
+        </>
+      ),
+    },
+    {
+      id: 'componentes',
+      titulo: 'Componentes que combina',
+      subtitulo: 'O papel de cada um segue o catálogo; o pattern só os põe na ordem e no arranjo certos.',
+      conteudo: <TabelaDosComponentes pattern={pattern} />,
     },
     {
       id: 'decisoes',
@@ -210,33 +211,37 @@ function secoesDe(pattern: Pattern): Secao[] {
 function PaginaDoPattern({ pattern }: { pattern: Pattern }) {
   const secoes = secoesDe(pattern);
   const caminho = `${CAMINHO_DOS_PATTERNS}/${pattern.id}`;
+  const itens = secoes.map((secao) => ({ href: `${caminho}/${secao.id}`, rotulo: secao.titulo }));
 
   return (
     <div className="page">
+      <IndiceLateral itens={itens} />
       <article className="page-content">
-        <p className="crumb">
-          <a href={CAMINHO_DOS_PATTERNS}>Patterns</a>
-        </p>
-        <div className="page-title">
-          <h1>{pattern.nome}</h1>
-        </div>
-        <p className="page-lead">{pattern.resumo}</p>
+        <Cabecalho
+          resumo={pattern.resumo}
+          titulo={pattern.nome}
+          trilha={[{ href: CAMINHO_DOS_PATTERNS, label: 'Patterns' }, { label: pattern.nome }]}
+        />
+        <IndiceRecolhido itens={itens} />
         {secoes.map((secao) => (
-          <section aria-labelledby={`secao-${secao.id}`} className="section" id={secao.id} key={secao.id}>
-            <h2 id={`secao-${secao.id}`}>{secao.titulo}</h2>
+          <section
+            aria-labelledby={`secao-${secao.id}`}
+            className={secao.oculto ? 'section section-previa' : 'section'}
+            id={secao.id}
+            key={secao.id}
+          >
+            {secao.oculto ? (
+              <VisuallyHidden>
+                <h2 id={`secao-${secao.id}`}>{secao.titulo}</h2>
+              </VisuallyHidden>
+            ) : (
+              <h2 id={`secao-${secao.id}`}>{secao.titulo}</h2>
+            )}
             {secao.subtitulo && <p className="section-sub">{secao.subtitulo}</p>}
             {secao.conteudo}
           </section>
         ))}
       </article>
-      <nav aria-label="Nesta página" className="toc">
-        <p>Nesta página</p>
-        {secoes.map((secao) => (
-          <a href={`${caminho}/${secao.id}`} key={secao.id}>
-            {secao.titulo}
-          </a>
-        ))}
-      </nav>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { Badge, Button, Textarea, type TextareaSize } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TAMANHOS = ['sm', 'md', 'lg'] as const;
 
@@ -107,13 +107,12 @@ const CODIGO_DAS_VARIANTES = `<Textarea label='size="md"' placeholder="Descreva 
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         <Textarea label='size="md"' placeholder="Descreva a ocorrência" />
         <Textarea label='size="sm", rows={2}' placeholder="Nota rápida" rows={2} size="sm" />
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 
@@ -122,17 +121,18 @@ function Modos() {
     <div className="stack">
       <div className="subsection">
         <h3>Estados</h3>
-        <div className="demo-grid">
-          <Textarea hint="Fica visível só para a equipe." label="Com ajuda" />
-          <Textarea error="Campo obrigatório." label="Com erro" />
-          <Textarea defaultValue="Somente leitura" disabled label="Desabilitado" />
-        </div>
-        <p className="note">O redimensionamento é só vertical e some quando o campo está desabilitado.</p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Textarea label="Com ajuda" hint="Fica visível só para a equipe." />
 <Textarea label="Com erro" error="Campo obrigatório." />
 <Textarea label="Desabilitado" defaultValue="Somente leitura" disabled />`}
-        />
+        >
+          <div className="demo-grid">
+            <Textarea hint="Fica visível só para a equipe." label="Com ajuda" />
+            <Textarea error="Campo obrigatório." label="Com erro" />
+            <Textarea defaultValue="Somente leitura" disabled label="Desabilitado" />
+          </div>
+        </Demonstracao>
+        <p className="note">O redimensionamento é só vertical e some quando o campo está desabilitado.</p>
       </div>
       <div className="subsection">
         <h3>Contador de caracteres</h3>

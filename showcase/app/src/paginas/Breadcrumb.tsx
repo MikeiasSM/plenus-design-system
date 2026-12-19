@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef, MouseEvent } from 'react';
 import { Breadcrumb, type BreadcrumbItem } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const CAMINHO: BreadcrumbItem[] = [
   { label: 'Início', href: '/' },
@@ -74,35 +74,37 @@ function Modos() {
     <>
       <div className="subsection">
         <h3>Item sem endereço</h3>
-        <Breadcrumb
-          as={LinkDaDemonstracao}
-          items={[{ label: 'Início', href: '/' }, { label: 'Relatórios' }, { label: 'Fechamento de março' }]}
-        />
-        <p className="note">
-          Um item do meio sem <code>href</code> nem <code>linkProps</code> vira texto da trilha, na cor secundária e sem
-          o peso da página atual: uma seção que não tem página própria. Só o último nível tem o destaque de atual.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Breadcrumb
   as={Link}
   items={[{ label: 'Início', href: '/' }, { label: 'Relatórios' }, { label: 'Fechamento de março' }]}
 />`}
-        />
+        >
+          <Breadcrumb
+            as={LinkDaDemonstracao}
+            items={[{ label: 'Início', href: '/' }, { label: 'Relatórios' }, { label: 'Fechamento de março' }]}
+          />
+        </Demonstracao>
+        <p className="note">
+          Um item do meio sem <code>href</code> nem <code>linkProps</code> vira texto da trilha, na cor secundária e sem
+          o peso da página atual: uma seção que não tem página própria. Só o último nível tem o destaque de atual.
+        </p>
       </div>
       <div className="subsection">
         <h3>Compacta</h3>
-        <div style={{ maxWidth: 360 }}>
-          <Breadcrumb
-            as={LinkDaDemonstracao}
-            compact
-            items={[...CAMINHO, { label: 'Item 3 de um pedido com descrição comprida' }]}
-          />
-        </div>
+        <Demonstracao codigo={`<Breadcrumb as={Link} compact items={trilha} />`}>
+          <div style={{ maxWidth: 360 }}>
+            <Breadcrumb
+              as={LinkDaDemonstracao}
+              compact
+              items={[...CAMINHO, { label: 'Item 3 de um pedido com descrição comprida' }]}
+            />
+          </div>
+        </Demonstracao>
         <p className="note">
           Para a barra estreita: o primeiro nível, os intermediários num botão "…" que abre um menu com eles, e o último
           cortado com reticências. O nome do botão traz os níveis recolhidos, e o leitor de tela ouve a trilha inteira.
         </p>
-        <VerCodigo codigo={`<Breadcrumb as={Link} compact items={trilha} />`} />
       </div>
       <div className="subsection">
         <h3>Roteador</h3>

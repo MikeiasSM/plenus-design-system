@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Badge, Button, ComboBox, Select, type SelectSize } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import { ESTADOS } from '../dadosDeExemplo';
 
 const PERIODICIDADES = [
@@ -222,7 +222,7 @@ const CODIGO_DAS_VARIANTES = `<Select label="Médio" options={periodicidades} />
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         <Select label="Médio" options={PERIODICIDADES} />
         <Select label="Pequeno" options={PERIODICIDADES} size="sm" />
@@ -231,8 +231,7 @@ function Variantes() {
         <Select error="Escolha uma opção." label="Com erro" options={PERIODICIDADES} />
         <Select defaultValue="anual" disabled label="Desabilitado" options={PERIODICIDADES} />
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

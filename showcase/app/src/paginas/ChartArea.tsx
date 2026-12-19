@@ -13,7 +13,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import {
   COMPOSICAO,
   FATURAMENTO,
@@ -198,7 +198,7 @@ const CODIGO_DAS_VARIANTES = `<ChartArea title="Composição do faturamento" cat
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         {[false, true].map((stacked) =>
           (['smooth', 'straight'] as const).map((curve) => (
@@ -216,8 +216,7 @@ function Variantes() {
           )),
         )}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 
@@ -253,9 +252,10 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Sem dados</h3>
-        <ChartArea categories={[]} series={[]} title="Volume faturado" />
+        <Demonstracao codigo={'<ChartArea title="Volume faturado" categories={[]} series={[]} />'}>
+          <ChartArea categories={[]} series={[]} title="Volume faturado" />
+        </Demonstracao>
         <p className="note">Sem dados, o gráfico anuncia a ausência em vez de desenhar eixos vazios.</p>
-        <VerCodigo codigo={'<ChartArea title="Volume faturado" categories={[]} series={[]} />'} />
       </div>
     </div>
   );

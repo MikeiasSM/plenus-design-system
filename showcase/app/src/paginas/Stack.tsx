@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Button, InputText, Stack, type StackAlign, type StackGap, type StackJustify } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const ALINHAMENTOS = ['', 'start', 'center', 'end', 'stretch', 'baseline'] as const;
 const DISTRIBUICOES = ['', 'start', 'center', 'end', 'between'] as const;
@@ -77,18 +77,7 @@ function Variantes() {
     <div className="stack">
       <div className="subsection">
         <h3>Vertical e horizontal</h3>
-        <div style={{ display: 'grid', gap: 16, width: '100%' }}>
-          <Stack>
-            <Tres />
-          </Stack>
-          <Stack direction="horizontal">
-            <Tres />
-          </Stack>
-        </div>
-        <p className="note">
-          Na vertical, que é o padrão, os filhos descem e se esticam na largura. Na horizontal, ficam em linha.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Stack>
   <Card>…Rascunho…</Card>
   <Card>…Em análise…</Card>
@@ -100,21 +89,23 @@ function Variantes() {
   <Card>…Em análise…</Card>
   <Card>…Aprovado…</Card>
 </Stack>`}
-        />
+        >
+          <div style={{ display: 'grid', gap: 16, width: '100%' }}>
+            <Stack>
+              <Tres />
+            </Stack>
+            <Stack direction="horizontal">
+              <Tres />
+            </Stack>
+          </div>
+        </Demonstracao>
+        <p className="note">
+          Na vertical, que é o padrão, os filhos descem e se esticam na largura. Na horizontal, ficam em linha.
+        </p>
       </div>
       <div className="subsection">
         <h3>Espaço entre os filhos</h3>
-        <div style={{ display: 'grid', gap: 16, width: '100%' }}>
-          {([1, 4, 7] as const).map((gap) => (
-            <Stack direction="horizontal" gap={gap} key={gap}>
-              <Tres />
-            </Stack>
-          ))}
-        </div>
-        <p className="note">
-          O <code>gap</code> é o passo de <code>--pl-space-N</code>, de 1 a 7. O padrão é 4. Aqui, 1, 4 e 7.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Stack direction="horizontal" gap={1}>
   <Card>…Rascunho…</Card>
   <Card>…Em análise…</Card>
@@ -132,7 +123,18 @@ function Variantes() {
   <Card>…Em análise…</Card>
   <Card>…Aprovado…</Card>
 </Stack>`}
-        />
+        >
+          <div style={{ display: 'grid', gap: 16, width: '100%' }}>
+            {([1, 4, 7] as const).map((gap) => (
+              <Stack direction="horizontal" gap={gap} key={gap}>
+                <Tres />
+              </Stack>
+            ))}
+          </div>
+        </Demonstracao>
+        <p className="note">
+          O <code>gap</code> é o passo de <code>--pl-space-N</code>, de 1 a 7. O padrão é 4. Aqui, 1, 4 e 7.
+        </p>
       </div>
     </div>
   );
@@ -143,19 +145,7 @@ function Modos() {
     <div className="stack">
       <div className="subsection">
         <h3>Alinhamento e distribuição</h3>
-        <div style={{ display: 'grid', gap: 16, width: '100%' }}>
-          <Stack align="center" direction="horizontal" justify="between">
-            <Tres altura={32} />
-          </Stack>
-          <Stack align="end" direction="horizontal" justify="end">
-            <Tres altura={32} />
-          </Stack>
-        </div>
-        <p className="note">
-          O <code>align</code> age no eixo transversal; o <code>justify</code>, no principal. Com <code>between</code>,
-          o espaço que sobra vai entre os filhos.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Stack align="center" direction="horizontal" justify="between">
   <Card>…Rascunho…</Card>
   <Card>…Em análise…</Card>
@@ -167,29 +157,43 @@ function Modos() {
   <Card>…Em análise…</Card>
   <Card>…Aprovado…</Card>
 </Stack>`}
-        />
+        >
+          <div style={{ display: 'grid', gap: 16, width: '100%' }}>
+            <Stack align="center" direction="horizontal" justify="between">
+              <Tres altura={32} />
+            </Stack>
+            <Stack align="end" direction="horizontal" justify="end">
+              <Tres altura={32} />
+            </Stack>
+          </div>
+        </Demonstracao>
+        <p className="note">
+          O <code>align</code> age no eixo transversal; o <code>justify</code>, no principal. Com <code>between</code>,
+          o espaço que sobra vai entre os filhos.
+        </p>
       </div>
       <div className="subsection">
         <h3>Quebra de linha</h3>
-        <div style={{ maxWidth: 320, width: '100%' }}>
-          <Stack direction="horizontal" gap={2} wrap>
-            <Button>Rascunho</Button>
-            <Button>Em análise</Button>
-            <Button>Aprovado</Button>
-            <Button>Publicado</Button>
-          </Stack>
-        </div>
-        <p className="note">
-          Com <code>wrap</code>, o que não cabe desce para uma nova linha.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Stack direction="horizontal" gap={2} wrap>
   <Button>Rascunho</Button>
   <Button>Em análise</Button>
   <Button>Aprovado</Button>
   <Button>Publicado</Button>
 </Stack>`}
-        />
+        >
+          <div style={{ maxWidth: 320, width: '100%' }}>
+            <Stack direction="horizontal" gap={2} wrap>
+              <Button>Rascunho</Button>
+              <Button>Em análise</Button>
+              <Button>Aprovado</Button>
+              <Button>Publicado</Button>
+            </Stack>
+          </div>
+        </Demonstracao>
+        <p className="note">
+          Com <code>wrap</code>, o que não cabe desce para uma nova linha.
+        </p>
       </div>
     </div>
   );

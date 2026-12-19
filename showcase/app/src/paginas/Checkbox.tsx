@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, Checkbox } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const playground = definirPlayground({
   inicial: { label: 'Aceito os termos de uso', hint: '', error: '', indeterminate: false, disabled: false },
@@ -128,7 +128,7 @@ const CODIGO_DAS_VARIANTES = `<Checkbox label="Desmarcado" />
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         <Checkbox label="Desmarcado" />
         <Checkbox defaultChecked label="Marcado" />
@@ -138,8 +138,7 @@ function Variantes() {
         <Checkbox disabled label="Desabilitado" />
         <Checkbox defaultChecked disabled label="Desabilitado e marcado" />
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

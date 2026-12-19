@@ -10,7 +10,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 interface Bloco {
   id: string;
@@ -224,8 +224,9 @@ function Variantes() {
       {variantes.map(({ codigo, opcoes, titulo }) => (
         <div className="subsection" key={titulo}>
           <h3>{titulo}</h3>
-          <EstruturaDoDocumento label={`Estrutura, ${titulo.toLowerCase()}`} opcoes={opcoes} />
-          <VerCodigo codigo={codigo} />
+          <Demonstracao codigo={codigo}>
+            <EstruturaDoDocumento label={`Estrutura, ${titulo.toLowerCase()}`} opcoes={opcoes} />
+          </Demonstracao>
         </div>
       ))}
     </div>

@@ -1,7 +1,7 @@
 import { Card, CardMetric, Sparkline, formatCurrency, type SparklineVariant } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 /** Serie pseudoaleatoria e estavel entre recargas, para a previa nao mudar a cada visita. */
 function serie(semente: number, quantidade: number, inicio: number, deriva: number) {
@@ -219,11 +219,12 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Sem dados</h3>
-        <Sparkline data={[]} label="Vendas nos últimos 30 dias" width={120} />
+        <Demonstracao codigo={`<Sparkline data={[]} label="Vendas nos últimos 30 dias" width={120} />`}>
+          <Sparkline data={[]} label="Vendas nos últimos 30 dias" width={120} />
+        </Demonstracao>
         <p className="note">
           Sem valores válidos, nada é desenhado e o nome diz &quot;Vendas nos últimos 30 dias: sem dados&quot;.
         </p>
-        <VerCodigo codigo={`<Sparkline data={[]} label="Vendas nos últimos 30 dias" width={120} />`} />
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Button, Checkbox, InputText, Popover, PortalProvider, type PopoverPlacement } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Valores, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const POSICOES = ['top', 'top start', 'top end', 'bottom', 'bottom start', 'bottom end', 'left', 'right'] as const;
 
@@ -224,12 +224,13 @@ const CODIGO_DAS_POSICOES = `<Popover placement="top" open={aberto} onOpenChange
 function Variantes() {
   return (
     <>
-      <div className="demo-row">
-        {POSICOES.map((posicao) => (
-          <NaPosicao key={posicao} placement={posicao} />
-        ))}
-      </div>
-      <VerCodigo codigo={CODIGO_DAS_POSICOES} />
+      <Demonstracao codigo={CODIGO_DAS_POSICOES}>
+        <div className="demo-row">
+          {POSICOES.map((posicao) => (
+            <NaPosicao key={posicao} placement={posicao} />
+          ))}
+        </div>
+      </Demonstracao>
       <p className="note">Quando falta espaço do lado pedido, o painel inverte e acompanha a rolagem.</p>
     </>
   );

@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { AvatarGroup, type AvatarGroupOverflow, type AvatarSize } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TAMANHOS = ['xs', 'sm', 'md', 'lg'] as const;
 const SOBREPOSICAO: Record<AvatarSize, number> = { xs: 6, sm: 8, md: 10, lg: 14 };
@@ -97,7 +97,7 @@ const CODIGO_DAS_VARIANTES = `<AvatarGroup label="Responsáveis" max={4} people=
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="stack">
         {TAMANHOS.map((tamanho) => (
           <div className="cell-person" key={tamanho}>
@@ -109,8 +109,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { Badge, Button, Tag, type TagSize } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TAMANHOS = ['sm', 'md'] as const;
 const APARENCIAS = ['outline', 'filled'] as const;
@@ -196,7 +196,7 @@ const CODIGO_DAS_VARIANTES = `<Tag size="sm">Editor</Tag>
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="matrix">
         <div className="matrix-row matrix-head">
           <span>size · appearance</span>
@@ -241,8 +241,7 @@ function Variantes() {
           )),
         )}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

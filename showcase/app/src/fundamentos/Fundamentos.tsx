@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Card, CodeBlock, LinkList, Table } from '@plenustech/design-system';
 import { fundamentos } from '../catalogo';
+import { Cabecalho } from '../estrutura/Cabecalho';
 import { GradeDeCores } from './Amostras';
 import { tokens, tokensDe, type Token } from './tokens';
 import './fundamentos.css';
@@ -400,27 +401,26 @@ export function Fundamentos({ secao: idDaSecao }: { secao: string }) {
   if (secao) {
     return (
       <article className="page-content">
-        <p className="crumb">Fundamentos</p>
-        <div className="page-title">
-          <h1>{secao.titulo}</h1>
-        </div>
-        <p className="page-lead">{secao.subtitulo}</p>
+        <Cabecalho
+          resumo={secao.resumo}
+          titulo={secao.titulo}
+          trilha={[{ href: '#/fundamentos', label: 'Fundamentos' }, { label: secao.titulo }]}
+        />
         {secao.conteudo}
+        <section className="section">
+          <p className="section-sub">{secao.subtitulo}</p>
+        </section>
       </article>
     );
   }
 
   return (
     <article className="page-content overview">
-      <p className="crumb">Plenus Design System</p>
-      <div className="page-title">
-        <h1>Fundamentos</h1>
-      </div>
-      <p className="page-lead">
-        A base do sistema visual, desenhada a partir dos tokens do pacote: os nomes e os valores são lidos de{' '}
-        <code>src/tokens</code> e de <code>src/styles/tokens.css</code>. O conteúdo normativo continua em{' '}
-        <code>TOKENS.md</code> e nos dois documentos de referência; estas páginas os ilustram e apontam para eles.
-      </p>
+      <Cabecalho
+        resumo="A base do sistema visual, desenhada a partir dos tokens do pacote."
+        titulo="Fundamentos"
+        trilha={[{ label: 'Fundamentos' }]}
+      />
       <Card>
         <Card.Body flush>
           <LinkList aria-label="Fundamentos" layout="grid">
@@ -430,6 +430,13 @@ export function Fundamentos({ secao: idDaSecao }: { secao: string }) {
           </LinkList>
         </Card.Body>
       </Card>
+      <section className="section">
+        <p className="section-sub">
+          Os nomes e os valores são lidos de <code>src/tokens</code> e de <code>src/styles/tokens.css</code>. O conteúdo
+          normativo continua em <code>TOKENS.md</code> e nos dois documentos de referência; estas páginas os ilustram e
+          apontam para eles.
+        </p>
+      </section>
     </article>
   );
 }

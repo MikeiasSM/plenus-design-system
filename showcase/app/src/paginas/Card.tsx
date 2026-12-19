@@ -9,7 +9,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 // Ilustracoes neutras, geradas aqui, para nao depender de rede nem de foto real.
 const ilustracao = (fundo: string, forma: string) =>
@@ -162,57 +162,60 @@ function Modos() {
     <div className="stack">
       <div className="subsection">
         <h3>Sem cabeçalho</h3>
-        <Card>
-          <Card.Body>Somente conteúdo, sem nome de região.</Card.Body>
-        </Card>
+        <Demonstracao
+          codigo={`<Card>
+  <Card.Body>Somente conteúdo, sem nome de região.</Card.Body>
+</Card>`}
+        >
+          <Card>
+            <Card.Body>Somente conteúdo, sem nome de região.</Card.Body>
+          </Card>
+        </Demonstracao>
         <p className="note">
           O <code>section</code> só ganha <code>aria-labelledby</code> enquanto houver <code>Card.Header</code>. Se o
           cabeçalho sair da tela, o nome sai junto, em vez de apontar para um id que não existe.
         </p>
-        <VerCodigo
-          codigo={`<Card>
-  <Card.Body>Somente conteúdo, sem nome de região.</Card.Body>
-</Card>`}
-        />
       </div>
       <div className="subsection">
         <h3>Corpo sem respiro</h3>
-        <Card>
-          <Card.Header description="O corpo encosta nas bordas." title="Arquivos" />
-          <Card.Body flush>
-            <p style={{ margin: 0 }}>Uma tabela ou uma lista entraria aqui, de borda a borda.</p>
-          </Card.Body>
-        </Card>
-        <p className="note">
-          Com <code>flush</code>, o cabeçalho se separa do corpo por uma linha. É o modo para envolver uma Table, que
-          não desenha contorno próprio.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<Card>
   <Card.Header title="Arquivos" description="O corpo encosta nas bordas." />
   <Card.Body flush>
     <p>Uma tabela ou uma lista entraria aqui, de borda a borda.</p>
   </Card.Body>
 </Card>`}
-        />
+        >
+          <Card>
+            <Card.Header description="O corpo encosta nas bordas." title="Arquivos" />
+            <Card.Body flush>
+              <p style={{ margin: 0 }}>Uma tabela ou uma lista entraria aqui, de borda a borda.</p>
+            </Card.Body>
+          </Card>
+        </Demonstracao>
+        <p className="note">
+          Com <code>flush</code>, o cabeçalho se separa do corpo por uma linha. É o modo para envolver uma Table, que
+          não desenha contorno próprio.
+        </p>
       </div>
       <div className="subsection">
         <h3>Nome vindo de fora</h3>
         <h4 id="resumo-de-fora" style={{ margin: 0 }}>
           Resumo do mês
         </h4>
-        <Card aria-labelledby="resumo-de-fora">
-          <Card.Body>Faturamento, conversão e pedidos.</Card.Body>
-        </Card>
-        <p className="note">
-          O <code>aria-labelledby</code> do consumidor vence o título do cabeçalho.
-        </p>
-        <VerCodigo
+        <Demonstracao
           codigo={`<h4 id="resumo-de-fora">Resumo do mês</h4>
 <Card aria-labelledby="resumo-de-fora">
   <Card.Body>Faturamento, conversão e pedidos.</Card.Body>
 </Card>`}
-        />
+        >
+          <Card aria-labelledby="resumo-de-fora">
+            <Card.Body>Faturamento, conversão e pedidos.</Card.Body>
+          </Card>
+        </Demonstracao>
+        <p className="note">
+          O <code>aria-labelledby</code> do consumidor vence o título do cabeçalho.
+        </p>
       </div>
     </div>
   );

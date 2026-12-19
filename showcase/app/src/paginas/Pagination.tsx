@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pagination } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 function PaginacaoDoPlayground({
   compact,
@@ -151,10 +151,11 @@ function Variantes() {
           <h3>
             <code>siblings={vizinhos}</code>
           </h3>
-          <Pagination onPageChange={() => undefined} page={10} pageCount={20} siblings={vizinhos} />
-          <VerCodigo
+          <Demonstracao
             codigo={`<Pagination page={10} pageCount={20} siblings={${vizinhos}} onPageChange={setPagina} />`}
-          />
+          >
+            <Pagination onPageChange={() => undefined} page={10} pageCount={20} siblings={vizinhos} />
+          </Demonstracao>
         </div>
       ))}
       <p className="note">

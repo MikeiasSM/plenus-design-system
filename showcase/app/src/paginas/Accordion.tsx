@@ -9,7 +9,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const POSICOES = ['right', 'left'] as const;
 const INDICADORES = ['chevron', 'plus'] as const;
@@ -188,14 +188,15 @@ function Variantes() {
               <h3>
                 iconPosition=&quot;{posicao}&quot;, {divisor ? 'com divisor' : 'sem divisor'}
               </h3>
-              <Accordion defaultExpandedKeys={['prazo']} divider={divisor} iconPosition={posicao} items={perguntas} />
-              <VerCodigo
+              <Demonstracao
                 codigo={`<Accordion
   items={perguntas}
   defaultExpandedKeys={['prazo']}
   iconPosition="${posicao}"${divisor ? '' : '\n  divider={false}'}
 />`}
-              />
+              >
+                <Accordion defaultExpandedKeys={['prazo']} divider={divisor} iconPosition={posicao} items={perguntas} />
+              </Demonstracao>
             </div>
           )),
         )}
@@ -204,14 +205,16 @@ function Variantes() {
         {APARENCIAS.map((aparencia) => (
           <div className="subsection" key={aparencia}>
             <h3>appearance=&quot;{aparencia}&quot;, indicator=&quot;plus&quot;</h3>
-            <Accordion appearance={aparencia} defaultExpandedKeys={['prazo']} indicator="plus" items={perguntas} />
-            <VerCodigo codigo={`<Accordion items={perguntas} appearance="${aparencia}" indicator="plus" />`} />
+            <Demonstracao codigo={`<Accordion items={perguntas} appearance="${aparencia}" indicator="plus" />`}>
+              <Accordion appearance={aparencia} defaultExpandedKeys={['prazo']} indicator="plus" items={perguntas} />
+            </Demonstracao>
           </div>
         ))}
         <div className="subsection">
           <h3>headerStyle=&quot;compact&quot;</h3>
-          <Accordion defaultExpandedKeys={['prazo']} headerStyle="compact" items={perguntas} />
-          <VerCodigo codigo={'<Accordion items={perguntas} headerStyle="compact" />'} />
+          <Demonstracao codigo={'<Accordion items={perguntas} headerStyle="compact" />'}>
+            <Accordion defaultExpandedKeys={['prazo']} headerStyle="compact" items={perguntas} />
+          </Demonstracao>
         </div>
       </div>
     </>

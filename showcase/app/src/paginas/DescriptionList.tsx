@@ -1,7 +1,7 @@
 import { Card, DescriptionList, type DescriptionListLayout } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const playground = definirPlayground({
   inicial: { layout: 'stacked', destaque: false },
@@ -41,21 +41,7 @@ function Modos() {
   return (
     <div className="subsection">
       <h3>Empilhado e em linha</h3>
-      <div className="stack" style={{ width: '100%' }}>
-        <DescriptionList aria-label="Empilhado">
-          <DescriptionList.Item term="Cliente">Ana Prado</DescriptionList.Item>
-          <DescriptionList.Item term="Entrega">12/11/2026</DescriptionList.Item>
-        </DescriptionList>
-        <DescriptionList aria-label="Em linha" layout="inline">
-          <DescriptionList.Item term="Subtotal">R$ 1.200,00</DescriptionList.Item>
-          <DescriptionList.Item term="Frete">R$ 50,00</DescriptionList.Item>
-        </DescriptionList>
-      </div>
-      <p className="note">
-        Empilhado, o termo fica em cima, discreto, e a descrição embaixo: serve para detalhes de um registro. Em linha,
-        o termo fica à esquerda e a descrição à direita, com algarismos tabulares: serve para valores que se comparam.
-      </p>
-      <VerCodigo
+      <Demonstracao
         codigo={`<DescriptionList aria-label="Empilhado">
   <DescriptionList.Item term="Cliente">Ana Prado</DescriptionList.Item>
   <DescriptionList.Item term="Entrega">12/11/2026</DescriptionList.Item>
@@ -64,29 +50,46 @@ function Modos() {
   <DescriptionList.Item term="Subtotal">R$ 1.200,00</DescriptionList.Item>
   <DescriptionList.Item term="Frete">R$ 50,00</DescriptionList.Item>
 </DescriptionList>`}
-      />
-      <h3>Destaque</h3>
-      <div style={{ width: '100%' }}>
-        <DescriptionList aria-label="Totais" layout="inline">
-          <DescriptionList.Item term="Subtotal">R$ 1.200,00</DescriptionList.Item>
-          <DescriptionList.Item term="Frete">R$ 50,00</DescriptionList.Item>
-          <DescriptionList.Item emphasis term="Total">
-            R$ 1.250,00
-          </DescriptionList.Item>
-        </DescriptionList>
-      </div>
+      >
+        <div className="stack" style={{ width: '100%' }}>
+          <DescriptionList aria-label="Empilhado">
+            <DescriptionList.Item term="Cliente">Ana Prado</DescriptionList.Item>
+            <DescriptionList.Item term="Entrega">12/11/2026</DescriptionList.Item>
+          </DescriptionList>
+          <DescriptionList aria-label="Em linha" layout="inline">
+            <DescriptionList.Item term="Subtotal">R$ 1.200,00</DescriptionList.Item>
+            <DescriptionList.Item term="Frete">R$ 50,00</DescriptionList.Item>
+          </DescriptionList>
+        </div>
+      </Demonstracao>
       <p className="note">
-        <code>emphasis</code> é a forma de marcar o total: linha separadora acima e peso de rótulo. É um desvio pequeno
-        do padrão do Polaris e do Ant Design, que não têm linha de total; use só para a linha que fecha a soma, uma por
-        lista.
+        Empilhado, o termo fica em cima, discreto, e a descrição embaixo: serve para detalhes de um registro. Em linha,
+        o termo fica à esquerda e a descrição à direita, com algarismos tabulares: serve para valores que se comparam.
       </p>
-      <VerCodigo
+
+      <h3>Destaque</h3>
+      <Demonstracao
         codigo={`<DescriptionList aria-label="Totais" layout="inline">
   <DescriptionList.Item term="Subtotal">R$ 1.200,00</DescriptionList.Item>
   <DescriptionList.Item term="Frete">R$ 50,00</DescriptionList.Item>
   <DescriptionList.Item term="Total" emphasis>R$ 1.250,00</DescriptionList.Item>
 </DescriptionList>`}
-      />
+      >
+        <div style={{ width: '100%' }}>
+          <DescriptionList aria-label="Totais" layout="inline">
+            <DescriptionList.Item term="Subtotal">R$ 1.200,00</DescriptionList.Item>
+            <DescriptionList.Item term="Frete">R$ 50,00</DescriptionList.Item>
+            <DescriptionList.Item emphasis term="Total">
+              R$ 1.250,00
+            </DescriptionList.Item>
+          </DescriptionList>
+        </div>
+      </Demonstracao>
+      <p className="note">
+        <code>emphasis</code> é a forma de marcar o total: linha separadora acima e peso de rótulo. É um desvio pequeno
+        do padrão do Polaris e do Ant Design, que não têm linha de total; use só para a linha que fecha a soma, uma por
+        lista.
+      </p>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Badge, Button, Checkbox, CheckboxGroup, type CheckboxGroupOrientation } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const CANAIS = [
   { label: 'Web', value: 'web' },
@@ -188,7 +188,7 @@ const CODIGO_DAS_VARIANTES = `<CheckboxGroup label="Padrão" defaultValue={['web
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="demo-grid">
         <CheckboxGroup defaultValue={['web']} label="Padrão">
           <Checkbox label="Web" value="web" />
@@ -212,8 +212,7 @@ function Variantes() {
           <Checkbox label="SMS" value="sms" />
         </CheckboxGroup>
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

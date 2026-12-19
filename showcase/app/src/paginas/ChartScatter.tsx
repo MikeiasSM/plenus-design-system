@@ -8,7 +8,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 import { OPCOES_DE_ACCENT, accentDa, formatarCompacto, VISIBILIDADES } from '../dadosDosGraficos';
 import { DecomposicaoDoScatter } from '../estrutura/decomposicao';
 
@@ -179,9 +179,10 @@ function Modos() {
       </dl>
       <div className="subsection">
         <h3>Sem dados</h3>
-        <ChartScatter series={[]} title="Prazo médio por margem" />
+        <Demonstracao codigo={`<ChartScatter title="Prazo médio por margem" series={[]} />`}>
+          <ChartScatter series={[]} title="Prazo médio por margem" />
+        </Demonstracao>
         <p className="note">Sem pontos, o gráfico anuncia a ausência em vez de desenhar eixos vazios.</p>
-        <VerCodigo codigo={`<ChartScatter title="Prazo médio por margem" series={[]} />`} />
       </div>
     </div>
   );

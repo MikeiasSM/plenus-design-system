@@ -8,7 +8,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TONS = ['neutral', 'info', 'success', 'warning', 'danger'] as const;
 
@@ -122,7 +122,7 @@ const CODIGO_DAS_VARIANTES = `<Alert tone="neutral" title="Sobre os prazos">Os p
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="stack">
         {TONS.map((tom) => (
           <Alert key={tom} title={EXEMPLOS_DE_TOM[tom].titulo} tone={tom}>
@@ -130,8 +130,7 @@ function Variantes() {
           </Alert>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

@@ -486,7 +486,7 @@ export function App() {
         <div className="topbar-conteudo">
           <a className="brand" href="#/">
             <span aria-hidden="true" className="brand-mark">
-              P
+              DS
             </span>
             PlenusDS
           </a>

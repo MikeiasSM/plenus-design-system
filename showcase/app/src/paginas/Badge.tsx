@@ -1,7 +1,7 @@
 import { Badge, Card, type BadgeSize, type BadgeTone, type BadgeVariant } from '@plenustech/design-system';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const TONS = ['neutral', 'info', 'success', 'warning', 'danger'] as const;
 const VARIANTES = ['status', 'brand', 'count'] as const;
@@ -85,7 +85,7 @@ const CODIGO_DAS_VARIANTES = `<Badge tone="neutral">Status</Badge>
 
 function Variantes() {
   return (
-    <>
+    <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
       <div className="matrix">
         <div className="matrix-row matrix-head">
           <span>tone</span>
@@ -122,8 +122,7 @@ function Variantes() {
           </div>
         ))}
       </div>
-      <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
-    </>
+    </Demonstracao>
   );
 }
 

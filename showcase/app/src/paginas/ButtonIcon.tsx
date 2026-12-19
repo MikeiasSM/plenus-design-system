@@ -15,7 +15,7 @@ import {
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
-import { VerCodigo } from '../estrutura/VerCodigo';
+import { Demonstracao } from '../estrutura/Demonstracao';
 
 const VARIANTES = ['primary', 'secondary', 'soft', 'ghost', 'danger', 'dangerGhost'] as const;
 type ButtonIconSize = NonNullable<ComponentProps<typeof ButtonIcon>['size']>;
@@ -157,49 +157,52 @@ function Variantes() {
     <div className="stack">
       <div className="subsection">
         <h3>Variantes</h3>
-        <div className="demo-row">
-          {VARIANTES.map((variante) => (
-            <ButtonIcon icon={<IconSearch />} key={variante} label={`Buscar, ${variante}`} variant={variante} />
-          ))}
-        </div>
-        <VerCodigo codigo={CODIGO_DAS_VARIANTES} />
+        <Demonstracao codigo={CODIGO_DAS_VARIANTES}>
+          <div className="demo-row">
+            {VARIANTES.map((variante) => (
+              <ButtonIcon icon={<IconSearch />} key={variante} label={`Buscar, ${variante}`} variant={variante} />
+            ))}
+          </div>
+        </Demonstracao>
       </div>
       <div className="subsection">
         <h3>Tamanhos, na altura do Button</h3>
-        <div className="demo-row">
-          {TAMANHOS.map((tamanho) => (
-            <span className="demo-row" key={tamanho}>
-              <ButtonIcon icon={<IconSearch />} label={`Buscar, ${tamanho}`} size={tamanho} />
-              {tamanho === 'xs' ? (
-                <code>xs · 24px</code>
-              ) : (
-                <Button size={tamanho} variant="secondary">
-                  {tamanho} · {ALTURAS[tamanho]}px
-                </Button>
-              )}
-            </span>
-          ))}
-        </div>
+        <Demonstracao codigo={CODIGO_DOS_TAMANHOS}>
+          <div className="demo-row">
+            {TAMANHOS.map((tamanho) => (
+              <span className="demo-row" key={tamanho}>
+                <ButtonIcon icon={<IconSearch />} label={`Buscar, ${tamanho}`} size={tamanho} />
+                {tamanho === 'xs' ? (
+                  <code>xs · 24px</code>
+                ) : (
+                  <Button size={tamanho} variant="secondary">
+                    {tamanho} · {ALTURAS[tamanho]}px
+                  </Button>
+                )}
+              </span>
+            ))}
+          </div>
+        </Demonstracao>
         <p className="note">
           Quadrado na altura do Button de cada tamanho, para alinhar com ele e com o InputText numa barra. O xs, de
           24px, não tem par no Button: é a ação numa linha densa ou dentro de um campo.
         </p>
-        <VerCodigo codigo={CODIGO_DOS_TAMANHOS} />
       </div>
       <div className="subsection">
         <h3>Desabilitado</h3>
-        <div className="demo-row">
-          {VARIANTES.map((variante) => (
-            <ButtonIcon
-              disabled
-              icon={<IconSearch />}
-              key={variante}
-              label={`Buscar, ${variante}`}
-              variant={variante}
-            />
-          ))}
-        </div>
-        <VerCodigo codigo={CODIGO_DESABILITADO} />
+        <Demonstracao codigo={CODIGO_DESABILITADO}>
+          <div className="demo-row">
+            {VARIANTES.map((variante) => (
+              <ButtonIcon
+                disabled
+                icon={<IconSearch />}
+                key={variante}
+                label={`Buscar, ${variante}`}
+                variant={variante}
+              />
+            ))}
+          </div>
+        </Demonstracao>
       </div>
     </div>
   );
