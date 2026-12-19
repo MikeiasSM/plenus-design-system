@@ -585,6 +585,8 @@ O `Tour` apresenta uma tela em passos curtos, quando a pessoa pede: ele nunca ab
 
 ## 10. Ícones
 
+No Showcase, a biblioteca de ícones fica em Fundamentos, junto das paletas de marca e da tipografia, e não entre as famílias de componentes.
+
 | Componente | Papel | Situação |
 | --- | --- | --- |
 | Biblioteca oficial de ícones | Conjunto de ícones exposto pelo Design System, conforme `ARCHITECTURE.md` seção 12. | Disponível |
@@ -594,6 +596,8 @@ A biblioteca tem duas entradas. O ponto de entrada principal traz os ícones de 
 Um ícone sem `label` é decorativo e sai da árvore de acessibilidade, que é o caso sempre que houver texto ao lado dizendo a mesma coisa. Com `label`, ele ganha nome acessível e passa a ser anunciado.
 
 ## 11. Tipografia
+
+No Showcase, o `Text` fica em Fundamentos, e não entre as famílias de componentes.
 
 | Componente | Papel | Situação |
 | --- | --- | --- |

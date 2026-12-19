@@ -1,8 +1,8 @@
 /* Leiaute da página de entrada: hero, esteira, famílias e rodapé. Estilo de componente é da biblioteca. */
 
 .inicio {
-  --inicio-topo: 61px;
-  --inicio-largura: 1320px;
+  --inicio-topo: var(--showcase-topo);
+  --inicio-largura: var(--showcase-largura);
 
   display: block;
   isolation: isolate;
@@ -494,28 +494,13 @@
   max-width: 220px;
 }
 
+.inicio-familias-grade > li[data-largo] :is(.inicio-mini-graficos, .inicio-mini-amostras) {
+  max-width: 440px;
+}
+
 .inicio-mini-amostras i {
   height: 48px;
   border-radius: var(--pl-radius-sm);
-}
-
-.inicio-mini-icones {
-  display: flex;
-  gap: var(--pl-space-3);
-  color: var(--pl-color-text-secondary);
-}
-
-.inicio-mini-tipos {
-  display: flex;
-  gap: var(--pl-space-3);
-  align-items: center;
-}
-
-.inicio-mini-tipos > span {
-  font-family: var(--pl-font-heading);
-  font-size: var(--pl-type-headline-medium-size);
-  font-weight: 600;
-  line-height: 1;
 }
 
 .inicio-mini-dados {

@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { Card, LinkList, Table } from '@plenustech/design-system';
-import { familias } from '../catalogo';
+import { todasAsFamilias } from '../catalogo';
 import { useVerCodigo } from '../estrutura/VerCodigo';
 import { CAMINHO_DOS_PATTERNS, patterns } from './catalogo';
 import type { ExemploDoPattern, Pattern } from './tipos';
 import './patterns.css';
 
 const COMPONENTES_DO_CATALOGO = new Set(
-  familias.flatMap((familia) => familia.componentes.map((componente) => componente.nome)),
+  todasAsFamilias.flatMap((familia) => familia.componentes.map((componente) => componente.nome)),
 );
 
 /** `AppShell.Page` leva à página do `AppShell`: o que vem antes do ponto é o componente. */

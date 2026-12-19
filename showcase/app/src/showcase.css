@@ -3,6 +3,9 @@
   background: var(--pl-color-background);
   font-family: var(--pl-font-body);
   --pl-shell-height: 100%;
+  --showcase-topo: 64px;
+  --showcase-largura: 1400px;
+  --showcase-ancora: var(--pl-space-6);
 }
 
 body {
@@ -15,13 +18,19 @@ body {
   position: sticky;
   top: 0;
   z-index: 20;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--pl-space-4);
-  padding: var(--pl-space-3) var(--pl-space-6);
+  height: var(--showcase-topo);
   border-bottom: 1px solid var(--pl-color-border);
   background: var(--pl-color-surface);
+}
+
+.topbar-conteudo {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-4);
+  max-width: var(--showcase-largura);
+  height: 100%;
+  margin-inline: auto;
+  padding-inline: var(--pl-space-6);
 }
 
 .brand {
@@ -67,27 +76,79 @@ body {
   font-weight: var(--pl-type-label-weight);
 }
 
+/* No computador o topo fica fora da rolagem: a pagina nao rola, e quem rola e `.rolagem`, abaixo dele. */
+@media (min-width: 900px) {
+  .shell {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  /* A mesma reserva da barra de rolagem de `.rolagem`, para o topo centrar na mesma largura do conteudo. */
+  .topbar {
+    flex: none;
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  /* `relative`: o que e absoluto dentro dela (como o `VisuallyHidden`) nao escapa da rolagem e faz o documento rolar. */
+  .rolagem {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+}
+
 .body {
   display: flex;
   align-items: flex-start;
+  max-width: var(--showcase-largura);
+  margin-inline: auto;
 }
 
 .sidebar {
   position: sticky;
-  top: 65px;
+  top: 0;
   flex: 0 0 260px;
-  height: calc(100vh - 65px);
+  height: calc(100dvh - var(--showcase-topo));
   overflow-y: auto;
   padding: var(--pl-space-5) var(--pl-space-3) var(--pl-space-7);
   border-right: 1px solid var(--pl-color-border);
-  background: var(--pl-color-surface);
 }
 
-.sidebar-home,
-.sidebar-item {
+/* Uma regua so para o menu: o texto das secoes e dos itens de segundo nivel comeca na mesma coluna. */
+.menu {
+  display: grid;
+  gap: var(--pl-space-5);
+}
+
+.menu-secao-titulo {
+  margin: 0 0 var(--pl-space-1);
+  font-size: var(--pl-type-caption-size);
+  font-weight: 700;
+}
+
+.menu-secao-titulo a {
+  display: block;
+  padding: 6px var(--pl-space-3);
+  border-radius: var(--pl-radius-sm);
+  color: var(--pl-color-text-tertiary);
+  text-decoration: none;
+}
+
+.menu-secao-titulo a:hover,
+.menu-secao-titulo a[aria-current='page'] {
+  color: var(--pl-color-text);
+}
+
+.menu-item {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: space-between;
+  min-width: 0;
   padding: 6px var(--pl-space-3);
   border-radius: var(--pl-radius-sm);
   color: var(--pl-color-text-secondary);
@@ -95,99 +156,56 @@ body {
   text-decoration: none;
 }
 
-.sidebar-home {
-  color: var(--pl-color-text);
-  font-weight: var(--pl-type-label-weight);
-}
-
-.sidebar-home:hover,
-.sidebar-item:hover {
+.menu-item:hover {
   background: var(--pl-color-surface-muted);
   color: var(--pl-color-text);
 }
 
-.sidebar-home[aria-current='page'],
-.sidebar-item[aria-current='page'] {
+.menu-item[aria-current='page'] {
   background: var(--pl-color-primary-container);
   color: var(--pl-color-on-primary-container);
   font-weight: var(--pl-type-label-weight);
 }
 
-.sidebar-home:focus-visible,
-.sidebar-item:focus-visible {
+.menu-secao-titulo a:focus-visible,
+.menu-item:focus-visible {
   outline: 2px solid var(--pl-color-primary);
   outline-offset: -2px;
 }
 
-.sidebar-group {
-  margin-top: var(--pl-space-2);
+.menu-secao > .menu-item,
+.menu-grupo {
+  margin-top: 2px;
 }
 
-/* Cada familia e um modulo que recolhe; os itens ficam recuados sob ele, com a linha-guia do nivel. */
-.sidebar-title {
+.menu-linha {
   display: flex;
   align-items: center;
-  gap: var(--pl-space-2);
-  width: 100%;
-  margin: 0;
-  padding: 6px var(--pl-space-3);
-  border: 0;
-  border-radius: var(--pl-radius-sm);
-  background: none;
+  gap: var(--pl-space-1);
+}
+
+.menu-contagem {
   color: var(--pl-color-text-tertiary);
-  font: inherit;
   font-size: var(--pl-type-caption-size);
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
 }
 
-.sidebar-title:hover {
-  background: var(--pl-color-surface-muted);
-  color: var(--pl-color-text);
-}
-
-.sidebar-title:focus-visible {
-  outline: 2px solid var(--pl-color-primary);
-  outline-offset: -2px;
-}
-
-.sidebar-chevron {
-  flex: none;
-  transition: transform var(--pl-speed-1) var(--pl-ease);
-}
-
-.sidebar-title[aria-expanded='true'] .sidebar-chevron {
-  transform: rotate(90deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sidebar-chevron {
-    transition: none;
-  }
-}
-
-.sidebar-count {
-  margin-left: auto;
-  font-weight: 400;
-}
-
-.sidebar-items {
-  margin: 2px 0 var(--pl-space-2) calc(var(--pl-space-3) + 5px);
+.menu-itens {
+  margin: 2px 0 0 var(--pl-space-3);
   padding-left: var(--pl-space-2);
   border-left: 1px solid var(--pl-color-border);
 }
 
-.sidebar-planned {
-  color: var(--pl-color-text-tertiary);
-  font-size: var(--pl-type-micro-size);
-  font-weight: 700;
-}
-
-.sidebar-empty {
+.menu-vazio {
+  margin: 0;
   padding: var(--pl-space-3);
   color: var(--pl-color-text-tertiary);
   font-size: var(--pl-type-caption-size);
+}
+
+.menu-gaveta {
+  display: grid;
+  gap: var(--pl-space-4);
+  padding: var(--pl-space-4) var(--pl-space-3) var(--pl-space-6);
 }
 
 .main {
@@ -247,7 +265,7 @@ body {
 
 .toc {
   position: sticky;
-  top: 97px;
+  top: var(--pl-space-6);
   flex: 0 0 180px;
   font-size: var(--pl-type-caption-size);
 }
@@ -273,7 +291,7 @@ body {
 
 .section {
   margin-top: var(--pl-space-7);
-  scroll-margin-top: 81px;
+  scroll-margin-top: var(--showcase-ancora);
 }
 
 .section > h2 {
@@ -823,7 +841,7 @@ body {
 }
 
 .overview-family h2 {
-  scroll-margin-top: 81px;
+  scroll-margin-top: var(--showcase-ancora);
   display: flex;
   align-items: baseline;
   gap: var(--pl-space-2);
@@ -987,22 +1005,18 @@ button.icon-cell:focus-visible {
   }
 }
 
-@media (max-width: 900px) {
-  .body {
-    display: block;
+@media (max-width: 899.98px) {
+  :root {
+    --showcase-ancora: calc(var(--showcase-topo) + var(--pl-space-4));
   }
 
-  .sidebar {
-    position: static;
-    height: auto;
-    max-height: 280px;
-    border-right: 0;
-    border-bottom: 1px solid var(--pl-color-border);
+  .topbar-conteudo {
+    gap: var(--pl-space-2);
+    padding-inline: var(--pl-space-4);
   }
 
-  .topbar {
-    position: static;
-    padding: var(--pl-space-3) var(--pl-space-4);
+  .topbar-end {
+    gap: var(--pl-space-1);
   }
 
   .main {

@@ -6,15 +6,7 @@ import {
   ButtonIcon,
   Card,
   ChartBar,
-  IconCalendar,
-  IconFilter,
-  IconLightning,
-  IconLink,
-  IconPencil,
   IconPlus,
-  IconSearch,
-  IconStar,
-  IconTrash,
   InputText,
   Kbd,
   SegmentedControl,
@@ -27,7 +19,7 @@ import {
   useToast,
   formatCurrency,
 } from '@plenustech/design-system';
-import { familias, idDaFamilia } from '../catalogo';
+import { idDaFamilia, todasAsFamilias } from '../catalogo';
 import { telas } from '../composicoes/telas';
 import { patterns } from '../patterns/catalogo';
 import { useAoEntrar, useContagem } from './useContagem';
@@ -41,7 +33,6 @@ const PEDIDOS = [
   { cliente: 'Casa Verde', id: '1043', situacao: 'Aberto', tom: 'warning', valor: 1290.5 },
   { cliente: 'Ótica Sol', id: '1044', situacao: 'Atrasado', tom: 'danger', valor: 760 },
 ] as const;
-const ICONES = [IconSearch, IconStar, IconCalendar, IconFilter, IconPencil, IconTrash, IconLink, IconLightning];
 
 function Barras({ quantidade }: { quantidade: number }) {
   return (
@@ -157,24 +148,6 @@ const MINIATURAS: Record<string, () => ReactNode> = {
       ))}
     </div>
   ),
-  Ícones: () => (
-    <div className="inicio-mini-icones">
-      {ICONES.map((Icone, indice) => (
-        <Icone key={indice} />
-      ))}
-    </div>
-  ),
-  Tipografia: () => (
-    <div className="inicio-mini-tipos">
-      <span>Aa</span>
-      <div className="inicio-mini-coluna">
-        <Text variant="label">Título</Text>
-        <Text tone="secondary" variant="caption">
-          Texto de apoio
-        </Text>
-      </div>
-    </div>
-  ),
   Acessibilidade: () => (
     <div className="inicio-mini-linha">
       <Kbd keys={['Tab']} />
@@ -236,11 +209,14 @@ interface Bloco {
   nome: string;
 }
 
-const blocosDasFamilias: Bloco[] = familias
+// Com Patterns e Composições, também largos, a grade de quatro colunas fecha sem buraco.
+const FAMILIAS_LARGAS = new Set(['Formulários', 'Dados', 'Gráficos', 'Fundamentos']);
+
+const blocosDasFamilias: Bloco[] = todasAsFamilias
   .map((familia) => ({
     contagem: familia.componentes.filter((componente) => !componente.previsto).length,
-    destino: `#/visao-geral/familia-${idDaFamilia(familia.nome)}`,
-    largo: familia.nome === 'Formulários' || familia.nome === 'Dados',
+    destino: familia.nome === 'Fundamentos' ? '#/fundamentos' : `#/visao-geral/familia-${idDaFamilia(familia.nome)}`,
+    largo: FAMILIAS_LARGAS.has(familia.nome),
     nome: familia.nome,
   }))
   .filter((bloco) => bloco.contagem > 0);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { familias } from '../catalogo';
+import { todasAsFamilias } from '../catalogo';
 import {
   aplicarTemaNoDocumento,
   mensagemConfiavel,
@@ -21,7 +21,7 @@ function avisar(mensagem: MensagemDaPrevia) {
  * valerem a largura do iframe. Os valores e o tema chegam da pagina; os eventos e a altura voltam para ela.
  */
 export function Previa({ componente }: { componente: string }) {
-  const definicao = familias
+  const definicao = todasAsFamilias
     .flatMap((familia) => familia.componentes)
     .find((item) => item.nome.toLowerCase() === componente.toLowerCase())?.pagina?.playground;
   const [valores, setValores] = useState<Valores | undefined>(definicao?.inicial);

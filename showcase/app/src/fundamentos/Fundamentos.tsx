@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Card, CodeBlock, Table } from '@plenustech/design-system';
+import { Card, CodeBlock, LinkList, Table } from '@plenustech/design-system';
+import { fundamentos } from '../catalogo';
 import { GradeDeCores } from './Amostras';
 import { tokens, tokensDe, type Token } from './tokens';
 import './fundamentos.css';
@@ -7,6 +8,7 @@ import './fundamentos.css';
 interface Secao {
   conteudo: ReactNode;
   id: string;
+  resumo: string;
   subtitulo: ReactNode;
   titulo: string;
 }
@@ -290,6 +292,7 @@ function EstrategiaDeCss() {
 const SECOES: readonly Secao[] = [
   {
     id: 'cores',
+    resumo: 'Cores semânticas, paleta ativa, séries dos gráficos e primitivos.',
     titulo: 'Cores',
     subtitulo: (
       <>
@@ -301,6 +304,7 @@ const SECOES: readonly Secao[] = [
   },
   {
     id: 'tipografia',
+    resumo: 'Famílias, tamanhos, alturas de linha e pesos dos tokens.',
     titulo: 'Tipografia',
     subtitulo: (
       <>
@@ -312,6 +316,7 @@ const SECOES: readonly Secao[] = [
   },
   {
     id: 'espacamento',
+    resumo: 'A escala de espaços, de base 4px.',
     titulo: 'Espaçamento',
     subtitulo: (
       <>
@@ -323,6 +328,7 @@ const SECOES: readonly Secao[] = [
   },
   {
     id: 'raios-e-sombras',
+    resumo: 'Os raios de borda e as três elevações.',
     titulo: 'Raios e sombras',
     subtitulo: (
       <>
@@ -333,6 +339,7 @@ const SECOES: readonly Secao[] = [
   },
   {
     id: 'movimento-e-leiaute',
+    resumo: 'Durações, curva, pontos de quebra e largura máxima.',
     titulo: 'Movimento e leiaute',
     subtitulo: (
       <>
@@ -350,6 +357,7 @@ const SECOES: readonly Secao[] = [
   },
   {
     id: 'camadas',
+    resumo: 'A ordem das camadas fixas, em z-index.',
     titulo: 'Camadas',
     subtitulo: (
       <>
@@ -362,6 +370,7 @@ const SECOES: readonly Secao[] = [
   },
   {
     id: 'estrategia-de-css',
+    resumo: 'As camadas de CSS e as folhas do pacote.',
     titulo: 'Estratégia de CSS',
     subtitulo: (
       <>
@@ -373,35 +382,54 @@ const SECOES: readonly Secao[] = [
   },
 ];
 
-export function Fundamentos() {
-  return (
-    <div className="page">
+const ROTULOS_DOS_COMPONENTES: Record<string, string> = { Icon: 'Ícones' };
+
+/** Tudo o que o menu e o índice listam em Fundamentos: as seções desta página e os componentes de fundamento. */
+export const PAGINAS_DE_FUNDAMENTOS = [
+  ...SECOES.map((secao) => ({ href: `#/fundamentos/${secao.id}`, nome: secao.titulo, resumo: secao.resumo })),
+  ...fundamentos.componentes.map((componente) => ({
+    href: `#/${componente.nome.toLowerCase()}`,
+    nome: ROTULOS_DOS_COMPONENTES[componente.nome] ?? componente.nome,
+    resumo: componente.papel,
+  })),
+];
+
+export function Fundamentos({ secao: idDaSecao }: { secao: string }) {
+  const secao = SECOES.find((candidata) => candidata.id === idDaSecao);
+
+  if (secao) {
+    return (
       <article className="page-content">
-        <p className="crumb">Plenus Design System</p>
+        <p className="crumb">Fundamentos</p>
         <div className="page-title">
-          <h1>Fundamentos</h1>
+          <h1>{secao.titulo}</h1>
         </div>
-        <p className="page-lead">
-          A base do sistema visual, desenhada a partir dos tokens do pacote: os nomes e os valores são lidos de{' '}
-          <code>src/tokens</code> e de <code>src/styles/tokens.css</code>. O conteúdo normativo continua em{' '}
-          <code>TOKENS.md</code> e nos dois documentos de referência; esta página os ilustra e aponta para eles.
-        </p>
-        {SECOES.map((secao) => (
-          <section aria-labelledby={`secao-${secao.id}`} className="section" id={secao.id} key={secao.id}>
-            <h2 id={`secao-${secao.id}`}>{secao.titulo}</h2>
-            <p className="section-sub">{secao.subtitulo}</p>
-            {secao.conteudo}
-          </section>
-        ))}
+        <p className="page-lead">{secao.subtitulo}</p>
+        {secao.conteudo}
       </article>
-      <nav aria-label="Nesta página" className="toc">
-        <p>Nesta página</p>
-        {SECOES.map((secao) => (
-          <a href={`#/fundamentos/${secao.id}`} key={secao.id}>
-            {secao.titulo}
-          </a>
-        ))}
-      </nav>
-    </div>
+    );
+  }
+
+  return (
+    <article className="page-content overview">
+      <p className="crumb">Plenus Design System</p>
+      <div className="page-title">
+        <h1>Fundamentos</h1>
+      </div>
+      <p className="page-lead">
+        A base do sistema visual, desenhada a partir dos tokens do pacote: os nomes e os valores são lidos de{' '}
+        <code>src/tokens</code> e de <code>src/styles/tokens.css</code>. O conteúdo normativo continua em{' '}
+        <code>TOKENS.md</code> e nos dois documentos de referência; estas páginas os ilustram e apontam para eles.
+      </p>
+      <Card>
+        <Card.Body flush>
+          <LinkList aria-label="Fundamentos" layout="grid">
+            {PAGINAS_DE_FUNDAMENTOS.map((pagina) => (
+              <LinkList.Item description={pagina.resumo} href={pagina.href} key={pagina.href} title={pagina.nome} />
+            ))}
+          </LinkList>
+        </Card.Body>
+      </Card>
+    </article>
   );
 }
