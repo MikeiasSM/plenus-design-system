@@ -144,6 +144,7 @@
     "jsdom": "^31.3.0",
     "lefthook": "^2.3.3",
     "lint-staged": "^17.7.0",
+    "pkg-pr-new": "0.0.96",
     "prettier": "^3.10.3",
     "publint": "^0.3.25",
     "react": "^19.1.0",
