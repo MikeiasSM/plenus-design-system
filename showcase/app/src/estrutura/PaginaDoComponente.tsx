@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { Badge, Card, CodeBlock, EmptyState, Table } from '@plenustech/design-system';
 import type { ComponenteDoCatalogo } from '../catalogo';
+import { Demonstracao } from './Demonstracao';
 import { Playground } from './Playground';
 import type { Exemplo, FacaOuEvite, Garantia, LinhaDaApi, Pagina, Tecla } from './tipos';
-import { useVerCodigo } from './VerCodigo';
 
 interface Secao {
   conteudo: ReactNode;
@@ -13,39 +13,37 @@ interface Secao {
 }
 
 function CartaoDeExemplo({ exemplo }: { exemplo: Exemplo }) {
-  const { bloco, botao } = useVerCodigo(exemplo.codigo, 'example-code');
   const { Previa } = exemplo;
 
   return (
     <article className={exemplo.largo ? 'example example-wide' : 'example'}>
-      <div className="example-preview">
-        <Previa />
-      </div>
+      <Demonstracao codigo={exemplo.codigo} semRecuo>
+        <div className="example-preview">
+          <Previa />
+        </div>
+      </Demonstracao>
       <div className="example-body">
         <h3>{exemplo.titulo}</h3>
         <p>{exemplo.descricao}</p>
-        {botao}
       </div>
-      {bloco}
     </article>
   );
 }
 
 function Quadro({ item, tipo }: { item: FacaOuEvite; tipo: 'faca' | 'evite' }) {
-  const { bloco, botao } = useVerCodigo(item.codigo, 'example-code');
   const { Previa } = item;
 
   return (
     <article className="dodont">
       <header className={`dodont-head dodont-${tipo}`}>{tipo === 'faca' ? 'Faça' : 'Evite'}</header>
-      <div className="dodont-preview">
-        <Previa />
-      </div>
+      <Demonstracao codigo={item.codigo} semRecuo>
+        <div className="dodont-preview">
+          <Previa />
+        </div>
+      </Demonstracao>
       <div className="dodont-body">
         <p>{item.texto}</p>
-        {botao}
       </div>
-      {bloco}
     </article>
   );
 }

@@ -1,0 +1,206 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Button,
+  ButtonIcon,
+  CodeBlock,
+  IconDesktop,
+  IconMobile,
+  IconTablet,
+  SegmentedControl,
+  VisuallyHidden,
+} from '@plenustech/design-system';
+import {
+  mensagemConfiavel,
+  ROTA_DA_PREVIA_DA_COMPOSICAO,
+  useTemaDoDocumento,
+  type MensagemDaPrevia,
+  type MensagemParaAPreviaDaComposicao,
+} from './janela';
+
+const LARGURAS = [
+  { chave: 'desktop', Icone: IconDesktop, maxima: '100%', rotulo: 'Desktop' },
+  { chave: 'tablet', Icone: IconTablet, maxima: '768px', rotulo: 'Tablet, 768 pixels' },
+  { chave: 'celular', Icone: IconMobile, maxima: '390px', rotulo: 'Celular, 390 pixels' },
+] as const;
+
+const ALTURA_INICIAL = 240;
+const FEEDBACK_DA_COPIA_MS = 2000;
+
+/** A previa numa janela propria, na rota de previa das composicoes: o `matchMedia` e as consultas de midia valem a largura do iframe. */
+function JanelaDaPrevia({
+  altura,
+  largura,
+  rota,
+  titulo,
+}: {
+  altura?: string;
+  largura: string;
+  rota: string;
+  titulo: string;
+}) {
+  const quadro = useRef<HTMLIFrameElement>(null);
+  const pronta = useRef(false);
+  const tema = useTemaDoDocumento();
+  const [alturaMedida, setAlturaMedida] = useState(ALTURA_INICIAL);
+  const mensagem = useRef<MensagemParaAPreviaDaComposicao>({ tema, tipo: 'tema' });
+
+  mensagem.current = { tema, tipo: 'tema' };
+
+  function enviar() {
+    if (pronta.current) {
+      quadro.current?.contentWindow?.postMessage(mensagem.current, window.location.origin);
+    }
+  }
+
+  useEffect(() => {
+    function receber(evento: MessageEvent<MensagemDaPrevia>) {
+      if (!mensagemConfiavel(evento, quadro.current?.contentWindow ?? null)) {
+        return;
+      }
+
+      if (evento.data?.tipo === 'pronto') {
+        pronta.current = true;
+        enviar();
+      } else if (evento.data?.tipo === 'altura') {
+        setAlturaMedida(evento.data.altura);
+      }
+    }
+
+    window.addEventListener('message', receber);
+    return () => window.removeEventListener('message', receber);
+  }, []);
+
+  useEffect(enviar, [tema]);
+
+  return (
+    <iframe
+      className="demo-janela"
+      ref={quadro}
+      src={`${window.location.pathname}${window.location.search}#/${ROTA_DA_PREVIA_DA_COMPOSICAO}/${rota}`}
+      style={{ height: altura ?? alturaMedida, maxWidth: largura }}
+      title={titulo}
+    />
+  );
+}
+
+function useCopiar(codigo: string) {
+  const [estado, setEstado] = useState<{ contagem: number; situacao: 'copiado' | 'falhou' | 'parado' }>({
+    contagem: 0,
+    situacao: 'parado',
+  });
+
+  useEffect(() => {
+    if (estado.situacao !== 'copiado') {
+      return undefined;
+    }
+
+    const espera = setTimeout(() => setEstado((atual) => ({ ...atual, situacao: 'parado' })), FEEDBACK_DA_COPIA_MS);
+    return () => clearTimeout(espera);
+  }, [estado]);
+
+  async function copiar() {
+    let copiou = false;
+
+    try {
+      await navigator.clipboard.writeText(codigo);
+      copiou = true;
+    } catch {
+      copiou = false;
+    }
+
+    setEstado((atual) => ({ contagem: atual.contagem + 1, situacao: copiou ? 'copiado' : 'falhou' }));
+  }
+
+  return { ...estado, copiar };
+}
+
+interface DemonstracaoProps {
+  /** Um controle a mais na barra, como "Ocupar a janela". */
+  acao?: ReactNode;
+  /** A previa direta, na pagina. */
+  children: ReactNode;
+  /** O que o Copiar leva e a aba Codigo mostra. */
+  codigo: string;
+  /** Mantem a previa direta mesmo com uma largura escolhida. */
+  direta?: boolean;
+  /** Liga a troca de largura: a rota da previa em janela, como `pedidos/visoes-salvas`, e a altura fixa dela, quando nao e a do conteudo. */
+  janela?: { altura?: string; rota: string };
+  ligacao?: { href: string; rotulo: string };
+  nome?: string;
+  /** Sem o respiro em volta da previa, para a que ja traz o proprio leiaute. */
+  semRecuo?: boolean;
+}
+
+/** A moldura de uma demonstracao: barra com Previa/Codigo, larguras e Copiar, e o corpo sobre um fundo neutro. */
+export function Demonstracao({ acao, children, codigo, direta, janela, ligacao, nome, semRecuo }: DemonstracaoProps) {
+  const [modo, setModo] = useState<'codigo' | 'previa'>('previa');
+  const [largura, setLargura] = useState<(typeof LARGURAS)[number]['chave']>('desktop');
+  const { contagem, copiar, situacao } = useCopiar(codigo);
+  const escolhida = LARGURAS.find((item) => item.chave === largura) ?? LARGURAS[0];
+  const emJanela = Boolean(janela) && largura !== 'desktop' && !direta;
+  const copiado = situacao === 'copiado';
+
+  return (
+    <div className="demo">
+      <div className="demo-barra">
+        {nome && <span className="demo-nome">{nome}</span>}
+        {ligacao && (
+          <a className="demo-ligacao" href={ligacao.href}>
+            {ligacao.rotulo}
+          </a>
+        )}
+        <div className="demo-controles">
+          <SegmentedControl
+            items={[
+              { label: 'Prévia', value: 'previa' },
+              { label: 'Código', value: 'codigo' },
+            ]}
+            label={nome ? `Modo de ${nome}` : 'Modo da demonstração'}
+            onValueChange={(valor) => setModo(valor as 'codigo' | 'previa')}
+            size="sm"
+            value={modo}
+          />
+          {janela && modo === 'previa' && !direta && (
+            <div aria-label="Largura da prévia" className="demo-larguras" role="group">
+              {LARGURAS.map(({ chave, Icone, rotulo }) => (
+                <ButtonIcon
+                  aria-pressed={largura === chave}
+                  icon={<Icone />}
+                  key={chave}
+                  label={rotulo}
+                  onClick={() => setLargura(chave)}
+                  size="sm"
+                  variant={largura === chave ? 'secondary' : 'ghost'}
+                />
+              ))}
+            </div>
+          )}
+          {acao}
+          <Button onClick={() => void copiar()} size="sm" variant="ghost">
+            {copiado ? 'Copiado' : 'Copiar'}
+          </Button>
+          <VisuallyHidden>
+            <span role="status">
+              {situacao !== 'parado' && (
+                <span key={contagem}>{copiado ? 'Código copiado' : 'Não foi possível copiar o código'}</span>
+              )}
+            </span>
+          </VisuallyHidden>
+        </div>
+      </div>
+      <div className={semRecuo ? 'demo-corpo demo-corpo-solto' : 'demo-corpo'} hidden={modo !== 'previa'}>
+        {emJanela && janela ? (
+          <JanelaDaPrevia
+            altura={janela.altura}
+            largura={escolhida.maxima}
+            rota={janela.rota}
+            titulo={`Prévia${nome ? ` de ${nome}` : ''}, ${escolhida.rotulo}`}
+          />
+        ) : (
+          children
+        )}
+      </div>
+      {modo === 'codigo' && <CodeBlock className="demo-codigo" code={codigo} copyable={false} syntax="tsx" />}
+    </div>
+  );
+}

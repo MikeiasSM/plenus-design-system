@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
+import { fragmentsDePedidos } from './fragments/Pedidos';
 import { ClientesBase } from './telas/ClientesBase';
 import { Conciliacao } from './telas/Conciliacao';
 import { ConfiguracaoSecao } from './telas/ConfiguracaoSecao';
@@ -12,11 +13,28 @@ import { Pedido } from './telas/Pedido';
 import { Pedidos } from './telas/Pedidos';
 import { Produtos } from './telas/Produtos';
 
+/** Um trecho da tela que a pessoa copia e usa sozinho, com a prévia que funciona. */
+export interface Fragmento {
+  /** O trecho que a pessoa copia, no mesmo estilo do `codigo` da tela. */
+  codigo: string;
+  /** Os componentes da biblioteca que o trecho usa. */
+  componentes: readonly string[];
+  descricao: string;
+  id: string;
+  /** Liga a troca de largura da prévia, que passa a rodar numa janela própria. */
+  largura?: boolean;
+  nome: string;
+  /** O id do pattern que o trecho ilustra. */
+  pattern?: string;
+  Previa: ComponentType;
+}
+
 export interface Tela {
   Componente: ComponentType;
   /** Os componentes da biblioteca que a tela monta. */
   componentes: readonly string[];
   codigo: string;
+  fragments?: readonly Fragmento[];
   id: string;
   /** A rota do item do submenu que marca a tela atual. */
   item: string;
@@ -134,6 +152,7 @@ export const telas: readonly Tela[] = [
     modulo: 'vendas',
     item: 'pedidos',
     Componente: Pedidos,
+    fragments: fragmentsDePedidos,
     componentes: [
       'AppShell',
       'Sidebar',
