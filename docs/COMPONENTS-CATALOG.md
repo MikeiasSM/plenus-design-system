@@ -1,6 +1,6 @@
 # Catálogo de componentes
 
-Este documento define o escopo de componentes do Plenustech Design System: quais componentes o Design System cobre, qual o papel de cada um na interface e onde ficam as fronteiras entre nomes próximos.
+Este documento define o escopo de componentes do Plenus Design System: quais componentes o Design System cobre, qual o papel de cada um na interface e onde ficam as fronteiras entre nomes próximos.
 
 A divisão de responsabilidades entre os documentos é:
 
@@ -589,7 +589,7 @@ O `Tour` apresenta uma tela em passos curtos, quando a pessoa pede: ele nunca ab
 | --- | --- | --- |
 | Biblioteca oficial de ícones | Conjunto de ícones exposto pelo Design System, conforme `ARCHITECTURE.md` seção 12. | Disponível |
 
-A biblioteca tem duas entradas. O ponto de entrada principal traz os ícones de interface, que os componentes usam e as ações gerais pedem — editar, excluir, filtrar, desfazer, abrir fora, os dispositivos —, nomeados pelo significado: `IconFilter`, e não funil. O subcaminho `@plenustech/design-system/icons` traz a suíte completa do Bootstrap Icons, por decisão do mantenedor de 18/10/2026: os 2.050 desenhos, pelo nome de cada um no Bootstrap (`IconFolder`, `IconTruck`, `IconCashStack`), para os produtos também categorizarem conteúdo — assuntos, tipos de documento, seções — sem desenhar ícone próprio. Cada ícone da suíte tem ainda o próprio módulo, em `@plenustech/design-system/icons/IconFolder`, para quem importa só um desenho e não conta com o tree-shaking do empacotador. Oito nomes existem nas duas entradas com desenhos diferentes, e o `README.md` traz a lista. Os dois conjuntos seguem a nomenclatura de família, tipo seguido de especialização. A base `Icon` continua interna, para a aplicação usar a biblioteca oficial em vez de desenhar o próprio caminho.
+A biblioteca tem duas entradas. O ponto de entrada principal traz os ícones de interface, que os componentes usam e as ações gerais pedem — editar, excluir, filtrar, desfazer, abrir fora, os dispositivos —, nomeados pelo significado: `IconFilter`, e não funil. O subcaminho `@plenustech/design-system/icons` traz a suíte completa do Bootstrap Icons, por decisão do mantenedor de 18/10/2026: os 2.050 desenhos, pelo nome de cada um no Bootstrap (`IconFolder`, `IconTruck`, `IconCashStack`), para os produtos também categorizarem conteúdo — assuntos, tipos de documento, seções — sem desenhar ícone próprio. Cada ícone da suíte tem ainda o próprio módulo, em `@plenustech/design-system/icons/IconFolder`, para quem importa só um desenho e não conta com o tree-shaking do empacotador. Oito nomes existem nas duas entradas com desenhos diferentes, e o `docs/USO.md` traz a lista. Os dois conjuntos seguem a nomenclatura de família, tipo seguido de especialização. A base `Icon` continua interna, para a aplicação usar a biblioteca oficial em vez de desenhar o próprio caminho.
 
 Um ícone sem `label` é decorativo e sai da árvore de acessibilidade, que é o caso sempre que houver texto ao lado dizendo a mesma coisa. Com `label`, ele ganha nome acessível e passa a ser anunciado.
 
@@ -671,7 +671,7 @@ Uma necessidade que caia em qualquer um desses casos permanece na aplicação co
 
 O `useColorScheme` dá e troca a escolha entre `'light'`, `'dark'` e `'system'`, e é a forma de o produto oferecer o seletor de tema. Devolve `colorScheme`, o que a pessoa escolheu; `resolvedColorScheme`, o que vale na tela (`'light'` ou `'dark'`, que em `'system'` é o do sistema e acompanha o `prefers-color-scheme` quando ele muda); e `setColorScheme`. As opções são `defaultColorScheme`, a escolha de quem nunca escolheu (`'system'` por padrão), e `storageKey`, a chave do `localStorage` onde a escolha fica guardada (`'pl-color-scheme'` por padrão). A escolha guardada vale na visita seguinte e nas outras abas abertas, que a seguem pelo evento `storage`. Sem acesso ao `localStorage`, ela vale até a página fechar.
 
-O hook aplica o atributo de tema que o pacote já documenta no `README.md`: `data-theme="light"` ou `data-theme="dark"` no `<html>`, e nenhum atributo em `'system'`, para o `prefers-color-scheme` decidir pela folha de estilo. O atributo posto à mão num elemento interno continua valendo sobre o do `<html>` naquela subárvore. No servidor, a escolha é a `defaultColorScheme` e `resolvedColorScheme` é `'light'`, e a hidratação corrige o que a pessoa guardou.
+O hook aplica o atributo de tema que o pacote já documenta no `docs/USO.md`: `data-theme="light"` ou `data-theme="dark"` no `<html>`, e nenhum atributo em `'system'`, para o `prefers-color-scheme` decidir pela folha de estilo. O atributo posto à mão num elemento interno continua valendo sobre o do `<html>` naquela subárvore. No servidor, a escolha é a `defaultColorScheme` e `resolvedColorScheme` é `'light'`, e a hidratação corrige o que a pessoa guardou.
 
 ```tsx
 import { SegmentedControl, useColorScheme, type ColorScheme } from '@plenustech/design-system';

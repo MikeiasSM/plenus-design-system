@@ -4,6 +4,12 @@ Mudanças de cada versão publicada de `@plenustech/design-system`, da mais rece
 
 A política de versão está em `CONTRIBUTING.md` §11. Cada versão tem uma seção `## [X.Y.Z] — AAAA-MM-DD`, com os grupos que se aplicarem, nesta ordem: **Incompatível**, **Adicionado**, **Alterado**, **Corrigido** e **Removido**. Mudanças ainda não publicadas ficam em `## [Não publicado]`.
 
+## [Não publicado]
+
+### Alterado
+
+- O uso do pacote na aplicação (folhas de estilo, tema e paleta, ícones e fontes) passa do `README.md` para o `docs/USO.md`, que viaja no pacote. O `README.md` fica como apresentação, e a descrição do pacote no npm é reescrita.
+
 ## [0.7.7] — 2026-12-18
 
 ### Corrigido

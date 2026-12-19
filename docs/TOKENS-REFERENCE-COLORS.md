@@ -1,6 +1,6 @@
 # Token Reference Colors
 
-Este documento define a referencia de cores para os tokens do Plenustech Design System.
+Este documento define a referencia de cores para os tokens do Plenus Design System.
 
 Ele complementa `TOKENS.md` detalhando as identidades de marca, as escalas tonais, os neutros e as cores funcionais. Os componentes nao devem consumir diretamente as cores deste documento. Devem consumir tokens semanticos definidos pelo tema ativo.
 

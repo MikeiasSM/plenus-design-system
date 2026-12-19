@@ -3,7 +3,7 @@ import type { Familia } from '../catalogo';
 export function VisaoGeral({ familias }: { familias: readonly Familia[] }) {
   return (
     <article className="page-content overview">
-      <p className="crumb">Plenustech Design System</p>
+      <p className="crumb">Plenus Design System</p>
       <div className="page-title">
         <h1>Componentes</h1>
       </div>

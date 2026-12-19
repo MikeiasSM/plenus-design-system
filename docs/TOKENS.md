@@ -2,7 +2,7 @@
 
 Este documento é para quem cria componentes ou tokens do design system. Quem usa o pacote parte do `README.md` e do `docs/COMPONENTS-CATALOG.md`.
 
-Os tokens são a fonte oficial da linguagem visual do Plenustech Design System.
+Os tokens são a fonte oficial da linguagem visual do Plenus Design System.
 
 Eles transformam decisões visuais em valores reutilizáveis e permitem que componentes compartilhem a mesma base visual.
 

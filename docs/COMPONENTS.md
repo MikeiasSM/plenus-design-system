@@ -2,7 +2,7 @@
 
 Este documento é para quem cria componentes ou tokens do design system. Quem usa o pacote parte do `README.md` e do `docs/COMPONENTS-CATALOG.md`.
 
-Este documento define as convenções para criação, organização e evolução dos componentes do Plenustech Design System.
+Este documento define as convenções para criação, organização e evolução dos componentes do Plenus Design System.
 
 ## 1. Princípio geral
 

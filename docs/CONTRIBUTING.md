@@ -2,7 +2,7 @@
 
 Este documento é para quem cria componentes ou tokens do design system. Quem usa o pacote parte do `README.md` e do `docs/COMPONENTS-CATALOG.md`.
 
-Este documento descreve o processo para desenvolvimento, alteração e manutenção do Plenustech Design System.
+Este documento descreve o processo para desenvolvimento, alteração e manutenção do Plenus Design System.
 
 ## 1. Antes de começar
 
@@ -17,6 +17,20 @@ Pergunte:
 - A alteração introduz uma dependência desnecessária?
 
 Evite incorporar regras específicas de produto.
+
+Para trabalhar no repositório:
+
+```bash
+npm install
+npm run dev:showcase      # Showcase com a biblioteca em desenvolvimento
+npm test                  # suíte do Vitest
+npm run build:pacote      # pacote em dist/
+npm run check:pacote      # confere o pacote construído
+npm run check:contraste   # mede o contraste dos tokens nos dois temas
+npm run check:consumo     # instala o pacote em apps mínimos e confere o consumo real
+```
+
+A publicação repete os testes, o build, o `check:pacote` e o `check:contraste` antes de enviar o pacote ao npm. O `check:consumo` roda na máquina, com o Chrome instalado, depois do build.
 
 ## 2. Estrutura de um componente
 
