@@ -50,15 +50,7 @@ function useDuracaoPelaAltura(pixelsPorSegundo: number) {
   return { grupo, trilho };
 }
 
-function Coluna({
-  cartoes,
-  decorativa = false,
-  indice,
-}: {
-  cartoes: (typeof COLUNAS)[number];
-  decorativa?: boolean;
-  indice: number;
-}) {
+function Coluna({ cartoes, indice }: { cartoes: (typeof COLUNAS)[number]; indice: number }) {
   const { pixelsPorSegundo, sentido } = MOVIMENTO[indice];
   const { grupo, trilho } = useDuracaoPelaAltura(pixelsPorSegundo);
   const cartoesDoGrupo = cartoes.map((cartao) => (
@@ -68,14 +60,12 @@ function Coluna({
   ));
 
   return (
-    <div className="esteira-coluna" {...(decorativa ? { 'aria-hidden': true, inert: true } : {})}>
+    <div className="esteira-coluna">
       <div className="esteira-trilho" ref={trilho} style={{ animationDirection: sentido }}>
         <div className="esteira-grupo" ref={grupo}>
           {cartoesDoGrupo}
         </div>
-        <div aria-hidden="true" className="esteira-grupo esteira-copia" inert>
-          {cartoesDoGrupo}
-        </div>
+        <div className="esteira-grupo esteira-copia">{cartoesDoGrupo}</div>
       </div>
     </div>
   );
@@ -83,16 +73,16 @@ function Coluna({
 
 /**
  * Cada coluna rola sem fim: o trilho traz o conteúdo duas vezes e a animação o leva de 0 a -50%, o que devolve a
- * primeira cópia ao ponto de partida. A segunda cópia é só para o olho, fora da árvore de acessibilidade e do foco.
+ * primeira cópia ao ponto de partida. A esteira inteira é decorativa: fora da árvore de acessibilidade, do foco e do clique.
  */
 export function Esteira() {
   return (
-    <section aria-label="Componentes em uso" className="esteira">
+    <div aria-hidden="true" className="esteira" inert>
       <div className="esteira-janela">
-        {ORDEM.map((indice, posicao) => (
-          <Coluna cartoes={COLUNAS[indice]} decorativa={posicao === 0} indice={indice} key={indice} />
+        {ORDEM.map((indice) => (
+          <Coluna cartoes={COLUNAS[indice]} indice={indice} key={indice} />
         ))}
       </div>
-    </section>
+    </div>
   );
 }
