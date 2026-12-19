@@ -1,4 +1,4 @@
-import type { Familia } from '../catalogo';
+import { idDaFamilia, type Familia } from '../catalogo';
 
 export function VisaoGeral({ familias }: { familias: readonly Familia[] }) {
   return (
@@ -12,8 +12,12 @@ export function VisaoGeral({ familias }: { familias: readonly Familia[] }) {
         acessibilidade e API. Agrupados pelas famílias do catálogo.
       </p>
       {familias.map((familia) => (
-        <section aria-labelledby={`familia-${familia.nome}`} className="overview-family" key={familia.nome}>
-          <h2 id={`familia-${familia.nome}`}>
+        <section
+          aria-labelledby={`familia-${idDaFamilia(familia.nome)}`}
+          className="overview-family"
+          key={familia.nome}
+        >
+          <h2 id={`familia-${idDaFamilia(familia.nome)}`}>
             {familia.nome} <span>{familia.componentes.length}</span>
           </h2>
           <div className="overview-grid">

@@ -21,6 +21,15 @@ function componente(nome: string, papel: string, extra: Omit<ComponenteDoCatalog
   return { nome, papel, pagina: paginas[`./paginas/${nome}.tsx`], ...extra };
 }
 
+/** O trecho de endereco de uma familia: sem acento nem espaco, como `listagem-e-escolha`. */
+export function idDaFamilia(nome: string) {
+  return nome
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-');
+}
+
 /** As familias e os papeis de `COMPONENTS-CATALOG.md`, na mesma ordem. */
 export const familias: readonly Familia[] = [
   {
