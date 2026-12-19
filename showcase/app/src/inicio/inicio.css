@@ -1,4 +1,4 @@
-/* Leiaute da página de entrada: hero, esteira, chamada e rodapé. Estilo de componente é da biblioteca. */
+/* Leiaute da página de entrada: hero, esteira, famílias e rodapé. Estilo de componente é da biblioteca. */
 
 .inicio {
   --inicio-janela: 960px;
@@ -423,30 +423,409 @@
   background: var(--pl-color-surface-subtle);
 }
 
-/* ---- Chamada ------------------------------------------------------------- */
+/* ---- Famílias ------------------------------------------------------------ */
 
-.inicio-chamada {
+.inicio-familias {
   display: grid;
   gap: var(--pl-space-3);
   justify-items: center;
-  padding: var(--pl-space-7) var(--pl-space-5) calc(var(--pl-space-7) * 1.5);
+  max-width: var(--inicio-largura);
+  margin: 0 auto;
+  padding: var(--pl-space-7) var(--pl-space-6) calc(var(--pl-space-7) * 1.5);
   text-align: center;
 }
 
-.inicio-chamada h2 {
+.inicio-familias h2 {
   font-size: var(--pl-type-headline-large-size);
   font-weight: 600;
   line-height: 1.15;
 }
 
-.inicio-chamada p {
-  margin: 0 0 var(--pl-space-3);
+.inicio-numero {
+  font-variant-numeric: tabular-nums;
+}
+
+.inicio-familias > p {
+  margin: 0 0 var(--pl-space-4);
   color: var(--pl-color-text-secondary);
   font-size: var(--pl-type-title-size);
 }
 
-.inicio-chamada .inicio-acoes {
+.inicio-familias-grade {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--pl-space-4);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+
+.inicio-familias-grade > li {
+  display: grid;
+  min-width: 0;
+}
+
+.inicio-familias-grade > li[data-largo] {
+  grid-column: span 2;
+}
+
+.inicio-familia {
+  display: grid;
+  gap: var(--pl-space-3);
+  align-content: start;
+  padding: var(--pl-space-3);
+  border: 1px solid var(--pl-color-border);
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-color-surface);
+  color: var(--pl-color-text);
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.inicio-familia:hover {
+  text-decoration: none;
+}
+
+.inicio-familia:hover,
+.inicio-familia:focus-visible {
+  border-color: var(--pl-color-primary);
+  background: var(--pl-color-primary-container);
+}
+
+.inicio-familia:focus-visible {
+  outline: 2px solid var(--pl-color-primary-outline);
+  outline-offset: 2px;
+}
+
+.inicio-miniatura {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pl-space-2);
+  align-items: center;
   justify-content: center;
+  height: 112px;
+  padding: var(--pl-space-3);
+  overflow: hidden;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-color-surface-subtle);
+  pointer-events: none;
+}
+
+.inicio-miniatura > * {
+  max-width: 100%;
+}
+
+.inicio-familia-rodape {
+  display: flex;
+  gap: var(--pl-space-2);
+  align-items: baseline;
+  padding-inline: var(--pl-space-1);
+}
+
+.inicio-familia-nome {
+  font-weight: 600;
+}
+
+.inicio-seta {
+  color: var(--pl-color-primary);
+  opacity: 0;
+}
+
+.inicio-familia:hover .inicio-seta,
+.inicio-familia:focus-visible .inicio-seta {
+  opacity: 1;
+}
+
+.inicio-familia-contagem {
+  margin-inline-start: auto;
+  color: var(--pl-color-text-tertiary);
+  font-size: var(--pl-type-caption-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.inicio-familia:hover .inicio-familia-contagem,
+.inicio-familia:focus-visible .inicio-familia-contagem {
+  color: var(--pl-color-on-primary-container);
+}
+
+/* Miniaturas: leiaute das partes e retângulos neutros; o estilo de componente é da biblioteca. */
+.inicio-mini-linha {
+  display: flex;
+  gap: var(--pl-space-2);
+  align-items: center;
+  justify-content: center;
+}
+
+.inicio-mini-entre {
+  justify-content: space-between;
+  width: 100%;
+  max-width: 220px;
+}
+
+.inicio-mini-coluna {
+  display: grid;
+  gap: var(--pl-space-2);
+  justify-items: start;
+}
+
+.inicio-mini-graficos {
+  display: grid;
+  gap: var(--pl-space-1);
+  width: 100%;
+  max-width: 220px;
+}
+
+.inicio-mini-dialogo {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 170px;
+  padding: var(--pl-space-3);
+  scale: 0.68;
+}
+
+.inicio-mini-fundo {
+  position: absolute;
+  inset: 0 var(--pl-space-1) var(--pl-space-1) calc(var(--pl-space-1) * -1);
+  border: 1px solid var(--pl-color-border);
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-color-surface-muted);
+  transform: translate(-10px, -8px);
+}
+
+.inicio-mini-dialogo > section {
+  position: relative;
+}
+
+.inicio-mini-amostras {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--pl-space-1);
+  width: 100%;
+  max-width: 220px;
+}
+
+.inicio-mini-amostras i {
+  height: 48px;
+  border-radius: var(--pl-radius-sm);
+}
+
+.inicio-mini-icones {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: var(--pl-space-3) var(--pl-space-4);
+  color: var(--pl-color-text-secondary);
+}
+
+.inicio-mini-tipos {
+  display: flex;
+  gap: var(--pl-space-3);
+  align-items: center;
+}
+
+.inicio-mini-tipos > span {
+  font-family: var(--pl-font-heading);
+  font-size: var(--pl-type-headline-medium-size);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.inicio-mini-foco {
+  padding: var(--pl-space-1);
+  border-radius: var(--pl-radius-md);
+  outline: 2px solid var(--pl-color-primary-outline);
+}
+
+.inicio-mini-blocos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--pl-space-1);
+  width: 100%;
+  max-width: 200px;
+}
+
+.inicio-mini-blocos i,
+.inicio-mini-colunas b,
+.inicio-mini-coluna > i,
+.inicio-mini-trilho i,
+.inicio-mini-tabela i,
+.inicio-mini-rodape i,
+.inicio-mini-topo i,
+.inicio-mini-painel b,
+.inicio-mini-painel div i {
+  display: block;
+  height: 14px;
+  border-radius: var(--pl-radius-sm);
+  background: var(--pl-color-border-strong);
+}
+
+.inicio-mini-blocos i {
+  height: auto;
+  min-height: 14px;
+}
+
+.inicio-mini-blocos i:first-child,
+.inicio-mini-colunas b {
+  background: var(--pl-color-primary-selected);
+}
+
+.inicio-mini-colunas {
+  display: grid;
+  grid-template-columns: 0.5fr 1fr;
+  gap: var(--pl-space-3);
+  align-items: stretch;
+  width: 100%;
+  max-width: 200px;
+  height: 100%;
+}
+
+.inicio-mini-colunas b {
+  height: auto;
+}
+
+.inicio-mini-colunas .inicio-mini-coluna {
+  align-content: start;
+  justify-items: stretch;
+}
+
+.inicio-mini-colunas .inicio-mini-coluna i {
+  height: 10px;
+}
+
+.inicio-mini-montado {
+  display: grid;
+  gap: var(--pl-space-2);
+  width: 100%;
+  max-width: 260px;
+}
+
+.inicio-mini-topo {
+  display: flex;
+  gap: var(--pl-space-2);
+  align-items: center;
+}
+
+.inicio-mini-topo i {
+  flex: 1;
+  height: 10px;
+}
+
+.inicio-mini-tabela {
+  display: grid;
+  gap: var(--pl-space-1);
+  padding: var(--pl-space-2);
+  border: 1px solid var(--pl-color-border);
+  border-radius: var(--pl-radius-sm);
+  background: var(--pl-color-surface);
+}
+
+.inicio-mini-tabela i {
+  height: 8px;
+}
+
+.inicio-mini-rodape {
+  display: flex;
+  gap: var(--pl-space-2);
+  justify-content: flex-end;
+}
+
+.inicio-mini-rodape i {
+  width: 40px;
+  height: 12px;
+}
+
+.inicio-mini-rodape i:last-child {
+  background: var(--pl-color-primary);
+}
+
+.inicio-mini-tela {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: var(--pl-space-2);
+  width: 100%;
+  max-width: 260px;
+  padding: var(--pl-space-2);
+  border: 1px solid var(--pl-color-border);
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-color-surface);
+}
+
+.inicio-mini-trilho {
+  display: grid;
+  gap: var(--pl-space-1);
+  align-content: start;
+}
+
+.inicio-mini-trilho i {
+  height: 10px;
+}
+
+.inicio-mini-trilho i:first-child {
+  background: var(--pl-color-primary);
+}
+
+.inicio-mini-painel {
+  display: grid;
+  gap: var(--pl-space-2);
+  align-content: start;
+}
+
+.inicio-mini-painel b {
+  width: 50%;
+  height: 12px;
+  background: var(--pl-color-text-tertiary);
+}
+
+.inicio-mini-painel div {
+  display: grid;
+  gap: var(--pl-space-1);
+}
+
+.inicio-mini-painel div i {
+  height: 8px;
+  background: var(--pl-color-surface-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inicio-miniatura {
+    transition: scale 0.25s ease-out;
+  }
+
+  .inicio-familia:hover .inicio-miniatura,
+  .inicio-familia:focus-visible .inicio-miniatura {
+    scale: 1.04;
+  }
+
+  .inicio-seta {
+    transition:
+      opacity 0.2s,
+      translate 0.2s ease-out;
+  }
+
+  .inicio-familia:hover .inicio-seta,
+  .inicio-familia:focus-visible .inicio-seta {
+    translate: 4px 0;
+  }
+
+  .inicio-familias:not([data-visivel]) .inicio-familias-grade > li {
+    opacity: 0;
+  }
+
+  .inicio-familias[data-visivel] .inicio-familias-grade > li {
+    animation: inicio-entra 0.5s ease-out backwards;
+    animation-delay: calc(var(--inicio-ordem) * 40ms);
+  }
+
+  @keyframes inicio-entra {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
 }
 
 /* ---- Rodapé -------------------------------------------------------------- */
@@ -530,6 +909,14 @@
     display: none;
   }
 
+  .inicio-familias-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inicio-familias-grade > li[data-largo] {
+    grid-column: auto;
+  }
+
   .rodape-corpo {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -565,6 +952,7 @@
 @media (width <= 640px) {
   .inicio-hero,
   .esteira,
+  .inicio-familias,
   .rodape-corpo,
   .rodape-base {
     padding-inline: var(--pl-space-4);

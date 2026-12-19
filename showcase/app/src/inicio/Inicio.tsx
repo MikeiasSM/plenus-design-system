@@ -3,6 +3,7 @@ import { Badge, Button, CopyField, Text, createPalette, nearestPaletteColor } fr
 import { version } from '../../../../package.json';
 import { familias } from '../catalogo';
 import { Esteira } from './Esteira';
+import { Familias } from './Familias';
 import { GITHUB } from './enderecos';
 import { Pilha } from './Pilha';
 import { Rodape } from './Rodape';
@@ -102,23 +103,7 @@ export function Inicio() {
 
       <Esteira />
 
-      <section className="inicio-chamada">
-        <h2>{totalDeComponentes} componentes em um pacote</h2>
-        <p>Estes são alguns deles, funcionando.</p>
-        <div className="inicio-acoes">
-          <Button href={CAMINHO_DA_VISAO_GERAL} size="lg">
-            Ver o catálogo
-          </Button>
-          <Button
-            href={`${GITHUB}/blob/main/docs/USO.md`}
-            linkProps={{ rel: 'noreferrer', target: '_blank' }}
-            size="lg"
-            variant="secondary"
-          >
-            Ler o guia
-          </Button>
-        </div>
-      </section>
+      <Familias total={totalDeComponentes} />
 
       <Rodape />
     </main>
