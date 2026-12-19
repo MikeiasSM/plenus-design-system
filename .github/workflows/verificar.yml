@@ -204,7 +204,7 @@ jobs:
           fi
 
   previa:
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: pacote
     runs-on: ubuntu-latest
     permissions:
