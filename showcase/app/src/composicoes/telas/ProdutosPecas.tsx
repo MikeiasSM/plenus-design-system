@@ -35,11 +35,11 @@ interface CamposProps {
   novo: NovoProduto;
 }
 
-export function CamposEssenciais({ aoMudar, novo }: CamposProps) {
+export function CamposEssenciais({ aoMudar, focarDescricao, novo }: CamposProps & { focarDescricao?: boolean }) {
   return (
     <Stack>
       <InputText
-        autoFocus
+        autoFocus={focarDescricao}
         label="Descrição"
         onValueChange={(descricao) => aoMudar({ ...novo, descricao })}
         required
@@ -91,7 +91,7 @@ export function DialogoNovoProduto({ aberto, aoAbrirOuFechar, aoCriar, aoMudar, 
       open={aberto}
       title="Novo produto"
     >
-      <CamposEssenciais aoMudar={aoMudar} novo={novo} />
+      <CamposEssenciais aoMudar={aoMudar} focarDescricao novo={novo} />
     </Dialog>
   );
 }

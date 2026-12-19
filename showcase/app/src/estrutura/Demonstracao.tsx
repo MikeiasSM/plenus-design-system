@@ -28,12 +28,12 @@ const FEEDBACK_DA_COPIA_MS = 2000;
 
 /** A previa numa janela propria, na rota de previa das composicoes: o `matchMedia` e as consultas de midia valem a largura do iframe. */
 function JanelaDaPrevia({
-  altura,
+  alturaDaPagina,
   largura,
   rota,
   titulo,
 }: {
-  altura?: string;
+  alturaDaPagina?: boolean;
   largura: string;
   rota: string;
   titulo: string;
@@ -74,10 +74,10 @@ function JanelaDaPrevia({
 
   return (
     <iframe
-      className="demo-janela"
+      className={alturaDaPagina ? 'demo-janela demo-janela-fixa' : 'demo-janela'}
       ref={quadro}
       src={`${window.location.pathname}${window.location.search}#/${ROTA_DA_PREVIA_DA_COMPOSICAO}/${rota}`}
-      style={{ height: altura ?? alturaMedida, maxWidth: largura }}
+      style={{ height: alturaDaPagina ? undefined : alturaMedida, maxWidth: largura }}
       title={titulo}
     />
   );
@@ -115,7 +115,7 @@ function useCopiar(codigo: string) {
 }
 
 interface DemonstracaoProps {
-  /** Um controle a mais na barra, como "Ocupar a janela". */
+  /** Um controle a mais na barra, só na Prévia, como "Ocupar a janela". */
   acao?: ReactNode;
   /** A previa direta, na pagina. */
   children: ReactNode;
@@ -123,8 +123,11 @@ interface DemonstracaoProps {
   codigo: string;
   /** Mantem a previa direta mesmo com uma largura escolhida. */
   direta?: boolean;
-  /** Liga a troca de largura: a rota da previa em janela, como `pedidos/visoes-salvas`, e a altura fixa dela, quando nao e a do conteudo. */
-  janela?: { altura?: string; rota: string };
+  /**
+   * Liga a troca de largura: a rota da previa em janela, como `pedidos/visoes-salvas`. Com `alturaDaPagina`, a altura
+   * vem do CSS da pagina (`.demo-janela-fixa`), e nao do conteudo.
+   */
+  janela?: { alturaDaPagina?: boolean; rota: string };
   ligacao?: { href: string; rotulo: string };
   nome?: string;
   /** Sem o respiro em volta da previa, para a que ja traz o proprio leiaute. */
@@ -175,7 +178,7 @@ export function Demonstracao({ acao, children, codigo, direta, janela, ligacao, 
               ))}
             </div>
           )}
-          {acao}
+          {modo === 'previa' && acao}
           <Button onClick={() => void copiar()} size="sm" variant="ghost">
             {copiado ? 'Copiado' : 'Copiar'}
           </Button>
@@ -191,7 +194,7 @@ export function Demonstracao({ acao, children, codigo, direta, janela, ligacao, 
       <div className={semRecuo ? 'demo-corpo demo-corpo-solto' : 'demo-corpo'} hidden={modo !== 'previa'}>
         {emJanela && janela ? (
           <JanelaDaPrevia
-            altura={janela.altura}
+            alturaDaPagina={janela.alturaDaPagina}
             largura={escolhida.maxima}
             rota={janela.rota}
             titulo={`Prévia${nome ? ` de ${nome}` : ''}, ${escolhida.rotulo}`}

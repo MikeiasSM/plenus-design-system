@@ -41,6 +41,7 @@ export const fragmentsDeNovoCliente: readonly Fragmento[] = [
     codigo: `const [tipo, setTipo] = useState('PJ');
 const [documento, setDocumento] = useState('');
 const [razao, setRazao] = useState('');
+const [erroDaRazao, setErroDaRazao] = useState<string>();
 const pessoaJuridica = tipo === 'PJ';
 
 <AnnotatedSection description="Como o cliente aparece nos pedidos e nas notas fiscais." title="Identificação">
@@ -97,6 +98,12 @@ const pessoaJuridica = tipo === 'PJ';
           onValueChange={setTabela}
           options={['Varejo', 'Atacado', 'Frotista'].map((valor) => ({ label: valor, value: valor }))}
           value={tabela}
+        />
+        <Select
+          label="Vendedor responsável"
+          onValueChange={setVendedor}
+          options={vendedores.map((valor) => ({ label: valor, value: valor }))}
+          value={vendedor}
         />
         <Switch
           checked={bloquear}

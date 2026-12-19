@@ -242,9 +242,9 @@ export function BotaoDaAcao({ rotulo }: { rotulo: string }) {
   );
 }
 
-export function CartaoComTitulo({ secao }: { secao: Secao }) {
+export function CartaoComTitulo({ id, secao }: { id?: string; secao: Secao }) {
   return (
-    <Card id={`secao-${secao.id}`}>
+    <Card id={id}>
       <Card.Header
         description={secao.explicacao}
         headingLevel={2}

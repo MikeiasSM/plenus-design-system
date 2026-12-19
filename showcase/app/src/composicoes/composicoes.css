@@ -8,10 +8,14 @@
   max-width: 1400px;
 }
 
-/* A moldura ocupa a janela, menos o título da página: só a lista do submenu, o corpo da página e os painéis rolam. */
+/* A moldura ocupa a janela, menos o título da página; em tablet e celular, a janela da prévia fica na altura do palco. */
+.palco,
+.demo-corpo:has(> .demo-janela-fixa) {
+  height: clamp(560px, calc(100vh - 290px), 980px);
+}
+
 .palco {
   position: relative;
-  height: clamp(560px, calc(100vh - 290px), 980px);
   overflow: hidden;
   background: var(--pl-color-background);
 }
@@ -120,12 +124,17 @@
   background: var(--pl-color-surface-subtle);
 }
 
+.demo-janela-fixa {
+  height: calc(100% - 2px);
+}
+
 .previa-tela {
   height: 100vh;
 }
 
 @media (max-width: 900px) {
-  .palco:not(.palco-janela) {
+  .palco:not(.palco-janela),
+  .demo-corpo:has(> .demo-janela-fixa) {
     height: 680px;
   }
 }

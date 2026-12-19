@@ -1,4 +1,5 @@
-import { Stack } from '@plenustech/design-system';
+import { Button, Stack } from '@plenustech/design-system';
+import { CAMINHO_DAS_COMPOSICOES } from '../menu';
 import type { Fragmento } from '../telas';
 import {
   CabecalhoDoPedido,
@@ -12,7 +13,15 @@ import {
 function PreviaDasDefinicoes() {
   return (
     <Stack>
-      <CartaoDeDefinicoes itens={DADOS_DO_CLIENTE} titulo="Cliente" />
+      <CartaoDeDefinicoes
+        itens={DADOS_DO_CLIENTE}
+        titulo="Cliente"
+        trailing={
+          <Button href={`${CAMINHO_DAS_COMPOSICOES}/clientes-base`} size="sm" variant="ghost">
+            Ver base
+          </Button>
+        }
+      />
       <CartaoDeDefinicoes itens={DADOS_DA_ENTREGA} titulo="Entrega" />
     </Stack>
   );
@@ -112,9 +121,9 @@ export const fragmentsDePedido: readonly Fragmento[] = [
     <Timeline
       current="aprovacao"
       items={[
-        { key: 'criado', label: 'Pedido criado', date: '28/10/2026 · 09:12', description: 'Por Ana Ribeiro' },
-        { key: 'desconto', label: 'Desconto de 5% aplicado', date: '28/10/2026 · 09:14' },
-        { key: 'aprovacao', label: 'Aguardando aprovação do gerente', date: '28/10/2026 · 09:15' },
+        { key: 'criado', label: 'Pedido criado', date: '03/11/2026 · 09:12', description: 'Por Ana Ribeiro' },
+        { key: 'desconto', label: 'Desconto de 5% aplicado', date: '03/11/2026 · 09:14' },
+        { key: 'aprovacao', label: 'Aguardando aprovação do gerente', date: '03/11/2026 · 09:15' },
         { key: 'separacao', label: 'Separação' },
         { key: 'entrega', label: 'Entrega' },
       ]}

@@ -23,7 +23,7 @@ function Secoes({ arranjo }: { arranjo: Arranjo }) {
   const empilhadas = (
     <Stack>
       {SECOES.map((secao) => (
-        <CartaoComTitulo key={secao.id} secao={secao} />
+        <CartaoComTitulo id={`secao-${secao.id}`} key={secao.id} secao={secao} />
       ))}
     </Stack>
   );

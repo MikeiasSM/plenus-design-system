@@ -8,8 +8,6 @@ import { Moldura } from './Moldura';
 import { telas, type Fragmento } from './telas';
 import './composicoes.css';
 
-const ALTURA_DO_PALCO = 'clamp(560px, calc(100vh - 290px), 980px)';
-
 function DemonstracaoDoFragmento({ fragmento, tela }: { fragmento: Fragmento; tela: string }) {
   const { Previa } = fragmento;
 
@@ -152,7 +150,7 @@ export function Composicoes({ tela: id }: { tela: string }) {
             }
             codigo={tela.codigo}
             direta={janelaInteira}
-            janela={{ altura: ALTURA_DO_PALCO, rota: tela.id }}
+            janela={{ alturaDaPagina: true, rota: tela.id }}
             nome={tela.nome}
             semRecuo
           >

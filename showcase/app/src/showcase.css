@@ -142,14 +142,6 @@ body {
   cursor: pointer;
 }
 
-.sidebar-title-link {
-  text-decoration: none;
-}
-
-.sidebar-title-link[aria-current='page'] {
-  color: var(--pl-color-text);
-}
-
 .sidebar-title:hover {
   background: var(--pl-color-surface-muted);
   color: var(--pl-color-text);
@@ -730,9 +722,11 @@ body {
   border-radius: 0;
 }
 
+/* Como na previa do playground, a borda fica por fora: a largura e a altura sao as da janela de dentro, sem rolagem. */
 .demo-janela {
   display: block;
-  width: 100%;
+  box-sizing: content-box;
+  width: calc(100% - 2px);
   border: 1px solid var(--pl-color-border-strong);
   border-radius: var(--pl-radius-md);
   background: var(--pl-color-background);

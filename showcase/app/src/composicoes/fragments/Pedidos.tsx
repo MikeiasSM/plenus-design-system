@@ -85,8 +85,13 @@ function PreviaDoRodape() {
   );
 }
 
+/** Abaixo de 900px o `SidePanel` vira gaveta modal: aberta na montagem, tomaria o foco da página. */
+function janelaEstreita() {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 899.98px)').matches;
+}
+
 function PreviaDoPainel() {
-  const [aberto, setAberto] = useState(true);
+  const [aberto, setAberto] = useState(() => !janelaEstreita());
   const [filtros, setFiltros] = useState(SEM_FILTROS);
   const ativos = [filtros.situacao !== 'todas', filtros.vendedor !== 'todos'].filter(Boolean).length;
 

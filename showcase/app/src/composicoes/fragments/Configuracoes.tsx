@@ -85,7 +85,16 @@ const grupos = GRUPOS.map((grupo) => ({
     value={busca}
   />
   {grupos.map((grupo) => (
-    <GrupoDeConfiguracao grupo={grupo} key={grupo.nome} />
+    <Card key={grupo.nome}>
+      <Card.Header headingLevel={2} title={grupo.nome} />
+      <Card.Body flush>
+        <LinkList aria-label={grupo.nome} layout="grid">
+          {grupo.itens.map(([nome, estado, alerta]) => (
+            <LinkList.Item description={estado} href={rotaDe(nome)} key={nome} title={nome} tone={alerta ? 'danger' : 'neutral'} />
+          ))}
+        </LinkList>
+      </Card.Body>
+    </Card>
   ))}
   {grupos.length === 0 && (
     <Card>
@@ -100,7 +109,7 @@ const grupos = GRUPOS.map((grupo) => ({
     id: 'busca-no-cabecalho',
     nome: 'Busca no cabeçalho da página',
     descricao:
-      'O campo de busca no espaço próprio do cabeçalho, abaixo do título e da descrição, para achar um ajuste sem navegar pelos grupos.',
+      'O campo de busca no espaço próprio do cabeçalho, à direita do título e da descrição, para achar um ajuste sem navegar pelos grupos. Em largura estreita, passa para baixo do texto.',
     componentes: ['PageHeader', 'InputText'],
     Previa: PreviaDoCabecalho,
     largura: true,

@@ -53,6 +53,7 @@ const PreviaCartaoAprovadores = () => <CartaoComTitulo secao={secao('aprovadores
 const PreviaCartaoAvisos = () => <CartaoComTitulo secao={secao('avisos')} />;
 const PreviaCartaoDePerigo = () => <CartaoComTitulo secao={secao('perigo')} />;
 
+// A tela completa fica na mesma página com os ids `secao-*`: as prévias usam outros, para cada índice achar o seu cartão.
 function PreviaDoIndice() {
   const ids = ['limites', 'avisos', 'perigo'];
 
@@ -61,22 +62,22 @@ function PreviaDoIndice() {
       <Columns.Main>
         <Stack>
           {ids.map((id) => (
-            <CartaoComTitulo key={id} secao={secao(id)} />
+            <CartaoComTitulo id={`exemplo-indice-${id}`} key={id} secao={secao(id)} />
           ))}
         </Stack>
       </Columns.Main>
-      <Columns.Index items={ids.map((id) => ({ id: `secao-${id}`, label: secao(id).titulo }))} />
+      <Columns.Index items={ids.map((id) => ({ id: `exemplo-indice-${id}`, label: secao(id).titulo }))} />
     </Columns>
   );
 }
 
-function PreviaDoIndiceAlone() {
+function PreviaDoCartaoAncorado() {
   return (
     <Columns>
       <Columns.Main>
-        <CartaoComTitulo secao={secao('aprovadores')} />
+        <CartaoComTitulo id="exemplo-ancora-aprovadores" secao={secao('aprovadores')} />
       </Columns.Main>
-      <Columns.Index items={[{ id: 'secao-aprovadores', label: 'Quem aprova' }]} label="Nesta seção" />
+      <Columns.Index items={[{ id: 'exemplo-ancora-aprovadores', label: 'Quem aprova' }]} label="Nesta seção" />
     </Columns>
   );
 }
@@ -113,6 +114,17 @@ const CODIGO_DOS_LIMITES = `<Card.Body flush>
         onValueChange={(semAprovacao) => alterar({ semAprovacao })}
         unit="%"
         value={valores.semAprovacao}
+      />
+    )}
+  </FieldRow>
+  <FieldRow description="Acima dele, o pedido é recusado mesmo com aprovação." label="Desconto máximo">
+    {({ describedBy, id }) => (
+      <InputNumber
+        aria-describedby={describedBy}
+        id={id}
+        onValueChange={(maximo) => alterar({ maximo })}
+        unit="%"
+        value={valores.maximo}
       />
     )}
   </FieldRow>
@@ -180,6 +192,11 @@ const CODIGO_DOS_AVISOS = `<Card.Body flush>
   <FieldRow description="Aprovado ou recusado, com o comentário do aprovador." label="Avisar o vendedor da decisão">
     {({ describedBy, id }) => (
       <Switch aria-describedby={describedBy} checked={valores.vendedor} id={id} onCheckedChange={(vendedor) => alterar({ vendedor })} />
+    )}
+  </FieldRow>
+  <FieldRow description="Às 18h, os pedidos aprovados e recusados no dia." label="Resumo diário para a gerência">
+    {({ describedBy, id }) => (
+      <Switch aria-describedby={describedBy} checked={valores.resumo} id={id} onCheckedChange={(resumo) => alterar({ resumo })} />
     )}
   </FieldRow>
 </Card.Body>
@@ -268,7 +285,7 @@ export const fragmentsDeConfiguracaoEmpilhada: readonly Fragmento[] = [
     pattern: 'bloco-de-ajustes',
     Previa: PreviaCartaoLimites,
     largura: true,
-    codigo: `<Card id="secao-limites">
+    codigo: `<Card>
   <Card.Header
     description="Até onde o vendedor concede sozinho, e o teto com aprovação."
     headingLevel={2}
@@ -309,7 +326,7 @@ ${CODIGO_DA_TABELA.replace(/^/gm, '  ')}
     pattern: 'salvar-por-cartao',
     Previa: PreviaCartaoAvisos,
     largura: true,
-    codigo: `<Card id="secao-avisos">
+    codigo: `<Card>
   <Card.Header description="Quem fica sabendo de cada pedido em aprovação." headingLevel={2} title="Avisos" />
 ${CODIGO_DOS_AVISOS.replace(/^/gm, '  ')}
 </Card>`,
@@ -322,7 +339,7 @@ ${CODIGO_DOS_AVISOS.replace(/^/gm, '  ')}
     pattern: 'bloco-de-ajustes',
     Previa: PreviaCartaoDePerigo,
     largura: true,
-    codigo: `<Card id="secao-perigo">
+    codigo: `<Card>
   <Card.Header description="Para todas as carteiras, até ser ligada de novo." headingLevel={2} title="Desligar a aprovação" />
 ${CODIGO_DO_PERIGO.replace(/^/gm, '  ')}
 </Card>`,
@@ -370,7 +387,7 @@ export const fragmentsDeConfiguracaoComIndice: readonly Fragmento[] = [
     descricao:
       'O cartão leva o id que o item do índice aponta como destino. O rótulo do índice, Nesta página por padrão, pode ser trocado.',
     componentes: ['Columns', 'Card'],
-    Previa: PreviaDoIndiceAlone,
+    Previa: PreviaDoCartaoAncorado,
     largura: true,
     codigo: `<Columns>
   <Columns.Main>

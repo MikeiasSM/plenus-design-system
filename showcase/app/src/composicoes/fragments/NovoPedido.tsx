@@ -46,8 +46,10 @@ function PreviaDoCliente() {
   );
 }
 
+const PENDENTE = 'O desconto mudou e ainda não foi salvo.';
+
 function PreviaDaBarra() {
-  const [nome, setNome] = useState('Pedido sem alterações');
+  const [nome, setNome] = useState(PENDENTE);
   const [alterado, setAlterado] = useState(true);
   const [salvando, setSalvando] = useState(false);
 
@@ -74,7 +76,14 @@ function PreviaDaBarra() {
       <Card.Body>
         <Text>{nome}</Text>
         {!alterado && (
-          <Button onClick={() => setAlterado(true)} size="sm" variant="secondary">
+          <Button
+            onClick={() => {
+              setAlterado(true);
+              setNome(PENDENTE);
+            }}
+            size="sm"
+            variant="secondary"
+          >
             Alterar de novo
           </Button>
         )}
@@ -147,7 +156,7 @@ const alterado = JSON.stringify(rascunho) !== JSON.stringify(salvo);
             </Table.Cell>
             <Table.Cell>
               <InputNumber
-                aria-label={\`Quantidade do item \${item.posicao}\`}
+                aria-label={\`Quantidade do item \${item.posicao}, \${descricaoDe(item.produto)}\`}
                 onValueChange={(quantidade) => alterarItem(item.chave, { quantidade })}
                 value={item.quantidade}
               />
@@ -156,7 +165,7 @@ const alterado = JSON.stringify(rascunho) !== JSON.stringify(salvo);
             <Table.Cell>
               <ButtonIcon
                 icon={<IconTrash />}
-                label={\`Remover item \${item.posicao}\`}
+                label={\`Remover item \${item.posicao}, \${descricaoDe(item.produto)}\`}
                 onClick={() => removerItem(item.chave)}
                 size="sm"
                 variant="ghost"
