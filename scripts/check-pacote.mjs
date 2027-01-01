@@ -92,6 +92,9 @@ const SELETORES_GLOBAIS = new Set([
   '*',
   '*:before',
   '*:after',
+  // O minificador de CSS escreve `*:before` sem o asterisco.
+  ':before',
+  ':after',
 ]);
 
 /**
