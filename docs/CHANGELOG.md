@@ -14,6 +14,7 @@ A política de versão está em `CONTRIBUTING.md` §11. Cada versão tem uma se�
 ### Corrigido
 
 - `AvatarGroup`: o painel com as pessoas que não cabem passa a ter o recuo de 8px previsto também para quem importa a folha inteira (`styles.css`). Nela, a regra do `Popover` vinha depois e deixava 12px; quem importa as folhas por componente já tinha 8px.
+- `CardMetric.Bar`: o esqueleto do carregamento passa a ter as pontas arredondadas da barra também na folha inteira, pelo mesmo motivo. Só aparece em quem dá altura à barra.
 
 ## [0.7.7] — 2026-12-18
 
