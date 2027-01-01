@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { ChartArea } from './ChartArea';
 import { ChartBar } from './ChartBar';
+import { ChartBullet } from './ChartBullet';
 import { ChartCombo } from './ChartCombo';
 import { ChartDonut } from './ChartDonut';
 import { ChartHeatmap } from './ChartHeatmap';
@@ -52,6 +53,7 @@ const quadrado = {
 };
 
 const montarBar: Montar = (props) => <ChartBar categories={categorias} series={serie} title="Gráfico" {...props} />;
+const montarBullet: Montar = (props) => <ChartBullet title="Gráfico" value={40} {...props} />;
 const montarLine: Montar = (props) => <ChartLine categories={categorias} series={serie} title="Gráfico" {...props} />;
 const montarArea: Montar = (props) => <ChartArea categories={categorias} series={serie} title="Gráfico" {...props} />;
 const montarCombo: Montar = (props) => (
@@ -168,6 +170,12 @@ const celula = { value: 1, x: 'a', y: 'b' };
 
 const marcas: CasoDeMarca[] = [
   { esperadoClique: pontoCartesiano, esperadoHover: categoriaJan, montar: montarBar, nome: 'ChartBar' },
+  {
+    esperadoClique: { kind: 'value', value: 40 },
+    esperadoHover: { kind: 'value', value: 40 },
+    montar: montarBullet,
+    nome: 'ChartBullet',
+  },
   { esperadoClique: pontoCartesiano, esperadoHover: categoriaJan, montar: montarLine, nome: 'ChartLine' },
   { esperadoClique: pontoCartesiano, esperadoHover: categoriaJan, montar: montarArea, nome: 'ChartArea' },
   { esperadoClique: pontoCartesiano, esperadoHover: categoriaJan, montar: montarCombo, nome: 'ChartCombo' },

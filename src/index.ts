@@ -509,6 +509,13 @@ export { ChartBar } from './components/charts/ChartBar';
 export type { ChartBarOrientation, ChartBarProps, ChartBarSeries } from './components/charts/ChartBar';
 export { ChartLine } from './components/charts/ChartLine';
 export type { ChartLineProps, ChartLineSeries } from './components/charts/ChartLine';
+export { ChartBullet } from './components/charts/ChartBullet';
+export type {
+  ChartBulletOrientation,
+  ChartBulletPart,
+  ChartBulletProps,
+  ChartBulletRimPosition,
+} from './components/charts/ChartBullet';
 export { ChartGauge } from './components/charts/ChartGauge';
 export type {
   ChartGaugeDelta,

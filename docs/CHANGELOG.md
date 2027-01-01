@@ -6,6 +6,11 @@ A política de versão está em `CONTRIBUTING.md` §11. Cada versão tem uma se�
 
 ## [Não publicado]
 
+### Adicionado
+
+- `ChartBullet`: medidor em barra, horizontal ou vertical, de uma medida, com faixas de significado numa linha fina ou ao fundo, meta, variação e legenda com `showLegend`. O valor, cada faixa e a meta respondem em separado, com balão próprio, `onHover` e `onMarkClick`, e `intent="segment"` pinta a barra com a cor da faixa. É `meter` sem `onMarkClick` e `group` com botões com ele.
+- Índice para agentes e `pl-verificar`: o `ChartBullet` entra na lista de peças, o índice orienta a escolha entre `ChartBullet`, `ChartGauge`, `ChartRadial` e `Meter` e a cor pela faixa, e o achado do `<meter>` nativo passa a indicar `Meter (ou ChartBullet, com faixas e meta)`.
+
 ### Alterado
 
 - Barra de rolagem: mais fina e discreta em toda a interface de quem importa o `reset.css`, ficando mais visível ao passar o ponteiro ou com o foco dentro, como a dos componentes. Antes, a barra era de 10px e sempre visível. No Safari anterior ao 18.2, vale a barra fina do `::-webkit-scrollbar`.

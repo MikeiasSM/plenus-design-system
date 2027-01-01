@@ -15,6 +15,7 @@ export interface GaugeDomain {
 export interface GaugeSegment {
   color: string;
   from: number;
+  index?: number;
   label?: string;
   to: number;
 }
@@ -61,7 +62,7 @@ export function gaugeSegments(
       return;
     }
 
-    resolved.push({ color: colors[index], from, label: segment.label, to });
+    resolved.push({ color: colors[index], from, index, label: segment.label, to });
     from = to;
   });
 
@@ -73,6 +74,33 @@ export function segmentAt(segments: readonly GaugeSegment[], value: number) {
     (segment, index) =>
       value >= segment.from && (value < segment.to || (index === segments.length - 1 && value <= segment.to)),
   );
+}
+
+export function segmentIndexFor(
+  segments: readonly ChartGaugeSegment[],
+  value: number,
+  { max }: GaugeDomain,
+  unit: number,
+) {
+  let from = Number.NEGATIVE_INFINITY;
+  let last: number | undefined;
+
+  for (const [index, segment] of segments.entries()) {
+    const to = segment.to === undefined ? Number.POSITIVE_INFINITY : segment.to * unit;
+
+    if (!(to > from)) {
+      continue;
+    }
+
+    if (value < to) {
+      return index;
+    }
+
+    from = to;
+    last = index;
+  }
+
+  return value <= from || from >= max ? last : undefined;
 }
 
 /** De onde o arco preenchido parte: o zero quando a escala o cruza; senão, o mínimo. */

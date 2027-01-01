@@ -2,7 +2,7 @@
 # Cada entrada, por modo de resolucao do consumidor: nomes exportados em execucao e so como tipo.
 
 ## . (bundler)
-### execucao (193)
+### execucao (194)
 Accordion
 ActivityFeed
 Alert
@@ -21,6 +21,7 @@ Card
 CardMetric
 ChartArea
 ChartBar
+ChartBullet
 ChartCombo
 ChartDonut
 ChartGauge
@@ -196,7 +197,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (509)
+### tipo (513)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -278,6 +279,10 @@ ChartAreaSeries
 ChartBarOrientation
 ChartBarProps
 ChartBarSeries
+ChartBulletOrientation
+ChartBulletPart
+ChartBulletProps
+ChartBulletRimPosition
 ChartCardProps
 ChartCategoryHover
 ChartColorCategory
@@ -708,7 +713,7 @@ UseToastResult
 VisuallyHiddenProps
 
 ## . (node16)
-### execucao (193)
+### execucao (194)
 Accordion
 ActivityFeed
 Alert
@@ -727,6 +732,7 @@ Card
 CardMetric
 ChartArea
 ChartBar
+ChartBullet
 ChartCombo
 ChartDonut
 ChartGauge
@@ -902,7 +908,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (509)
+### tipo (513)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -984,6 +990,10 @@ ChartAreaSeries
 ChartBarOrientation
 ChartBarProps
 ChartBarSeries
+ChartBulletOrientation
+ChartBulletPart
+ChartBulletProps
+ChartBulletRimPosition
 ChartCardProps
 ChartCategoryHover
 ChartColorCategory
@@ -1414,7 +1424,7 @@ UseToastResult
 VisuallyHiddenProps
 
 ## . (node10)
-### execucao (193)
+### execucao (194)
 Accordion
 ActivityFeed
 Alert
@@ -1433,6 +1443,7 @@ Card
 CardMetric
 ChartArea
 ChartBar
+ChartBullet
 ChartCombo
 ChartDonut
 ChartGauge
@@ -1608,7 +1619,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (509)
+### tipo (513)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -1690,6 +1701,10 @@ ChartAreaSeries
 ChartBarOrientation
 ChartBarProps
 ChartBarSeries
+ChartBulletOrientation
+ChartBulletPart
+ChartBulletProps
+ChartBulletRimPosition
 ChartCardProps
 ChartCategoryHover
 ChartColorCategory

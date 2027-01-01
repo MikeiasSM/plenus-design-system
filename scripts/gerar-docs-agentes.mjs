@@ -202,7 +202,7 @@ const regras = {
     table: 'Table',
     dialog: 'Dialog',
     progress: 'Progress',
-    meter: 'Meter',
+    meter: 'Meter (ou ChartBullet, com faixas e meta)',
   },
   entradas: {
     text: 'InputText',
@@ -286,6 +286,8 @@ const linhas = [
   '- O papel tipográfico do `Text` é `variant` (`body`, `label`, `caption`, `micro`, `title`, `code`), e não `role`.',
   '- A conta no rodapé do submenu vai em `Sidebar.Panel account={<Sidebar.Account …/>}`.',
   '- Campo com rótulo, ajuda e erro: o campo da biblioteca recebe `label`, `hint` e `error` e faz a amarração entre eles, que o `<label>` montado à parte não faz.',
+  '- Uma medida: `ChartBullet` (em barra) ou `ChartGauge` (em arco), quando há faixas de significado e meta; `ChartRadial`, o progresso de uma ou mais medidas contra a meta, em anéis; `Meter`, o valor numa faixa conhecida, sem escala desenhada.',
+  '- Cor do valor pela faixa em que ele cai: `intent="segment"` no `ChartBullet` e `colorBySegment` no `ChartGauge`.',
   '- Envio de arquivo com progresso e remoção é o papel do `FileUpload`, que já traz a lista dos arquivos.',
   '- Cor de marca que o `createPalette` recusa por sumir na superfície: `nearestPaletteColor(cor)` devolve o tom aceito mais próximo; quando a cor exata é decisão do produto, `createPalette(cor, { acceptFaintFill: true })`.',
   '- Registros com ação em cada item (contatos, pedidos, notificações) cabem numa `Table`, quando há colunas, ou num `Card` por registro. A `List` serve à escolha de itens e não comporta botão dentro do item; a `SortableList` serve à ordenação.',

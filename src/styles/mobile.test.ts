@@ -237,6 +237,9 @@ describe('hover e pressão', () => {
     expect(blocoDaMidia(ler('components/charts/ChartGauge/ChartGauge.module.css'), 'hover: none')).toContain(
       '.segmentLabelOnHover',
     );
+    expect(blocoDaMidia(ler('components/charts/ChartBullet/ChartBullet.module.css'), 'hover: none')).toContain(
+      '.legendOnHover [data-chart-legend]',
+    );
   });
 
   it('o laudo de contraste mede o texto sobre o fundo pressionado', () => {
