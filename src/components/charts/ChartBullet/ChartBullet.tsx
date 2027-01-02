@@ -96,7 +96,7 @@ export interface ChartBulletProps extends ChartRootProps {
   legend?: ChartLegendPosition;
   /** Alinhamento da legenda em cima ou embaixo. */
   legendAlign?: ChartLegendAlign;
-  /** Mostra o trilho pulsando, sem faixas nem meta, e guarda o lugar delas: informadas desde já, a altura não muda depois. */
+  /** Mostra o trilho pulsando, sem faixas nem meta, e guarda o lugar delas quando já informadas. */
   loading?: boolean;
   /** Fim da escala. Omitido com meta, vai a 120% dela. */
   max?: number;
@@ -156,6 +156,7 @@ const COMPACT_MAX_THICKNESS = 12;
 const VERTICAL_HEIGHT = 260;
 const LATERAL_MIN_WIDTH = 360;
 const TRACK_INSET = 0.28;
+const LOADING_TEXT = 'Carregando…';
 const NO_TOOLTIP: GaugeTooltip = { rows: [] };
 
 /**
@@ -243,8 +244,8 @@ export function ChartBullet({
   const trackBands = segmentStyle === 'track' && drawn;
   const mode = indicator ?? (domain.min > 0 ? 'needle' : 'fill');
   const showFill = status === 'value' && mode !== 'needle';
-  const needleSpace = status !== 'empty' && mode !== 'fill';
-  const needle = needleSpace && !loading;
+  const needleSpace = mode !== 'fill';
+  const needle = needleSpace && status === 'value';
   const barThickness = compact ? Math.min(thickness, COMPACT_MAX_THICKNESS) : thickness;
   const scaleMode = compact ? 'hidden' : scaleLabels;
   const tickMode = compact ? 'hidden' : ticks;
@@ -704,7 +705,7 @@ export function ChartBullet({
                           ? styles.warn
                           : styles.line
                     }
-                    key={line.kind}
+                    key={loading ? 'loading' : line.kind}
                     style={line.kind === 'value' ? { fontFamily: font.headingFamily, fontSize: valueSize } : undefined}
                     textAnchor={anchor}
                     x={x}
@@ -793,8 +794,8 @@ export function ChartBullet({
       ? {
           ...settledLayout,
           head: settledLayout.head
-            .slice(0, 1)
-            .map((item) => ({ ...item, line: { kind: 'text' as const, text: 'Carregando…' } })),
+            .slice(0, measureLabel(LOADING_TEXT, font) <= width ? 1 : 0)
+            .map((item) => ({ ...item, line: { kind: 'text' as const, text: LOADING_TEXT } })),
           names: [],
           target: null,
         }

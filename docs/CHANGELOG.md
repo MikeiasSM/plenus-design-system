@@ -22,7 +22,7 @@ A política de versão está em `CONTRIBUTING.md` §11. Cada versão tem uma se�
 - `CardMetric.Bar`: o esqueleto do carregamento passa a ter as pontas arredondadas da barra também na folha inteira, pelo mesmo motivo. Só aparece em quem dá altura à barra.
 - Gráficos, no toque: depois de o desenho recarregar com uma marca fixada pelo dedo, tocar nela de novo não a realçava, e em `ChartPie` e `ChartDonut` tocar fora não soltava o realce.
 - Gráficos, em cores forçadas: a amostra de cor da legenda, da barra de gradiente, do balão e da tabela do `ChartTimeline` sumia, e o nome ficava sem a cor que o liga ao desenho. Agora ela mantém a cor do desenho.
-- `ChartGauge`: o valor acima do máximo, ou igual a ele, era classificado na última faixa que cabe na escala: com `max` igual à meta, 127% saía como "Atenção" em vez de "Atingida". A faixa passa a ser a do valor real, no texto do leitor de tela, no balão e na cor do `colorBySegment`.
+- `ChartGauge`: o valor acima do máximo, ou igual a ele, era classificado na última faixa que cabe na escala: com `max` igual à meta, 127% saía como "Atenção" em vez de "Atingida". A faixa passa a ser a do valor real, no texto do leitor de tela e na cor do `colorBySegment`, e também no balão quando o valor é igual ao máximo.
 
 ## [0.7.7] — 2026-12-18
 

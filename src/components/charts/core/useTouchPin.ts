@@ -45,6 +45,22 @@ function dispatchMouse(
 }
 
 /**
+ * A marca que saiu do desenho numa recarga nao recebe mais evento: quem avisa a saida e a que ficou no lugar dela. Falso
+ * enquanto o desenho esta fora e ninguem ocupa o lugar.
+ */
+function releaseLost(lost: Element, heir: Element | null, target: Element | null) {
+  if (heir?.tagName !== lost.tagName) {
+    return false;
+  }
+
+  if (heir !== target) {
+    dispatchMouse('mouseout', heir, null, 0, 0);
+  }
+
+  return true;
+}
+
+/**
  * Toque nas marcas. O realce e o balao dos graficos nascem de `mouseover`, `mouseout` e `mousemove`; o dedo nao paira,
  * entao o toque despacha esses eventos na marca tocada e os mantem ate outro toque, no lugar dos que o navegador
  * gera do toque, que sao descartados. Tocar numa marca a fixa; em outra, troca; fora do desenho, ou rolar, solta. O
@@ -55,6 +71,7 @@ export function useTouchPin() {
   const [pinned, setPinned] = useState<Element | null>(null);
   const pinnedRef = useRef<Element | null>(null);
   const pinnedPath = useRef<number[]>([]);
+  const orphan = useRef<Element | null>(null);
   const touch = useRef<Touch | null>(null);
   const holdClick = useRef(false);
   const area = useRef<HTMLElement | null>(null);
@@ -81,6 +98,14 @@ export function useTouchPin() {
     return () => types.forEach((type) => document.removeEventListener(type, swallowCompatMouse, true));
   }, []);
 
+  useEffect(() => {
+    if (orphan.current) {
+      orphan.current = releaseLost(orphan.current, nodeAt(area.current, pinnedPath.current), null)
+        ? null
+        : orphan.current;
+    }
+  });
+
   function pin(target: Element | null, x: number, y: number) {
     const kept = pinnedRef.current;
 
@@ -88,16 +113,25 @@ export function useTouchPin() {
       return;
     }
 
-    // A marca que saiu do desenho numa recarga nao recebe mais evento: quem avisa a saida e a que ficou no lugar dela.
-    const previous = !kept || kept.isConnected ? kept : nodeAt(area.current, pinnedPath.current);
+    const lost = kept !== null && !kept.isConnected;
+
+    orphan.current = null;
+
+    if (lost && !releaseLost(kept, nodeAt(area.current, pinnedPath.current), target) && !target) {
+      orphan.current = kept;
+    }
+
+    // Sem marca que entre, o caminho da que saiu fica guardado para a espera.
+    if (target) {
+      pinnedPath.current = pathOf(area.current, target);
+    }
 
     pinnedRef.current = target;
-    pinnedPath.current = pathOf(area.current, target);
     setPinned(target);
 
     // Sair de uma marca para outra e um evento so, o `mouseout` com destino; entrar sem marca anterior e o `mouseover`.
-    if (previous && previous !== target) {
-      dispatchMouse('mouseout', previous, target, x, y);
+    if (kept && !lost) {
+      dispatchMouse('mouseout', kept, target, x, y);
     } else if (target) {
       dispatchMouse('mouseover', target, null, x, y);
     }

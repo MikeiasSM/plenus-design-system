@@ -373,6 +373,61 @@ describe('ChartBullet', () => {
     expect(onHover).toHaveBeenLastCalledWith(expect.objectContaining({ index: 1, kind: 'segment' }));
   });
 
+  it.each<[string, () => Element, () => Element, Partial<ChartBulletProps>, Partial<ChartBulletProps>]>([
+    [
+      'o número, com uma linha a mais na volta',
+      () => query(`.${styles.headHit}`)!,
+      () => query(`.${styles.headHit}`)!,
+      {},
+      { value: 127 },
+    ],
+    [
+      'o texto ao lado, que ocupa o lugar do de carregamento',
+      () => screen.getByText('no mês'),
+      () => screen.getByText('no mês'),
+      { showValue: true, valueLabel: 'no mês' },
+      {},
+    ],
+    [
+      'a barra, e depois o ponteiro',
+      () => hit('value').querySelector('rect')!,
+      () => hit('value').querySelector('rect:last-of-type')!,
+      { indicator: 'fillAndNeedle' },
+      {},
+    ],
+  ])('o toque realça em qualquer elemento da parte depois de recarregar: %s', (_, first, second, props, after) => {
+    const onHover = vi.fn();
+    const touch = { clientX: 40, clientY: 40, isPrimary: true, pointerType: 'touch' };
+    const { rerender } = render(sla({ ...props, onHover }));
+
+    fireEvent.pointerDown(first(), touch);
+    fireEvent.pointerUp(first(), touch);
+    rerender(sla({ ...props, loading: true, onHover }));
+    rerender(sla({ ...props, ...after, onHover }));
+    fireEvent.pointerDown(second(), touch);
+    fireEvent.pointerUp(second(), touch);
+
+    expect(onHover).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'value' }));
+    expect(all(`.${styles.hot}`).length).toBeGreaterThan(0);
+  });
+
+  it('a carga que termina sem valor mantém a altura, com ponteiro', () => {
+    const height = () => query(`.${styles.canvas}`)!.getAttribute('height');
+    const { rerender } = render(sla({ indicator: 'needle', loading: true, value: null }));
+    const loading = height();
+
+    rerender(sla({ indicator: 'needle', value: null }));
+    expect(height()).toBe(loading);
+  });
+
+  it('o texto de carregamento que não cabe na largura fica de fora', () => {
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 24 });
+    render(sla({ loading: true, size: 'compact' }));
+
+    expect(query(`.${styles.canvas}`)).not.toBeNull();
+    expect(screen.queryByText('Carregando…')).not.toBeInTheDocument();
+  });
+
   it.each<[string, Partial<ChartBulletProps>]>([
     ['padrão', {}],
     ['sem valor ainda', { value: null }],

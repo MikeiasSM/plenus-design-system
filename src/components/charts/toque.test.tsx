@@ -131,6 +131,19 @@ describe('toque nas marcas', () => {
     expect(fatia('Beta').getAttribute('class')).not.toMatch(/Dim/);
   });
 
+  it('soltar a marca enquanto o desenho está fora vale quando ele volta', () => {
+    const onHover = vi.fn();
+    const { rerender } = render(<ChartPie onHover={onHover} slices={fatias} title="Receita" />);
+
+    tocar(fatia('Alfa'));
+    rerender(<ChartPie onHover={onHover} slices={[]} title="Receita" />);
+    fireEvent.scroll(window);
+    rerender(<ChartPie onHover={onHover} slices={fatias} title="Receita" />);
+
+    expect(ultimo(onHover)).toBeNull();
+    expect(fatia('Beta').getAttribute('class')).not.toMatch(/Dim/);
+  });
+
   it('mouse e caneta seguem o ponteiro de sempre, sem fixar', () => {
     const onHover = vi.fn();
     render(<ChartPie onHover={onHover} slices={fatias} title="Receita" />);
