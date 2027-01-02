@@ -1,0 +1,196 @@
+.figure {
+  min-width: 0;
+}
+
+.track {
+  fill: var(--pl-color-surface-muted);
+}
+
+.loading {
+  animation: bulletPulse 1.3s var(--pl-ease) infinite;
+}
+
+@keyframes bulletPulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.marks {
+  pointer-events: none;
+}
+
+.part {
+  transition: opacity var(--pl-speed-1) var(--pl-ease);
+}
+
+.dimmed {
+  opacity: 0.28;
+}
+
+.band {
+  transition: opacity var(--pl-speed-1) var(--pl-ease);
+}
+
+.hot .band {
+  opacity: 0.75;
+}
+
+.grow {
+  opacity: 0;
+  transition: opacity var(--pl-speed-1) var(--pl-ease);
+}
+
+.hot .grow {
+  opacity: 1;
+}
+
+.hot .targetLine {
+  stroke: var(--pl-color-text);
+  stroke-width: 1.5;
+}
+
+.bar {
+  transition: fill var(--pl-speed-1) var(--pl-ease);
+}
+
+.separator,
+.targetOutline {
+  fill: var(--pl-color-surface);
+}
+
+.targetLine,
+.needle {
+  fill: var(--pl-color-text);
+}
+
+.origin {
+  fill: var(--pl-color-text-secondary);
+}
+
+.tickMajor {
+  stroke: var(--pl-chart-axis);
+  stroke-width: 1.25;
+}
+
+.tickMinor {
+  stroke: var(--pl-chart-baseline);
+  stroke-width: 1;
+}
+
+.value,
+.line,
+.warn,
+.scaleLabel,
+.segmentLabel,
+.targetLabel {
+  font-family: var(--pl-font-body);
+  font-size: var(--pl-type-caption-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  fill: var(--pl-color-text);
+  font-weight: var(--pl-type-display-large-weight);
+}
+
+.valueEmpty {
+  fill: var(--pl-color-text-tertiary);
+}
+
+.line {
+  fill: var(--pl-color-text-secondary);
+}
+
+.warn {
+  fill: var(--pl-color-text);
+  font-weight: var(--pl-type-label-weight);
+}
+
+.warnGlyph {
+  fill: var(--pl-chart-warning);
+}
+
+.deltaNumber {
+  fill: var(--pl-color-text);
+  font-weight: var(--pl-type-label-weight);
+}
+
+.deltaLabel {
+  fill: var(--pl-color-text-tertiary);
+}
+
+.scaleLabel {
+  fill: var(--pl-chart-axis);
+}
+
+.segmentLabel {
+  fill: var(--pl-chart-label);
+  transition: opacity var(--pl-speed-1) var(--pl-ease);
+}
+
+.segmentLabelOnHover {
+  opacity: 0;
+}
+
+.targetLabel {
+  fill: var(--pl-color-text);
+  font-weight: var(--pl-type-label-weight);
+}
+
+.hot .segmentLabelOnHover {
+  opacity: 1;
+}
+
+.hits,
+.headHit {
+  fill: transparent;
+}
+
+.mark {
+  outline: none;
+}
+
+.legendOnHover [data-chart-legend] {
+  opacity: 0;
+  transition: opacity var(--pl-speed-1) var(--pl-ease);
+}
+
+.legendOnHover:focus-within [data-chart-legend] {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .canvas:hover .segmentLabelOnHover {
+    opacity: 1;
+  }
+
+  .legendOnHover:hover [data-chart-legend] {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .segmentLabelOnHover {
+    opacity: 1;
+  }
+
+  .legendOnHover [data-chart-legend] {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading {
+    animation: none;
+  }
+
+  .part,
+  .band,
+  .grow,
+  .bar,
+  .segmentLabel,
+  .legendOnHover [data-chart-legend] {
+    transition: none;
+  }
+}

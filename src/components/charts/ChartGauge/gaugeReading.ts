@@ -159,7 +159,7 @@ export function gaugeValueText(options: {
   delta?: ChartGaugeDelta;
   domain: GaugeDomain;
   reading: GaugeReading;
-  segment?: GaugeSegment;
+  segment?: Pick<GaugeSegment, 'label'>;
   target?: ChartGaugeTarget;
   value: number;
 }) {

@@ -156,6 +156,7 @@ export const familias: readonly Familia[] = [
         'Regiões pintadas pelo valor e marcadores por coordenada, sobre a geometria que o produto fornece.',
       ),
       componente('ChartGauge', 'Um valor numa escala com faixas de significado, como o atingimento de uma meta.'),
+      componente('ChartBullet', 'Um valor numa escala em linha reta, com faixas de significado e a meta.'),
       componente('Sparkline', 'Tendência compacta ao lado de um número, sem eixo, numa linha de texto.'),
       componente('ChartTooltip', 'Leitura das medidas sob o ponteiro, em lista.'),
     ],

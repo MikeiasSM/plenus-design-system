@@ -35,6 +35,7 @@ export interface ChartHoverDetails {
 }
 
 export interface MarkNavigationOptions {
+  linear?: 'horizontal' | 'vertical';
   /** Ativa a marca, pelo clique, por Enter ou por Espaco. Sem ele, as marcas nao sao botoes. */
   onActivate?: (position: MarkPosition) => void;
   /** Marca em foco pelo teclado, ou `null` ao sair, para o grafico realcar e abrir o balao. */
@@ -48,6 +49,11 @@ const DIRECTIONS: Record<string, MarkPosition> = {
   ArrowLeft: { column: -1, row: 0 },
   ArrowRight: { column: 1, row: 0 },
   ArrowUp: { column: 0, row: -1 },
+};
+
+const LINEAR_KEYS: Record<'horizontal' | 'vertical', Record<string, string>> = {
+  horizontal: { ArrowDown: 'ArrowRight', ArrowUp: 'ArrowLeft' },
+  vertical: { ArrowDown: 'ArrowLeft', ArrowUp: 'ArrowRight' },
 };
 
 const keyOf = ({ column, row }: MarkPosition) => `${row}:${column}`;
@@ -84,7 +90,7 @@ function neighbor(present: readonly MarkPosition[], from: MarkPosition, { column
  * tabulacao para o grupo, setas entre as marcas, Home e End nas pontas da
  * linha e Enter ou Espaco para ativar. A marca em foco ancora o balao no centro dela.
  */
-export function useMarkNavigation({ onActivate, onFocusMark, present }: MarkNavigationOptions) {
+export function useMarkNavigation({ linear, onActivate, onFocusMark, present }: MarkNavigationOptions) {
   const [tabStop, setTabStop] = useState<string | null>(null);
   const [tooltipAnchor, setTooltipAnchor] = useState<ChartAnchorPoint>();
   const interactive = onActivate !== undefined;
@@ -118,7 +124,8 @@ export function useMarkNavigation({ onActivate, onFocusMark, present }: MarkNavi
     }
 
     if (event.key in DIRECTIONS) {
-      move(event, neighbor(present, from, DIRECTIONS[event.key]));
+      const key = (linear && LINEAR_KEYS[linear][event.key]) ?? event.key;
+      move(event, neighbor(present, from, DIRECTIONS[key]));
       return;
     }
 

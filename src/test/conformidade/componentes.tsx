@@ -71,6 +71,7 @@ const {
   CardMetric,
   ChartArea,
   ChartBar,
+  ChartBullet,
   ChartCombo,
   ChartDonut,
   ChartGauge,
@@ -1034,6 +1035,13 @@ const entradas = {
     className: true,
     interativo: true,
     render: (e) => <ChartLine categories={categorias} series={serie} title="Gráfico" {...e} />,
+  },
+  ChartBullet: {
+    ref: true,
+    className: true,
+    interativo: false,
+    semCapacidade: { interativo: 'so recebe foco com onMarkClick, e as marcas focaveis sao SVG, nao HTMLElement' },
+    render: (e) => <ChartBullet onMarkClick={() => {}} title="Gráfico" value={40} {...e} />,
   },
   ChartGauge: {
     ref: true,

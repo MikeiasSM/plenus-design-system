@@ -24,6 +24,7 @@
     "CardMetricValue": 600,
     "Chart": 2600,
     "ChartBar": 200,
+    "ChartBullet": 1100,
     "ChartCombo": 200,
     "ChartDonut": 500,
     "ChartGauge": 1000,

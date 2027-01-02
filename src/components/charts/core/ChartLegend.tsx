@@ -34,7 +34,7 @@ export interface ChartLegendProps {
   align?: ChartLegendAlign;
   entries: readonly ChartLegendEntry[];
   /** Entrada sob o ponteiro ou o foco, com o ponto da janela onde ancorar o balao, para o grafico destacar o que ela representa; `null` ao sair. */
-  onHighlight?: (label: string | null, anchor?: ChartAnchorPoint) => void;
+  onHighlight?: (label: string | null, anchor?: ChartAnchorPoint, index?: number) => void;
   /** Ponteiro andando sobre a legenda, para o balao acompanha-lo como acompanha o desenho; `null` ao sair. */
   onPointerAt?: (point: ChartAnchorPoint | null) => void;
   onToggle?: (label: string) => void;
@@ -109,9 +109,11 @@ export function ChartLegend({
             data-reference={referencia?.kind}
             key={indice}
             onBlur={onHighlight && !referencia ? () => onHighlight(null) : undefined}
-            onFocus={onHighlight && !referencia ? (evento) => onHighlight(entrada.label, anchorOf(evento)) : undefined}
+            onFocus={
+              onHighlight && !referencia ? (evento) => onHighlight(entrada.label, anchorOf(evento), indice) : undefined
+            }
             onPointerEnter={
-              onHighlight && !referencia ? (evento) => onHighlight(entrada.label, pointOf(evento)) : undefined
+              onHighlight && !referencia ? (evento) => onHighlight(entrada.label, pointOf(evento), indice) : undefined
             }
             onPointerMove={onPointerAt && ((evento) => onPointerAt(pointOf(evento)))}
           >

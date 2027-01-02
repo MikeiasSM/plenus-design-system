@@ -2,6 +2,7 @@ import { createRef, type ReactElement } from 'react';
 import { render, screen } from '@testing-library/react';
 import { ChartArea } from './ChartArea';
 import { ChartBar } from './ChartBar';
+import { ChartBullet } from './ChartBullet';
 import { ChartCombo } from './ChartCombo';
 import { ChartDonut } from './ChartDonut';
 import { ChartGauge } from './ChartGauge';
@@ -50,6 +51,7 @@ const quadrado = {
 const graficos: [string, (raiz: Omit<ChartRootProps, 'hidden'>) => ReactElement][] = [
   ['ChartArea', (raiz) => <ChartArea categories={categorias} series={serie} title="Gráfico" {...raiz} />],
   ['ChartBar', (raiz) => <ChartBar categories={categorias} series={serie} title="Gráfico" {...raiz} />],
+  ['ChartBullet', (raiz) => <ChartBullet title="Gráfico" value={40} {...raiz} />],
   [
     'ChartCombo',
     (raiz) => <ChartCombo categories={categorias} series={[{ ...serie[0], kind: 'bar' }]} title="Gráfico" {...raiz} />,
