@@ -1035,6 +1035,133 @@ describe('pl-verificar', () => {
     });
   });
 
+  describe('árvore, grupo de links, ladrilho e aviso', () => {
+    const IMPORTA = "import { Alert, Card, IconTile, LinkList, SortableList } from '@plenustech/design-system';\n";
+    const tela = (jsx) => rodar({ 'src/App.tsx': `${ESTILOS}${IMPORTA}${jsx}` }).regras;
+
+    it('acusa propriedade de árvore sem onMove, também pelos itens', () => {
+      for (const props of [
+        'canDrop={p}',
+        'autoScroll={false}',
+        'group="g" listId="a"',
+        'expandedKeys={k}',
+        'defaultExpandedKeys={[]}',
+      ]) {
+        expect(tela(`const a = <SortableList items={i} label="x" onReorder={r} ${props} />;`)).toEqual([
+          'arvore-sem-onmove',
+        ]);
+      }
+      expect(
+        tela(
+          "const ITENS = [{ key: 'a', title: 'A', children: [] }];\nconst a = <SortableList items={ITENS} label=\"x\" onReorder={r} />;",
+        ),
+      ).toEqual(['arvore-sem-onmove']);
+      expect(
+        tela(
+          `const a = [<SortableList items={i} onReorder={r} moveMenu level={1} />, <SortableList items={[{ key: 'a', level: 2 }]} onReorder={r} />,
+            <SortableList items={i} canDrop={p} {...resto} />, <SortableList items={i} onMove={m} canDrop={p} autoScroll={false} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('lê os itens guardados em useState e useMemo', () => {
+      const FILHOS = "[{ key: 'a', title: 'A', children: [] }]";
+      const uso = 'return <SortableList items={itens} label="x" onReorder={r} />;';
+      for (const codigo of [
+        `function A() { const [itens, setItens] = useState(${FILHOS}); ${uso} }`,
+        `const INICIAL: SortableListItem[] = ${FILHOS};\nfunction A() { const [itens, setItens] = useState<readonly SortableListItem[]>(INICIAL); ${uso} }`,
+        `function A() { const itens = useMemo(() => ${FILHOS}, []); ${uso} }`,
+      ]) {
+        expect(tela(codigo)).toEqual(['arvore-sem-onmove']);
+      }
+      expect(tela(`function A() { const [itens] = useState([{ key: 'a', level: 2 }]); ${uso} }`)).toEqual([]);
+      expect(tela(`function A() { const [itens] = useState(ler()); ${uso} }`)).toEqual([]);
+    });
+
+    it('acusa o que não vale na árvore', () => {
+      expect(
+        tela("const a = <SortableList items={[{ key: 'a', level: 2 }]} onMove={x ? m : undefined} onReorder={r} />;"),
+      ).toEqual([]);
+      expect(
+        tela(
+          'const a = <SortableList items={i} onMove={(m) => set((s) => moveTreeItem(s ?? [], m))} onReorder={r} />;',
+        ),
+      ).toEqual(['arvore-sem-efeito']);
+      expect(
+        tela(
+          'const a = <SortableList items={i} onMove={m} expandedKeys={k} defaultExpandedKeys={[]} onExpandedKeysChange={f} />;',
+        ),
+      ).toEqual(['arvore-sem-efeito']);
+      expect(tela('const a = <SortableList items={i} onMove={m} onReorder={r} />;')).toEqual(['arvore-sem-efeito']);
+      expect(
+        tela("const a = <SortableList items={[{ key: 'a', children: [{ key: 'b', level: 2 }] }]} onMove={m} />;"),
+      ).toEqual(['arvore-sem-efeito']);
+      expect(tela('const a = <SortableList items={i} onMove={x ? m : undefined} onReorder={r} />;')).toEqual([]);
+      expect(tela('const a = <SortableList items={i} onMove={m} group="g" />;')).toEqual(['arvore-grupo-sem-id']);
+      expect(tela('const a = <SortableList items={i} onMove={m} expandedKeys={k} />;')).toEqual(['arvore-travada']);
+      expect(
+        tela(
+          'const a = <SortableList items={i} onMove={m} group="g" listId="a" expandedKeys={k} onExpandedKeysChange={f} />;',
+        ),
+      ).toEqual([]);
+    });
+
+    it('aceita o modo controlado que é condicional', () => {
+      expect(
+        tela(
+          `const a = [<SortableList items={i} onMove={m} expandedKeys={c ? k : undefined} defaultExpandedKeys={[]} onExpandedKeysChange={f} />,
+            <LinkList.Group title="a" collapsible expanded={c ? e : undefined} defaultExpanded onExpandedChange={f} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa o grupo de links sem efeito, travado ou aninhado', () => {
+      expect(tela('const a = <LinkList.Group title="a" defaultExpanded />;')).toEqual(['grupo-de-links-sem-efeito']);
+      expect(tela('const a = <LinkList.Group title="a" collapsible={false} expanded={e} />;')).toEqual([
+        'grupo-de-links-sem-efeito',
+      ]);
+      expect(tela('const a = <LinkList.Group title="a" collapsible expanded={e} />;')).toEqual([
+        'grupo-de-links-travado',
+      ]);
+      expect(
+        tela('const a = <LinkList.Group title="a" collapsible expanded={e} onExpandedChange={f} defaultExpanded />;'),
+      ).toEqual(['grupo-de-links-sem-efeito']);
+      expect(
+        tela('const a = <LinkList><LinkList.Group title="a"><LinkList.Group title="b" /></LinkList.Group></LinkList>;'),
+      ).toEqual(['grupo-de-links-aninhado']);
+      expect(
+        tela(
+          `const a = <LinkList><LinkList.Group title="a" /><LinkList.Group title="b" collapsible={c} defaultExpanded></LinkList.Group>
+            <LinkList.Group title="c" collapsible expanded={e} onExpandedChange={f} /></LinkList>;`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa ladrilho sem ícone, tom sem ícone e fechamento sem onDismiss', () => {
+      expect(tela('const a = <IconTile tone="info" />;')).toEqual(['ladrilho-sem-icone']);
+      expect(tela('const a = <IconTile icon={null} />;')).toEqual(['ladrilho-sem-icone']);
+      expect(tela('const a = <IconTile icon={x ? <i /> : null} />;')).toEqual([]);
+      expect(tela('const a = <Card.Header title="t" icon={false} iconTone="info" />;')).toEqual(['tom-sem-icone']);
+      expect(tela('const a = <Card.Header title="t" iconTone="info" />;')).toEqual(['tom-sem-icone']);
+      expect(tela('const a = <Alert dismissLabel="Fechar" />;')).toEqual(['fechar-sem-efeito']);
+      expect(tela('const a = <Alert returnFocusRef={ref}>x</Alert>;')).toEqual(['fechar-sem-efeito']);
+      expect(
+        tela(
+          `const a = [<IconTile icon={<i />} />, <IconTile {...p} />, <Card.Header title="t" icon={i} iconTone="info" />,
+            <EmptyState iconTone="info" title="t" />, <Alert onDismiss={f} dismissLabel="Fechar" returnFocusRef={ref} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('não acusa componente de outro pacote', () => {
+      expect(
+        rodar({
+          'src/App.tsx': `${ESTILOS}import { IconTile, Alert } from './ui';\nconst a = [<IconTile />, <Alert dismissLabel="x" />];`,
+        }).regras,
+      ).toEqual([]);
+    });
+  });
+
   describe('rotas do ChartMap', () => {
     const IMPORTA = "import { ChartMap } from '@plenustech/design-system';\n";
     const tela = (jsx) => rodar({ 'src/App.tsx': `${ESTILOS}${IMPORTA}${jsx}` }).regras;

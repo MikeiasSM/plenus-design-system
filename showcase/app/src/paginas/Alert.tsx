@@ -1,5 +1,7 @@
+import { useRef, useState, type CSSProperties } from 'react';
 import {
   Alert,
+  AppShell,
   Button,
   IconExclamationTriangle,
   IconInfoCircle,
@@ -31,6 +33,8 @@ const playground = definirPlayground({
     children: 'Tente novamente em alguns instantes.',
     icone: false,
     acao: false,
+    fechar: false,
+    dismissLabel: '',
   },
   controles: [
     { tipo: 'opcoes', nome: 'tone', opcoes: TONS },
@@ -38,10 +42,14 @@ const playground = definirPlayground({
     { tipo: 'texto', nome: 'children' },
     { tipo: 'booleano', nome: 'icone' },
     { tipo: 'booleano', nome: 'acao' },
+    { tipo: 'booleano', nome: 'fechar' },
+    { tipo: 'texto', nome: 'dismissLabel' },
   ],
-  renderizar: (valores) => (
+  renderizar: (valores, registrar) => (
     <div style={{ width: '100%' }}>
       <Alert
+        dismissLabel={valores.dismissLabel || undefined}
+        onDismiss={valores.fechar ? () => registrar('onDismiss()') : undefined}
         action={
           valores.acao ? (
             <Button size="sm" type="button" variant="secondary">
@@ -65,6 +73,8 @@ const playground = definirPlayground({
         ['title', valores.title || undefined],
         ['icon', valores.icone ? expr('<IconInfoCircle />') : undefined],
         ['action', valores.acao ? expr('<Button size="sm" variant="secondary">Tentar de novo</Button>') : undefined],
+        ['onDismiss', valores.fechar ? expr('() => setAviso(false)') : undefined],
+        ['dismissLabel', (valores.fechar && valores.dismissLabel) || undefined],
       ],
       valores.children,
     ),
@@ -102,6 +112,14 @@ const playground = definirPlayground({
       });
     }
 
+    if (valores.fechar) {
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Botão de fechar',
+        detalhe: `Nome "${valores.dismissLabel || 'Fechar aviso'}". O Alert não se esconde sozinho.`,
+      });
+    }
+
     if (!valores.title.trim() && !valores.children.trim()) {
       verificacoes.push({
         nivel: 'falha',
@@ -131,6 +149,124 @@ function Variantes() {
         ))}
       </div>
     </Demonstracao>
+  );
+}
+
+const AVISOS = [
+  { tom: 'warning', titulo: 'Seu plano vence em 5 dias', texto: 'Depois disso, a emissão fica suspensa.' },
+  { tom: 'info', titulo: 'Nova versão do relatório', texto: 'Os filtros salvos continuam valendo.' },
+  { tom: 'success', titulo: 'Importação concluída', texto: '240 registros incluídos.' },
+  { tom: 'neutral', titulo: 'Sobre os prazos', texto: 'Os prazos contam em dias úteis.' },
+  { tom: 'danger', titulo: 'Sincronização interrompida', texto: 'Os dados podem estar desatualizados.' },
+] as const;
+
+function VariosAvisos() {
+  const [abertos, setAbertos] = useState<readonly string[]>(AVISOS.map((aviso) => aviso.titulo));
+
+  return (
+    <div className="stack" style={{ width: '100%' }}>
+      <div>
+        <Button onClick={() => setAbertos(AVISOS.map((aviso) => aviso.titulo))} size="sm" variant="ghost">
+          Repor os avisos
+        </Button>
+      </div>
+      <div className="stack">
+        {AVISOS.filter((aviso) => abertos.includes(aviso.titulo)).map((aviso) => (
+          <Alert
+            dismissLabel={`Fechar: ${aviso.titulo}`}
+            icon={<IconInfoCircle />}
+            key={aviso.titulo}
+            onDismiss={() => setAbertos((atuais) => atuais.filter((titulo) => titulo !== aviso.titulo))}
+            title={aviso.titulo}
+            tone={aviso.tom}
+          >
+            {aviso.texto}
+          </Alert>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DestinoDoFoco() {
+  const [visivel, setVisivel] = useState(true);
+  const filtros = useRef<HTMLButtonElement>(null);
+
+  return (
+    <div className="stack" style={{ width: '100%' }}>
+      {visivel ? (
+        <Alert
+          action={
+            <Button size="sm" variant="secondary">
+              Renovar
+            </Button>
+          }
+          icon={<IconExclamationTriangle />}
+          onDismiss={() => setVisivel(false)}
+          returnFocusRef={filtros}
+          title="Seu plano vence em 5 dias"
+          tone="warning"
+        >
+          Depois disso, a emissão fica suspensa.
+        </Alert>
+      ) : (
+        <div>
+          <Button onClick={() => setVisivel(true)} size="sm" variant="ghost">
+            Mostrar de novo
+          </Button>
+        </div>
+      )}
+      <div>
+        <Button ref={filtros} size="sm" variant="secondary">
+          Filtros
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function AvisosNaCasca() {
+  const [sistema, setSistema] = useState(true);
+  const [dePagina, setDePagina] = useState(true);
+
+  return (
+    <div className="stack" style={{ width: '100%' }}>
+      <div>
+        <Button
+          onClick={() => {
+            setSistema(true);
+            setDePagina(true);
+          }}
+          size="sm"
+          variant="ghost"
+        >
+          Repor os avisos
+        </Button>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', height: 420, overflow: 'hidden' }}>
+        {sistema && (
+          <div style={{ padding: 'var(--pl-shell-gap) var(--pl-shell-gap) 0' }}>
+            <Alert dismissLabel="Fechar aviso do sistema" onDismiss={() => setSistema(false)} tone="danger">
+              Sincronização interrompida em todo o sistema.
+            </Alert>
+          </div>
+        )}
+        <AppShell style={{ flex: 1, minHeight: 0, '--pl-shell-height': '100%' } as CSSProperties}>
+          <AppShell.Page>
+            {dePagina && (
+              <div style={{ padding: 'var(--pl-space-3)' }}>
+                <Alert dismissLabel="Fechar aviso da página" onDismiss={() => setDePagina(false)} tone="warning">
+                  O plano vence em 5 dias.
+                </Alert>
+              </div>
+            )}
+            <AppShell.PageBody>
+              <div style={{ padding: 'var(--pl-space-4)' }}>Conteúdo da página, que rola sem levar o aviso.</div>
+            </AppShell.PageBody>
+          </AppShell.Page>
+        </AppShell>
+      </div>
+    </div>
   );
 }
 
@@ -168,6 +304,14 @@ function Modos() {
       <dd>
         Ação ligada à mensagem. Fica ao lado do texto quando a própria mensagem tem 480px ou mais, medidos por container
         query, e abaixo dele quando é mais estreita.
+      </dd>
+      <dt>
+        <code>onDismiss</code>
+      </dt>
+      <dd>
+        Mostra o botão de fechar no canto de cima, depois da ação na ordem do Tab. Tirar o aviso é do produto. Se ele
+        sai com o foco dentro, o foco vai a <code>returnFocusRef</code>, ao fechar do aviso seguinte, ao elemento de
+        onde veio ou ao próximo focável.
       </dd>
       <dt>
         <code>role</code>
@@ -281,6 +425,29 @@ export const pagina: Pagina = {
       ),
       codigo: '<Alert>A sincronização roda todos os dias às 3h.</Alert>',
     },
+    {
+      titulo: 'Vários avisos com fechar',
+      descricao: 'Ao fechar, o foco vai ao botão do aviso seguinte. Cada botão nomeia o aviso.',
+      largo: true,
+      Previa: VariosAvisos,
+      codigo:
+        '<Alert tone="warning" title="Seu plano vence em 5 dias" dismissLabel="Fechar: Seu plano vence em 5 dias" onDismiss={fechar}>\n  Depois disso, a emissão fica suspensa.\n</Alert>',
+    },
+    {
+      titulo: 'Ação, fechar e destino do foco',
+      descricao: 'O foco vai para o botão Filtros quando o aviso sai.',
+      Previa: DestinoDoFoco,
+      codigo:
+        '<Alert\n  tone="warning"\n  title="Seu plano vence em 5 dias"\n  action={<Button size="sm" variant="secondary">Renovar</Button>}\n  onDismiss={() => setVisivel(false)}\n  returnFocusRef={filtrosRef}\n>\n  Depois disso, a emissão fica suspensa.\n</Alert>',
+    },
+    {
+      titulo: 'Avisos no AppShell',
+      descricao: 'O aviso de sistema fica acima da casca; o de página, fora da área que rola.',
+      largo: true,
+      Previa: AvisosNaCasca,
+      codigo:
+        "<div style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>\n  <div style={{ padding: 'var(--pl-shell-gap) var(--pl-shell-gap) 0' }}>\n    <Alert tone=\"danger\" onDismiss={fecharSistema}>Sincronização interrompida.</Alert>\n  </div>\n  <AppShell style={{ flex: 1, minHeight: 0, '--pl-shell-height': '100%' }}>\n    <AppShell.Page>\n      <div style={{ padding: 'var(--pl-space-3)' }}>\n        <Alert tone=\"warning\" onDismiss={fecharPagina}>O plano vence em 5 dias.</Alert>\n      </div>\n      <AppShell.PageBody>…</AppShell.PageBody>\n    </AppShell.Page>\n  </AppShell>\n</div>",
+    },
   ],
   faca: {
     Previa: () => (
@@ -336,6 +503,11 @@ export const pagina: Pagina = {
       ),
       teste: 'detalhes.test.tsx',
     },
+    {
+      garantia: 'Foco ao fechar',
+      como: 'Com o foco dentro do aviso que sai, ele tem destino, sem sair do Dialog em que estiver.',
+      teste: 'AlertDismiss.test.tsx',
+    },
   ],
   notaDaApi: 'Além destas, todas as propriedades nativas de <div>.',
   api: [
@@ -352,6 +524,17 @@ export const pagina: Pagina = {
       nome: 'action',
       tipo: 'ReactNode',
       descricao: 'Ação ligada à mensagem: ao lado do texto com 480px ou mais, abaixo dele com menos.',
+    },
+    {
+      nome: 'onDismiss',
+      tipo: '() => void',
+      descricao: 'Mostra o botão de fechar. O Alert não se esconde sozinho.',
+    },
+    { nome: 'dismissLabel', tipo: 'string', padrao: "'Fechar aviso'", descricao: 'Nome e dica do botão de fechar.' },
+    {
+      nome: 'returnFocusRef',
+      tipo: 'RefObject<HTMLElement | null>',
+      descricao: 'Destino do foco quando o aviso sai com o foco dentro. Vence o padrão.',
     },
   ],
 };

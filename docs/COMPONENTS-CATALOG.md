@@ -209,6 +209,7 @@ Na seleção múltipla, o `ComboBox` pode ter rodapé no painel. `selectAll` mar
 | `Card` | Superfície que agrupa conteúdo, com cabeçalho, rodapé e imagem próprios. | Disponível |
 | `CardMetric` | Indicador num cartão: valor, tendência, composição ou evolução, com ativação para o detalhe. | Disponível |
 | `Badge` | Rótulo curto de estado ou categoria. | Disponível |
+| `IconTile` | Ladrilho tonal de ícone, decorativo, em seis tons e três tamanhos. | Disponível |
 | `FilePreview` | Quadro de prévia de arquivo: imagem ou pôster, ícone de reserva, play no vídeo, estado em borda e ícone, progresso e selo. | Disponível |
 | `Tag` | Etiqueta operada: removível, como o filtro ativo, ou de alternar. | Disponível |
 | `Kbd` | Tecla ou combinação de teclas, no texto, na dica, no botão ou no menu. | Disponível |
@@ -218,7 +219,7 @@ Na seleção múltipla, o `ComboBox` pode ter rodapé no painel. `selectAll` mar
 | `Timeline` | Histórico de estados de um registro, com datas e o estado atual destacado. | Disponível |
 | `ActivityFeed` | Registro do que aconteceu, do mais recente ao mais antigo, com comentários. | Disponível |
 | `NumberedList` | Sequência numerada de passos que explica como algo funciona, sem etapa atual. | Disponível |
-| `SortableList` | Lista reordenável por arrasto ou teclado, com seleção de um item. | Disponível |
+| `SortableList` | Lista reordenável por arrasto ou teclado, plana ou em árvore, com seleção de um item. | Disponível |
 | `DescriptionList` | Pares de termo e descrição, empilhados ou em linha, com destaque para o total. | Disponível |
 | `Table` | Tabela básica, em HTML semântico. | Disponível |
 | `DataGrid` | Grade completa, com ordenação, paginação, seleção, virtualização e demais comportamentos de grade. | Disponível |
@@ -248,7 +249,7 @@ O fundo da `Table` é o `--pl-color-surface`, o do `Card`. Sobre outra superfíc
 
 A `Table.Toolbar` é a barra acima da tabela, com a busca e as ações dela. Ela pode vir como irmã antes da `Table` ou como filha dela; como filha, a `Table` a desenha antes do `<table>`, no mesmo contêiner, e o HTML segue válido; nos dois casos, ela fica parada quando a tabela rola de lado. É um grupo rotulado (`label`), e não `role="toolbar"`, que pede navegação por setas entre os controles e impede o uso do campo de texto da busca. O primeiro filho, em geral a busca, cresce até 360px; os demais ficam ao lado, e tudo quebra de linha quando falta espaço. Os itens se alinham pela base, para o campo com rótulo visível não esticar os controles ao lado. O respiro lateral é o da margem da tabela, para a busca alinhar com a primeira coluna.
 
-O `Card.Header` nomeia o cartão, que é uma região com o nome do título. O título sai em `h3`, e `headingLevel` escolhe outro nível, de 1 a 6; o 1 serve ao cartão que é a própria página, como o de entrar. `icon` põe um ícone decorativo (`aria-hidden`, fora do nome) num ladrilho tonal de 28px, no fundo `--pl-color-primary-container` com o ícone em `--pl-color-on-primary-container` e o raio `--pl-radius-sm`, à esquerda do título e centrado na primeira linha dele, sem mudar a altura do cabeçalho; a descrição continua abaixo, na largura inteira. Com `href`, `linkProps` ou `as`, o título vira link, recebido conforme a seção "Link da aplicação", dentro do cabeçalho de título: só o título leva à página, e o cartão inteiro não vira clicável, para os controles do corpo e do `trailing` continuarem alcançáveis. O respiro interno do cartão é a variável pública `--card-gap` (24px, ou 16px no `size="sm"`), que o cabeçalho, o corpo e o rodapé leem; ela é declarada em cada cartão, para o `sm` de fora não chegar a um cartão aninhado, e por isso o produto a redefine no próprio cartão, pelo `style` ou por uma classe mais específica que a do cartão.
+O `Card.Header` nomeia o cartão, que é uma região com o nome do título. O título sai em `h3`, e `headingLevel` escolhe outro nível, de 1 a 6; o 1 serve ao cartão que é a própria página, como o de entrar. `icon` põe um ícone decorativo (`aria-hidden`, fora do nome) num ladrilho tonal de 28px, no fundo `--pl-color-primary-container` com o ícone em `--pl-color-on-primary-container` e o raio `--pl-radius-sm`, à esquerda do título e centrado na primeira linha dele, sem mudar a altura do cabeçalho; a descrição continua abaixo, na largura inteira. `iconTone` troca as cores do ladrilho pelas de um tom do `IconTile` (`primary`, o padrão, `neutral`, `info`, `success`, `warning` ou `danger`) e só tem efeito com `icon`. Com `href`, `linkProps` ou `as`, o título vira link, recebido conforme a seção "Link da aplicação", dentro do cabeçalho de título: só o título leva à página, e o cartão inteiro não vira clicável, para os controles do corpo e do `trailing` continuarem alcançáveis. O respiro interno do cartão é a variável pública `--card-gap` (24px, ou 16px no `size="sm"`), que o cabeçalho, o corpo e o rodapé leem; ela é declarada em cada cartão, para o `sm` de fora não chegar a um cartão aninhado, e por isso o produto a redefine no próprio cartão, pelo `style` ou por uma classe mais específica que a do cartão.
 
 O `Card.Footer` leva à esquerda o que vier no `start`, como uma ação secundária ou a `SaveStatus`, e à direita os filhos, juntos, que podem faltar. Com `start`, o rodapé quebra a linha quando o `start` e os filhos não cabem juntos, e os filhos descem para a direita. Sem `start`, o rodapé não quebra e os filhos ficam nas pontas, e só um filho sozinho vai ao fim; para o texto à esquerda ao lado de uma `Pagination`, use o `start`.
 
@@ -287,6 +288,142 @@ O `AvatarItem` é a linha de uma pessoa ou entidade: o `avatar`, normalmente um 
 O `Avatar` mostra a foto de `src` ou, sem ela ou quando ela falha, as iniciais das duas primeiras palavras do `name`, ou as que vierem em `initials`, como a sigla de uma entidade. O fundo é só das iniciais; a foto não tem fundo e ganha um contorno sutil para dentro, que a separa da superfície sem mudar a medida. Os tamanhos são `xs` (24px, na fonte micro), `sm` (32px), `md` (40px) e `lg` (56px). O `name` é o nome acessível, no `alt` da foto ou no `aria-label` das iniciais; com `decorative`, o avatar sai da árvore de acessibilidade, com `alt=""` na foto e `aria-hidden` nas iniciais, para quando o nome já está escrito ao lado. As variáveis `--pl-avatar-bg` e `--pl-avatar-fg` trocam o fundo e o texto das iniciais; o componente só as lê, com o valor do sistema de reserva, e o produto as define em qualquer ancestral.
 
 O `Card.Media` é a imagem do cartão. Com `placement="top"`, o padrão, ocupa a largura toda antes do cabeçalho, em 16:9; com `placement="end"`, o cartão vira linha de duas peças: uma coluna com o cabeçalho, o corpo e o rodapé, que continuam empilhados entre si como sem imagem, e a imagem ao fim, ao lado da coluna inteira, quadrada e com `--pl-card-media-size` de largura (88px por padrão), como num item de lista. O rodapé, com a linha de cima, fica na largura da coluna, e a imagem segue a direção do texto: em `dir="rtl"`, vai para a esquerda. Para ir ao fim, o `Card.Media` precisa ser filho direto do `Card`, em qualquer posição entre os filhos. `ratio` aceita `1:1`, `4:3` e `16:9`, e a imagem cobre a área sem distorcer. Sem `src`, ou se a imagem não carregar, o `Card.Media` não é desenhado e o cartão fica como sem imagem, sem buraco. `alt` é obrigatório e vazio quando a imagem só ilustra o texto ao lado.
+
+### SortableList em árvore
+
+Com `onMove` no lugar de `onReorder`, a `SortableList` vira árvore: cada item aceita `children`, e o movimento muda a posição e também o pai. Sem `onMove`, a lista continua plana.
+
+**Quando usar.** Hierarquia que a pessoa reorganiza, como a estrutura de um documento ou um menu montado por ela. **Quando não usar:** ordem sem hierarquia é a lista plana, com `onReorder`; navegar por uma hierarquia sem reordenar não é o papel desta peça. Mover vários itens de uma vez e virtualizar linhas ficam fora.
+
+```tsx
+import { useState } from 'react';
+import { moveTreeItem, SortableList, type SortableListItem } from '@plenustech/design-system';
+
+const INICIAL: SortableListItem[] = [
+  { key: 'capa', title: 'Capa' },
+  { key: 'introducao', title: 'Introdução', children: [{ key: 'objetivo', title: 'Objetivo' }] },
+  { key: 'anexos', title: 'Anexos', children: [] },
+];
+
+function Estrutura() {
+  const [secoes, setSecoes] = useState(INICIAL);
+
+  return (
+    <SortableList
+      items={secoes}
+      label="Estrutura do documento"
+      onMove={(move) => setSecoes((atuais) => moveTreeItem(atuais, move))}
+    />
+  );
+}
+```
+
+| Propriedade | Padrão | Efeito |
+| --- | --- | --- |
+| `items[].children` | nenhum | Filhos do item. Lista vazia é um pai sem filhos. |
+| `onMove` | | Liga a árvore. Recebe o movimento pedido; quem o aplica é o produto. `onReorder` não é chamado. |
+| `canDrop` | aceita tudo o que é possível | Recusa um destino no arrasto, no teclado e no menu. Em listas de um grupo, vale o da lista de destino. |
+| `expandedKeys` | não controlado | Pais abertos, no modo controlado; pede `onExpandedKeysChange`. |
+| `defaultExpandedKeys` | todos os pais | Pais abertos no início, no modo não controlado. |
+| `onExpandedKeysChange` | | Avisa cada abertura e fechamento, inclusive o automático do destino. |
+| `autoScroll` | `true` | Rola, quando o arrasto chega à borda, do contêiner mais próximo para fora e depois a página; nunca a página atrás de um diálogo ou painel. |
+| `moveMenu` | `false`; `true` com `group` | O clique ou Enter na alça abre o menu de mover. Vale também na lista plana. |
+| `group` | nenhum | Listas em árvore com o mesmo nome, no mesmo documento, trocam itens. As chaves são únicas no grupo. |
+| `listId` | gerado | Identifica a lista em `from` e `to`. Necessária com `group`. |
+| `labels` | em português | Textos do menu, dos anúncios, da alça e da árvore (`SortableListLabels`). |
+
+`canDrop`, `expandedKeys`, `defaultExpandedKeys`, `onExpandedKeysChange`, `autoScroll` e `group` valem só na árvore. `level` é ignorado na árvore, em que o aninhamento vem de `children`. O tipo das propriedades da árvore é `SortableListTreeProps`; `SortableListProps`, também o de `ComponentProps<typeof SortableList>`, é o da lista plana. Um invólucro dos dois modos recebe a união dos dois.
+
+**O movimento.** `onMove` recebe `{ key, targetKey, position }`, um `SortableListMove`: `position` é `before`, `after` ou `inside` (último filho), e `targetKey` é `null` quando o destino é a lista, e não um item (soltura na lista vazia ou menu entre listas), e o item vai para o fim dela. Com `group`, vêm também `from` e `to`. `moveTreeItem(items, move)` aplica o movimento sem mutar e devolve a mesma referência quando ele é impossível ou não muda o lugar. O produto pode aplicar o movimento depois, com a resposta do servidor: o anúncio e o foco esperam o item chegar ao lugar. A espera é de um movimento: outro pedido antes da aplicação a substitui, e só ele é anunciado. Movimento que o produto não aplica não é anunciado.
+
+**Entre listas.** Cada lista do grupo precisa de um `label` próprio, que nomeia os destinos no menu. O `onMove` chamado é o da lista de destino, e `moveTreeItem` vale dentro de uma lista: o produto retira o item da origem, acrescenta ao destino e aplica o movimento sobre ele.
+
+```tsx
+import { useState } from 'react';
+import { moveTreeItem, SortableList, type SortableListItem, type SortableListMove } from '@plenustech/design-system';
+
+type Lista = 'estrutura' | 'rascunhos';
+
+function buscar(itens: readonly SortableListItem[], chave: string): SortableListItem | undefined {
+  for (const item of itens) {
+    const achado = item.key === chave ? item : item.children && buscar(item.children, chave);
+
+    if (achado) {
+      return achado;
+    }
+  }
+
+  return undefined;
+}
+
+const retirar = (itens: readonly SortableListItem[], chave: string): SortableListItem[] =>
+  itens
+    .filter((item) => item.key !== chave)
+    .map((item) => (item.children ? { ...item, children: retirar(item.children, chave) } : item));
+
+function Documento() {
+  const [listas, setListas] = useState<Record<Lista, readonly SortableListItem[]>>({
+    estrutura: [{ key: 'capa', title: 'Capa' }],
+    rascunhos: [{ key: 'nota', title: 'Nota solta' }],
+  });
+
+  function mover(move: SortableListMove) {
+    setListas((atuais) => {
+      const origem = move.from as Lista;
+      const destino = move.to as Lista;
+
+      if (origem === destino) {
+        return { ...atuais, [destino]: moveTreeItem(atuais[destino], move) };
+      }
+
+      const movido = buscar(atuais[origem], move.key);
+
+      if (!movido) {
+        return atuais;
+      }
+
+      return {
+        ...atuais,
+        [origem]: retirar(atuais[origem], move.key),
+        [destino]: moveTreeItem([...atuais[destino], movido], move),
+      };
+    });
+  }
+
+  return (
+    <>
+      <SortableList group="documento" items={listas.estrutura} label="Estrutura" listId="estrutura" onMove={mover} />
+      <SortableList group="documento" items={listas.rascunhos} label="Rascunhos" listId="rascunhos" onMove={mover} />
+    </>
+  );
+}
+```
+
+**Arrasto.** O meio da linha solta dentro; as bordas, antes e depois, e um rótulo diz o destino ou a recusa. Soltar logo abaixo da última linha leva ao fim da raiz. Parar 600ms sobre um pai recolhido o abre. Esc cancela.
+
+**Teclado.** Setas para cima e para baixo, Home e End percorrem as linhas e escolhem a linha em que chegam, como na lista plana: `onSelectedKeyChange` é chamado a cada passo, e a carga de dados por ele pede espera. Seta para a direita abre o pai fechado; nos demais casos, percorre a alça e as ações da linha. Seta para a esquerda volta pelos controles; na linha, recolhe o pai aberto ou vai ao pai. Espaço e Enter escolhem a linha. Alt com as setas move: para cima e para baixo, entre irmãos; para a direita, para dentro do irmão anterior; para a esquerda, para fora do pai. Com `moveMenu`, Enter na alça abre o menu, com subir, descer, para dentro de, para fora do pai e, com `group`, para outra lista.
+
+**Acessibilidade.** A raiz é uma `treegrid` nomeada por `label`, com uma parada de Tab; cada linha informa nível, posição, total de irmãos e, no pai, se está aberto. O botão de abrir se chama "Expandir <título>" ou "Recolher <título>", e o clique nele põe o foco na linha. Quando a linha em foco sai da lista, o foco vai à irmã seguinte, à anterior ou ao pai. O movimento aplicado é anunciado com o nível e a posição; o recusado por `canDrop` ou sem destino, como impossível. O menu de mover é a alternativa ao arrasto por um ponteiro só, e na árvore sem `group` fica desligado até `moveMenu`.
+
+### IconTile
+
+Ladrilho tonal de ícone, sem clique nem foco.
+
+**Quando usar.** Destacar o ícone de um item, de um aviso numa lista ou de um resumo. **Quando não usar:** ação é `ButtonIcon` ou `ButtonTile`; estado escrito é `Badge`; pessoa ou entidade é `Avatar`. No cabeçalho do cartão e no estado vazio, `icon` com `iconTone` já desenham o ladrilho.
+
+```tsx
+<IconTile icon={<IconFile />} />
+<IconTile icon={<IconExclamationTriangle />} label="Pendência" size="lg" tone="warning" />
+```
+
+| Propriedade | Padrão | Efeito |
+| --- | --- | --- |
+| `icon` | obrigatória | O ícone; o ladrilho define a medida dele. |
+| `tone` | `'primary'` | `primary`, `neutral`, `info`, `success`, `warning` ou `danger`. |
+| `size` | `'md'` | `sm` 28px, `md` 32px e `lg` 48px, com ícone de 16, 16 e 24px. |
+| `label` | nenhum | Nome do ícone: o ladrilho vira `role="img"`. |
+
+Aceita as demais propriedades nativas de `span` e o `ref`; não recebe filhos. Sem `label`, fica fora da árvore de acessibilidade, e o texto ao lado é o que informa: a cor do tom nunca é o único sinal.
 
 ## 6. Gráficos
 
@@ -589,6 +726,8 @@ A fronteira entre `EmptyState` e `Alert` é o lugar. O `Alert` acompanha o conte
 
 O título do `EmptyState` é um parágrafo, porque o vazio costuma ficar dentro de um cartão ou de uma tabela que já tem o seu título. Quando o vazio ocupa sozinho uma seção da página, como uma página nova sem registros, `headingLevel` (de 1 a 6) faz do título um cabeçalho desse nível, com o mesmo desenho, para ele entrar na estrutura de títulos que o leitor de tela percorre.
 
+`iconTone` troca o desenho elevado do ícone do `EmptyState` por um ladrilho tonal, nos tons do `IconTile`; com `tone="danger"`, ele muda só o ladrilho. Sem `icon`, o ladrilho leva a lupa padrão.
+
 Tabela, lista e gráficos usam o `EmptyState` no próprio vazio. O `ComboBox` mantém a frase curta, porque a lista dele é um painel que acompanha o campo e não comporta um bloco.
 
 A fronteira entre `Skeleton`, `Spinner` e `Progress` é o que se sabe do resultado. O `Skeleton` desenha a forma do conteúdo que vai chegar, e serve quando essa forma é conhecida — linhas de uma tabela, um cartão. O `Spinner` diz só que há atividade; o `Progress`, quanto falta. O `Skeleton` é decorativo: quem o envolve anuncia o carregamento.
@@ -600,6 +739,65 @@ A fronteira entre `Toast` e `Alert` é o lugar e a duração. O `Alert` fica jun
 Para uma operação que leva tempo, `showToast.promise(promessa, { loading, success, error })` usa um aviso só do começo ao fim: o carregando fica sem tempo, sem ações e sem anúncio até a promessa terminar, e então o mesmo aviso vira sucesso ou erro, que se anunciam como os demais. O texto de sucesso e o de erro podem ser função do valor e do motivo. A chamada devolve a mesma promessa, com a rejeição já tratada, e pode ser esperada. No `useToast`, a mesma função se chama `promiseToast`. Não serve para progresso com porcentagem: aí vale o `Progress` junto do conteúdo.
 
 O aviso aceita até duas ações em `actions`, na ordem dada, como "Desfazer" e "Ver detalhes"; a terceira em diante não aparece, porque o aviso é breve e não é lugar de menu. Acionar qualquer uma fecha o aviso. `action`, a forma de uma ação só, continua valendo.
+
+### Alert com fechar
+
+Com `onDismiss`, o aviso ganha o botão de fechar. O `Alert` não se esconde sozinho, por clique, tempo ou Esc: quem o tira da tela é o produto.
+
+**Quando usar.** Aviso que continua verdadeiro e que a pessoa pode dispensar, como o vencimento de um plano. **Quando não usar:** o que precisa ser resolvido antes de seguir fica sem botão; o aviso passageiro sobre uma operação é o `Toast`.
+
+```tsx
+{visivel && (
+  <Alert onDismiss={() => setVisivel(false)} returnFocusRef={filtrosRef} title="O plano vence em 5 dias" tone="warning">
+    Depois disso, a emissão fica suspensa.
+  </Alert>
+)}
+```
+
+| Propriedade | Padrão | Efeito |
+| --- | --- | --- |
+| `onDismiss` | nenhum | Mostra o botão de fechar e avisa o clique. |
+| `dismissLabel` | `'Fechar aviso'` | Nome e dica do botão. Com vários avisos, cada nome pode dizer qual fecha. |
+| `returnFocusRef` | nenhum | Destino do foco quando o aviso sai com o foco dentro. Vale só com `onDismiss`. |
+
+**Teclado e foco.** O botão é alcançado por Tab, depois da ação, e acionado por Enter ou Espaço. Quando o aviso sai do documento com o foco dentro, o foco vai, nesta ordem, a `returnFocusRef`, ao botão de fechar do aviso seguinte no mesmo contêiner, ao elemento de onde veio e ao próximo focável da página; dentro de um diálogo, não sai dele. Um destino sem foco próprio recebe `tabindex="-1"`. A tecla ainda segurada não aciona quem recebeu o foco. O segundo clique de um duplo, no mesmo ponto, não aciona o que sobe para o lugar do botão. Aviso escondido por CSS não sai do documento, e o foco não é movido. Se o produto retirar `onDismiss` antes de retirar o aviso, o destino não vale.
+
+**Aviso de página e de sistema no `AppShell`.** Não há peça própria. O aviso de sistema fica acima da casca, num contêiner em coluna que ocupa a janela, com `--pl-shell-height` em `100%`; o de página fica dentro do `AppShell.Page`, fora do `PageBody`, e não rola com o conteúdo.
+
+```tsx
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { Alert, AppShell } from '@plenustech/design-system';
+
+function Aplicacao({ navegacao, children }: { navegacao: ReactNode; children: ReactNode }) {
+  const [sistema, setSistema] = useState(true);
+  const [pagina, setPagina] = useState(true);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
+      {sistema && (
+        <div style={{ padding: 'var(--pl-shell-gap) var(--pl-shell-gap) 0' }}>
+          <Alert onDismiss={() => setSistema(false)} tone="danger">
+            Sincronização interrompida.
+          </Alert>
+        </div>
+      )}
+      <AppShell style={{ flex: 1, minHeight: 0, '--pl-shell-height': '100%' } as CSSProperties}>
+        {navegacao}
+        <AppShell.Page>
+          {pagina && (
+            <div style={{ padding: 'var(--pl-space-3)' }}>
+              <Alert onDismiss={() => setPagina(false)} tone="warning">
+                O plano vence em 5 dias.
+              </Alert>
+            </div>
+          )}
+          <AppShell.PageBody>{children}</AppShell.PageBody>
+        </AppShell.Page>
+      </AppShell>
+    </div>
+  );
+}
+```
 
 ## 8. Navegação
 
@@ -613,7 +811,7 @@ O aviso aceita até duas ações em `actions`, na ordem dada, como "Desfazer" e 
 | `AppShell` | Moldura de tela em camadas: a navegação da `Sidebar` e a página. | Disponível |
 | `Sidebar` | Navegação da aplicação: trilho de módulos, submenu do módulo com grupos e níveis, conta e gaveta no celular. | Disponível |
 | `PageHeader` | Cabeçalho de página: título, descrição, selos de situação e ações. | Disponível |
-| `LinkList` | Lista de links em que cada item leva a uma página, em linhas ou em grade. | Disponível |
+| `LinkList` | Lista de links em que cada item leva a uma página, em linhas ou em grade, com grupos recolhíveis. | Disponível |
 
 O `Breadcrumb` é a trilha do caminho até a página atual, numa `nav` nomeada ("Trilha de navegação", ou `label`) com uma lista ordenada. Só o último nível é a página atual, com `aria-current="page"` e o peso de rótulo; um nível intermediário sem `href` nem `linkProps` é texto da trilha, na cor secundária, sem link e sem o destaque de atual. Com `compact`, para a barra estreita, a trilha fica numa linha só: o primeiro nível, os intermediários recolhidos num botão "…" e o último, cortado com reticências quando não cabe. O botão abre um `Menu` com os intermediários, e escolher um aciona o link da aplicação dele, com o mesmo `as`; o nível sem destino aparece desabilitado. O nome do botão traz os níveis recolhidos, "Níveis intermediários: Pedidos, Pedido 1042", e assim o leitor de tela ouve a trilha inteira sem abrir o menu; `compactLabel` troca o começo do nome. Com dois níveis, não há o que recolher, e `compact` não muda nada.
 
@@ -709,6 +907,39 @@ Para a cor própria só na navegação, sem mudar a da página, o `createPalette
 A `LinkList` é a lista de destinos de uma tela, como as pendências que levam aonde cada uma se resolve ou os atalhos de um índice de configurações. Cada item é um link inteiro, recebido conforme a seção "Link da aplicação", abaixo, com título, descrição opcional, ícone e um complemento ao fim, como uma contagem. Em `layout="list"`, o padrão, os itens são linhas separadas por uma divisória, com a seta ao fim; em `layout="grid"`, são células numa grade que se ajusta à largura, sem seta. `tone="danger"` marca o item que pede atenção. Escolher itens é papel da `List`, e uma ação que não navega continua sendo botão.
 
 Com `followScroll`, as abas da `TabsNav` são seções da mesma página (`href="#id"`), como as partes de uma página de configurações ou de documentação. A barra fica presa ao topo da área que rola, a página ou um contêiner como o corpo do `AppShell`, sobre a superfície. A seção atual é a última cujo topo chegou à borda de baixo da barra, medida na própria barra; no fim da rolagem, é a última seção, mesmo curta. A aba atual vem para o meio da faixa, sem animação para quem pede menos movimento, e `onCurrentChange` avisa a chave só quando a seção muda. Sem `current`, a barra guarda a seção sozinha, a partir de `defaultCurrent`; com `current`, o produto controla e precisa atualizá-lo em `onCurrentChange`. `stickyOffset` é a altura do que fica preso acima da barra na mesma área que rola, em pixels, e vira o `top` do sticky; um `top` em `style` vence. Tocar numa aba leva à seção pelo próprio link, e a seção recebe um `scroll-margin-top` com a altura da barra para o título não ficar por baixo dela; numa página aberta direto no `#id`, a margem é do produto. Continua sendo navegação, e não `tablist`: a aba atual leva `aria-current="location"`.
+
+### LinkList.Group
+
+Grupo de links com cabeçalho próprio e lista aninhada. Com `collapsible`, o cabeçalho é um botão que mostra e esconde a lista (padrão Disclosure).
+
+**Quando usar.** Índice de destinos em grupos, como o de uma tela de configurações. **Quando não usar:** a navegação da aplicação é a `Sidebar`; seções de conteúdo que não são links são o `Accordion`. O cabeçalho não tem ação própria, e há um nível de grupo só.
+
+```tsx
+<LinkList>
+  <LinkList.Group collapsible headingLevel={3} title="Cadastros" trailing="2">
+    <LinkList.Item aria-current="page" href="/clientes" title="Clientes" />
+    <LinkList.Item href="/produtos" title="Produtos" />
+  </LinkList.Group>
+</LinkList>
+```
+
+| Propriedade | Padrão | Efeito |
+| --- | --- | --- |
+| `title` | obrigatória | Nome do grupo e da lista aninhada. |
+| `collapsible` | `false` | Torna o cabeçalho um botão. Sem ele, a lista fica sempre aberta. |
+| `icon` | nenhum | Ícone decorativo no ladrilho do cabeçalho. |
+| `overline` | nenhum | Linha de apoio acima do título; entra no nome do botão. |
+| `trailing` | nenhum | Conteúdo não interativo ao fim, como uma contagem; o texto entra no nome. |
+| `expanded` | não controlado | Aberto, no modo controlado; pede `onExpandedChange`. |
+| `defaultExpanded` | `false` | Aberto no início, no modo não controlado. |
+| `onExpandedChange` | | Avisa a abertura e o fechamento pedidos pela pessoa, inclusive pela busca da página. |
+| `headingLevel` | sem título | Envolve o cabeçalho num título de `h2` a `h6`. |
+
+Aceita as demais propriedades nativas de `li` e o `ref`. Na grade, o grupo ocupa a linha inteira.
+
+**Item atual.** No modo não controlado, o grupo com item atual nasce aberto e abre quando o item atual passa a ser dele; o que a pessoa fecha continua fechado. O reconhecimento é por `aria-current` no `LinkList.Item` filho direto, também dentro de fragmentos e arrays, na própria propriedade ou em `linkProps`. Item dentro de um componente do produto, ou `aria-current` posto só pelo roteador na renderização do link, não abre o grupo: para esses casos há `defaultExpanded` ou `expanded`. O `LinkList.Item` com `aria-current` diferente de `false`, dentro ou fora de um grupo, ganha fundo tonal e uma barra no início.
+
+**Teclado e acessibilidade.** O cabeçalho recolhível é um botão, com `aria-expanded`, alcançado por Tab e acionado por Enter ou Espaço. A lista fechada sai da ordem do Tab e continua achável pela busca da página no navegador que aceita `hidden="until-found"`. Fechado por fora com o foco dentro, o grupo o devolve ao cabeçalho.
 
 ### Link da aplicação
 

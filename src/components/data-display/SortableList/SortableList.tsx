@@ -1,44 +1,29 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
-  type ComponentPropsWithRef,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
-  type ReactNode,
+  type ReactElement,
 } from 'react';
 import { useSelection, type SelectionItem } from '../../../hooks/useSelection';
 import { IconDragHandle } from '../../icons';
 import { blockRepeatedPress } from '../../../utils/press/press';
+import { Menu, type MenuItem } from '../../overlays/Menu';
+import { THRESHOLD } from './drag';
+import { defaultLabels } from './labels';
+import { SortableTree } from './SortableTree';
 import styles from './SortableList.module.css';
+import type { SortableListProps, SortableListTreeProps } from './types';
 
-export interface SortableListItem {
-  /** Ações da linha, como `ButtonIcon`: alcançadas pelas setas para os lados. */
-  actions?: ReactNode;
-  excerpt?: string;
-  icon?: ReactNode;
-  key: string;
-  /** Nível de aninhamento, a partir de 1. Só recua a linha. */
-  level?: number;
-  title: string;
-}
-
-export interface SortableListProps extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'onKeyDown'> {
-  defaultSelectedKey?: string;
-  items: readonly SortableListItem[];
-  /** Nome da lista, para o leitor de tela. */
-  label: string;
-  onReorder: (fromIndex: number, toIndex: number) => void;
-  onSelectedKeyChange?: (key: string) => void;
-  /** `null` deixa a lista controlada sem nenhum item escolhido. */
-  selectedKey?: string | null;
-}
+export type { SortableListItem, SortableListProps } from './types';
 
 interface Drag {
-  from: number;
+  key: string;
   /** Fresta onde o item cairia: 0 antes do primeiro, `items.length` depois do último. */
   gap: number;
 }
@@ -52,16 +37,37 @@ function focusWithinRow(row: HTMLElement, from: HTMLElement, step: 1 | -1) {
   stops[stops.indexOf(from) + step]?.focus();
 }
 
-export function SortableList({
+// A última assinatura é a que `ComponentProps<typeof SortableList>` lê: a da lista plana.
+export function SortableList(props: SortableListProps | SortableListTreeProps): ReactElement;
+export function SortableList(props: SortableListProps): ReactElement;
+export function SortableList(props: SortableListProps | SortableListTreeProps) {
+  return props.onMove ? <SortableTree {...props} /> : <SortableFlatList {...props} />;
+}
+
+function SortableFlatList({
+  autoScroll: _autoScroll,
+  canDrop: _canDrop,
   className,
+  defaultExpandedKeys: _defaultExpandedKeys,
   defaultSelectedKey,
+  expandedKeys: _expandedKeys,
+  group: _group,
   items,
   label,
+  labels,
+  listId: _listId,
+  moveMenu = false,
+  onExpandedKeysChange: _onExpandedKeysChange,
+  onMove: _onMove,
   onReorder,
   onSelectedKeyChange,
   selectedKey,
   ...props
 }: SortableListProps) {
+  const text = { ...defaultLabels, ...labels };
+  const dragged = useRef(false);
+  const pointer = useRef({ startX: 0, startY: 0, y: 0 });
+  const [menuKey, setMenuKey] = useState<string | null>(null);
   const baseId = useId();
   const rows = useRef(new Map<string, HTMLDivElement>());
   const movedKey = useRef<string>(undefined);
@@ -88,7 +94,8 @@ export function SortableList({
     [selection.focusedKey, selected].find((key) => items.some((item) => item.key === key)) ?? items[0]?.key;
   const dragging = drag !== null;
   // Soltar logo acima ou logo abaixo de si mesmo não move nada, e não ganha indicador.
-  const dropGap = drag && drag.gap !== drag.from && drag.gap !== drag.from + 1 ? drag.gap : undefined;
+  const dragFrom = drag ? items.findIndex((item) => item.key === drag.key) : -1;
+  const dropGap = drag && drag.gap !== dragFrom && drag.gap !== dragFrom + 1 ? drag.gap : undefined;
 
   // Os controles das linhas saem da ordem do Tab: a lista é uma parada só, e as setas para os lados chegam a eles.
   useEffect(() => {
@@ -122,6 +129,21 @@ export function SortableList({
     return () => document.removeEventListener('keydown', cancel, true);
   }, [dragging]);
 
+  function gapAt(y: number) {
+    return items.filter((item) => {
+      const box = rows.current.get(item.key)?.getBoundingClientRect();
+      return box !== undefined && box.top + box.height / 2 < y;
+    }).length;
+  }
+
+  // Os itens podem mudar durante o arrasto: a fresta é refeita, e o item que saiu encerra o gesto.
+  useLayoutEffect(() => {
+    if (drag) {
+      setDrag(dragFrom < 0 ? null : { ...drag, gap: dragged.current ? gapAt(pointer.current.y) : dragFrom });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só a mudança dos itens refaz a fresta
+  }, [items]);
+
   function choose(key: string | undefined) {
     if (key === undefined) {
       return;
@@ -143,7 +165,32 @@ export function SortableList({
 
     movedKey.current = items[fromIndex].key;
     onReorder(fromIndex, toIndex);
-    setAnnouncement(`Movido para a posição ${toIndex + 1} de ${items.length}`);
+    setAnnouncement(
+      labels?.moved?.({
+        title: items[fromIndex].title,
+        entered: false,
+        left: false,
+        level: 1,
+        position: toIndex + 1,
+        size: items.length,
+      }) ?? `Movido para a posição ${toIndex + 1} de ${items.length}`,
+    );
+  }
+
+  function menuItems(index: number): MenuItem[] {
+    const option = (key: string, itemLabel: string, to: number): MenuItem => ({
+      key,
+      label: itemLabel,
+      onSelect: () => move(index, to),
+    });
+    const options = [
+      ...(index > 0 ? [option('up', text.up, index - 1)] : []),
+      ...(index < items.length - 1 ? [option('down', text.down, index + 1)] : []),
+      ...(index > 0 ? [option('first', text.first, 0)] : []),
+      ...(index < items.length - 1 ? [option('last', text.last, items.length - 1)] : []),
+    ];
+
+    return options.length > 0 ? options : [{ key: 'none', label: text.noDestination }];
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -204,7 +251,9 @@ export function SortableList({
 
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    setDrag({ from: index, gap: index });
+    dragged.current = false;
+    pointer.current = { startX: event.clientX, startY: event.clientY, y: event.clientY };
+    setDrag({ key: items[index].key, gap: index });
   }
 
   function followDrag(event: PointerEvent<HTMLButtonElement>) {
@@ -212,10 +261,15 @@ export function SortableList({
       return;
     }
 
-    const gap = items.filter((item) => {
-      const box = rows.current.get(item.key)?.getBoundingClientRect();
-      return box !== undefined && box.top + box.height / 2 < event.clientY;
-    }).length;
+    const { startX, startY } = pointer.current;
+
+    if (!dragged.current && Math.hypot(event.clientX - startX, event.clientY - startY) < THRESHOLD) {
+      return;
+    }
+
+    dragged.current = true;
+    pointer.current.y = event.clientY;
+    const gap = gapAt(event.clientY);
 
     if (gap !== drag.gap) {
       setDrag({ ...drag, gap });
@@ -228,7 +282,7 @@ export function SortableList({
     }
 
     setDrag(null);
-    move(drag.from, drag.gap > drag.from ? drag.gap - 1 : drag.gap);
+    move(dragFrom, drag.gap > dragFrom ? drag.gap - 1 : drag.gap);
   }
 
   return (
@@ -245,6 +299,26 @@ export function SortableList({
           const depth = (item.level ?? 1) - 1;
           const titleId = `${baseId}-${index}-title`;
           const excerptId = `${baseId}-${index}-excerpt`;
+          const handle = (
+            <button
+              aria-describedby={`${baseId}-hint`}
+              aria-label={moveMenu ? text.move(item.title) : text.reorder(item.title)}
+              className={styles.handle}
+              onClick={(event) => {
+                // Clique sem ponteiro, do teclado ou do leitor de tela: não é o que encerra um arrasto.
+                if (event.detail === 0) {
+                  dragged.current = false;
+                }
+              }}
+              onPointerCancel={() => setDrag(null)}
+              onPointerDown={(event) => startDrag(event, index)}
+              onPointerMove={followDrag}
+              onPointerUp={endDrag}
+              type="button"
+            >
+              <IconDragHandle />
+            </button>
+          );
 
           return (
             // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- Enter e Espaço na linha ficam no onKeyDown da grade
@@ -255,7 +329,7 @@ export function SortableList({
               className={[
                 styles.row,
                 item.key === selected && styles.selected,
-                drag?.from === index && styles.dragging,
+                drag?.key === item.key && styles.dragging,
                 dropGap === index && styles.dropBefore,
                 dropGap === items.length && index === items.length - 1 && styles.dropAfter,
               ]
@@ -276,18 +350,25 @@ export function SortableList({
               tabIndex={item.key === tabStop ? 0 : -1}
             >
               <div className={styles.cell} role="gridcell">
-                <button
-                  aria-describedby={`${baseId}-hint`}
-                  aria-label={`Reordenar ${item.title}`}
-                  className={styles.handle}
-                  onPointerCancel={() => setDrag(null)}
-                  onPointerDown={(event) => startDrag(event, index)}
-                  onPointerMove={followDrag}
-                  onPointerUp={endDrag}
-                  type="button"
-                >
-                  <IconDragHandle />
-                </button>
+                {moveMenu ? (
+                  <Menu
+                    items={menuKey === item.key ? menuItems(index) : []}
+                    label={text.move(item.title)}
+                    onOpenChange={(open) => {
+                      // O clique que encerra um arrasto não abre o menu.
+                      if (open && dragged.current) {
+                        dragged.current = false;
+                        return;
+                      }
+                      setMenuKey(open ? item.key : null);
+                    }}
+                    open={menuKey === item.key}
+                  >
+                    {handle}
+                  </Menu>
+                ) : (
+                  handle
+                )}
                 {item.icon && (
                   <span aria-hidden="true" className={styles.icon}>
                     {item.icon}
@@ -310,7 +391,7 @@ export function SortableList({
         })}
       </div>
       <span className={styles.hiddenText} id={`${baseId}-hint`}>
-        Na linha, Alt com as setas para cima e para baixo move o item.
+        {labels?.hint ?? 'Na linha, Alt com as setas para cima e para baixo move o item.'}
       </span>
       <span className={styles.hiddenText} role="status">
         {announcement}

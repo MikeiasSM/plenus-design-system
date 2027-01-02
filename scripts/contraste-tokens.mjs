@@ -116,6 +116,8 @@ export const PARES = [
   ['--pl-chart-series-4', '--pl-color-surface', CONTROLE_MINIMO, 'serie 4 no desenho'],
   ['--pl-chart-series-5', '--pl-color-surface', CONTROLE_MINIMO, 'serie 5 no desenho'],
   ['--pl-chart-series-6', '--pl-color-surface', CONTROLE_MINIMO, 'serie 6 no desenho'],
+  // Divisória decorativa: medida sem mínimo, porque o WCAG 1.4.11 não a exige.
+  ['--pl-color-border-subtle', '--pl-color-surface', 0, 'divisoria interna'],
   ...['--pl-color-background', '--pl-color-surface'].map((fundo) => [
     `--pl-scrollbar-thumb-hover-sobre-${fundo.slice('--pl-color-'.length)}`,
     fundo,

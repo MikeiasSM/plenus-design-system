@@ -178,6 +178,7 @@ color.surface
 color.text
 color.text-secondary
 color.border
+color.border-subtle
 color.success
 color.warning
 color.info

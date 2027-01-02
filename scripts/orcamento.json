@@ -3,7 +3,7 @@
   "componentes": {
     "Accordion": 1100,
     "ActivityFeed": 800,
-    "Alert": 700,
+    "Alert": 1000,
     "AnnotatedSection": 500,
     "AppShell": 1000,
     "Avatar": 500,
@@ -67,11 +67,12 @@
     "FilePreview": 1100,
     "FileUpload": 1200,
     "Grid": 400,
+    "IconTile": 400,
     "InputPassword": 900,
     "InputText": 1400,
     "Kbd": 600,
     "Label": 200,
-    "LinkList": 700,
+    "LinkList": 1300,
     "List": 1300,
     "MapFlowLayer": 400,
     "Menu": 1100,
@@ -96,7 +97,7 @@
     "Skeleton": 400,
     "SkipLink": 400,
     "Slider": 1300,
-    "SortableList": 1000,
+    "SortableList": 1500,
     "Sparkline": 400,
     "Spinner": 300,
     "SplitButton": 500,
@@ -117,7 +118,8 @@
     "Tooltip": 300,
     "Tour": 1500,
     "VisuallyHidden": 200,
-    "scrollbar": 400
+    "scrollbar": 400,
+    "tones": 300
   },
   "folhaInteira": 45500,
   "js": {

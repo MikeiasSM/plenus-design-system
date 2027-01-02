@@ -14,6 +14,8 @@ import {
   type ReactNode,
 } from 'react';
 import { useMergedRefs } from '../../../hooks/useMergedRefs';
+import type { IconTileTone } from '../IconTile';
+import tones from '../IconTile/tones.module.css';
 import styles from './Card.module.css';
 
 export type CardHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -110,6 +112,8 @@ export interface CardHeaderProps extends Omit<ComponentPropsWithRef<'header'>, '
   href?: string;
   /** Icone decorativo num ladrilho tonal, a esquerda do titulo; fica fora do nome. */
   icon?: ReactNode;
+  /** Cores do ladrilho do `icon`. Padrão: `primary`. */
+  iconTone?: IconTileTone;
   /** Propriedades entregues inteiras ao componente de link, para o roteador que nao usa `href`. */
   linkProps?: Record<string, unknown>;
   title: string;
@@ -159,6 +163,7 @@ function CardHeader({
   headingLevel = 3,
   href,
   icon,
+  iconTone = 'primary',
   linkProps,
   title,
   trailing,
@@ -197,7 +202,11 @@ function CardHeader({
   const leadRow =
     icon != null && icon !== false ? (
       <div className={styles.lead}>
-        <span aria-hidden="true" className={styles.icon}>
+        <span
+          aria-hidden="true"
+          className={join(styles.icon, iconTone !== 'primary' && tones.tone)}
+          data-tone={iconTone === 'primary' ? undefined : iconTone}
+        >
           {icon}
         </span>
         {titleRow}

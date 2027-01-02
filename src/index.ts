@@ -214,7 +214,15 @@ export type {
   PageHeaderTitleProps,
 } from './components/navigation/PageHeader';
 export { LinkList } from './components/navigation/LinkList';
-export type { LinkListItemProps, LinkListLayout, LinkListProps, LinkListTone } from './components/navigation/LinkList';
+export type {
+  LinkListGroupProps,
+  LinkListItemProps,
+  LinkListLayout,
+  LinkListProps,
+  LinkListTone,
+} from './components/navigation/LinkList';
+export { IconTile } from './components/data-display/IconTile';
+export type { IconTileProps, IconTileSize, IconTileTone } from './components/data-display/IconTile';
 export { Pagination, formatPaginationRange } from './components/navigation/Pagination';
 export type { PaginationProps, PaginationRange } from './components/navigation/Pagination';
 export { AppShell } from './components/navigation/AppShell';
@@ -370,8 +378,15 @@ export type {
   CardMetricValueProps,
 } from './components/data-display/CardMetric';
 export { CodeBlock } from './components/data-display/CodeBlock';
-export { SortableList } from './components/data-display/SortableList';
-export type { SortableListItem, SortableListProps } from './components/data-display/SortableList';
+export { moveTreeItem, SortableList } from './components/data-display/SortableList';
+export type {
+  SortableListItem,
+  SortableListLabels,
+  SortableListMove,
+  SortableListMovedDetails,
+  SortableListProps,
+  SortableListTreeProps,
+} from './components/data-display/SortableList';
 export { Timeline } from './components/data-display/Timeline';
 export type { TimelineItem, TimelineProps, TimelineSize } from './components/data-display/Timeline';
 export { ActivityFeed } from './components/data-display/ActivityFeed';

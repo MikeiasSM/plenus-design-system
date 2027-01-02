@@ -1,12 +1,5 @@
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  type ComponentPropsWithRef,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useId, useMemo, useRef, type ComponentPropsWithRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useHiddenUntilFound } from '../../../hooks/useHiddenUntilFound';
 import { useSelection, type SelectionItem } from '../../../hooks/useSelection';
 import styles from './Accordion.module.css';
 import { IconChevronDown } from '../../icons';
@@ -68,25 +61,10 @@ interface PainelProps extends ComponentPropsWithRef<'div'> {
   abrir?: () => void;
 }
 
-/**
- * Painel fechado com `hidden="until-found"`: o Ctrl+F do navegador acha o texto dele, e o evento `beforematch`
- * abre a secao. O atributo entra depois da montagem, porque o React so conhece o `hidden` booleano.
- */
+/** Painel fechado com `hidden="until-found"`: o Ctrl+F do navegador acha o texto dele e abre a secao. */
 function Painel({ aberto, abrir, ...props }: PainelProps) {
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const painel = ref.current;
-
-    if (!painel || aberto || !abrir) {
-      return;
-    }
-
-    painel.setAttribute('hidden', 'until-found');
-    painel.addEventListener('beforematch', abrir);
-
-    return () => painel.removeEventListener('beforematch', abrir);
-  }, [aberto, abrir]);
+  useHiddenUntilFound(ref, aberto, abrir);
 
   return <div {...props} hidden={!aberto} ref={ref} />;
 }

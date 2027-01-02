@@ -2,7 +2,7 @@
 # Cada entrada, por modo de resolucao do consumidor: nomes exportados em execucao e so como tipo.
 
 ## . (bundler)
-### execucao (197)
+### execucao (199)
 Accordion
 ActivityFeed
 Alert
@@ -108,6 +108,7 @@ IconStar
 IconStarFill
 IconStructure
 IconTablet
+IconTile
 IconTrash
 IconTrendDown
 IconTrendUp
@@ -188,6 +189,7 @@ formatShortcut
 formatTime
 groupSmallSlices
 measurePalette
+moveTreeItem
 nearestPaletteColor
 normalizeHex
 paletteWithAccent
@@ -200,7 +202,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (539)
+### tipo (547)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -541,6 +543,9 @@ GridItemProps
 GridProps
 GroupSmallSlicesOptions
 IconProps
+IconTileProps
+IconTileSize
+IconTileTone
 InputCurrencyProps
 InputMask
 InputNumberProps
@@ -553,6 +558,7 @@ KbdLabels
 KbdPlatform
 KbdProps
 LabelProps
+LinkListGroupProps
 LinkListItemProps
 LinkListLayout
 LinkListProps
@@ -651,7 +657,11 @@ SliderRange
 SliderSize
 SortDirection
 SortableListItem
+SortableListLabels
+SortableListMove
+SortableListMovedDetails
 SortableListProps
+SortableListTreeProps
 SparklineDirection
 SparklineLabels
 SparklineNameOptions
@@ -742,7 +752,7 @@ UseToastResult
 VisuallyHiddenProps
 
 ## . (node16)
-### execucao (197)
+### execucao (199)
 Accordion
 ActivityFeed
 Alert
@@ -848,6 +858,7 @@ IconStar
 IconStarFill
 IconStructure
 IconTablet
+IconTile
 IconTrash
 IconTrendDown
 IconTrendUp
@@ -928,6 +939,7 @@ formatShortcut
 formatTime
 groupSmallSlices
 measurePalette
+moveTreeItem
 nearestPaletteColor
 normalizeHex
 paletteWithAccent
@@ -940,7 +952,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (539)
+### tipo (547)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -1281,6 +1293,9 @@ GridItemProps
 GridProps
 GroupSmallSlicesOptions
 IconProps
+IconTileProps
+IconTileSize
+IconTileTone
 InputCurrencyProps
 InputMask
 InputNumberProps
@@ -1293,6 +1308,7 @@ KbdLabels
 KbdPlatform
 KbdProps
 LabelProps
+LinkListGroupProps
 LinkListItemProps
 LinkListLayout
 LinkListProps
@@ -1391,7 +1407,11 @@ SliderRange
 SliderSize
 SortDirection
 SortableListItem
+SortableListLabels
+SortableListMove
+SortableListMovedDetails
 SortableListProps
+SortableListTreeProps
 SparklineDirection
 SparklineLabels
 SparklineNameOptions
@@ -1482,7 +1502,7 @@ UseToastResult
 VisuallyHiddenProps
 
 ## . (node10)
-### execucao (197)
+### execucao (199)
 Accordion
 ActivityFeed
 Alert
@@ -1588,6 +1608,7 @@ IconStar
 IconStarFill
 IconStructure
 IconTablet
+IconTile
 IconTrash
 IconTrendDown
 IconTrendUp
@@ -1668,6 +1689,7 @@ formatShortcut
 formatTime
 groupSmallSlices
 measurePalette
+moveTreeItem
 nearestPaletteColor
 normalizeHex
 paletteWithAccent
@@ -1680,7 +1702,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (539)
+### tipo (547)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -2021,6 +2043,9 @@ GridItemProps
 GridProps
 GroupSmallSlicesOptions
 IconProps
+IconTileProps
+IconTileSize
+IconTileTone
 InputCurrencyProps
 InputMask
 InputNumberProps
@@ -2033,6 +2058,7 @@ KbdLabels
 KbdPlatform
 KbdProps
 LabelProps
+LinkListGroupProps
 LinkListItemProps
 LinkListLayout
 LinkListProps
@@ -2131,7 +2157,11 @@ SliderRange
 SliderSize
 SortDirection
 SortableListItem
+SortableListLabels
+SortableListMove
+SortableListMovedDetails
 SortableListProps
+SortableListTreeProps
 SparklineDirection
 SparklineLabels
 SparklineNameOptions

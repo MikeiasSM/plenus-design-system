@@ -91,6 +91,45 @@
   gap: var(--pl-space-2);
 }
 
+/* Com o botão de fechar, ele ocupa uma coluna própria no canto de cima, sem cobrir o texto. */
+.dismissible {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--pl-space-3);
+}
+
+.dismissible .text {
+  overflow-wrap: anywhere;
+}
+
+/* A margem negativa mantém a altura do aviso de uma linha. A cor é a do tom, no ícone, no fundo e no foco. */
+.alert.dismissible > .close:not(:disabled):not([aria-disabled='true']) {
+  flex: none;
+  margin-block: calc((1lh - var(--pl-control-height-sm)) / 2);
+  margin-inline-end: calc(-1 * var(--pl-space-2));
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .alert.dismissible > .close:not(:disabled):not([aria-disabled='true']):hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    color: inherit;
+  }
+}
+
+.alert.dismissible > .close:not(:disabled):not([aria-disabled='true']):active {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  color: inherit;
+}
+
+.alert.dismissible > .close:not(:disabled):not([aria-disabled='true']):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
 @container pl-alert (min-width: 480px) {
   .content {
     flex-direction: row;

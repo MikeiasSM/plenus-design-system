@@ -5,6 +5,7 @@ import {
   IconPlusCircle,
   type EmptyStateSize,
   type EmptyStateTone,
+  type IconTileTone,
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
@@ -20,6 +21,7 @@ const playground = definirPlayground({
     title: 'Nenhum registro encontrado',
     description: 'Ajuste a busca ou os filtros.',
     acoes: true,
+    iconTone: 'nenhum',
   },
   controles: [
     { tipo: 'opcoes', nome: 'size', opcoes: TAMANHOS },
@@ -27,6 +29,11 @@ const playground = definirPlayground({
     { tipo: 'texto', nome: 'title' },
     { tipo: 'texto', nome: 'description' },
     { tipo: 'booleano', nome: 'acoes' },
+    {
+      tipo: 'opcoes',
+      nome: 'iconTone',
+      opcoes: ['nenhum', 'primary', 'neutral', 'info', 'success', 'warning', 'danger'],
+    },
   ],
   renderizar: (valores, registrar) => (
     <div style={{ width: '100%' }}>
@@ -42,6 +49,7 @@ const playground = definirPlayground({
           )
         }
         description={valores.description || undefined}
+        iconTone={valores.iconTone === 'nenhum' ? undefined : (valores.iconTone as IconTileTone)}
         size={valores.size as EmptyStateSize}
         title={valores.title}
         tone={valores.tone as EmptyStateTone}
@@ -52,6 +60,7 @@ const playground = definirPlayground({
     gerarJsx('EmptyState', [
       ['size', valores.size, 'md'],
       ['tone', valores.tone, 'neutral'],
+      ['iconTone', valores.iconTone, 'nenhum'],
       ['title', valores.title],
       ['description', valores.description || undefined],
       ['actions', valores.acoes ? expr('acoes') : undefined],
@@ -287,6 +296,11 @@ export const pagina: Pagina = {
       descricao: 'Faz do título um cabeçalho desse nível, com o mesmo desenho; sem ele, um parágrafo.',
     },
     { nome: 'icon', tipo: 'ReactNode', padrao: '<IconSearch />', descricao: 'Ícone no centro; decorativo.' },
+    {
+      nome: 'iconTone',
+      tipo: 'IconTileTone',
+      descricao: 'Ladrilho tonal no lugar do elevado; sem ele, o desenho de sempre.',
+    },
     {
       nome: 'size',
       tipo: "'sm' | 'md' | 'lg'",

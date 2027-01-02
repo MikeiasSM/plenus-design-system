@@ -36,7 +36,7 @@ for (const [nomeDoTema, tokens] of PALETAS.flatMap((paleta) => {
 
     linhas.push(
       `  ${nomeDoTema.padEnd(14)} ${papel.padEnd(22)} ${medida.toFixed(2).padStart(6)}:1  ` +
-        `minimo ${minimo}  ${passa ? 'ok' : aceita ? 'excecao aceita' : 'REPROVADO'}`,
+        `${minimo ? `minimo ${minimo}` : 'sem minimo'}  ${passa ? 'ok' : aceita ? 'excecao aceita' : 'REPROVADO'}`,
     );
 
     if (!passa && !aceita) {

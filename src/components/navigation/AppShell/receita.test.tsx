@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { AppShell, Breadcrumb, Button, IconFile, IconStructure, Sidebar, SidePanel } from '../../../index';
+import { Alert, AppShell, Breadcrumb, Button, IconFile, IconStructure, Sidebar, SidePanel } from '../../../index';
 
 function Moldura({ children }: { children: ReactNode }) {
   return (
@@ -70,5 +70,36 @@ describe('receita da moldura', () => {
     const painel = screen.getByRole('complementary', { name: 'Filtros' });
     expect(painel.parentElement).toBe(pagina.parentElement);
     expect(pagina).not.toContainElement(painel);
+  });
+});
+
+describe('receita dos avisos na moldura', () => {
+  function ComAvisos() {
+    return (
+      <div>
+        <Alert onDismiss={() => {}} tone="danger">
+          Sincronização interrompida.
+        </Alert>
+        <Moldura>
+          <AppShell.Page>
+            <Alert onDismiss={() => {}} tone="warning">
+              O plano vence em 5 dias.
+            </Alert>
+            <AppShell.PageBody>Conteúdo</AppShell.PageBody>
+          </AppShell.Page>
+        </Moldura>
+      </div>
+    );
+  }
+
+  it('põe o aviso de sistema antes da casca e o de página dentro dela, fora do corpo que rola', () => {
+    render(<ComAvisos />);
+
+    const [sistema, pagina] = screen.getAllByRole('alert');
+    const principal = screen.getByRole('main');
+
+    expect(principal).not.toContainElement(sistema!);
+    expect(principal).toContainElement(pagina!);
+    expect(screen.getByText('Conteúdo')).not.toContainElement(pagina!);
   });
 });

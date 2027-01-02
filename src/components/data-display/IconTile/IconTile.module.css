@@ -1,0 +1,42 @@
+.tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  border-radius: var(--pl-radius-md);
+  font-size: var(--tile-glyph);
+  line-height: 1;
+}
+
+.tile > svg {
+  width: var(--tile-glyph);
+  height: var(--tile-glyph);
+}
+
+.sm {
+  --tile-size: 28px;
+  --tile-glyph: 16px;
+}
+
+.tile.sm {
+  border-radius: var(--pl-radius-sm);
+}
+
+.md {
+  --tile-size: 32px;
+  --tile-glyph: 16px;
+}
+
+.lg {
+  --tile-size: 48px;
+  --tile-glyph: 24px;
+}
+
+@media (forced-colors: active) {
+  .tile {
+    border: 1px solid CanvasText;
+  }
+}
