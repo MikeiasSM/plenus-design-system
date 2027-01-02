@@ -1,0 +1,30 @@
+/* A âncora de rolagem do navegador moveria a lista a cada troca das linhas desenhadas. */
+.virtual {
+  height: 380px;
+  overflow-anchor: none;
+}
+
+.spacer > .spacerCell.spacerCell {
+  padding: 0;
+  border: 0;
+}
+
+/* Colunas e linhas de medida fixa: pelo conteúdo, mudariam a cada troca das linhas desenhadas. */
+.fixed {
+  min-width: 44rem;
+  table-layout: fixed;
+}
+
+.measure {
+  width: 7rem;
+}
+
+.dependsOn {
+  width: 28%;
+}
+
+.fixed th,
+.fixed td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

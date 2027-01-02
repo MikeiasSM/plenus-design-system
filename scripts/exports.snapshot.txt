@@ -197,7 +197,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (514)
+### tipo (524)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -358,13 +358,22 @@ ChartSunburstNode
 ChartSunburstProps
 ChartTimelineBand
 ChartTimelineDensity
+ChartTimelineDependency
+ChartTimelineDependencyHighlight
+ChartTimelineDependencyMark
+ChartTimelineDependencyType
+ChartTimelineDependencyVisibility
 ChartTimelineGroup
 ChartTimelineLabelAlign
 ChartTimelineMark
 ChartTimelineMarker
 ChartTimelineMarkerShape
+ChartTimelineMilestone
+ChartTimelineMilestoneLabels
+ChartTimelineMilestoneMark
 ChartTimelineOverlap
 ChartTimelineProps
+ChartTimelineReading
 ChartTimelineReferenceLine
 ChartTimelineRow
 ChartTimelineRowBand
@@ -376,6 +385,7 @@ ChartTimelineSeries
 ChartTimelineState
 ChartTimelineSummary
 ChartTimelineTime
+ChartTimelineVisibleRange
 ChartTooltipColumn
 ChartTooltipComputed
 ChartTooltipProps
@@ -909,7 +919,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (514)
+### tipo (524)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -1070,13 +1080,22 @@ ChartSunburstNode
 ChartSunburstProps
 ChartTimelineBand
 ChartTimelineDensity
+ChartTimelineDependency
+ChartTimelineDependencyHighlight
+ChartTimelineDependencyMark
+ChartTimelineDependencyType
+ChartTimelineDependencyVisibility
 ChartTimelineGroup
 ChartTimelineLabelAlign
 ChartTimelineMark
 ChartTimelineMarker
 ChartTimelineMarkerShape
+ChartTimelineMilestone
+ChartTimelineMilestoneLabels
+ChartTimelineMilestoneMark
 ChartTimelineOverlap
 ChartTimelineProps
+ChartTimelineReading
 ChartTimelineReferenceLine
 ChartTimelineRow
 ChartTimelineRowBand
@@ -1088,6 +1107,7 @@ ChartTimelineSeries
 ChartTimelineState
 ChartTimelineSummary
 ChartTimelineTime
+ChartTimelineVisibleRange
 ChartTooltipColumn
 ChartTooltipComputed
 ChartTooltipProps
@@ -1621,7 +1641,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (514)
+### tipo (524)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -1782,13 +1802,22 @@ ChartSunburstNode
 ChartSunburstProps
 ChartTimelineBand
 ChartTimelineDensity
+ChartTimelineDependency
+ChartTimelineDependencyHighlight
+ChartTimelineDependencyMark
+ChartTimelineDependencyType
+ChartTimelineDependencyVisibility
 ChartTimelineGroup
 ChartTimelineLabelAlign
 ChartTimelineMark
 ChartTimelineMarker
 ChartTimelineMarkerShape
+ChartTimelineMilestone
+ChartTimelineMilestoneLabels
+ChartTimelineMilestoneMark
 ChartTimelineOverlap
 ChartTimelineProps
+ChartTimelineReading
 ChartTimelineReferenceLine
 ChartTimelineRow
 ChartTimelineRowBand
@@ -1800,6 +1829,7 @@ ChartTimelineSeries
 ChartTimelineState
 ChartTimelineSummary
 ChartTimelineTime
+ChartTimelineVisibleRange
 ChartTooltipColumn
 ChartTooltipComputed
 ChartTooltipProps

@@ -1,0 +1,59 @@
+<figure class="figure figure ">
+<figcaption class="header">
+<span class="title title" id="">Cronograma</span>
+<button aria-pressed="true" class="button secondary sm tableToggle" type="button">Ver como tabela</button>
+</figcaption>
+<div class="plot ">
+<div class="tableScroll thin">
+<table class="table">
+<caption class="visuallyHidden">Cronograma</caption>
+<thead>
+<tr>
+<th scope="col">Série</th>
+<th class="numeric" scope="col">Início</th>
+<th class="numeric" scope="col">Fim</th>
+<th class="numeric" scope="col">Duração</th>
+<th class="numeric" scope="col">Progresso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th class="tableRowHeader" colspan="5" scope="rowgroup">Levantamento</th>
+</tr>
+<tr>
+<td>
+<span aria-hidden="true" class="tableSwatch" style="background: var(--pl-chart-series-1);">
+</span>Etapa: Ana</td>
+<td class="numeric">01/03 09:00</td>
+<td class="numeric">09/03 18:00</td>
+<td class="numeric">201h</td>
+<td class="numeric">
+</td>
+</tr>
+</tbody>
+<tbody>
+<tr>
+<th class="tableRowHeader" colspan="5" scope="rowgroup">Construção</th>
+</tr>
+<tr>
+<td>
+<span aria-hidden="true" class="tableSwatch" style="background: var(--pl-chart-series-1);">
+</span>Etapa</td>
+<td class="numeric">08/03 09:00</td>
+<td class="numeric">24/03 18:00</td>
+<td class="numeric">393h</td>
+<td class="numeric">40%</td>
+</tr>
+</tbody>
+<tbody>
+<tr>
+<th class="tableRowHeader" colspan="5" scope="rowgroup">Sem tarefa</th>
+</tr>
+<tr>
+<td class="tableEmpty" colspan="5">Sem registro</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>

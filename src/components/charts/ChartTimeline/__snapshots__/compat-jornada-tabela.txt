@@ -1,0 +1,155 @@
+<figure class="figure figure ">
+<figcaption class="header">
+<span class="title title" id="">Jornada de trabalho</span>
+<button aria-pressed="true" class="button secondary sm tableToggle" type="button">Ver como tabela</button>
+</figcaption>
+<ul data-chart-legend="" class="legend legendLeft">
+<li class="legendItem">
+<button aria-pressed="true" class="legendButton " type="button">
+<span aria-hidden="true" class="swatch " style="background: var(--pl-color-border);">
+</span>
+<span class="legendLabel">Horário da jornada</span>
+</button>
+</li>
+<li class="legendItem">
+<button aria-pressed="true" class="legendButton " type="button">
+<span aria-hidden="true" class="swatch " style="background: var(--pl-chart-series-1);">
+</span>
+<span class="legendLabel">Dentro da jornada</span>
+</button>
+</li>
+<li class="legendItem">
+<button aria-pressed="true" class="legendButton " type="button">
+<span aria-hidden="true" class="swatch " style="background: var(--pl-chart-warning);">
+</span>
+<span class="legendLabel">Antes da jornada</span>
+</button>
+</li>
+<li class="legendItem">
+<button aria-pressed="true" class="legendButton " type="button">
+<span aria-hidden="true" class="swatch " style="background: var(--pl-chart-neutral);">
+</span>
+<span class="legendLabel">Batida isolada</span>
+</button>
+</li>
+<li class="legendItem">
+<button aria-pressed="true" class="legendButton " type="button">
+<span aria-hidden="true" class="swatch " style="background: repeating-linear-gradient(45deg, var(--pl-chart-series-2) 0 1.5px, var(--pl-color-surface-muted) 1.5px 4px);">
+</span>
+<span class="legendLabel">Noturno</span>
+</button>
+</li>
+</ul>
+<div class="plot ">
+<div class="tableScroll thin">
+<table class="table">
+<caption class="visuallyHidden">Jornada de trabalho</caption>
+<thead>
+<tr>
+<th scope="col">Série</th>
+<th class="numeric" scope="col">Início</th>
+<th class="numeric" scope="col">Fim</th>
+<th class="numeric" scope="col">Duração</th>
+<th class="numeric" scope="col">Progresso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th class="tableRowHeader" colspan="5" scope="rowgroup">Seg 05/10 <span class="tableRowExtra">plantão · 9h10m, 1h10m fora</span>
+</th>
+</tr>
+<tr>
+<td>
+<span aria-hidden="true" class="tableSwatch" style="background: var(--pl-chart-series-1);">
+</span>Dentro da jornada</td>
+<td class="numeric">08:00</td>
+<td class="numeric">12:00</td>
+<td class="numeric">4h</td>
+<td class="numeric">
+</td>
+</tr>
+</tbody>
+<tbody>
+<tr>
+<th class="tableRowHeader" colspan="5" scope="rowgroup">Ter 06/10 <span class="tableRowExtra">9h10m, 1h10m fora</span>
+</th>
+</tr>
+<tr>
+<td class="tableEmpty" colspan="5">Sem registro</td>
+</tr>
+</tbody>
+<tbody>
+<tr>
+<th class="tableRowHeader" colspan="5" scope="rowgroup">Sex 02/10 <span class="tableRowExtra">9h10m, 1h10m fora</span>
+</th>
+</tr>
+<tr>
+<td>
+<span aria-hidden="true" class="tableSwatch" style="background: var(--pl-color-border);">
+</span>Horário da jornada (referência)</td>
+<td class="numeric">08:00</td>
+<td class="numeric">12:00</td>
+<td class="numeric">4h</td>
+<td class="numeric">
+</td>
+</tr>
+<tr>
+<td>
+<span aria-hidden="true" class="tableSwatch" style="background: var(--pl-chart-warning);">
+</span>Antes da jornada</td>
+<td class="numeric">06:50</td>
+<td class="numeric">08:00</td>
+<td class="numeric">1h10m</td>
+<td class="numeric">
+</td>
+</tr>
+<tr>
+<td>
+<span aria-hidden="true" class="tableSwatch" style="background: var(--pl-chart-series-1);">
+</span>Dentro da jornada</td>
+<td class="numeric">08:00</td>
+<td class="numeric">12:00</td>
+<td class="numeric">4h</td>
+<td class="numeric">50%</td>
+</tr>
+<tr>
+<td>
+<span aria-hidden="true" class="tableSwatch" style="background: var(--pl-chart-series-1);">
+</span>Dentro da jornada: Turno</td>
+<td class="numeric">11:00</td>
+<td class="numeric">17:00</td>
+<td class="numeric">6h</td>
+<td class="numeric">
+</td>
+</tr>
+<tr>
+<td>
+<span aria-hidden="true" class="tableSwatch" style="background: var(--pl-chart-neutral);">
+</span>Batida isolada</td>
+<td class="numeric">07:00</td>
+<td class="numeric">—</td>
+<td class="numeric">instante</td>
+<td class="numeric">
+</td>
+</tr>
+</tbody>
+<tbody>
+<tr>
+<th class="tableRowHeader" colspan="5" scope="rowgroup">Sáb 03/10 <span class="tableRowExtra">9h10m, 1h10m fora</span>
+</th>
+</tr>
+<tr>
+<td>
+<span aria-hidden="true" class="tableSwatch" style="background: var(--pl-chart-neutral);">
+</span>Batida isolada: Batida sem par</td>
+<td class="numeric">21:30</td>
+<td class="numeric">—</td>
+<td class="numeric">instante</td>
+<td class="numeric">
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>

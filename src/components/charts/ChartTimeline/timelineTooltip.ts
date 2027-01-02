@@ -1,7 +1,9 @@
 import { max, min, sum } from 'd3-array';
 import type { ChartTooltipProps, ChartTooltipRow } from '../ChartTooltip';
 import { formatPercent } from '../../../utils/formatters';
-import type { ChartTimelineGroup, ChartTimelineMarker, ChartTimelineRow } from './ChartTimeline';
+import type { ChartTimelineGroup, ChartTimelineMarker, ChartTimelineRow, ChartTimelineScale } from './ChartTimeline';
+import { dependencyTypeName, describeDelay, type ResolvedDependency } from './timelineDependencies';
+import type { TimelineMilestonePoint } from './timelineGeometry';
 import type { TimelineRange, TimelineSegment } from './timelineLayout';
 
 export interface TimelineMarker extends ChartTimelineMarker {
@@ -17,6 +19,8 @@ export interface TimelineRowBand extends TimelineRange {
 export type TimelineTarget =
   | { clip: string | undefined; kind: 'segment'; row: ChartTimelineRow; segment: TimelineSegment }
   | { kind: 'marker'; marker: TimelineMarker; row: ChartTimelineRow }
+  | { kind: 'milestone'; milestone: TimelineMilestonePoint; row: ChartTimelineRow }
+  | { dependency: ResolvedDependency; kind: 'dependency' }
   | {
       collapsed: boolean;
       group: ChartTimelineGroup;
@@ -28,6 +32,7 @@ export type TimelineTarget =
       /** A linha nao tem intervalo algum, de nenhuma serie. */
       empty: boolean;
       kind: 'row';
+      milestones?: readonly TimelineMilestonePoint[];
       row: ChartTimelineRow;
       rowBands: readonly TimelineRowBand[];
       segments: readonly TimelineSegment[];
@@ -39,6 +44,7 @@ export interface TimelineTooltipOptions {
   emptyRowLabel: string;
   formatDuration: (durationMs: number) => string;
   formatInstant: (position: number) => string;
+  scale: ChartTimelineScale;
   seriesOrder: readonly string[];
   showProgress: boolean;
 }
@@ -100,6 +106,32 @@ export function timelineTooltip(target: TimelineTarget | null, options: Timeline
     };
   }
 
+  if (target.kind === 'milestone') {
+    const { milestone, row } = target;
+    const { label, series } = milestone.source;
+
+    return {
+      computed: 'none',
+      rows: [{ color: colorOf(series), emphasis: true, format: formatInstant, label, values: [milestone.position] }],
+      subtitle: series,
+      title: row.label,
+    };
+  }
+
+  if (target.kind === 'dependency') {
+    const { delay, from, to, type } = target.dependency;
+    const violation = delay > 0 ? `Violada: ${describeDelay(delay, options.scale)} antes do permitido` : undefined;
+
+    return {
+      computed: 'none',
+      rows: [
+        { label: dependencyTypeName(type), values: [] },
+        ...(violation ? [{ emphasis: true, label: violation, values: [] }] : []),
+      ],
+      title: `${from.label} → ${to.label}`,
+    };
+  }
+
   if (target.kind === 'group') {
     const { segments } = target;
     const start = min(segments, (segment) => segment.start);
@@ -124,6 +156,20 @@ export function timelineTooltip(target: TimelineTarget | null, options: Timeline
     const ofSeries = segments.filter((segment) => segment.series === series);
     return ofSeries.length ? [{ color: colorOf(series), label: series, values: [sum(ofSeries, duration)] }] : [];
   });
+
+  if (totals.length === 0 && target.milestones?.length) {
+    return {
+      computed: 'none',
+      rows: target.milestones.map((milestone) => ({
+        color: colorOf(milestone.source.series),
+        format: formatInstant,
+        label: milestone.source.label,
+        values: [milestone.position],
+      })),
+      subtitle,
+      title: row.label,
+    };
+  }
 
   // Sem coluna declarada o balao nao inventa um valor para a linha que so tem rotulo.
   if (totals.length === 0) {

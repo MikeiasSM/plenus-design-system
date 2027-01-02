@@ -324,6 +324,13 @@ export const VERIFICACOES = [
   'serie-sem-volta',
   'vao-sem-efeito',
   'cor-sem-efeito',
+  'virtualizacao-sem-altura',
+  'series-ausentes',
+  'periodo-travado',
+  'dependencia-sem-chave',
+  'leituras-sem-faixas',
+  'leituras-em-conflito',
+  'cronograma-sem-efeito',
   'estilos-ausentes',
   'reset-ausente',
   'barra-de-rolagem',
@@ -574,6 +581,7 @@ export function verificar(
     if (/\.[jt]sx$/.test(arquivo)) {
       verificarJsx(texto, codigo, semStrings, regras, achar);
       verificarGraficos(codigo, semStrings, achar);
+      verificarLinhaDoTempo(codigo, semStrings, achar);
       // So valor que e estilo: o mesmo nome aparece em rotulo, em tipo e dentro de texto.
       for (const { index, 1: valor } of codigo.matchAll(
         /\bscrollbar(?:Width\s*:\s*['"`](thin|none)['"`]|Color\s*:\s*['"`](?:#|(?:rgba?|hsla?|oklch|var|color-mix)\(|transparent\b|[a-z]+ transparent\b))(?!\s*\|)/g,
@@ -692,7 +700,9 @@ function fimDaTag(codigo, inicio) {
   for (let i = inicio; i < codigo.length; i++) {
     const c = codigo[i];
     if (aspas) {
-      if (c === aspas) aspas = undefined;
+      // O texto direto do atributo, fora das chaves, nao tem escape.
+      if (c === '\\' && profundidade > 0) i++;
+      else if (c === aspas) aspas = undefined;
     } else if (c === '"' || c === "'" || c === '`') aspas = c;
     else if (c === '{') profundidade++;
     else if (c === '}') profundidade--;
@@ -767,7 +777,8 @@ function atributosDaTag(abertura) {
     for (let k = de; k < abertura.length; k++) {
       const c = abertura[k];
       if (aspas) {
-        if (c === aspas) aspas = undefined;
+        if (c === '\\') k++;
+        else if (c === aspas) aspas = undefined;
       } else if (c === '"' || c === "'" || c === '`') aspas = c;
       else if (c === '{') profundidade++;
       else if (c === '}' && --profundidade === 0) return k;
@@ -946,6 +957,253 @@ function verificarGraficos(codigo, semStrings, achar) {
             ? ['intent="segment"', 'com `segmentPalette="tones"`, a barra fica na cor do texto']
             : [];
     if (propriedade) sugerir('cor-sem-efeito', `\`${propriedade}\` sem efeito em \`${nome}\`: ${motivo}.`);
+  }
+}
+
+/** Itens de um array literal, cada um como o texto dele; `undefined` quando a expressao nao e um array literal. */
+function itensDoArray(expressao) {
+  if (!expressao?.startsWith('[') || !expressao.endsWith(']')) return undefined;
+  const itens = [];
+  let profundidade = 0;
+  let aspas;
+  let inicio = 1;
+  for (let i = 1; i < expressao.length - 1; i++) {
+    const c = expressao[i];
+    if (aspas) {
+      if (c === '\\') i++;
+      else if (c === aspas) aspas = undefined;
+    } else if (c === '"' || c === "'" || c === '`') aspas = c;
+    else if (c === '{' || c === '[' || c === '(') profundidade++;
+    else if (c === '}' || c === ']' || c === ')') {
+      // O `]` final fecha outro array, como em `[a].concat([b])`.
+      if (--profundidade < 0) return undefined;
+    } else if (c === ',' && profundidade === 0) {
+      itens.push(expressao.slice(inicio, i));
+      inicio = i + 1;
+    }
+  }
+  itens.push(expressao.slice(inicio, -1));
+  return itens.map((item) => item.trim()).filter(Boolean);
+}
+
+const TEXTO_LITERAL = /(["'`])(?:\\.|(?!\1)[^\\])*\1/g;
+
+/** Objeto literal com todas as chaves escritas: sem espalhamento, chave calculada nem acessor. */
+function objetoAberto(item) {
+  const semTextos = item.replace(TEXTO_LITERAL, "''");
+  return /^\{.*\}$/s.test(semTextos) && !/\.\.\.|[{,]\s*(?:\[|(?:get|set)\s+\w)/.test(semTextos);
+}
+
+/** O valor de um campo do objeto literal: o texto dele, `undefined` sem o campo e `null` quando nao e texto literal. */
+function campoDoObjeto(item, campo) {
+  if (!new RegExp(`[{,]\\s*(['"]?)${campo}\\1\\s*[:,}]`).test(item)) return undefined;
+  return (
+    item.match(new RegExp(`[{,]\\s*(['"]?)${campo}\\1\\s*:\\s*(['"])((?:(?!\\2)[^\\\\])*)\\2\\s*[,}]`))?.[3] ?? null
+  );
+}
+
+/** Nomes locais com que o `ChartTimeline` da biblioteca foi importado no arquivo. */
+function nomesDoCronograma(codigo) {
+  const nomes = new Set();
+  const importacoes = new RegExp(`\\bimport\\s*\\{([^{}]*)\\}\\s*from\\s*['"]${PACOTE}['"]`, 'g');
+  for (const [, lista] of codigo.matchAll(importacoes)) {
+    const marca = lista.match(/(?:^|,)\s*ChartTimeline(?:\s+as\s+(\w+))?\s*(?=,|$)/);
+    if (marca) nomes.add(marca[1] ?? 'ChartTimeline');
+  }
+  const inteiras = new RegExp(`\\bimport\\s*\\*\\s*as\\s+(\\w+)\\s+from\\s*['"]${PACOTE}['"]`, 'g');
+  for (const [, nome] of codigo.matchAll(inteiras)) nomes.add(`${nome}.ChartTimeline`);
+  return nomes;
+}
+
+/**
+ * O valor escrito numa constante do topo do arquivo. O nome que aparece tambem como parametro, desestruturacao ou
+ * argumento fica sem resposta: pode ser outro valor.
+ */
+function constanteDoArquivo(codigo, semStrings, nome) {
+  const declaracoes = [
+    ...semStrings.matchAll(new RegExp(`^(?:export\\s+)?const\\s+${nome}\\b(?:\\s*:[^=\\n]*)?\\s*=\\s*(?=[[{])`, 'gm')),
+  ];
+  const vinculos = semStrings.match(new RegExp(`\\b(?:const|let|var|function)\\s+${nome}\\b`, 'g'))?.length;
+  if (declaracoes.length !== 1 || vinculos !== 1) return undefined;
+  if (new RegExp(`[{,([]\\s*${nome}\\s*[,})\\]=:]`).test(semStrings.replace(/=\s*\{\s*\w+\s*\}/g, '')))
+    return undefined;
+  const inicio = declaracoes[0].index + declaracoes[0][0].length;
+  let profundidade = 0;
+  for (let i = inicio; i < semStrings.length; i++) {
+    if ('[{('.includes(semStrings[i])) profundidade++;
+    else if (']})'.includes(semStrings[i]) && --profundidade === 0) {
+      return /^\s*(?:as const|satisfies[^;\n]*)?\s*(?:;|\n|$)/.test(semStrings.slice(i + 1))
+        ? codigo.slice(inicio, i + 1)
+        : undefined;
+    }
+  }
+  return undefined;
+}
+
+/** O estado, ou o valor memorizado, que comeca com um periodo escrito na mesma funcao do elemento. */
+function periodoDaFuncao(semStrings, nome, indice) {
+  const inicial = '(?:\\(\\s*\\)\\s*=>\\s*\\(\\s*)?(?:\\{|null\\b)';
+  const declaracao = [
+    ...semStrings
+      .slice(0, indice)
+      .matchAll(
+        new RegExp(
+          `\\[\\s*${nome}\\s*(?:,\\s*\\w*\\s*)?\\]\\s*=\\s*(?:React\\.)?useState(?:<[^()]*>)?\\(\\s*${inicial}|` +
+            `\\bconst\\s+${nome}\\b[^=\\n]*=\\s*(?:React\\.)?useMemo(?:<[^()]*>)?\\(\\s*\\(\\s*\\)\\s*=>\\s*\\(\\s*\\{`,
+          'g',
+        ),
+      ),
+  ].at(-1);
+  return (
+    !!declaracao &&
+    !/\n(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function|const|class)\b/.test(
+      semStrings.slice(declaracao.index, indice),
+    )
+  );
+}
+
+/**
+ * Propriedades do `ChartTimeline` sem efeito ou com armadilha. So vale para o componente importado da biblioteca e para
+ * o que esta escrito no arquivo: com `{...props}`, nada e apontado.
+ */
+function verificarLinhaDoTempo(codigo, semStrings, achar) {
+  const nomes = nomesDoCronograma(codigo);
+  if (!nomes.size) return;
+
+  for (const { 1: nome, index } of semStrings.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)) {
+    if (!nomes.has(nome)) continue;
+    const { atributos, espalha } = atributosDaTag(codigo.slice(index, fimDaTag(codigo, index)));
+    if (espalha) continue;
+    const sugerir = (regra, mensagem) => achar(index + 1, regra, mensagem);
+    const tem = (propriedade) => atributos.has(propriedade);
+    const expressao = (propriedade) => atributos.get(propriedade)?.expressao;
+    const ligada = (propriedade) => atributos.get(propriedade) === true || expressao(propriedade) === 'true';
+    const desligada = (propriedade) => !tem(propriedade) || expressao(propriedade) === 'false';
+    const escrito = (propriedade) => {
+      const valor = expressao(propriedade);
+      return /^[A-Za-z_]\w*$/.test(valor ?? '') ? (constanteDoArquivo(codigo, semStrings, valor) ?? valor) : valor;
+    };
+    const itens = (propriedade) => itensDoArray(escrito(propriedade));
+
+    if (ligada('virtualized') && !tem('height')) {
+      sugerir(
+        'virtualizacao-sem-altura',
+        '`virtualized` sem `height`: todas as linhas continuam desenhadas. A virtualização precisa da altura da área das linhas, como `height={480}` ou `height="fill"`.',
+      );
+    }
+
+    const comSeries = ['segments', 'states', 'milestones'].filter((p) => tem(p) && itens(p)?.length !== 0);
+    if (!tem('series') && comSeries.length && (!tem('readings') || comSeries.includes('milestones'))) {
+      const escritas = tem('readings') ? ['milestones'] : comSeries;
+      sugerir(
+        'series-ausentes',
+        `${escritas.map((p) => `\`${p}\``).join(', ')} sem \`series\`: nada disso é desenhado. Cada item aponta para o \`label\` de uma série, e \`series\` só é dispensável para as \`readings\`.`,
+      );
+    }
+
+    const periodo = expressao('visibleRange');
+    const fixo =
+      /^(\{|null$)/.test(periodo ?? '') ||
+      (/^[A-Za-z_]\w*$/.test(periodo ?? '') &&
+        (periodoDaFuncao(semStrings, periodo, index) ||
+          constanteDoArquivo(codigo, semStrings, periodo)?.startsWith('{')));
+    if (ligada('zoomable') && !tem('onVisibleRangeChange') && fixo) {
+      sugerir(
+        'periodo-travado',
+        '`visibleRange` com `zoomable` e sem `onVisibleRangeChange`: o período fica controlado e o zoom não muda a vista. Alternativas: guardar o valor de `onVisibleRangeChange`, ou `defaultVisibleRange` para o período inicial.',
+      );
+    }
+
+    const menor = expressao('minVisibleRange');
+    if (
+      atributos.get('timeScale') === 'dayHours' &&
+      /^[\d_]+(?:\s*\*\s*[\d_]+)*$/.test(menor ?? '') &&
+      menor.split('*').reduce((total, fator) => total * Number(fator.replace(/_/g, '')), 1) > 24
+    ) {
+      sugerir(
+        'periodo-travado',
+        '`minVisibleRange` acima de 24 com `timeScale="dayHours"`: a unidade ali é a hora, e o dia inteiro já é menor que esse mínimo, então não há zoom. Uma hora é `minVisibleRange={1}`.',
+      );
+    }
+
+    const dependencias = itens('dependencies');
+    if (tem('dependencies') && dependencias?.length !== 0) {
+      const intervalos = itens('segments');
+      const marcos = tem('milestones') ? itens('milestones') : [];
+      const semIntervalos = !tem('segments') && (tem('readings') || tem('states'));
+      const chaves = [...(intervalos ?? []), ...(marcos ?? [])].map((item) =>
+        objetoAberto(item) ? campoDoObjeto(item, 'key') : null,
+      );
+      const pontas = (dependencias ?? []).flatMap((item) =>
+        objetoAberto(item) ? [campoDoObjeto(item, 'from'), campoDoObjeto(item, 'to')] : [],
+      );
+      const perdidas = [...new Set(pontas.filter((ponta) => ponta && !chaves.includes(ponta)))];
+
+      if (
+        !tem('milestones') &&
+        (semIntervalos || (intervalos?.length && chaves.every((chave) => chave === undefined)))
+      ) {
+        sugerir(
+          'dependencia-sem-chave',
+          semIntervalos
+            ? '`dependencies` sem `segments` nem `milestones`: nenhuma seta é desenhada. Só intervalos de `segments` e marcos têm a `key` a que `from` e `to` apontam.'
+            : '`dependencies` com `segments` sem `key`: nenhuma seta é desenhada. `from` e `to` apontam para a `key` de um intervalo ou de um marco.',
+        );
+      } else if (intervalos?.length && marcos && !chaves.includes(null) && perdidas.length) {
+        sugerir(
+          'dependencia-sem-chave',
+          `\`dependencies\` aponta para ${perdidas.map((ponta) => `\`${ponta}\``).join(', ')}, que não é \`key\` de nenhum intervalo nem marco: essa seta não é desenhada.`,
+        );
+      }
+    }
+
+    const semFaixas = !tem('thresholds') || itens('thresholds')?.length === 0;
+    if (tem('readings') && semFaixas) {
+      sugerir(
+        'leituras-sem-faixas',
+        "`readings` sem `thresholds`: as leituras não são desenhadas. As faixas classificam cada valor, como `thresholds={[{ to: 60, label: 'Normal', intent: 'positive' }, { label: 'Crítico', intent: 'negative' }]}`.",
+      );
+    }
+
+    const vencidas = ['segments', 'states'].filter((propriedade) => itens(propriedade)?.length);
+    if (vencidas.length && !semFaixas && itens('readings')?.length) {
+      const nomeadas = vencidas.map((propriedade) => `\`${propriedade}\``).join(' e ');
+      sugerir(
+        'leituras-em-conflito',
+        `\`readings\` junto de ${nomeadas}: só as leituras são desenhadas. O gráfico recebe uma fonte por vez; a outra pode sair.`,
+      );
+    }
+
+    const semZoom = desligada('zoomable');
+    const semSetas = atributos.get('showDependencies') === 'hidden';
+    const semEfeito = [
+      [semZoom, ['showZoomControls', 'onVisibleRangeChange'], 'sem `zoomable`'],
+      [semZoom && !tem('visibleRange') && !tem('defaultVisibleRange'), ['minVisibleRange'], 'sem `zoomable`'],
+      [desligada('virtualized'), ['overscan'], 'sem `virtualized`'],
+      [
+        !tem('dependencies'),
+        ['onDependencyClick', 'onDependencyHover', 'showDependencies', 'highlightDependencies'],
+        'sem `dependencies`',
+      ],
+      [
+        tem('dependencies') && semSetas,
+        ['onDependencyClick', 'onDependencyHover'],
+        'com `showDependencies="hidden"`, que não desenha as setas',
+      ],
+      [
+        tem('dependencies') &&
+          atributos.get('showDependencies') === 'onHover' &&
+          atributos.get('highlightDependencies') === 'none',
+        ['showDependencies'],
+        'em `onHover` com `highlightDependencies="none"`, que não realça caminho algum: as setas nunca aparecem',
+      ],
+      [!tem('milestones'), ['onMilestoneClick', 'showMilestoneLabels'], 'sem `milestones`'],
+      [!tem('readings'), ['thresholds', 'formatReading', 'thresholdRanges'], 'sem `readings`'],
+    ].flatMap(([falta, propriedades, motivo]) => {
+      const escritas = falta ? propriedades.filter(tem) : [];
+      return escritas.length ? [`${escritas.map((p) => `\`${p}\``).join(', ')} ${motivo}`] : [];
+    });
+    if (semEfeito.length) sugerir('cronograma-sem-efeito', `Sem efeito em \`${nome}\`: ${semEfeito.join('; ')}.`);
   }
 }
 

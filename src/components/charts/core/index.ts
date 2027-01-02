@@ -68,7 +68,7 @@ export { shareTable, treeTable } from './shareTable';
 export { ChartTable } from './ChartTable';
 export { ChartLegend } from './ChartLegend';
 export type { ChartLegendAlign, ChartLegendEntry, ChartLegendPosition, ChartLegendSwatch } from './ChartLegend';
-export { labelFontOf, measureLabel, truncateToWidth, widestLabel } from './measureText';
+export { labelFontOf, measureLabel, measureLabels, truncateToWidth, widestLabel } from './measureText';
 export {
   CHART_BAR_GAP,
   CHART_EDGE_GAP,
@@ -128,3 +128,11 @@ export { useLegendReveal } from './useLegendReveal';
 export type { LegendReveal, LegendRevealOptions, LegendSize } from './useLegendReveal';
 export { LegendSlot } from './LegendSlot';
 export type { LegendSlotProps } from './LegendSlot';
+export { clampRange, panRange, zoomRange } from './rangeView';
+export type { NumericRange, RangeLimits } from './rangeView';
+export { useRangeZoom, zoomHint } from './useRangeZoom';
+export type { RangeZoomOptions } from './useRangeZoom';
+export { RangeZoomControls } from './RangeZoomControls';
+export type { RangeZoomControlsProps } from './RangeZoomControls';
+export { RangeSelection } from './RangeSelection';
+export type { RangeSelectionProps } from './RangeSelection';

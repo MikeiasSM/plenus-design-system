@@ -557,13 +557,22 @@ export { ChartTimeline } from './components/charts/ChartTimeline';
 export type {
   ChartTimelineBand,
   ChartTimelineDensity,
+  ChartTimelineDependency,
+  ChartTimelineDependencyHighlight,
+  ChartTimelineDependencyMark,
+  ChartTimelineDependencyType,
+  ChartTimelineDependencyVisibility,
   ChartTimelineGroup,
   ChartTimelineLabelAlign,
   ChartTimelineMark,
   ChartTimelineMarker,
   ChartTimelineMarkerShape,
+  ChartTimelineMilestone,
+  ChartTimelineMilestoneLabels,
+  ChartTimelineMilestoneMark,
   ChartTimelineOverlap,
   ChartTimelineProps,
+  ChartTimelineReading,
   ChartTimelineReferenceLine,
   ChartTimelineRow,
   ChartTimelineRowBand,
@@ -575,6 +584,7 @@ export type {
   ChartTimelineState,
   ChartTimelineSummary,
   ChartTimelineTime,
+  ChartTimelineVisibleRange,
 } from './components/charts/ChartTimeline';
 export { exportChart } from './components/charts/core/exportChart';
 export type { ChartExportFormat, ChartExportOptions } from './components/charts/core/exportChart';

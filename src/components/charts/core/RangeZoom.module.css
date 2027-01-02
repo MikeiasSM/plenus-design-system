@@ -1,0 +1,85 @@
+.controls {
+  display: flex;
+  flex: none;
+  gap: var(--pl-space-1);
+}
+
+.hint {
+  position: absolute;
+  top: var(--pl-space-2);
+  left: 50%;
+  max-width: calc(100% - var(--pl-space-4));
+  width: max-content;
+  padding: var(--pl-space-1) var(--pl-space-3);
+  border: 1px solid var(--pl-color-border);
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-color-surface);
+  box-shadow: var(--pl-sh-2);
+  color: var(--pl-color-text);
+  font-family: var(--pl-font-body);
+  font-size: var(--pl-type-caption-size);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.selectionLayer {
+  pointer-events: none;
+}
+
+.shade {
+  fill: var(--pl-color-scrim);
+  fill-opacity: 0.35;
+}
+
+.selection {
+  fill: var(--pl-color-primary);
+  fill-opacity: 0.1;
+  stroke: var(--pl-color-primary-strong);
+}
+
+.balloonVeil {
+  fill: var(--pl-color-surface);
+  fill-opacity: 0.75;
+}
+
+.balloon {
+  fill: var(--pl-color-surface);
+  stroke: var(--pl-color-border-strong);
+  filter: drop-shadow(0 1px 3px var(--pl-color-scrim));
+}
+
+.balloonText {
+  fill: var(--pl-color-text);
+  font-family: var(--pl-font-body);
+  font-size: var(--pl-type-caption-size);
+  font-weight: var(--pl-type-label-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .hint {
+    border-color: CanvasText;
+  }
+
+  .shade,
+  .balloonVeil {
+    display: none;
+  }
+
+  .selection {
+    fill: Highlight;
+    fill-opacity: 0.2;
+    stroke: Highlight;
+    stroke-width: 2;
+  }
+
+  .balloon {
+    fill: Canvas;
+    stroke: CanvasText;
+    filter: none;
+  }
+
+  .balloonText {
+    fill: CanvasText;
+  }
+}
