@@ -520,6 +520,7 @@ export { ChartGauge } from './components/charts/ChartGauge';
 export type {
   ChartGaugeDelta,
   ChartGaugeIndicator,
+  ChartGaugePart,
   ChartGaugeProps,
   ChartGaugeScaleLabels,
   ChartGaugeSegment,

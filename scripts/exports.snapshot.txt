@@ -197,7 +197,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (513)
+### tipo (514)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -298,6 +298,7 @@ ChartExportFormat
 ChartExportOptions
 ChartGaugeDelta
 ChartGaugeIndicator
+ChartGaugePart
 ChartGaugeProps
 ChartGaugeScaleLabels
 ChartGaugeSegment
@@ -908,7 +909,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (513)
+### tipo (514)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -1009,6 +1010,7 @@ ChartExportFormat
 ChartExportOptions
 ChartGaugeDelta
 ChartGaugeIndicator
+ChartGaugePart
 ChartGaugeProps
 ChartGaugeScaleLabels
 ChartGaugeSegment
@@ -1619,7 +1621,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (513)
+### tipo (514)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -1720,6 +1722,7 @@ ChartExportFormat
 ChartExportOptions
 ChartGaugeDelta
 ChartGaugeIndicator
+ChartGaugePart
 ChartGaugeProps
 ChartGaugeScaleLabels
 ChartGaugeSegment

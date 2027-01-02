@@ -18,6 +18,7 @@ import {
   axisOf,
   rightAxisVisibility,
   useCartesianLayout,
+  useLegendReveal,
   chartHeight,
   linePath,
   roundedBarPath,
@@ -119,6 +120,11 @@ export interface ChartComboProps extends Omit<ChartRootProps, 'hidden'>, ChartCa
   showDataLabels?: MarkVisibility;
   /** Pontos das linhas. Em `onHover`, os da categoria sob o ponteiro. */
   showDots?: MarkVisibility;
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é `visible`. Em
+   * `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, o desenho ocupa o lugar.
+   */
+  showLegend?: MarkVisibility;
   /** Botao "Ver como tabela". Sem a prop, vale o do `ChartsProvider`, ligado por padrao. */
   showTableToggle?: boolean;
   /** Balao com as series da categoria sob o ponteiro, cada uma no formato do seu eixo. Desligue para montar o proprio `ChartTooltip`. */
@@ -168,6 +174,7 @@ export function ChartCombo({
   references,
   series,
   showDataLabels = 'hidden',
+  showLegend = 'visible',
   showTableToggle,
   showTooltip = true,
   showDots = 'onHover',
@@ -181,7 +188,14 @@ export function ChartCombo({
   ...root
 }: ChartComboProps) {
   const { font, height: alturaMedida, radius: raioDoCanto, ref, width } = useChartMetrics();
-  const { fillHeight, value: alturaDoDesenho } = chartHeight(height, alturaMedida);
+  const { fillHeight, value: alturaBase } = chartHeight(height, alturaMedida);
+  const revelacao = useLegendReveal({
+    fillHeight,
+    hasLegend: series.length + validReferences(references).length > 1,
+    position: legend,
+    showLegend,
+  });
+  const alturaDoDesenho = alturaBase + revelacao.extraHeight;
   const { isHidden, isOutOfScale, toggle } = useSeriesToggle({
     defaultHidden,
     hidden,
@@ -259,7 +273,13 @@ export function ChartCombo({
   ];
 
   const { axisReveal, margins, plot, removed, rotation } = useCartesianLayout({
-    decomposition: { fillHeight, legend: entradasDaLegenda, legendPosition: legend, valueAxes: ['yRight', 'y'] },
+    decomposition: {
+      fillHeight,
+      legend: entradasDaLegenda,
+      legendPosition: revelacao.position,
+      reveal: revelacao,
+      valueAxes: ['yRight', 'y'],
+    },
     axisTitles: { x: xAxisTitle, y: yAxisTitle, yRight: yAxisRightTitle },
     bottomBand: true,
     bottomLabels: categories,
@@ -335,7 +355,8 @@ export function ChartCombo({
       height={alturaDoDesenho}
       legend={entradasDaLegenda}
       legendAlign={legendAlign}
-      legendPosition={legend}
+      legendPosition={revelacao.position}
+      legendReveal={revelacao}
       margins={margins}
       nameDetail={referenceName(referencias, formatValue)}
       onToggleSeries={toggle}

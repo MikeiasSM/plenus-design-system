@@ -238,7 +238,7 @@ describe('hover e pressão', () => {
       '.segmentLabelOnHover',
     );
     expect(blocoDaMidia(ler('components/charts/ChartBullet/ChartBullet.module.css'), 'hover: none')).toContain(
-      '.legendOnHover [data-chart-legend]',
+      '.segmentLabelOnHover',
     );
   });
 

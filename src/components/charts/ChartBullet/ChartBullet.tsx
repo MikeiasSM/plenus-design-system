@@ -2,10 +2,12 @@ import { useEffect, useId, useRef, useState, type FocusEvent, type MouseEvent } 
 import { ChartTooltip } from '../ChartTooltip';
 import {
   ChartLegend,
+  LegendSlot,
   chartHeight,
   chartRoot,
   measureLabel,
   useChartMetrics,
+  useLegendReveal,
   useMarkNavigation,
   useTouchPin,
   useTweenedNumbers,
@@ -51,7 +53,17 @@ import {
   targetBase,
   tickLabelPriority,
 } from '../ChartGauge/gaugeScale';
-import { bandLegendText, bandPartName, bandTooltip, targetPartName, targetTooltip } from './bulletReading';
+import {
+  bandLegendText,
+  bandPartName,
+  bandTooltip,
+  comparisonPartName,
+  comparisonTooltip,
+  projectionPartName,
+  projectionTooltip,
+  targetPartName,
+  targetTooltip,
+} from './bulletReading';
 import { bulletLayout, bulletPoint, bulletRect, type BulletPlaced } from './bulletLayout';
 import chartStyles from '../core/Chart.module.css';
 import styles from './ChartBullet.module.css';
@@ -69,7 +81,11 @@ export type ChartBulletPart =
   /** Uma faixa: `index` é a posição em `segments`, e `current` diz se o valor está nela. */
   | { kind: 'segment'; index: number; label?: string; from: number; to: number; current: boolean }
   /** A marca da meta. */
-  | { kind: 'target'; label?: string; value: number };
+  | { kind: 'target'; label?: string; value: number }
+  /** A segunda marca, de `comparison`. */
+  | { kind: 'comparison'; label?: string; value: number }
+  /** A extensão até o valor de `projection`. */
+  | { kind: 'projection'; label?: string; value: number };
 
 export interface ChartBulletProps extends ChartRootProps {
   /** Cor de destaque da paleta. */
@@ -80,6 +96,8 @@ export interface ChartBulletProps extends ChartRootProps {
   color?: string;
   /** Variação mostrada ao lado do valor. */
   delta?: ChartGaugeDelta;
+  /** Segunda marca, um losango vazado no meio da barra. Não muda a escala. O nome padrão é `Referência`. */
+  comparison?: { value: number; label?: string };
   /** Texto quando não há valor. */
   emptyMessage?: string;
   /** Formato exato do balão e, na leitura contra a meta, do `aria-valuetext`. */
@@ -90,7 +108,7 @@ export interface ChartBulletProps extends ChartRootProps {
   height?: ChartHeight;
   /** Como o valor é marcado. O padrão é `fill`, ou `needle` quando `min` é maior que 0. */
   indicator?: ChartGaugeIndicator;
-  /** Cor da barra por intenção. `segment` segue a cor da faixa do valor; `color` vence. */
+  /** Cor da barra por intenção. `segment` segue a cor da faixa do valor, salvo em `segmentPalette="tones"`; `color` vence. */
   intent?: SeriesIntent | 'segment';
   /** Lado da legenda; sem ele, embaixo. `none` esconde sempre. */
   legend?: ChartLegendPosition;
@@ -110,17 +128,33 @@ export interface ChartBulletProps extends ChartRootProps {
   origin?: number;
   /** Direção da barra. */
   orientation?: ChartBulletOrientation;
+  /**
+   * Valor projetado para o fim do período, calculado pelo produto: hachura do valor até ele, com traço no fim.
+   * Não muda a escala. Sem `label`, aparece como `Projeção`, e o leitor de tela diz `Projeção no fim do período`.
+   */
+  projection?: { value: number; label?: string };
   /** Lado da linha de faixas no `segmentStyle` `rim`; o padrão é `end`. */
   rimPosition?: ChartBulletRimPosition;
   /** Rótulos da escala: nenhum, as pontas ou as marcas. */
   scaleLabels?: ChartGaugeScaleLabels;
+  /** Vão entre as faixas, em pixels, cortando trilho, faixas e barra. Sem faixas ou com `segmentStyle` `hidden`, não tem efeito. */
+  segmentGap?: number;
+  /**
+   * `tones` pinta as faixas em tons de um matiz (`accent`, ou a cor do texto), da primeira, a mais forte, à última,
+   * e deixa a barra na cor do texto. `color` e `intent` vencem, menos `intent="segment"`, sem efeito em `tones`. O padrão é
+   * `series`.
+   */
+  segmentPalette?: 'series' | 'tones';
   /** Como as faixas aparecem. O padrão é `rim`, uma linha fina ao lado da barra. */
   segmentStyle?: ChartGaugeSegmentStyle;
   /** Unidade do `to` das faixas: a do valor ou fração da meta. */
   segmentUnit?: ChartGaugeSegmentUnit;
   /** Faixas de significado, em ordem crescente. */
   segments?: readonly ChartGaugeSegment[];
-  /** Quando a legenda aparece. O padrão é `visible` quando `legend` é informado, senão `hidden`. */
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é
+   * `visible` quando `legend` é informado, senão `hidden`. Em `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, o desenho ocupa o lugar.
+   */
   showLegend?: MarkVisibility;
   /** Quando os nomes das faixas aparecem no desenho. */
   showSegmentLabels?: MarkVisibility;
@@ -150,12 +184,15 @@ export interface ChartBulletProps extends ChartRootProps {
   valueDisplay?: ChartGaugeValueDisplay;
 }
 
-type PartKey = number | 'value' | 'target';
+type PartKey = number | 'value' | 'target' | 'comparison' | 'projection';
 
 const COMPACT_MAX_THICKNESS = 12;
 const VERTICAL_HEIGHT = 260;
 const LATERAL_MIN_WIDTH = 360;
 const TRACK_INSET = 0.28;
+// Percentual da cor do texto ou do `accent` na primeira e na última faixa em `tones`.
+const TONES_TRACK = [46, 12];
+const TONES_RIM = [80, 22];
 const LOADING_TEXT = 'Carregando…';
 const NO_TOOLTIP: GaugeTooltip = { rows: [] };
 
@@ -167,6 +204,7 @@ export function ChartBullet({
   accent,
   ariaValueText,
   color,
+  comparison,
   delta,
   emptyMessage = 'Sem dados no período',
   formatTooltipValue,
@@ -183,10 +221,13 @@ export function ChartBullet({
   onMarkClick,
   orientation = 'horizontal',
   origin,
+  projection,
   rimPosition = 'end',
   scaleLabels = 'minMax',
   segmentStyle = 'rim',
   segmentUnit = 'value',
+  segmentGap = 0,
+  segmentPalette = 'series',
   segments = [],
   showLegend,
   showSegmentLabels = 'hidden',
@@ -221,23 +262,57 @@ export function ChartBullet({
   const base = targetBase(target);
   const reading = gaugeReading({ base, formatTooltipValue, formatValue, segmentUnit, valueDisplay });
   const unit = segmentUnit === 'percentOfTarget' && base !== null ? base : 1;
-  const bands = gaugeSegments(segments, domain, { accent, unit });
+  const tones = segmentPalette === 'tones';
+  const resolved = gaugeSegments(segments, domain, { accent, unit });
+  const toned = resolved.filter(({ index }) => !segments[index!].color && !segments[index!].intent);
+  const [strong, weak] = segmentStyle === 'track' ? TONES_TRACK : TONES_RIM;
+  const bands = !tones
+    ? resolved
+    : resolved.map((band) => {
+        const order = toned.indexOf(band);
+        const share = Math.round(strong - ((strong - weak) * order) / Math.max(1, toned.length - 1));
+
+        return order < 0
+          ? band
+          : {
+              ...band,
+              color: `color-mix(in srgb, ${accent ?? 'var(--pl-color-text)'} ${share}%, var(--pl-color-surface))`,
+            };
+      });
   const start = gaugeOrigin(origin, domain);
   const reached = measured === null ? start : clampToDomain(measured, domain);
   const [tweened = reached] = useTweenedNumbers([reached]);
   const fraction = (at: number) => (clampToDomain(at, domain) - domain.min) / (domain.max - domain.min);
 
+  const visibility = legend === 'none' ? 'hidden' : (showLegend ?? (legend ? 'visible' : 'hidden'));
+  const side = legend && legend !== 'none' ? legend : 'bottom';
+  const narrow = body.width > 0 && body.width < LATERAL_MIN_WIDTH;
+  const legendSide = narrow && (side === 'left' || side === 'right') ? 'bottom' : side;
+  const lateral = legendSide === 'left' || legendSide === 'right';
+  const reveal = useLegendReveal({
+    fillHeight,
+    hasLegend: bands.length > 0,
+    position: visibility === 'hidden' ? 'none' : legendSide,
+    showLegend: visibility,
+  });
+  const { extraHeight, position } = reveal;
+
   const currentIndex = measured === null ? undefined : segmentIndexFor(segments, measured, domain, unit);
   const currentDefinition = currentIndex === undefined ? undefined : segments[currentIndex];
   const currentBand = bands.find((band) => band.index === currentIndex);
   const segmentColor = currentIndex === undefined ? undefined : resolveSeriesColors(segments, { accent })[currentIndex];
+  const seriesIntent = intent === 'segment' ? undefined : intent;
   const barColor =
     color ??
-    (intent === 'segment' ? segmentColor : undefined) ??
-    resolveSeriesColors([{ intent: intent === 'segment' ? undefined : intent }], { accent })[0];
+    (intent === 'segment' && !tones ? segmentColor : undefined) ??
+    (tones && !seriesIntent ? 'var(--pl-color-text)' : resolveSeriesColors([{ intent: seriesIntent }], { accent })[0]);
 
   const settledTarget = target && isNumber(target.value) ? target : undefined;
   const shownTarget = loading ? undefined : settledTarget;
+  const settledComparison = comparison && isNumber(comparison.value) ? comparison : undefined;
+  const shownComparison = loading ? undefined : settledComparison;
+  const settledProjection = projection && isNumber(projection.value) ? projection : undefined;
+  const shownProjection = measured === null ? undefined : settledProjection;
   const drawn = !loading && bands.length > 0;
   const rimSpace = segmentStyle === 'rim' && bands.length > 0;
   const rim = rimSpace && drawn;
@@ -273,7 +348,13 @@ export function ChartBullet({
     measured === null
       ? undefined
       : (ariaValueText ??
-        gaugeValueText({ delta, domain, reading, segment: currentDefinition, target, value: measured }));
+        [
+          gaugeValueText({ delta, domain, reading, segment: currentDefinition, target, value: measured }),
+          shownComparison && `${shownComparison.label || 'referência'} ${formatShown(reading, shownComparison.value)}`,
+          shownProjection && `${shownProjection.label || 'projeção'} ${formatShown(reading, shownProjection.value)}`,
+        ]
+          .filter(Boolean)
+          .join(', '));
   const interactive = onMarkClick !== undefined && measured !== null;
 
   const parts: PartKey[] =
@@ -281,8 +362,10 @@ export function ChartBullet({
       ? []
       : [
           'value',
+          ...(shownProjection ? (['projection'] as const) : []),
           ...(rim || trackBands ? bands.map((band) => band.index!) : []),
           ...(shownTarget ? (['target'] as const) : []),
+          ...(shownComparison ? (['comparison'] as const) : []),
         ];
 
   function partOf(key: PartKey): ChartBulletPart | null {
@@ -296,6 +379,18 @@ export function ChartBullet({
 
     if (key === 'target') {
       return shownTarget ? { kind: 'target', label: shownTarget.label, value: shownTarget.value } : null;
+    }
+
+    if (key === 'comparison') {
+      return shownComparison
+        ? { kind: 'comparison', label: shownComparison.label, value: shownComparison.value }
+        : null;
+    }
+
+    if (key === 'projection') {
+      return shownProjection
+        ? { kind: 'projection', label: shownProjection.label, value: shownProjection.value }
+        : null;
     }
 
     const band = bands.find((candidate) => candidate.index === key);
@@ -369,6 +464,14 @@ export function ChartBullet({
       return targetPartName(reading, shownTarget!, measured!);
     }
 
+    if (key === 'comparison') {
+      return comparisonPartName(reading, shownComparison!);
+    }
+
+    if (key === 'projection') {
+      return projectionPartName(reading, shownProjection!);
+    }
+
     return bandPartName(
       reading,
       bands.find((band) => band.index === key)!,
@@ -383,6 +486,14 @@ export function ChartBullet({
 
     if (hovered === 'target') {
       return shownTarget ? targetTooltip(reading, shownTarget, measured) : NO_TOOLTIP;
+    }
+
+    if (hovered === 'comparison') {
+      return shownComparison ? comparisonTooltip(reading, shownComparison, measured) : NO_TOOLTIP;
+    }
+
+    if (hovered === 'projection') {
+      return shownProjection ? projectionTooltip(reading, shownProjection, measured, shownTarget) : NO_TOOLTIP;
     }
 
     if (hovered === 'value') {
@@ -460,6 +571,95 @@ export function ChartBullet({
         {...area(fraction(band.from) - px(1), fraction(band.from) + px(1), p, q)}
       />
     );
+    const gapped = segmentGap > 0 && (rim || trackBands);
+    const cuts = [
+      ...new Set([
+        domain.min,
+        ...bands.map((band) => band.to).filter((at) => at > domain.min && at < domain.max),
+        domain.max,
+      ]),
+    ];
+    const blockLength = (at: number) => (fraction(cuts[at + 1]) - fraction(cuts[at])) * bar.length;
+    // Cada bloco perde no máximo um quarto de cada lado: a faixa estreita não some nem inverte.
+    const halfGaps = cuts
+      .slice(1, -1)
+      .map((_, at) => Math.min(segmentGap / 2, blockLength(at) / 4, blockLength(at + 1) / 4));
+    const blocks = (p: number, q: number, rx?: number) =>
+      cuts
+        .slice(1)
+        .map((at, order) => (
+          <rect
+            key={at}
+            rx={rx}
+            {...area(
+              fraction(cuts[order]) + px(halfGaps[order - 1] ?? 0),
+              fraction(at) - px(halfGaps[order] ?? 0),
+              p,
+              q,
+            )}
+          />
+        ));
+    const cut = gapped ? `url(#${clipId}-blocks)` : undefined;
+
+    const diamond = () => {
+      const [x, y] = bulletPoint(bar, fraction(shownComparison!.value), barThickness / 2);
+      const half = Math.max(4, Math.min(7, barThickness * 0.4));
+
+      return (
+        <g className={partClass('comparison')}>
+          <path
+            className={styles.comparison}
+            d={`M${x},${y - half}L${x + half},${y}L${x},${y + half}L${x - half},${y}Z`}
+          />
+        </g>
+      );
+    };
+
+    const projected = shownProjection ? fraction(shownProjection.value) : to;
+    const projectionSpan = shownProjection ? [Math.min(to, projected), Math.max(to, projected)] : null;
+    const projectionAcross = Math.max(inset, 1);
+    const projectionMark = ([a, b]: number[]) => {
+      // O trecho sobre a barra, quando a projeção fica aquém do valor, é riscado na cor da superfície.
+      const over = showFill ? [Math.max(a, low), Math.min(b, high)] : [a, a];
+      const inside = over[1] > over[0] ? over : null;
+      const outside = !inside
+        ? [[a, b]]
+        : [
+            [a, inside[0]],
+            [inside[1], b],
+          ].filter(([start, end]) => end - start > 1e-6);
+      const hatched = ([start, end]: number[], onBar: boolean) => (
+        <rect
+          className={`${styles.projection} ${onBar ? styles.projectionOnBar : ''}`}
+          fill={`url(#${clipId}-${onBar ? 'hatch-bar' : 'hatch'})`}
+          key={`${onBar}-${start}`}
+          stroke={onBar ? 'var(--pl-color-surface)' : barColor}
+          {...area(start, end, projectionAcross, barThickness - projectionAcross)}
+        />
+      );
+
+      return (
+        <g className={partClass('projection')} clipPath={cut}>
+          {outside.map((span) => hatched(span, false))}
+          {inside && hatched(inside, true)}
+          <rect
+            className={styles.targetOutline}
+            {...area(projected - px(2.5), projected + px(2.5), -2, barThickness + 2)}
+          />
+          <rect
+            className={styles.projectionEnd}
+            fill={barColor}
+            {...area(projected - px(1.25), projected + px(1.25), -2, barThickness + 2)}
+          />
+        </g>
+      );
+    };
+    const hatch = (id: string, fill: string, className: string) => (
+      <pattern height="6" id={`${clipId}-${id}`} patternTransform="rotate(45)" patternUnits="userSpaceOnUse" width="6">
+        <rect className={className} fill={fill} height="6" width="2.5" />
+      </pattern>
+    );
+
     const nativeTitle = (key: PartKey) => (showTooltip ? null : <title>{partName(key)}</title>);
 
     const targetMark = shownTarget && (
@@ -542,8 +742,11 @@ export function ChartBullet({
       >
         <defs>
           <clipPath id={`${clipId}-track`}>
-            <rect rx={corner} {...area(0, 1, 0, barThickness)} />
+            {gapped ? blocks(0, barThickness, corner) : <rect rx={corner} {...area(0, 1, 0, barThickness)} />}
           </clipPath>
+          {gapped && <clipPath id={`${clipId}-blocks`}>{blocks(-40, barThickness + 40)}</clipPath>}
+          {shownProjection && hatch('hatch', barColor, styles.hatch)}
+          {shownProjection && hatch('hatch-bar', 'var(--pl-color-surface)', styles.hatchOnBar)}
           <clipPath id={`${clipId}-rim`}>
             <rect rx={2} {...area(0, 1, rimFrom, rimTo)} />
           </clipPath>
@@ -551,11 +754,15 @@ export function ChartBullet({
 
         <g transform={`translate(0 ${Math.max(0, (svgHeight - layout.height) / 2)})`}>
           <g className={styles.marks}>
-            <rect
-              className={`${styles.track} ${status === 'loading' ? styles.loading : ''}`}
-              rx={corner}
-              {...area(0, 1, 0, barThickness)}
-            />
+            {gapped ? (
+              <g className={styles.track}>{blocks(0, barThickness, corner)}</g>
+            ) : (
+              <rect
+                className={`${styles.track} ${status === 'loading' ? styles.loading : ''}`}
+                rx={corner}
+                {...area(0, 1, 0, barThickness)}
+              />
+            )}
 
             {trackBands && (
               <g clipPath={`url(#${clipId}-track)`}>
@@ -564,17 +771,17 @@ export function ChartBullet({
                     <rect
                       className={styles.band}
                       fill={band.color}
-                      opacity={status !== 'value' ? 0.5 : showFill ? 0.32 : 1}
+                      opacity={status !== 'value' ? 0.5 : showFill && !tones ? 0.32 : 1}
                       {...area(fraction(band.from), fraction(band.to), 0, barThickness)}
                     />
                   </g>
                 ))}
-                {bands.slice(1).map((band) => separator(band, 0, barThickness))}
+                {!gapped && bands.slice(1).map((band) => separator(band, 0, barThickness))}
               </g>
             )}
 
             {rim && (
-              <g>
+              <g clipPath={cut}>
                 {bands.map((band, order) => (
                   <g className={partClass(band.index!)} key={band.index}>
                     <rect
@@ -596,7 +803,7 @@ export function ChartBullet({
                     />
                   </g>
                 ))}
-                {bands.slice(1).map((band) => separator(band, rimFrom, rimTo))}
+                {!gapped && bands.slice(1).map((band) => separator(band, rimFrom, rimTo))}
               </g>
             )}
 
@@ -604,7 +811,7 @@ export function ChartBullet({
               <rect className={styles.origin} {...area(from - px(0.75), from + px(0.75), -2, barThickness + 2)} />
             )}
 
-            <g className={partClass('value')}>
+            <g className={partClass('value')} clipPath={cut}>
               {showFill && high - low > 1e-4 && (
                 <rect
                   className={styles.bar}
@@ -614,6 +821,8 @@ export function ChartBullet({
                 />
               )}
             </g>
+
+            {projectionSpan && projectionMark(projectionSpan)}
 
             {tickMode !== 'hidden' && (
               <g>
@@ -640,6 +849,7 @@ export function ChartBullet({
 
             {needle && needleMark()}
             {targetMark}
+            {shownComparison && diamond()}
           </g>
 
           <g {...(interactive ? groupProps : {})}>
@@ -678,6 +888,20 @@ export function ChartBullet({
                   {needle && <rect {...area(to - px(8), to + px(8), -rimStart - 11, barThickness + 2)} />}
                 </g>
 
+                {projectionSpan && (
+                  <g {...hover('projection')} {...button('projection')}>
+                    {nativeTitle('projection')}
+                    <rect
+                      {...area(
+                        Math.min(projectionSpan[0], projected - px(6)),
+                        Math.max(projectionSpan[1], projected + px(6)),
+                        trackBands ? inset - 1 : 0,
+                        barThickness - (trackBands ? inset - 1 : 0),
+                      )}
+                    />
+                  </g>
+                )}
+
                 {shownTarget && (
                   <g {...hover('target')} {...button('target')}>
                     {nativeTitle('target')}
@@ -691,46 +915,74 @@ export function ChartBullet({
                     />
                   </g>
                 )}
+
+                {shownComparison && (
+                  <g {...hover('comparison')} {...button('comparison')}>
+                    {nativeTitle('comparison')}
+                    <rect
+                      {...area(
+                        fraction(shownComparison.value) - px(8),
+                        fraction(shownComparison.value) + px(8),
+                        -1,
+                        barThickness + 1,
+                      )}
+                    />
+                  </g>
+                )}
               </g>
             )}
 
             {layout.head.length > 0 && (
               <g className={partClass('value')} key={`${status}-value`} {...partText('value')}>
-                {layout.head.map(({ anchor, line, x, y }) => (
-                  <text
-                    className={
-                      line.kind === 'value'
-                        ? `${styles.value} ${status === 'empty' ? styles.valueEmpty : ''}`
-                        : line.kind === 'warn'
-                          ? styles.warn
-                          : styles.line
-                    }
-                    key={line.kind}
-                    style={line.kind === 'value' ? { fontFamily: font.headingFamily, fontSize: valueSize } : undefined}
-                    textAnchor={anchor}
-                    x={x}
-                    y={y}
-                  >
-                    {line.kind === 'value' || line.kind === 'text' ? (
-                      line.text
-                    ) : line.kind === 'warn' ? (
-                      <>
-                        <tspan className={styles.warnGlyph}>{`${line.glyph} `}</tspan>
-                        {line.text}
-                      </>
-                    ) : (
-                      <>
-                        <tspan fill={INTENT_TOKENS[line.intent]}>{`${line.glyph} `}</tspan>
-                        <tspan className={styles.deltaNumber}>{line.text}</tspan>
-                        {line.label && <tspan className={styles.deltaLabel}>{` ${line.label}`}</tspan>}
-                      </>
-                    )}
-                  </text>
-                ))}
+                {layout.head.map(({ anchor, line, x, y }) =>
+                  line.kind === 'projection' ? null : (
+                    <text
+                      className={
+                        line.kind === 'value'
+                          ? `${styles.value} ${status === 'empty' ? styles.valueEmpty : ''}`
+                          : line.kind === 'warn'
+                            ? styles.warn
+                            : styles.line
+                      }
+                      key={line.kind}
+                      style={
+                        line.kind === 'value' ? { fontFamily: font.headingFamily, fontSize: valueSize } : undefined
+                      }
+                      textAnchor={anchor}
+                      x={x}
+                      y={y}
+                    >
+                      {line.kind === 'value' || line.kind === 'text' ? (
+                        line.text
+                      ) : line.kind === 'warn' ? (
+                        <>
+                          <tspan className={styles.warnGlyph}>{`${line.glyph} `}</tspan>
+                          {line.text}
+                        </>
+                      ) : (
+                        <>
+                          <tspan fill={INTENT_TOKENS[line.intent]}>{`${line.glyph} `}</tspan>
+                          <tspan className={styles.deltaNumber}>{line.text}</tspan>
+                          {line.label && <tspan className={styles.deltaLabel}>{` ${line.label}`}</tspan>}
+                        </>
+                      )}
+                    </text>
+                  ),
+                )}
                 {status === 'value' && (
                   <rect className={styles.headHit} height={layout.headHit.height} width={layout.headHit.width} />
                 )}
               </g>
+            )}
+
+            {layout.head.map(({ anchor, line, x, y }) =>
+              line.kind === 'projection' ? (
+                <g className={partClass('projection')} key={`${status}-projection`} {...partText('projection')}>
+                  <text className={styles.line} textAnchor={anchor} x={x} y={y}>
+                    {line.text}
+                  </text>
+                </g>
+              ) : null,
             )}
 
             {layout.names.map((label) => (
@@ -742,6 +994,12 @@ export function ChartBullet({
             {layout.target && (
               <g className={partClass('target')} key={`${status}-target`} {...partText('target')}>
                 {text(layout.target, styles.targetLabel)}
+              </g>
+            )}
+
+            {layout.comparison && (
+              <g className={partClass('comparison')} key={`${status}-comparison`} {...partText('comparison')}>
+                {text(layout.comparison, styles.segmentLabel)}
               </g>
             )}
           </g>
@@ -756,9 +1014,16 @@ export function ChartBullet({
     width > 0
       ? bulletLayout({
           compact,
+          comparison:
+            settledComparison && !compact
+              ? {
+                  at: fraction(settledComparison.value),
+                  text: `${settledComparison.label || 'Referência'} ${formatValue(settledComparison.value)}`,
+                }
+              : null,
           fontSize: font.size,
           head,
-          height: askedHeight,
+          height: askedHeight + extraHeight,
           lineHeight: font.lineHeight,
           measure: (content, fontSize, weight) => measureLabel(content, { ...font, size: fontSize }, weight),
           names:
@@ -774,6 +1039,10 @@ export function ChartBullet({
                   })),
           needle: needleSpace,
           orientation,
+          projection:
+            settledProjection && showValue && !compact && status !== 'empty'
+              ? `${settledProjection.label || 'Projeção'} ${formatShown(reading, settledProjection.value)}`
+              : undefined,
           rim: rimSpace ? rimPosition : null,
           scale: scaleValues.map((at) => ({ at: fraction(at), text: formatShown(reading, at) })),
           target:
@@ -796,19 +1065,18 @@ export function ChartBullet({
           head: settledLayout.head
             .slice(0, measureLabel(LOADING_TEXT, font) <= width ? 1 : 0)
             .map((item) => ({ ...item, line: { kind: 'text' as const, text: LOADING_TEXT } })),
+          comparison: null,
           names: [],
           target: null,
         }
       : settledLayout;
-  const svgHeight = layout ? Math.max(layout.height, askedHeight) : askedHeight;
+  // Na horizontal, o lugar da legenda escondida em cima ou embaixo centraliza o desenho; na vertical, alonga a barra.
+  const svgHeight = layout
+    ? Math.max(layout.height + (horizontal ? extraHeight : 0), askedHeight + extraHeight)
+    : askedHeight + extraHeight;
 
-  const visibility = legend === 'none' ? 'hidden' : (showLegend ?? (legend ? 'visible' : 'hidden'));
-  const side = legend && legend !== 'none' ? legend : 'bottom';
-  const narrow = body.width > 0 && body.width < LATERAL_MIN_WIDTH;
-  const position = narrow && (side === 'left' || side === 'right') ? 'bottom' : side;
-  const lateral = position === 'left' || position === 'right';
   const openIndex = segmentIndexFor(segments, Number.POSITIVE_INFINITY, domain, unit);
-  const legendView = visibility !== 'hidden' && bands.length > 0 && (
+  const legendView = position !== 'none' && bands.length > 0 && (
     <ChartLegend
       align={legendAlign}
       entries={bands.map((band, order) => ({
@@ -830,24 +1098,22 @@ export function ChartBullet({
       position={position}
     />
   );
-  const { figureProps, titleClassName } = chartRoot(root, {
-    figure: [
-      styles.figure,
-      chartStyles.figure,
-      fillHeight && chartStyles.figureFill,
-      visibility === 'onHover' && styles.legendOnHover,
-    ]
-      .filter(Boolean)
-      .join(' '),
-    title: chartStyles.title,
-  });
+  const legendSlot = <LegendSlot reveal={reveal}>{legendView}</LegendSlot>;
+  const { figureProps, titleClassName } = chartRoot(
+    root,
+    {
+      figure: [styles.figure, chartStyles.figure, fillHeight && chartStyles.figureFill].filter(Boolean).join(' '),
+      title: chartStyles.title,
+    },
+    reveal.figureProps,
+  );
 
   return (
     <figure {...figureProps}>
       <figcaption className={titleClassName}>{title}</figcaption>
 
       <div className={`${chartStyles.body} ${lateral ? chartStyles.bodyRow : chartStyles.bodyColumn}`} ref={body.ref}>
-        {(position === 'top' || position === 'left') && legendView}
+        {(position === 'top' || position === 'left') && legendSlot}
 
         <div
           className={`${chartStyles.plot} ${fillHeight ? chartStyles.plotFill : ''}`}
@@ -869,7 +1135,7 @@ export function ChartBullet({
           )}
         </div>
 
-        {(position === 'bottom' || position === 'right') && legendView}
+        {(position === 'bottom' || position === 'right') && legendSlot}
       </div>
     </figure>
   );

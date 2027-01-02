@@ -15,6 +15,7 @@ import {
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { Demonstracao } from '../estrutura/Demonstracao';
+import { VISIBILIDADES } from '../dadosDosGraficos';
 import { DecomposicaoDoHeatmap } from '../estrutura/decomposicao';
 
 const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -85,6 +86,7 @@ const playground = definirPlayground({
     showValues: 'visible',
     legend: 'bottom',
     legendAlign: 'center',
+    showLegend: 'visible',
     xAxis: 'visible',
     xAxisPosition: 'bottom',
     yAxis: 'visible',
@@ -98,6 +100,7 @@ const playground = definirPlayground({
     { tipo: 'opcoes', nome: 'colorScale', opcoes: ['sequential', 'diverging', 'classes'] },
     { tipo: 'opcoes', nome: 'showValues', opcoes: ['visible', 'onHover', 'hidden'] },
     { tipo: 'opcoes', nome: 'legend', opcoes: ['top', 'bottom', 'right', 'none'] },
+    { tipo: 'opcoes', nome: 'showLegend', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
     { tipo: 'opcoes', nome: 'xAxis', opcoes: ['visible', 'onHover', 'hidden'] },
     { tipo: 'opcoes', nome: 'xAxisPosition', opcoes: ['bottom', 'top'] },
@@ -119,6 +122,7 @@ const playground = definirPlayground({
           highlight={valores.highlight as ChartHeatmapHighlight}
           legend={valores.legend as ChartHeatmapLegendPosition}
           legendAlign={valores.legendAlign as ChartLegendAlign}
+          showLegend={valores.showLegend as MarkVisibility}
           noDataStyle={valores.noDataStyle as NoDataStyle}
           onMarkClick={valores.clicavel ? (celula) => registrar(`onMarkClick: ${celula.x}, ${celula.y}`) : undefined}
           showValues={valores.showValues as MarkVisibility}
@@ -153,6 +157,7 @@ const playground = definirPlayground({
       ['showValues', valores.showValues, 'visible'],
       ['legend', valores.legend, 'bottom'],
       ['legendAlign', valores.legendAlign, 'center'],
+      ['showLegend', valores.showLegend, 'visible'],
       ['xAxis', valores.xAxis, 'visible'],
       ['xAxisPosition', valores.xAxisPosition, 'bottom'],
       ['yAxis', valores.yAxis, 'visible'],
@@ -561,6 +566,13 @@ export const pagina: Pagina = {
       tipo: "'top' | 'bottom' | 'right' | 'none'",
       padrao: "'bottom'",
       descricao: 'Posição da legenda da escala.',
+    },
+    {
+      nome: 'showLegend',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible'",
+      descricao:
+        'Quando a legenda aparece. Escondida, não reserva lugar: o desenho o ocupa. Em onHover, revela com o ponteiro ou o foco no gráfico, sem mudar a altura da figura. legend="none" vence.',
     },
     {
       nome: 'legendAlign',

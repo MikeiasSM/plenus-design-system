@@ -319,6 +319,11 @@ export const VERIFICACOES = [
   'html-cru',
   'data-em-texto',
   'periodo-com-dois-campos',
+  'legenda-a-mao',
+  'legenda-sem-efeito',
+  'serie-sem-volta',
+  'vao-sem-efeito',
+  'cor-sem-efeito',
   'estilos-ausentes',
   'reset-ausente',
 ];
@@ -564,7 +569,10 @@ export function verificar(
       }
     }
 
-    if (/\.[jt]sx$/.test(arquivo)) verificarJsx(texto, codigo, semStrings, regras, achar);
+    if (/\.[jt]sx$/.test(arquivo)) {
+      verificarJsx(texto, codigo, semStrings, regras, achar);
+      verificarGraficos(codigo, semStrings, achar);
+    }
 
     for (const { 1: dono, 2: membro, index } of semStrings.matchAll(/\b(\w+)\.(\w+)\b/g)) {
       const troca = regras.descontinuados[`${dono}.${membro}`];
@@ -680,6 +688,190 @@ function verificarJsx(texto, codigo, semStrings, regras, achar) {
         'Período montado com dois `DatePicker`. Peça equivalente da biblioteca: `DatePickerRange`, que garante o fim depois do início e escolhe as duas datas no mesmo calendário.',
       );
     }
+  }
+}
+
+/**
+ * Atributos de primeiro nivel da abertura de uma tag JSX: o texto do valor entre aspas, a expressao entre chaves (em
+ * `expressao`) ou `true`. `espalha` diz se ha `{...props}`, que pode trazer o que nao esta escrito.
+ */
+function atributosDaTag(abertura) {
+  const atributos = new Map();
+  let espalha = false;
+  let i = abertura.match(/^<[\w.]*/)[0].length;
+  const fechaChave = (de) => {
+    let profundidade = 0;
+    let aspas;
+    for (let k = de; k < abertura.length; k++) {
+      const c = abertura[k];
+      if (aspas) {
+        if (c === aspas) aspas = undefined;
+      } else if (c === '"' || c === "'" || c === '`') aspas = c;
+      else if (c === '{') profundidade++;
+      else if (c === '}' && --profundidade === 0) return k;
+    }
+    return abertura.length;
+  };
+
+  while (i < abertura.length) {
+    if (abertura[i] === '{') {
+      // O espalhamento pode trocar o que foi escrito antes dele.
+      atributos.clear();
+      espalha = true;
+      i = fechaChave(i) + 1;
+      continue;
+    }
+    const nome = abertura.slice(i).match(/^[A-Za-z_][\w:-]*/)?.[0];
+    if (!nome) {
+      i++;
+      continue;
+    }
+    i += nome.length;
+    const igual = abertura.slice(i).match(/^\s*=\s*/)?.[0];
+    if (!igual) {
+      atributos.set(nome, true);
+      continue;
+    }
+    i += igual.length;
+    if (abertura[i] === '{') {
+      const fim = fechaChave(i);
+      const expressao = abertura.slice(i + 1, fim).trim();
+      const literal = expressao.match(/^(["'`])((?:(?!\1|\$\{).)*)\1$/)?.[2];
+      atributos.set(nome, literal ?? { expressao });
+      i = fim + 1;
+    } else {
+      const fim = abertura.indexOf(abertura[i], i + 1);
+      atributos.set(nome, abertura.slice(i + 1, fim < 0 ? abertura.length : fim));
+      i = fim < 0 ? abertura.length : fim + 1;
+    }
+  }
+  return { atributos, espalha };
+}
+
+const GRAFICO_COM_LEGENDA =
+  /^Chart(Bar|Line|Area|Combo|Scatter|Pie|Donut|Radial|Sunburst|Treemap|Heatmap|Map|Timeline|Gauge|Bullet)$/;
+
+/** O elemento aberto em `indice` ainda esta aberto em `alvo`, ou seja, envolve o que esta la. */
+function envolve(semStrings, codigo, nome, indice, alvo) {
+  if (indice >= alvo) return false;
+  if (codigo[fimDaTag(codigo, indice) - 1] === '/') return false;
+  const marcas = new RegExp(`<(/?)${nome.replace(/\./g, '\\.')}(?=[\\s/>])`, 'g');
+  marcas.lastIndex = indice + 1;
+  let profundidade = 1;
+  for (let marca = marcas.exec(semStrings); marca && marca.index < alvo; marca = marcas.exec(semStrings)) {
+    if (marca[1]) profundidade--;
+    else if (codigo[fimDaTag(codigo, marca.index) - 1] !== '/') profundidade++;
+    if (profundidade === 0) return false;
+  }
+  return true;
+}
+
+/** Propriedades de grafico sem efeito ou com armadilha, so com o que esta escrito no JSX: uma sugestao por elemento. */
+function verificarGraficos(codigo, semStrings, achar) {
+  const tags = [...semStrings.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)].map(({ 1: nome, index }) => ({
+    nome,
+    index,
+    ...atributosDaTag(codigo.slice(index, fimDaTag(codigo, index))),
+  }));
+  const estados = new Map(
+    [...semStrings.matchAll(/\[\s*(\w+)\s*,\s*(\w+)\s*\]\s*=\s*(?:React\.)?useState\b/g)].map(([, estado, ajuste]) => [
+      estado,
+      ajuste,
+    ]),
+  );
+  const comPonteiro = tags.flatMap((tag) =>
+    ['onMouseEnter', 'onMouseOver', 'onPointerEnter'].flatMap((evento) => {
+      const escrito = tag.atributos.get(evento)?.expressao;
+      const expressao = /^\w+$/.test(escrito ?? '')
+        ? semStrings.match(new RegExp(`(?:const\\s+${escrito}\\s*=|function\\s+${escrito}\\b)[^;}]*`))?.[0]
+        : escrito;
+      return expressao ? [{ ...tag, expressao }] : [];
+    }),
+  );
+
+  for (const { nome, index, atributos, espalha } of tags) {
+    if (!GRAFICO_COM_LEGENDA.test(nome)) continue;
+    const sugerir = (regra, mensagem) => achar(index + 1, regra, mensagem);
+
+    const alternada = ['legend', 'showLegend'].find((propriedade) => {
+      const [, estado, ...ramos] =
+        atributos
+          .get(propriedade)
+          ?.expressao?.match(
+            /^!?\s*(\w+)(?:\s*===\s*(?:true|false))?\s*\?\s*(['"`][\w-]*['"`]|undefined)\s*:\s*(['"`][\w-]*['"`]|undefined)$/,
+          ) ?? [];
+      const esconde = ramos.some((ramo) => /^.(none|hidden).$/.test(ramo));
+      const ajuste = esconde && estados.get(estado);
+      return (
+        !!ajuste &&
+        comPonteiro.some(
+          (alvo) =>
+            new RegExp(`\\b${ajuste}\\b`).test(alvo.expressao) &&
+            (alvo.index === index || envolve(semStrings, codigo, alvo.nome, alvo.index, index)),
+        )
+      );
+    });
+    if (alternada) {
+      sugerir(
+        'legenda-a-mao',
+        `\`${alternada}\` de \`${nome}\` alternado por estado de ponteiro. Alternativa da biblioteca: \`showLegend="onHover"\`, que devolve o lugar ao desenho, anima a passagem e atende teclado e toque.`,
+      );
+      continue;
+    }
+
+    const legenda = atributos.get('legend');
+    const quando = atributos.get('showLegend');
+    if (legenda === 'none' && (quando === 'visible' || quando === 'onHover')) {
+      sugerir(
+        'legenda-sem-efeito',
+        `\`showLegend="${quando}"\` junto de \`legend="none"\`: a legenda não aparece. Para mostrá-la, \`legend\` recebe o lado.`,
+      );
+      continue;
+    }
+
+    const desligada = ['defaultHidden', 'defaultHiddenClasses'].find((propriedade) =>
+      /^\[\s*[^\]\s]/.test(atributos.get(propriedade)?.expressao ?? ''),
+    );
+    const [oQue, controle, aviso] =
+      desligada === 'defaultHiddenClasses'
+        ? ['a faixa desligada', 'hiddenClasses', 'onHiddenClassesChange']
+        : ['a série desligada', 'hidden', 'onHiddenChange'];
+    if ((legenda === 'none' || quando === 'hidden') && desligada && !atributos.has(controle)) {
+      sugerir(
+        'serie-sem-volta',
+        `\`${desligada}\` com a legenda escondida: ${oQue} fica sem caminho de volta na tela. Alternativas: ${legenda === 'none' ? '`legend` com o lado e ' : ''}\`showLegend="onHover"\`, ou o controle no produto, com \`${controle}\` e \`${aviso}\`.`,
+      );
+      continue;
+    }
+
+    const vao = atributos.get('segmentGap')?.expressao;
+    if (/^Chart(Gauge|Bullet)$/.test(nome) && Number(vao) > 0) {
+      const oculto = atributos.get('segmentStyle') === 'hidden';
+      const faixas = atributos.get('segments');
+      if (oculto || faixas?.expressao === '[]' || (!faixas && !espalha)) {
+        sugerir(
+          'vao-sem-efeito',
+          `\`segmentGap\` sem efeito ${oculto ? 'com `segmentStyle="hidden"`' : 'sem `segments`'}: o vão separa as faixas desenhadas, em \`track\` ou \`rim\`.`,
+        );
+        continue;
+      }
+    }
+
+    if (!/^Chart(Gauge|Bullet)$/.test(nome)) continue;
+    const cor = typeof atributos.get('color') === 'string';
+    const porFaixa = atributos.get('colorBySegment');
+    const semFaixas = !atributos.has('segments') && !espalha;
+    const [propriedade, motivo] =
+      nome === 'ChartGauge' && cor && (porFaixa === true || porFaixa?.expressao === 'true')
+        ? ['color', '`colorBySegment` vence']
+        : atributos.get('intent') === 'segment' && !porFaixa && cor
+          ? ['intent="segment"', '`color` vence']
+          : atributos.get('intent') === 'segment' && semFaixas
+            ? ['intent="segment"', 'a cor vem da faixa do valor, e não há `segments`']
+            : atributos.get('intent') === 'segment' && atributos.get('segmentPalette') === 'tones'
+              ? ['intent="segment"', 'com `segmentPalette="tones"`, a barra fica na cor do texto']
+              : [];
+    if (propriedade) sugerir('cor-sem-efeito', `\`${propriedade}\` sem efeito em \`${nome}\`: ${motivo}.`);
   }
 }
 

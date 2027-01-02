@@ -9,12 +9,14 @@ import {
   ringDiameter,
   sliceTooltip,
   useChartMetrics,
+  useLegendReveal,
   useRingFit,
   useSliceRing,
   type ChartHeight,
   type ChartHoverDetails,
   type ChartLegendAlign,
   type ChartLegendPosition,
+  type MarkVisibility,
   type ChartCardProps,
   type ChartRootProps,
   type ChartSlice,
@@ -54,6 +56,11 @@ export interface ChartPieProps extends Omit<ChartRootProps, 'hidden'>, ChartCard
   palette?: ChartPalette;
   showDataLabels?: boolean;
   showLegendValues?: boolean;
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é `visible`. Em
+   * `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, o desenho ocupa o lugar.
+   */
+  showLegend?: MarkVisibility;
   /** Botao "Ver como tabela". Sem a prop, vale o do `ChartsProvider`, ligado por padrao. */
   showTableToggle?: boolean;
   /** Balao com a fatia sob o ponteiro, o valor e a parte do total. Desligue para montar o proprio `ChartTooltip`. */
@@ -84,6 +91,7 @@ export function ChartPie({
   palette,
   showDataLabels = false,
   showLegendValues = false,
+  showLegend = 'visible',
   showTableToggle,
   showTooltip = true,
   sliceRadius,
@@ -93,7 +101,14 @@ export function ChartPie({
   ...root
 }: ChartPieProps) {
   const { font, height: alturaMedida, radius: raioDoCanto, ref, width } = useChartMetrics();
-  const { fillHeight, value: alturaDoDesenho } = chartHeight(height, alturaMedida);
+  const { fillHeight, value: alturaBase } = chartHeight(height, alturaMedida);
+  const revelacao = useLegendReveal({
+    fillHeight,
+    hasLegend: slices.length > 0,
+    position: legend,
+    showLegend,
+  });
+  const alturaDoDesenho = alturaBase + revelacao.extraHeight;
 
   const anel = useSliceRing({
     accent,
@@ -120,7 +135,8 @@ export function ChartPie({
     font,
     height: alturaDoDesenho,
     legend: entradasDaLegenda,
-    legendPosition: legend,
+    legendPosition: revelacao.position,
+    reveal: revelacao,
     width,
   });
 
@@ -141,7 +157,8 @@ export function ChartPie({
       height={alturaDoDesenho}
       legend={entradasDaLegenda}
       legendAlign={legendAlign}
-      legendPosition={removed.has('legend') ? 'none' : legend}
+      legendPosition={removed.has('legend') ? 'none' : revelacao.position}
+      legendReveal={revelacao}
       onHighlightSeries={anel.highlight}
       onToggleSeries={anel.toggle}
       root={root}

@@ -1,4 +1,4 @@
-import type { PointerEvent, SyntheticEvent } from 'react';
+import { useLayoutEffect, useRef, type PointerEvent } from 'react';
 import type { ChartAnchorPoint } from './useMarkNavigation';
 import { blockRepeatedPress } from '../../../utils/press/press';
 import styles from './Chart.module.css';
@@ -43,8 +43,8 @@ export interface ChartLegendProps {
 }
 
 /** Ponta direita da entrada, a meia altura, com a caixa dela: no foco, que nao tem ponteiro, o balao encosta na entrada. */
-function anchorOf(event: SyntheticEvent<HTMLElement>) {
-  const box = event.currentTarget.getBoundingClientRect();
+function anchorOf(entry: HTMLElement) {
+  const box = entry.getBoundingClientRect();
 
   return { height: box.height, width: box.width, x: box.right, y: box.top + box.height / 2 };
 }
@@ -65,6 +65,22 @@ export function ChartLegend({
   swatch = 'square',
 }: ChartLegendProps) {
   const lateral = position === 'left' || position === 'right';
+  const focused = useRef<{ anchor: ChartAnchorPoint; entry: HTMLElement } | null>(null);
+
+  // A entrada em foco anda enquanto a legenda `onHover` entra: o balao vai com ela.
+  useLayoutEffect(() => {
+    if (!focused.current || !onPointerAt) {
+      return;
+    }
+
+    const { anchor, entry } = focused.current;
+    const next = anchorOf(entry);
+
+    if (entry.isConnected && (Math.abs(next.x - anchor.x) >= 0.5 || Math.abs(next.y - anchor.y) >= 0.5)) {
+      focused.current = { anchor: next, entry };
+      onPointerAt(next);
+    }
+  });
 
   return (
     // A saida e da lista, e nao da entrada: o ponteiro que cruza o espaco entre duas entradas mantem o realce.
@@ -108,9 +124,23 @@ export function ChartLegend({
             data-hidden={entrada.hidden || undefined}
             data-reference={referencia?.kind}
             key={indice}
-            onBlur={onHighlight && !referencia ? () => onHighlight(null) : undefined}
+            onBlur={
+              onHighlight && !referencia
+                ? () => {
+                    focused.current = null;
+                    onHighlight(null);
+                    onPointerAt?.(null);
+                  }
+                : undefined
+            }
             onFocus={
-              onHighlight && !referencia ? (evento) => onHighlight(entrada.label, anchorOf(evento), indice) : undefined
+              onHighlight && !referencia
+                ? (evento) => {
+                    const anchor = anchorOf(evento.currentTarget);
+                    focused.current = { anchor, entry: evento.currentTarget };
+                    onHighlight(entrada.label, anchor, indice);
+                  }
+                : undefined
             }
             onPointerEnter={
               onHighlight && !referencia ? (evento) => onHighlight(entrada.label, pointOf(evento), indice) : undefined

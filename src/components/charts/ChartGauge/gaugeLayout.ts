@@ -1,3 +1,4 @@
+import { arc } from 'd3-shape';
 import { measureLabel, truncateToWidth, type LabelFont } from '../core';
 import type { ChartGaugeScaleLabels, ChartGaugeTicks } from './ChartGauge';
 import type { CenterLine, GaugeCenter } from './gaugeReading';
@@ -15,6 +16,8 @@ export interface AngledLabel {
 }
 
 export interface OutsideLabel extends AngledLabel {
+  /** Posição da faixa em `segments`. */
+  index?: number;
   kind: 'segment' | 'target';
 }
 
@@ -77,6 +80,41 @@ interface Box {
 
 export function pointAt(angle: number, radius: number): [number, number] {
   return [radius * Math.sin(angle), -radius * Math.cos(angle)];
+}
+
+export interface GaugeBlocksInput {
+  /** Limites das faixas, da ponta inicial à final do arco, em radianos a partir do topo. */
+  angles: readonly number[];
+  cornerRadius: number;
+  gap: number;
+  innerRadius: number;
+  outerRadius: number;
+}
+
+/**
+ * Um trecho de anel por intervalo, separados por um vão de largura constante; as pontas seguem nas do arco. O vão cede
+ * no trecho estreito, que não some.
+ */
+export function gaugeBlocks({ angles, cornerRadius, gap, innerRadius, outerRadius }: GaugeBlocksInput) {
+  const shape = arc<{ endAngle: number; startAngle: number }>()
+    .innerRadius(innerRadius)
+    .outerRadius(outerRadius)
+    .cornerRadius(cornerRadius)
+    .padRadius(outerRadius);
+  const last = angles.length - 2;
+
+  return angles.slice(1).map((to, order) => {
+    const from = angles[order];
+    const kept = Math.max(0, Math.min(gap, Math.abs(to - from) * innerRadius - 1));
+    const reach = (Math.sign(to - from) * kept) / (innerRadius + outerRadius);
+
+    return (
+      shape.padAngle(kept / outerRadius)({
+        endAngle: order === last ? to + reach : to,
+        startAngle: order === 0 ? from - reach : from,
+      }) ?? ''
+    );
+  });
 }
 
 function lineText(line: CenterLine) {

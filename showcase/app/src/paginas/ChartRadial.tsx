@@ -1,8 +1,14 @@
-import { ChartRadial, formatPercent, type ChartLegendAlign, type ChartLegendPosition } from '@plenustech/design-system';
+import {
+  ChartRadial,
+  formatPercent,
+  type ChartLegendAlign,
+  type ChartLegendPosition,
+  type MarkVisibility,
+} from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
 import { Demonstracao } from '../estrutura/Demonstracao';
-import { OPCOES_DE_ACCENT, accentDa } from '../dadosDosGraficos';
+import { OPCOES_DE_ACCENT, accentDa, VISIBILIDADES } from '../dadosDosGraficos';
 import { DecomposicaoDoRadial } from '../estrutura/decomposicao';
 
 const METAS = [
@@ -30,6 +36,7 @@ const playground = definirPlayground({
     centerLabel: '',
     legend: 'bottom',
     legendAlign: 'center',
+    showLegend: 'visible',
     accent: 'nenhuma',
   },
   controles: [
@@ -41,6 +48,7 @@ const playground = definirPlayground({
     { tipo: 'booleano', nome: 'showCenter' },
     { tipo: 'texto', nome: 'centerLabel' },
     { tipo: 'opcoes', nome: 'legend', opcoes: ['top', 'right', 'bottom', 'left', 'none'] },
+    { tipo: 'opcoes', nome: 'showLegend', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
     { tipo: 'opcoes', nome: 'accent', opcoes: OPCOES_DE_ACCENT },
   ],
@@ -53,6 +61,7 @@ const playground = definirPlayground({
         formatValue={formatarMeta}
         legend={valores.legend as ChartLegendPosition}
         legendAlign={valores.legendAlign as ChartLegendAlign}
+        showLegend={valores.showLegend as MarkVisibility}
         onHiddenChange={(ocultos) => registrar(`onHiddenChange: [${ocultos.join(', ')}]`)}
         showCenter={valores.showCenter}
         startAngle={valores.startAngle}
@@ -73,6 +82,7 @@ const playground = definirPlayground({
       ['centerLabel', valores.centerLabel || undefined],
       ['legend', valores.legend, 'bottom'],
       ['legendAlign', valores.legendAlign, 'center'],
+      ['showLegend', valores.showLegend, 'visible'],
       ['accent', accentDa(valores.accent)],
       ['formatValue', expr('(valor) => formatPercent(valor / 100)')],
     ]),
@@ -362,6 +372,13 @@ export const pagina: Pagina = {
       tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
       padrao: "'bottom'",
       descricao: 'Posição da legenda, que aparece a partir de dois anéis.',
+    },
+    {
+      nome: 'showLegend',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible'",
+      descricao:
+        'Quando a legenda aparece. Escondida, não reserva lugar: o desenho o ocupa. Em onHover, revela com o ponteiro ou o foco no gráfico, sem mudar a altura da figura. legend="none" vence.',
     },
     {
       nome: 'legendAlign',

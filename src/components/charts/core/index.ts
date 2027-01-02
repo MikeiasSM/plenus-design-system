@@ -124,3 +124,7 @@ export type {
 } from './useMarkNavigation';
 export { useRingFit } from './useRingFit';
 export { useTouchPin } from './useTouchPin';
+export { useLegendReveal } from './useLegendReveal';
+export type { LegendReveal, LegendRevealOptions, LegendSize } from './useLegendReveal';
+export { LegendSlot } from './LegendSlot';
+export type { LegendSlotProps } from './LegendSlot';

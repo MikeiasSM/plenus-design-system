@@ -133,4 +133,26 @@ describe('bulletLayout', () => {
     expect(bulletRect(bar, 1, 0, 5, 0)).toMatchObject({ height: 0, width: 0 });
     expect(Number.isFinite(height)).toBe(true);
   });
+
+  it.each(['horizontal', 'vertical'] as const)('na %s, o rótulo da segunda marca que colide sai', (orientation) => {
+    const apart = bulletLayout(input({ comparison: { at: 0.2, text: 'Referência' }, orientation, width: 640 }));
+    const close = bulletLayout(input({ comparison: { at: 0.98, text: 'Referência' }, orientation, width: 640 }));
+
+    expect(apart.comparison).not.toBeNull();
+    expect(close.comparison).toBeNull();
+  });
+
+  it('sem meta, a segunda marca ocupa a linha dela sem alargar o desenho das marcas', () => {
+    const layout = bulletLayout(input({ comparison: { at: 0.5, text: 'Referência' }, target: null }));
+
+    expect(layout.comparison!.y).toBe(bulletLayout(input()).target!.y);
+    expect(layout.bar.markOverflow).toBe(0);
+  });
+
+  it('a projeção fica numa linha própria sob o número', () => {
+    const { head: placed } = bulletLayout(input({ projection: 'Projeção 2 mi', width: 640 }));
+
+    expect(placed.at(-1)).toMatchObject({ line: { kind: 'projection' }, x: 0 });
+    expect(placed.at(-1)!.y).toBeGreaterThan(placed[0].y);
+  });
 });

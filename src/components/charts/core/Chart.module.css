@@ -274,6 +274,70 @@
   width: 100%;
 }
 
+/* Contêiner da legenda `onHover`: encolhe sem tirá-la do DOM; o conteúdo guarda a medida natural. */
+.legendSlot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.legendSlot:focus-visible {
+  border-radius: var(--pl-radius-sm);
+  outline: 2px solid var(--pl-color-primary-strong);
+  outline-offset: 2px;
+}
+
+.legendSlotContent {
+  flex: none;
+  min-width: 0;
+}
+
+.legendSlot:has(> .legendSlotContent:empty) {
+  display: none;
+}
+
+.legendSlotSide {
+  align-items: flex-start;
+}
+
+.legendSlotSide > .legendSlotContent {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+}
+
+.legendSlotContent > .legendSide {
+  max-width: none;
+}
+
+.figureFill .legendSlotSide {
+  max-height: 100%;
+  min-height: 0;
+}
+
+.figureFill .legendSlotSide > .legendSlotContent,
+.figureFill .legendSlotContent > .legendSide {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+/* No papel a legenda `onHover` sai à vista, e o desenho se ajusta ao lugar que resta. */
+@media print {
+  .legendSlot {
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+    overflow: visible !important;
+  }
+
+  .figure:has(.legendSlot) .canvas {
+    width: 100%;
+    height: 100%;
+  }
+}
+
 /* A serie desligada sai da arvore de acessibilidade mas fica no DOM: e a
    permanencia que permite a transicao nos dois sentidos.
 

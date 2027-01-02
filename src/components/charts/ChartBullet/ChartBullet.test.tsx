@@ -145,7 +145,14 @@ describe('ChartBullet', () => {
     rerender(sla({ legend: 'bottom', showLegend: 'hidden' }));
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
     rerender(sla({ showLegend: 'onHover' }));
-    expect(screen.getByRole('figure')).toHaveClass(styles.legendOnHover);
+    expect(screen.getByRole('list').closest('[data-chart-legend-slot]')).toHaveStyle({ opacity: '0' });
+  });
+
+  it.each(['top', 'bottom', 'left', 'right'] as const)('a legenda escondida no lado %s não guarda lugar', (legend) => {
+    render(sla({ legend, showLegend: 'onHover' }));
+    const slot = screen.getByRole('list').closest<HTMLElement>('[data-chart-legend-slot]')!;
+
+    expect(slot.style[legend === 'left' || legend === 'right' ? 'width' : 'height']).toBe('0px');
   });
 
   it.each(['top', 'bottom', 'left', 'right'] as const)('põe a legenda no lado %s', (legend) => {
@@ -617,5 +624,125 @@ describe('ChartBullet', () => {
     render(sla({ height: 200 }));
 
     expect(screen.getByRole('meter')).toHaveAttribute('height', '200');
+  });
+
+  const marks: Partial<ChartBulletProps> = {
+    comparison: { label: 'Ano anterior', value: 70 },
+    projection: { value: 98 },
+  };
+
+  it('sem as propriedades novas, o padrão delas não muda o desenho', () => {
+    const { container, rerender } = render(sla());
+    const before = container.innerHTML;
+
+    rerender(sla({ segmentGap: 0, segmentPalette: 'series' }));
+    expect(container.innerHTML).toBe(before);
+    expect(all(`.${styles.comparison}, .${styles.projection}, pattern, [clip-path*="-blocks"]`)).toHaveLength(0);
+  });
+
+  it.each(['horizontal', 'vertical'] as const)('na %s, segmentGap corta trilho, faixas e barra', (orientation) => {
+    const size = orientation === 'horizontal' ? 'width' : 'height';
+    render(sla({ orientation, segmentGap: 4 }));
+    const blocks = all('clipPath[id$="-blocks"] rect').map((node) => Number(node.getAttribute(size)));
+
+    expect(blocks).toHaveLength(3);
+    expect(all(`.${styles.track} rect`)).toHaveLength(3);
+    expect(all(`.${styles.separator}`)).toHaveLength(0);
+    expect(barRect()!.closest('[clip-path*="-blocks"]')).not.toBeNull();
+  });
+
+  it('a faixa estreita não some com um vão maior que ela', () => {
+    render(sla({ segmentGap: 40, segments: [{ to: 50 }, { to: 51 }, { label: 'Resto' }] }));
+    const blocks = all('clipPath[id$="-blocks"] rect').map((node) => Number(node.getAttribute('width')));
+
+    expect(blocks.every((width) => width > 0)).toBe(true);
+  });
+
+  it('em tons, as faixas vão do mais forte ao mais fraco e a barra fica na cor do texto', () => {
+    const plain = [{ to: 50 }, { to: 80 }, {}];
+    const { rerender } = render(sla({ segmentPalette: 'tones', segments: plain }));
+    const fills = () => all('[clip-path*="-rim"]').map((node) => node.getAttribute('fill'));
+
+    expect(fills()).toEqual(
+      [80, 51, 22].map((share) => `color-mix(in srgb, var(--pl-color-text) ${share}%, var(--pl-color-surface))`),
+    );
+    expect(barRect()).toHaveAttribute('fill', 'var(--pl-color-text)');
+
+    rerender(sla({ accent: '#6e2a92', intent: 'positive', segmentPalette: 'tones', segments }));
+    expect(fills()).toEqual(['negative', 'warning', 'positive'].map((tone) => `var(--pl-chart-${tone})`));
+    expect(barRect()).toHaveAttribute('fill', 'var(--pl-chart-positive)');
+  });
+
+  it.each(['horizontal', 'vertical'] as const)('na %s, desenha a segunda marca e a projeção', (orientation) => {
+    render(sla({ ...marks, orientation }));
+
+    expect(query(`.${styles.comparison}`)).not.toBeNull();
+    expect(query(`.${styles.projectionEnd}`)).not.toBeNull();
+    expect(screen.getByText('Projeção 98%')).toBeInTheDocument();
+    expect(screen.getByRole('meter')).toHaveAttribute(
+      'aria-valuetext',
+      '87%, faixa Atenção, meta 95%, Ano anterior 70%, projeção 98%',
+    );
+    expect(screen.getByRole('meter')).toHaveAttribute('aria-valuemax', '100');
+  });
+
+  it('a projeção aquém do valor é riscada na cor da superfície sobre a barra', () => {
+    render(sla({ projection: { value: 60 } }));
+
+    expect(query(`.${styles.projectionOnBar}`)).toHaveAttribute('stroke', 'var(--pl-color-surface)');
+    expect(all(`.${styles.projection}`)).toHaveLength(1);
+  });
+
+  it('as marcas novas respondem ao ponteiro, com balão e aviso', () => {
+    const onHover = vi.fn();
+    render(sla({ ...marks, onHover }));
+
+    over(hit('comparison'));
+    expect(onHover).toHaveBeenLastCalledWith({ kind: 'comparison', label: 'Ano anterior', value: 70 });
+    expect(tooltip()).toHaveTextContent('Ano anterior: 70%');
+    expect(tooltip()).toHaveTextContent('Acima17%');
+    fireEvent.mouseLeave(hit('comparison'));
+
+    over(hit('projection'));
+    expect(onHover).toHaveBeenLastCalledWith({ kind: 'projection', label: undefined, value: 98 });
+    expect(tooltip()).toHaveTextContent('Passa da meta3%');
+  });
+
+  it('o teclado percorre valor, projeção, faixas, meta e segunda marca', () => {
+    const onMarkClick = vi.fn();
+    render(sla({ ...marks, onMarkClick }));
+    const names: (string | null)[] = [];
+
+    act(() => screen.getByRole('button', { name: /^Valor:/ }).focus());
+    for (let step = 0; step < 6; step += 1) {
+      fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+      names.push(document.activeElement!.getAttribute('aria-label'));
+    }
+
+    expect(names[0]).toBe('Projeção no fim do período: 98%');
+    expect(names[4]).toMatch(/^Meta:/);
+    expect(names[5]).toBe('Ano anterior: 70%');
+    fireEvent.keyDown(document.activeElement!, { key: 'Enter' });
+    expect(onMarkClick).toHaveBeenLastCalledWith({ kind: 'comparison', label: 'Ano anterior', value: 70 });
+  });
+
+  it.each(['horizontal', 'vertical'] as const)(
+    'na %s, carregando com as marcas guarda a altura do estado com valor',
+    (orientation) => {
+      const height = () => query(`.${styles.canvas}`)!.getAttribute('height');
+      const { rerender } = render(sla({ ...marks, loading: true, orientation, target: undefined }));
+      const loading = height();
+
+      expect(query(`.${styles.comparison}, .${styles.projection}`)).toBeNull();
+      rerender(sla({ ...marks, orientation, target: undefined }));
+      expect(height()).toBe(loading);
+    },
+  );
+
+  it('compacto mantém as marcas e dispensa os textos delas', () => {
+    render(sla({ ...marks, size: 'compact' }));
+
+    expect(query(`.${styles.comparison}`)).not.toBeNull();
+    expect(all('svg text').map((node) => node.textContent)).toEqual(['87%']);
   });
 });

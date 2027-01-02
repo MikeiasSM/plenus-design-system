@@ -43,6 +43,7 @@ export interface CartesianFrameProps {
   legendAlign?: ChartLegendAlign;
   legendContent?: ChartFrameProps['legendContent'];
   legendPosition: ChartLegendPosition;
+  legendReveal?: ChartFrameProps['legendReveal'];
   margins: ChartMargins;
   nameDetail?: ChartFrameProps['nameDetail'];
   onToggleSeries?: (label: string) => void;
@@ -123,6 +124,7 @@ export function CartesianFrame({
   legendAlign,
   legendContent,
   legendPosition,
+  legendReveal,
   margins,
   nameDetail,
   onToggleSeries,
@@ -162,6 +164,7 @@ export function CartesianFrame({
       legendAlign={legendAlign}
       legendContent={legendContent}
       legendPosition={without('legend') ? 'none' : legendPosition}
+      legendReveal={legendReveal}
       minLegendEntries={2}
       nameDetail={nameDetail}
       onPointerEnter={axisReveal?.onPointerEnter}

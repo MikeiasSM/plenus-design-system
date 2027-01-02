@@ -14,6 +14,8 @@ import {
   NO_DATA_HATCH,
   NoDataHatch,
   useChartMetrics,
+  useLegendReveal,
+  LegendSlot,
   TABLE_TOGGLE_MIN_WIDTH,
   useFit,
   CHART_MIN_PLOT,
@@ -185,6 +187,11 @@ export interface ChartMapProps extends Omit<ChartRootProps, 'hidden'> {
   showDataLabels?: MarkVisibility;
   /** Parte do total no balao e na tabela. So faz sentido em grandeza somavel. */
   showShare?: boolean;
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é `visible`. Em
+   * `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, o desenho ocupa o lugar.
+   */
+  showLegend?: MarkVisibility;
   showTableToggle?: boolean;
   showTooltip?: boolean;
   /** O rotulo que nao cabe na regiao vai para uma coluna junto ao desenho, com linha guia, ou some. */
@@ -447,6 +454,7 @@ export function ChartMap({
   selectedRegion,
   showDataLabels = 'hidden',
   showShare = false,
+  showLegend = 'visible',
   showTableToggle: showTableToggleProp,
   showTooltip = true,
   smallRegionLabels = 'callout',
@@ -640,18 +648,22 @@ export function ChartMap({
   const fillHeight = height === 'fill';
   const maxHeight = fillHeight ? plot.height : height;
 
+  const revelacao = useLegendReveal({ fillHeight, hasLegend: true, position: legendPosition, showLegend });
+
   const removed = useFit(
     width > 0 && maxHeight > 0 ? (['legend'] as const) : [],
-    (partes, legendaEstava) =>
+    (partes, parteDaLegenda) =>
       plotRoom(
         { height: maxHeight, width },
-        colorLegendRoom(legendPosition, fillHeight),
-        legendaEstava,
+        revelacao.room(colorLegendRoom(revelacao.position, fillHeight), width),
+        parteDaLegenda,
         !partes.has('legend'),
       ),
     CHART_MIN_PLOT,
+    undefined,
+    revelacao.progress,
   );
-  const shownLegend = removed.has('legend') ? 'none' : legendPosition;
+  const shownLegend = removed.has('legend') || revelacao.position === 'none' ? 'none' : legendPosition;
 
   const labelsOn = regionLabels !== 'hidden';
   const valuesOn = showDataLabels !== 'hidden' && scale.numeric;
@@ -659,8 +671,41 @@ export function ChartMap({
     const valueTexts = new Map(entries.map((entry) => [entry.region.id, entry.valueText]));
     return (region: MapRegion) => (valuesOn ? valueTexts.get(region.id) : undefined);
   }, [entries, valuesOn]);
+  // Com a legenda `onHover`, a altura guardada e a do mapa com ela a vista, para a figura nao mudar de tamanho.
+  const revealing = revelacao.active && !fillHeight && shownLegend !== 'none' && !empty;
+  const besideLegend = shownLegend === 'right';
+  const legendSize = revelacao.size;
+  const visibleWidth = besideLegend && legendSize ? legendSize.bodyWidth - legendSize.width - legendSize.gap : width;
+  const visibleHeight = useMemo(
+    () =>
+      revealing && visibleWidth > 0
+        ? layoutMap({
+            all: regions,
+            callouts: smallRegionLabels === 'callout',
+            fixedHeight: false,
+            font: plot.font,
+            labels: labelsOn,
+            frame: markerFrame,
+            maxHeight: maxHeight as number,
+            target: inPlay,
+            valueOf,
+            width: visibleWidth,
+          }).height
+        : undefined,
+    [inPlay, labelsOn, markerFrame, maxHeight, plot.font, regions, revealing, smallRegionLabels, valueOf, visibleWidth],
+  );
+  let drawingHeight = maxHeight as number;
+  let reservedHeight: number | undefined;
+
+  if (visibleHeight !== undefined) {
+    drawingHeight = besideLegend
+      ? visibleHeight + (1 - revelacao.progress) * Math.max((legendSize?.height ?? 0) - visibleHeight, 0)
+      : visibleHeight + revelacao.extraHeight;
+    reservedHeight = besideLegend ? visibleHeight : drawingHeight;
+  }
+
   const baseLayout = useMemo(() => {
-    if (width === 0 || empty || maxHeight === 0) {
+    if (width === 0 || empty || drawingHeight === 0) {
       return undefined;
     }
 
@@ -671,7 +716,7 @@ export function ChartMap({
       font: plot.font,
       labels: labelsOn,
       frame: markerFrame,
-      maxHeight,
+      maxHeight: drawingHeight,
       target: inPlay,
       valueOf,
       width,
@@ -682,7 +727,7 @@ export function ChartMap({
     inPlay,
     labelsOn,
     markerFrame,
-    maxHeight,
+    drawingHeight,
     plot.font,
     regions,
     smallRegionLabels,
@@ -1321,12 +1366,17 @@ export function ChartMap({
             value: formatValue(point.value),
           })),
   );
-  const { figureProps, titleClassName } = chartRoot(root, {
-    figure: fillHeight
-      ? `${styles.figure} ${chartStyles.figure} ${styles.figureFill}`
-      : `${styles.figure} ${chartStyles.figure}`,
-    title: chartStyles.title,
-  });
+  const { figureProps, titleClassName } = chartRoot(
+    root,
+    {
+      figure: fillHeight
+        ? `${styles.figure} ${chartStyles.figure} ${styles.figureFill}`
+        : `${styles.figure} ${chartStyles.figure}`,
+      title: chartStyles.title,
+    },
+    revelacao.figureProps,
+  );
+  const placedLegend = <LegendSlot reveal={revelacao}>{legendView}</LegendSlot>;
 
   return (
     <figure {...figureProps}>
@@ -1355,7 +1405,7 @@ export function ChartMap({
       </span>
 
       <div className={`${styles.body} ${sideLegend && !tableView ? styles.bodyRow : ''}`} ref={outer.ref}>
-        {shownLegend === 'top' && !tableView && !empty && legendView}
+        {shownLegend === 'top' && !tableView && !empty && placedLegend}
 
         {empty ? (
           <div className={styles.empty}>
@@ -1380,6 +1430,17 @@ export function ChartMap({
           <div
             className={`${styles.plot} ${fillHeight ? styles.plotFill : ''} ${zoomable ? styles.plotZoomable : ''}`}
             ref={plot.ref}
+            style={
+              reservedHeight === undefined
+                ? undefined
+                : {
+                    display: 'flex',
+                    flex: besideLegend ? undefined : 'none',
+                    flexDirection: 'column',
+                    height: reservedHeight,
+                    justifyContent: 'center',
+                  }
+            }
             {...touch.props}
           >
             {svg && (showTooltip ? <ChartTooltip {...tooltip}>{svg}</ChartTooltip> : svg)}
@@ -1414,7 +1475,7 @@ export function ChartMap({
           </div>
         )}
 
-        {(shownLegend === 'bottom' || shownLegend === 'right') && !tableView && !empty && legendView}
+        {(shownLegend === 'bottom' || shownLegend === 'right') && !tableView && !empty && placedLegend}
       </div>
     </figure>
   );

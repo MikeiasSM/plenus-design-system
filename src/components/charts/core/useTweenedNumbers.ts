@@ -31,11 +31,16 @@ function suavizar(t: number) {
  */
 export interface TweenOptions {
   duration?: number;
+  /** Curva do movimento, de 0 a 1; sem ela, desacelera no fim. */
+  easing?: (t: number) => number;
   /** Ponto de partida do primeiro quadro, para o grafico entrar em vez de surgir pronto. */
   from?: readonly number[];
 }
 
-export function useTweenedNumbers(target: readonly number[], { duration = DURACAO, from }: TweenOptions = {}) {
+export function useTweenedNumbers(
+  target: readonly number[],
+  { duration = DURACAO, easing = suavizar, from }: TweenOptions = {},
+) {
   const [valores, setValores] = useState(from ?? target);
   const atual = useRef(from ?? target);
 
@@ -68,7 +73,7 @@ export function useTweenedNumbers(target: readonly number[], { duration = DURACA
         return;
       }
 
-      const fator = suavizar(decorrido);
+      const fator = easing(decorrido);
 
       assumir(inicio.map((valor, indice) => valor + (target[indice] - valor) * fator));
       quadro = requestAnimationFrame(passo);

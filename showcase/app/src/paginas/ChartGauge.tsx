@@ -7,6 +7,7 @@ import {
   SegmentedControl,
   Table,
   type ChartGaugeIndicator,
+  type ChartGaugePart,
   type ChartGaugeProps,
   type ChartGaugeScaleLabels,
   type ChartGaugeSegment,
@@ -15,7 +16,10 @@ import {
   type ChartGaugeSize,
   type ChartGaugeTicks,
   type ChartGaugeValueDisplay,
+  type ChartLegendAlign,
   type ChartLegendPosition,
+  type MarkVisibility,
+  type SeriesIntent,
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
@@ -173,6 +177,14 @@ function codigoDasFaixas(faixas: readonly ChartGaugeSegment[]) {
 }
 
 const ABERTURAS = ['180', '240', '270'];
+const AUTOMATICO = 'automático';
+
+function descreverParte(parte: ChartGaugePart) {
+  if (parte.kind === 'value') return `valor ${formatNumber(parte.value)}`;
+  if (parte.kind === 'target') return `${parte.label ?? 'meta'} ${formatNumber(parte.value)}`;
+
+  return `faixa ${parte.label ?? parte.index + 1}, de ${formatNumber(parte.from)} a ${formatNumber(parte.to)}${parte.current ? ', a do valor' : ''}`;
+}
 
 const playground = definirPlayground({
   inicial: {
@@ -185,6 +197,8 @@ const playground = definirPlayground({
     thickness: 18,
     trackRadius: 6,
     segmentStyle: 'rim',
+    segmentGap: 0,
+    intent: 'nenhuma',
     colorBySegment: false,
     showSegmentLabels: 'hidden',
     ticks: 'major',
@@ -194,7 +208,10 @@ const playground = definirPlayground({
     delta: true,
     showCenter: true,
     size: 'default',
+    showLegend: AUTOMATICO,
     legend: 'bottom',
+    legendAlign: 'center',
+    onMarkClick: false,
     showTooltip: true,
     semDado: false,
     loading: false,
@@ -210,6 +227,8 @@ const playground = definirPlayground({
     { tipo: 'numero', nome: 'thickness', min: 4, max: 32, passo: 1 },
     { tipo: 'numero', nome: 'trackRadius', min: 0, max: 16, passo: 1 },
     { tipo: 'opcoes', nome: 'segmentStyle', opcoes: ['track', 'rim', 'hidden'] },
+    { tipo: 'numero', nome: 'segmentGap', min: 0, max: 12, passo: 1 },
+    { tipo: 'opcoes', nome: 'intent', opcoes: ['nenhuma', 'segment', 'positive', 'negative', 'warning', 'neutral'] },
     { tipo: 'booleano', nome: 'colorBySegment' },
     { tipo: 'opcoes', nome: 'showSegmentLabels', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'ticks', opcoes: ['hidden', 'major', 'majorAndMinor'] },
@@ -219,13 +238,16 @@ const playground = definirPlayground({
     { tipo: 'booleano', nome: 'delta' },
     { tipo: 'booleano', nome: 'showCenter' },
     { tipo: 'opcoes', nome: 'size', opcoes: ['default', 'compact'] },
+    { tipo: 'opcoes', nome: 'showLegend', opcoes: [AUTOMATICO, ...VISIBILIDADES] },
     { tipo: 'opcoes', nome: 'legend', opcoes: ['top', 'right', 'bottom', 'left', 'none'] },
+    { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
+    { tipo: 'booleano', nome: 'onMarkClick' },
     { tipo: 'booleano', nome: 'showTooltip' },
     { tipo: 'booleano', nome: 'semDado' },
     { tipo: 'booleano', nome: 'loading' },
     { tipo: 'opcoes', nome: 'accent', opcoes: OPCOES_DE_ACCENT },
   ],
-  renderizar: (valores) => {
+  renderizar: (valores, registrar) => {
     const cenario = CENARIOS[valores.cenario];
     const [inicio, fim] = cenario.escala;
     const meia = Number(valores.abertura) / 2;
@@ -239,13 +261,19 @@ const playground = definirPlayground({
           delta={valores.delta ? cenario.props.delta : undefined}
           endAngle={meia}
           indicator={valores.indicator as ChartGaugeIndicator}
+          intent={valores.intent === 'nenhuma' ? undefined : (valores.intent as SeriesIntent | 'segment')}
           legend={valores.legend as ChartLegendPosition}
+          legendAlign={valores.legendAlign as ChartLegendAlign}
           loading={valores.loading}
+          onHover={(parte) => parte && registrar(`onHover: ${descreverParte(parte)}`)}
+          onMarkClick={valores.onMarkClick ? (parte) => registrar(`onMarkClick: ${descreverParte(parte)}`) : undefined}
           scaleLabels={valores.scaleLabels as ChartGaugeScaleLabels}
+          segmentGap={valores.segmentGap}
           segmentStyle={valores.segmentStyle as ChartGaugeSegmentStyle}
           segmentUnit={valores.segmentUnit as ChartGaugeSegmentUnit}
           segments={faixasNaUnidade(cenario, valores.segmentUnit as ChartGaugeSegmentUnit)}
           showCenter={valores.showCenter}
+          showLegend={valores.showLegend === AUTOMATICO ? undefined : (valores.showLegend as MarkVisibility)}
           showSegmentLabels={valores.showSegmentLabels as (typeof VISIBILIDADES)[number]}
           showTooltip={valores.showTooltip}
           size={valores.size as ChartGaugeSize}
@@ -286,6 +314,8 @@ const playground = definirPlayground({
       ['segments', expr(codigoDasFaixas(faixasNaUnidade(cenario, valores.segmentUnit as ChartGaugeSegmentUnit)))],
       ['segmentUnit', valores.segmentUnit, 'value'],
       ['segmentStyle', valores.segmentStyle, 'track'],
+      ['segmentGap', valores.segmentGap, 0],
+      ['intent', valores.intent, 'nenhuma'],
       ['colorBySegment', valores.colorBySegment, false],
       ['showSegmentLabels', valores.showSegmentLabels, 'hidden'],
       [
@@ -305,7 +335,10 @@ const playground = definirPlayground({
       ['centerLabel', props.centerLabel],
       ['delta', valores.delta ? expr(cenario.codigo.delta) : undefined],
       ['size', valores.size, 'default'],
+      ['showLegend', valores.showLegend, AUTOMATICO],
       ['legend', valores.legend, 'none'],
+      ['legendAlign', valores.legendAlign, 'center'],
+      ['onMarkClick', valores.onMarkClick ? expr('(parte) => abrirDetalhe(parte)') : undefined],
       ['showTooltip', valores.showTooltip, true],
     ]);
   },
@@ -319,6 +352,13 @@ const playground = definirPlayground({
         detalhe: valores.loading
           ? 'Carregando, o desenho é role="img" com aria-busy e o nome "…: carregando".'
           : 'Sem valor, não há medidor: role="img" com o nome "…: sem dados no período".',
+      });
+    } else if (valores.onMarkClick) {
+      verificacoes.push({
+        nivel: 'ok',
+        titulo: 'Partes acionáveis',
+        detalhe:
+          'role="group" com a frase no nome; valor, faixas e meta são botões numa parada só de Tab, percorridos pelas setas.',
       });
     } else {
       verificacoes.push({
@@ -552,6 +592,78 @@ function MetaGlobalEPorVendedor() {
   );
 }
 
+const TEXTOS_DAS_PARTES = { value: 'Todos os chamados do período.', target: 'Histórico da meta.' } as const;
+
+function ClickFiltraALista() {
+  const [parte, setParte] = useState<ChartGaugePart | null>(null);
+
+  return (
+    <div style={{ width: '100%' }}>
+      <ChartGauge
+        formatValue={percentual}
+        height={200}
+        intent="segment"
+        max={100}
+        onMarkClick={setParte}
+        segmentGap={4}
+        segments={FAIXAS_DO_SLA}
+        target={{ value: 95 }}
+        title="SLA de resposta"
+        value={78}
+      />
+      <p aria-live="polite" className="note">
+        {!parte
+          ? 'Escolha uma parte do arco.'
+          : parte.kind === 'segment'
+            ? `Lista filtrada: chamados na faixa ${parte.label} (${parte.from}% a ${parte.to}%).`
+            : TEXTOS_DAS_PARTES[parte.kind]}
+      </p>
+    </div>
+  );
+}
+
+const REGIOES = [
+  { nome: 'Norte', valor: 92 },
+  { nome: 'Sul', valor: 68 },
+  { nome: 'Leste', valor: 81 },
+];
+
+function CompactosEmLinha() {
+  const [escolhida, setEscolhida] = useState('');
+
+  return (
+    <div style={{ width: '100%' }}>
+      <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+        {REGIOES.map((regiao) => (
+          <ChartGauge
+            formatValue={percentual}
+            intent="segment"
+            key={regiao.nome}
+            max={100}
+            onMarkClick={(parte) => setEscolhida(`${regiao.nome}: ${descreverParte(parte)}`)}
+            segmentGap={2}
+            segments={FAIXAS_DO_SLA}
+            size="compact"
+            target={{ value: 90 }}
+            title={regiao.nome}
+            value={regiao.valor}
+          />
+        ))}
+      </div>
+      <p aria-live="polite" className="note">
+        {escolhida || 'Escolha uma parte de um dos arcos.'}
+      </p>
+    </div>
+  );
+}
+
+const FAIXAS_SEM_INTENCAO: ChartGaugeSegment[] = [
+  { to: 40, label: 'Baixa' },
+  { to: 60, label: 'Média' },
+  { to: 80, label: 'Boa' },
+  { label: 'Ótima' },
+];
+
 /* ---- Variantes e modos ----------------------------------------------------------------------------------------- */
 
 const DEMONSTRACAO = {
@@ -672,6 +784,97 @@ export const pagina: Pagina = {
       codigo: `<div style={{ height: 240, overflow: 'hidden', resize: 'both' }}>
   <ChartGauge height="fill" title="..." /* dados */ />
 </div>`,
+    },
+    {
+      titulo: 'Clique que filtra a lista',
+      descricao:
+        'Com onMarkClick, o valor, cada faixa e a meta são botões. A parte chega ao produto, que decide o que mostrar.',
+      Previa: ClickFiltraALista,
+      codigo: `const [parte, setParte] = useState(null);
+
+<ChartGauge
+  title="SLA de resposta"
+  value={78}
+  max={100}
+  segments={faixasDoSla}
+  segmentGap={4}
+  intent="segment"
+  target={{ value: 95 }}
+  onMarkClick={setParte}
+/>`,
+    },
+    {
+      titulo: 'Faixas em blocos',
+      descricao: 'segmentGap separa os limites sem depender de cor, na linha fina e no arco.',
+      Previa: () => (
+        <div style={{ width: '100%' }}>
+          <ChartGauge
+            colorBySegment
+            height={230}
+            max={100}
+            segmentGap={6}
+            segmentStyle="rim"
+            segments={FAIXAS_SEM_INTENCAO}
+            showSegmentLabels="visible"
+            thickness={22}
+            title="Nota de satisfação"
+            trackRadius={6}
+            value={82}
+          />
+        </div>
+      ),
+      codigo: `<ChartGauge
+  title="Nota de satisfação"
+  value={82}
+  max={100}
+  segments={faixas}
+  segmentStyle="rim"
+  segmentGap={6}
+  colorBySegment
+  showSegmentLabels="visible"
+  thickness={22}
+  trackRadius={6}
+  height={230}
+/>`,
+    },
+    {
+      titulo: 'Legenda ao passar o ponteiro',
+      descricao:
+        'Escondida, a legenda não reserva lugar: o medidor o ocupa e o cede quando ela aparece, sem mudar a altura da figura. Em tela de toque ela fica à vista.',
+      Previa: () => (
+        <div style={{ width: '100%' }}>
+          <ChartGauge
+            formatValue={percentual}
+            height={200}
+            legend="bottom"
+            max={100}
+            segmentGap={3}
+            segments={FAIXAS_DO_SLA}
+            showLegend="onHover"
+            title="Ocupação de leitos"
+            value={64}
+          />
+        </div>
+      ),
+      codigo: `<ChartGauge title="Ocupação de leitos" value={64} max={100} segments={faixas} showLegend="onHover" legend="bottom" />`,
+    },
+    {
+      titulo: 'Compactos em linha',
+      descricao: 'Sem rótulos nem marcas; cada parte continua respondendo.',
+      Previa: CompactosEmLinha,
+      codigo: `{regioes.map((regiao) => (
+  <ChartGauge
+    key={regiao.nome}
+    title={regiao.nome}
+    value={regiao.valor}
+    size="compact"
+    segments={faixasDoSla}
+    segmentGap={2}
+    intent="segment"
+    target={{ value: 90 }}
+    onMarkClick={(parte) => abrirDetalhe(regiao, parte)}
+  />
+))}`,
     },
     {
       titulo: 'SLA de atendimento',
@@ -995,13 +1198,18 @@ const comum = {
   teclado: [
     {
       teclas: ['Tab'],
-      acao: 'O medidor não recebe foco: não é controle. O leitor de tela chega a ele pelo cursor virtual, como a um parágrafo.',
+      acao: 'Sem onMarkClick, o medidor não recebe foco. Com ele, a Tab entra numa parte e a seguinte sai do componente.',
     },
+    { teclas: ['←', '→', '↑', '↓'], acao: 'Com onMarkClick, andam entre o valor, as faixas e a meta.' },
+    { teclas: ['Home', 'End'], acao: 'Com onMarkClick, vão ao valor e à última parte.' },
+    { teclas: ['Enter', 'Espaço'], acao: 'Com onMarkClick, ativam a parte em foco.' },
+    { teclas: ['Esc'], acao: 'Fecha o balão.' },
   ],
   notaDaApi: (
     <>
       O ChartGauge é a exceção ao <code>role=&quot;img&quot;</code> da família: um valor só, entre limites conhecidos, é
-      o que o papel <code>meter</code> descreve.
+      o que o papel <code>meter</code> descreve. Com <code>onMarkClick</code>, passa a <code>group</code> com o valor no
+      nome.
     </>
   ),
   garantias: [
@@ -1020,7 +1228,8 @@ const comum = {
       como: (
         <>
           <code>role=&quot;meter&quot;</code> nomeado pelo <code>title</code>, com <code>aria-valuenow</code>,{' '}
-          <code>aria-valuemin</code> e <code>aria-valuemax</code>; sem parada de Tab.
+          <code>aria-valuemin</code> e <code>aria-valuemax</code>; sem parada de Tab. Com <code>onMarkClick</code>,{' '}
+          <code>group</code> com botões nomeados.
         </>
       ),
       teste: 'ChartGauge.test.tsx',
@@ -1180,7 +1389,13 @@ const comum = {
       nome: 'colorBySegment',
       tipo: 'boolean',
       padrao: 'false',
-      descricao: 'O arco assume a cor da faixa onde o valor está.',
+      descricao: 'O arco assume a cor da faixa onde o valor está, mesmo com color. Prefira intent="segment".',
+    },
+    {
+      nome: 'segmentGap',
+      tipo: 'number',
+      padrao: '0',
+      descricao: 'Vão em px entre as faixas. Sem faixas ou com segmentStyle="hidden", não tem efeito.',
     },
     {
       nome: 'showSegmentLabels',
@@ -1234,14 +1449,36 @@ const comum = {
     {
       nome: 'legend',
       tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
-      padrao: "'none'",
-      descricao: 'Lista das faixas com o intervalo. Não desliga faixa.',
+      descricao:
+        'Lado da lista das faixas com o intervalo; sem ele, embaixo. none esconde sempre. Abaixo de 360px, os lados descem.',
+    },
+    {
+      nome: 'showLegend',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible' com legend, senão 'hidden'",
+      descricao: 'Quando a legenda aparece. Escondida, não reserva lugar.',
+    },
+    {
+      nome: 'legendAlign',
+      tipo: "'left' | 'center' | 'right'",
+      padrao: "'center'",
+      descricao: 'Alinhamento da legenda em cima ou embaixo.',
+    },
+    {
+      nome: 'onHover',
+      tipo: '(part: ChartGaugePart | null) => void',
+      descricao: 'Parte sob o ponteiro, o foco ou a entrada da legenda; null ao sair.',
+    },
+    {
+      nome: 'onMarkClick',
+      tipo: '(part: ChartGaugePart) => void',
+      descricao: 'Clique numa parte: value, segment ou target. O papel passa de meter a group.',
     },
     { nome: 'color', tipo: 'string', descricao: 'Cor do arco fora de colorBySegment. Vence intent.' },
     {
       nome: 'intent',
-      tipo: "'positive' | 'negative' | 'warning' | 'neutral'",
-      descricao: 'Intenção do arco fora de colorBySegment.',
+      tipo: "'positive' | 'negative' | 'warning' | 'neutral' | 'segment'",
+      descricao: 'Intenção do arco fora de colorBySegment. segment segue a cor da faixa do valor; color vence.',
     },
     {
       nome: 'accent',

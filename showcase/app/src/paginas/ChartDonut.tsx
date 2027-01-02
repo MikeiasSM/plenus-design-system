@@ -8,6 +8,7 @@ import {
   type ChartDonutSlice,
   type ChartHoverDetails,
   type ChartLegendAlign,
+  type MarkVisibility,
   type ChartLegendPosition,
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
@@ -20,6 +21,7 @@ import {
   accentDa,
   formatarCompacto,
   FORMATOS,
+  VISIBILIDADES,
 } from '../dadosDosGraficos';
 import { DecomposicaoDoDonut } from '../estrutura/decomposicao';
 
@@ -38,6 +40,7 @@ const playground = definirPlayground({
     smallSliceThreshold: 0.02,
     legend: 'right',
     legendAlign: 'center',
+    showLegend: 'visible',
     accent: 'nenhuma',
     formatValue: 'compacto',
     formatTooltipValue: 'igual',
@@ -50,6 +53,7 @@ const playground = definirPlayground({
     { tipo: 'booleano', nome: 'showLegendValues' },
     { tipo: 'numero', nome: 'smallSliceThreshold', min: 0, max: 0.2, passo: 0.01 },
     { tipo: 'opcoes', nome: 'legend', opcoes: ['top', 'right', 'bottom', 'left', 'none'] },
+    { tipo: 'opcoes', nome: 'showLegend', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
     { tipo: 'opcoes', nome: 'accent', opcoes: OPCOES_DE_ACCENT },
     { tipo: 'opcoes', nome: 'formatValue', opcoes: Object.keys(FORMATOS) },
@@ -64,6 +68,7 @@ const playground = definirPlayground({
         formatValue={FORMATOS[valores.formatValue].formatar}
         legend={valores.legend as ChartLegendPosition}
         legendAlign={valores.legendAlign as ChartLegendAlign}
+        showLegend={valores.showLegend as MarkVisibility}
         onHiddenChange={(ocultas) => registrar(`onHiddenChange: [${ocultas.join(', ')}]`)}
         onHover={(fatia) => registrar(`onHover: ${fatia ? fatia.label : null}`)}
         showCenter={valores.showCenter}
@@ -86,6 +91,7 @@ const playground = definirPlayground({
       ['smallSliceThreshold', valores.smallSliceThreshold, 0.02],
       ['legend', valores.legend, 'right'],
       ['legendAlign', valores.legendAlign, 'center'],
+      ['showLegend', valores.showLegend, 'visible'],
       ['accent', accentDa(valores.accent)],
       ['formatValue', expr(FORMATOS[valores.formatValue].codigo)],
       ['formatTooltipValue', FORMATOS[valores.formatTooltipValue] && expr(FORMATOS[valores.formatTooltipValue].codigo)],
@@ -371,6 +377,28 @@ export const pagina: Pagina = {
 />`,
     },
     {
+      titulo: 'Legenda no hover',
+      descricao:
+        'Com showLegend="onHover", o anel fica no centro até o ponteiro ou o foco chegarem ao gráfico; então a legenda entra e o anel cede o espaço.',
+      Previa: () => (
+        <div style={{ width: '100%' }}>
+          <ChartDonut
+            formatValue={formatarCompacto}
+            height={240}
+            showLegend="onHover"
+            slices={RECEITA}
+            title="Composição da receita"
+          />
+        </div>
+      ),
+      codigo: `<ChartDonut
+  title="Composição da receita"
+  slices={receita}
+  showLegend="onHover"
+  formatValue={formatarCompacto}
+/>`,
+    },
+    {
       titulo: 'Fatia no ponteiro',
       descricao: 'onHover leva a fatia, já agrupada, ao ChartTooltip, com o valor por extenso.',
       Previa: FatiaNoPonteiro,
@@ -619,6 +647,13 @@ const cores = resolveSeriesColors(desenhadas);
       tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
       padrao: "'right'",
       descricao: 'Posição da legenda.',
+    },
+    {
+      nome: 'showLegend',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible'",
+      descricao:
+        'Quando a legenda aparece. Escondida, não reserva lugar: o desenho o ocupa. Em onHover, revela com o ponteiro ou o foco no gráfico, sem mudar a altura da figura. legend="none" vence.',
     },
     {
       nome: 'legendAlign',

@@ -43,6 +43,7 @@ const playground = definirPlayground({
     includeZero: true,
     legend: 'bottom',
     legendAlign: 'center',
+    showLegend: 'visible',
     xAxis: 'visible',
     yAxis: 'visible',
     accent: 'nenhuma',
@@ -58,6 +59,7 @@ const playground = definirPlayground({
     { tipo: 'opcoes', nome: 'showDataLabels', opcoes: VISIBILIDADES },
     { tipo: 'booleano', nome: 'includeZero' },
     { tipo: 'opcoes', nome: 'legend', opcoes: ['top', 'right', 'bottom', 'left', 'none'] },
+    { tipo: 'opcoes', nome: 'showLegend', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
     { tipo: 'opcoes', nome: 'xAxis', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'yAxis', opcoes: VISIBILIDADES },
@@ -76,6 +78,7 @@ const playground = definirPlayground({
         includeZero={valores.includeZero}
         legend={valores.legend as ChartLegendPosition}
         legendAlign={valores.legendAlign as ChartLegendAlign}
+        showLegend={valores.showLegend as MarkVisibility}
         onHiddenChange={(ocultas) => registrar(`onHiddenChange: [${ocultas.join(', ')}]`)}
         onHover={(categoria) =>
           registrar(`onHover: ${categoria ? `${categoria.category} (${categoria.index})` : null}`)
@@ -102,6 +105,7 @@ const playground = definirPlayground({
       ['includeZero', valores.includeZero, true],
       ['legend', valores.legend, 'bottom'],
       ['legendAlign', valores.legendAlign, 'center'],
+      ['showLegend', valores.showLegend, 'visible'],
       ['xAxis', valores.xAxis, 'visible'],
       ['yAxis', valores.yAxis, 'visible'],
       ['accent', accentDa(valores.accent)],
@@ -637,6 +641,13 @@ const cores = resolveSeriesColors(series);
       tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
       padrao: "'bottom'",
       descricao: 'Posição da legenda, que aparece a partir de duas séries.',
+    },
+    {
+      nome: 'showLegend',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible'",
+      descricao:
+        'Quando a legenda aparece. Escondida, não reserva lugar: o desenho o ocupa. Em onHover, revela com o ponteiro ou o foco no gráfico, sem mudar a altura da figura. legend="none" vence.',
     },
     {
       nome: 'legendAlign',

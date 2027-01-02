@@ -21,8 +21,13 @@
   transition: fill var(--pl-speed-1) var(--pl-ease);
 }
 
-.segment {
+.segment,
+.part {
   transition: opacity var(--pl-speed-1) var(--pl-ease);
+}
+
+.dimmed {
+  opacity: 0.28;
 }
 
 /* A classe vence o atributo `opacity`, que guarda a atenuação em repouso. */
@@ -163,6 +168,7 @@
 
   .fill,
   .segment,
+  .part,
   .segmentLabel {
     transition: none;
   }

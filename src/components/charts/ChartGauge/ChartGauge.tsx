@@ -1,22 +1,27 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState, type FocusEvent, type MouseEvent } from 'react';
 import { ChartTooltip } from '../ChartTooltip';
 import {
   ChartLegend,
+  LegendSlot,
   arcPath,
   chartHeight,
   chartRoot,
   useChartMetrics,
   CHART_MIN_RING,
+  useLegendReveal,
+  useMarkNavigation,
   useTouchPin,
   useTweenedNumbers,
+  type ChartAnchorPoint,
   type ChartHeight,
+  type ChartLegendAlign,
   type ChartLegendPosition,
   type ChartRootProps,
   type MarkVisibility,
 } from '../core';
 import { INTENT_TOKENS, resolveSeriesColors, type SeriesAppearance, type SeriesIntent } from '../palette';
 import { formatNumber } from '../../../utils/formatters';
-import { layoutGauge, pointAt, type GaugeCenterLayout, type OutsideLabel } from './gaugeLayout';
+import { gaugeBlocks, layoutGauge, pointAt, type GaugeCenterLayout, type OutsideLabel } from './gaugeLayout';
 import {
   gaugeCenter,
   gaugeReading,
@@ -29,6 +34,7 @@ import {
   type GaugeStatus,
   type GaugeTooltip,
 } from './gaugeReading';
+import { bandPartName, targetPartName, targetTooltip } from '../ChartBullet/bulletReading';
 import {
   clampToDomain,
   gaugeDomain,
@@ -73,15 +79,24 @@ export type ChartGaugeTicks = 'hidden' | 'major' | 'majorAndMinor';
 export type ChartGaugeValueDisplay = 'value' | 'percentOfTarget';
 export type ChartGaugeSegmentUnit = 'value' | 'percentOfTarget';
 
+/** A parte do medidor sob o ponteiro, o foco ou a entrada da legenda. */
+export type ChartGaugePart =
+  /** O número, o ponteiro ou o arco, com o valor real. */
+  | { kind: 'value'; value: number }
+  /** Uma faixa: `index` é a posição em `segments`, e `current` diz se o valor está nela. */
+  | { kind: 'segment'; index: number; label?: string; from: number; to: number; current: boolean }
+  /** A marca da meta. */
+  | { kind: 'target'; label?: string; value: number };
+
 export interface ChartGaugeProps extends ChartRootProps {
   accent?: string;
   /** Troca a frase montada do `aria-valuetext`. */
   ariaValueText?: string;
   /** Texto sob o valor. Sem ele, na leitura contra a meta, a outra leitura. */
   centerLabel?: string;
-  /** O arco assume a cor da faixa onde o valor está. */
+  /** O arco assume a cor da faixa onde o valor está. Vence `color`; prefira `intent="segment"`. */
   colorBySegment?: boolean;
-  /** Cor do arco fora de `colorBySegment`. Vence `intent`. */
+  /** Cor do arco fora de `colorBySegment`. Vence `intent`, inclusive `segment`. */
   color?: string;
   delta?: ChartGaugeDelta;
   emptyMessage?: string;
@@ -93,19 +108,34 @@ export interface ChartGaugeProps extends ChartRootProps {
   formatValue?: (value: number) => string;
   height?: ChartHeight;
   indicator?: ChartGaugeIndicator;
-  intent?: SeriesIntent;
+  /** Cor do arco por intenção. `segment` segue a cor da faixa do valor; `color` vence. */
+  intent?: SeriesIntent | 'segment';
+  /** Lado da legenda; sem ele, embaixo. `none` esconde sempre. Com `showLegend` e menos de 360px, `left` e `right` descem. */
   legend?: ChartLegendPosition;
+  /** Alinhamento da legenda em cima ou embaixo. */
+  legendAlign?: ChartLegendAlign;
   loading?: boolean;
   /** Fim da escala. Omitido com meta, vai a 120% dela. */
   max?: number;
   min?: number;
+  /** Parte sob o ponteiro, o foco ou a entrada da legenda; `null` ao sair. */
+  onHover?: (part: ChartGaugePart | null) => void;
+  /** Clique numa parte. Com ele, o papel passa de `meter` a `group` e as partes viram botões percorridos pelas setas. */
+  onMarkClick?: (part: ChartGaugePart) => void;
   /** De onde o arco preenchido parte. Sem ele, o zero quando a escala o cruza; senão, `min`. */
   origin?: number;
   scaleLabels?: ChartGaugeScaleLabels;
+  /** Vão entre as faixas, em pixels. Sem faixas ou com `segmentStyle` `hidden`, não tem efeito. */
+  segmentGap?: number;
   segmentStyle?: ChartGaugeSegmentStyle;
   segmentUnit?: ChartGaugeSegmentUnit;
   segments?: readonly ChartGaugeSegment[];
   showCenter?: boolean;
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é
+   * `visible` quando `legend` é informado, senão `hidden`. Em `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, o desenho ocupa o lugar.
+   */
+  showLegend?: MarkVisibility;
   showSegmentLabels?: MarkVisibility;
   showTooltip?: boolean;
   size?: ChartGaugeSize;
@@ -124,9 +154,10 @@ export interface ChartGaugeProps extends ChartRootProps {
   valueDisplay?: ChartGaugeValueDisplay;
 }
 
-type Hovered = number | 'value' | null;
+type PartKey = number | 'value' | 'target';
 
 const COMPACT_MAX_THICKNESS = 10;
+const LATERAL_MIN_WIDTH = 360;
 const TARGET_MARK = 4;
 const NO_TOOLTIP: GaugeTooltip = { rows: [] };
 
@@ -158,16 +189,21 @@ export function ChartGauge({
   height,
   indicator = 'fill',
   intent,
-  legend = 'none',
+  legend,
+  legendAlign,
   loading = false,
   max,
   min,
+  onHover,
+  onMarkClick,
   origin,
   scaleLabels = 'minMax',
+  segmentGap = 0,
   segmentStyle = 'track',
   segmentUnit = 'value',
   segments = [],
   showCenter = true,
+  showLegend,
   showSegmentLabels = 'hidden',
   showTooltip = true,
   size = 'default',
@@ -184,10 +220,13 @@ export function ChartGauge({
 }: ChartGaugeProps) {
   const compact = size === 'compact';
   const { font, height: measuredHeight, radius: tokenRadius, ref, width } = useChartMetrics();
+  const body = useChartMetrics();
   const touch = useTouchPin();
-  const { fillHeight, value: drawingHeight } = chartHeight(height ?? (compact ? 96 : 220), measuredHeight);
+  const { fillHeight, value: askedHeight } = chartHeight(height ?? (compact ? 96 : 220), measuredHeight);
   const clipId = useId().replace(/[^\w-]/g, '');
-  const [hovered, setHovered] = useState<Hovered>(null);
+  const [hovered, setHovered] = useState<PartKey | null>(null);
+  const highlighted = useRef<PartKey | null>(null);
+  const [legendPointer, setLegendPointer] = useState<ChartAnchorPoint | null>(null);
 
   const measured = !loading && isNumber(value) ? value : null;
   const status: GaugeStatus = loading ? 'loading' : measured === null ? 'empty' : 'value';
@@ -203,10 +242,21 @@ export function ChartGauge({
   const currentIndex = measured === null ? undefined : segmentIndexFor(segments, measured, domain, unit);
   const currentLabel = currentIndex === undefined ? undefined : segments[currentIndex].label;
   const current = bands.find((band) => band.index === currentIndex);
-  const arcColor = resolveSeriesColors([{ color, intent }], { accent })[0];
+  const arcColor = resolveSeriesColors([{ color, intent: intent === 'segment' ? undefined : intent }], { accent })[0];
   const segmentColors = resolveSeriesColors(segments, { accent });
-  const colorAt = (index: number | undefined) =>
-    colorBySegment && index !== undefined ? segmentColors[index] : arcColor;
+  const bySegment = colorBySegment || (intent === 'segment' && !color);
+  const colorAt = (index: number | undefined) => (bySegment && index !== undefined ? segmentColors[index] : arcColor);
+
+  const side = legend && legend !== 'none' ? legend : 'bottom';
+  const narrow = body.width > 0 && body.width < LATERAL_MIN_WIDTH;
+  const reveal = useLegendReveal({
+    fillHeight,
+    hasLegend: bands.length > 0,
+    position:
+      legend === 'none' ? 'none' : narrow && showLegend && (side === 'left' || side === 'right') ? 'bottom' : side,
+    showLegend: showLegend ?? (legend ? 'visible' : 'hidden'),
+  });
+  const drawingHeight = askedHeight + (fillHeight ? 0 : reveal.extraHeight);
 
   const startRadians = toRadians(startAngle);
   const endRadians = toRadians(endAngle);
@@ -229,7 +279,12 @@ export function ChartGauge({
     const outsideLabels: OutsideLabel[] = [
       ...(segmentLabels === 'hidden' ? [] : bands)
         .filter((band) => band.label)
-        .map((band) => ({ angle: angleOf((band.from + band.to) / 2), kind: 'segment' as const, text: band.label! })),
+        .map((band) => ({
+          angle: angleOf((band.from + band.to) / 2),
+          index: band.index!,
+          kind: 'segment' as const,
+          text: band.label!,
+        })),
       ...(shownTarget && !hidden
         ? [
             {
@@ -273,9 +328,114 @@ export function ChartGauge({
         ? `${title}: ${emptyMessage.toLocaleLowerCase('pt-BR')}`
         : title;
 
+  const interactive = onMarkClick !== undefined && measured !== null;
+  const parts: PartKey[] =
+    measured === null
+      ? []
+      : [
+          'value',
+          ...(rim || trackBands ? bands.map((band) => band.index!) : []),
+          ...(shownTarget ? (['target'] as const) : []),
+        ];
+
+  function partOf(key: PartKey): ChartGaugePart | null {
+    if (measured === null) {
+      return null;
+    }
+
+    if (key === 'value') {
+      return { kind: 'value', value: measured };
+    }
+
+    if (key === 'target') {
+      return shownTarget ? { kind: 'target', label: shownTarget.label, value: shownTarget.value } : null;
+    }
+
+    const band = bands.find((candidate) => candidate.index === key);
+
+    return band
+      ? {
+          current: key === currentIndex,
+          from: band.from,
+          index: key,
+          kind: 'segment',
+          label: band.label,
+          to: band.to,
+        }
+      : null;
+  }
+
+  function highlight(key: PartKey | null) {
+    if (key === highlighted.current || (key !== null && !partOf(key))) {
+      return;
+    }
+
+    highlighted.current = key;
+    setHovered(key);
+    onHover?.(key === null ? null : partOf(key));
+  }
+
+  function activate(key: PartKey) {
+    const part = partOf(key);
+
+    if (part) {
+      onMarkClick?.(part);
+    }
+  }
+
+  const marks = useMarkNavigation({
+    linear: 'horizontal',
+    onActivate: interactive ? ({ column }) => activate(parts[column]) : undefined,
+    onFocusMark: (position) => highlight(position ? parts[position.column] : null),
+    present: parts.map((_, column) => ({ column, row: 0 })),
+  });
+
+  const stale = hovered !== null && partOf(hovered) === null;
+
+  function release() {
+    setLegendPointer(null);
+    marks.anchorTooltip(undefined);
+    highlight(null);
+  }
+
+  useEffect(() => {
+    if (stale) {
+      release();
+    }
+  });
+
+  function leave(key: PartKey, event: MouseEvent<SVGElement>) {
+    const next = (event.relatedTarget as Element | null)?.closest?.('[data-part]');
+    const touching = next && event.currentTarget.ownerSVGElement?.contains(next);
+
+    if (!touching && highlighted.current === key) {
+      highlight(null);
+    }
+  }
+
+  function partName(key: PartKey) {
+    if (key === 'value') {
+      return `Valor: ${valueText}`;
+    }
+
+    if (key === 'target') {
+      return targetPartName(reading, shownTarget!, measured!);
+    }
+
+    return bandPartName(
+      reading,
+      bands.find((band) => band.index === key)!,
+      key === currentIndex,
+    );
+  }
+
   function tooltip(): GaugeTooltip {
     if (measured === null || hovered === null) {
       return NO_TOOLTIP;
+    }
+
+    if (hovered === 'target') {
+      return shownTarget ? targetTooltip(reading, shownTarget, measured) : NO_TOOLTIP;
     }
 
     if (hovered === 'value') {
@@ -292,8 +452,35 @@ export function ChartGauge({
       });
     }
 
-    return segmentTooltip({ current, reading, segment: bands[hovered], target, value: measured });
+    const segment = bands.find((band) => band.index === hovered);
+
+    return segment ? segmentTooltip({ current, reading, segment, target, value: measured }) : NO_TOOLTIP;
   }
+
+  // A faixa que não está desenhada não tem o que realçar, e as demais partes ficam como estão.
+  const dimming = hovered !== null && parts.includes(hovered);
+  const partClass = (key: PartKey) => `${styles.part} ${dimming && hovered !== key ? styles.dimmed : ''}`;
+  const hover = (key: PartKey) => ({
+    'data-part': key,
+    onMouseEnter: () => highlight(key),
+    onMouseLeave: (event: MouseEvent<SVGElement>) => leave(key, event),
+  });
+  // `data-band` faz o primeiro toque no rótulo só realçar, como nas marcas.
+  const labelProps = (key: PartKey) => ({
+    ...hover(key),
+    'data-band': interactive ? '' : undefined,
+    onClick: interactive ? () => activate(key) : undefined,
+  });
+  const button = (key: PartKey) =>
+    interactive ? { ...marks.markProps({ column: parts.indexOf(key), row: 0 }), 'aria-label': partName(key) } : {};
+  const groupProps = {
+    ...marks.groupProps,
+    onBlur: (event: FocusEvent<SVGElement>) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) {
+        marks.groupProps.onBlur?.();
+      }
+    },
+  };
 
   const outerBand = (rim ? rimGap + rimWidth : 0) + (shownTarget ? TARGET_MARK : 0);
 
@@ -342,37 +529,64 @@ export function ChartGauge({
     });
     const bandOpacity = status !== 'value' ? 0.5 : showFill ? 0.32 : 1;
     const bandClass = (index: number) =>
-      `${styles.segment} ${hovered === index ? styles.segmentHot : typeof hovered === 'number' ? styles.segmentDimmed : ''}`;
+      `${styles.segment} ${hovered === index ? styles.segmentHot : hovered !== null ? styles.segmentDimmed : ''}`;
+    const gapped = segmentGap > 0 && segmentStyle !== 'hidden' && bands.length > 0 && status !== 'loading';
+    const cuts = [
+      domain.min,
+      ...bands.map((band) => band.to).filter((to) => to > domain.min && to < domain.max),
+      domain.max,
+    ];
+    const blocks = (inner: number, outer: number, cornerRadius: number) =>
+      gapped
+        ? gaugeBlocks({
+            angles: cuts.map(angleOf),
+            cornerRadius,
+            gap: segmentGap,
+            innerRadius: inner,
+            outerRadius: outer,
+          })
+        : [];
+    const trackBlocks = blocks(innerRadius, radius, corner);
+    const rimBlocks = rim ? blocks(radius + rimGap, radius + rimGap + rimWidth, 1.5) : [];
+    const track = gapped ? trackBlocks.map((d, index) => <path className={styles.track} d={d} key={index} />) : null;
     const fillStart = angleOf(start);
     const fillEnd = angleOf(shown);
     const fillColor = colorAt(shown === reached ? currentIndex : segmentIndexFor(segments, shown, domain, unit));
     const hitInner = innerRadius - 4;
     const hitOuter = radius + outerBand + 3;
+    const valueInside = rim || bands.length === 0 || (interactive && !trackBands);
     const describe = (text: string) => (showTooltip ? null : <title>{text}</title>);
 
     return (
       <svg
         aria-busy={status === 'loading' || undefined}
-        aria-label={accessibleName}
-        aria-valuemax={measured === null ? undefined : domain.max}
-        aria-valuemin={measured === null ? undefined : domain.min}
-        aria-valuenow={measured === null ? undefined : reached}
-        aria-valuetext={valueText}
+        aria-label={interactive ? `${title}: ${valueText}` : accessibleName}
+        aria-valuemax={interactive || measured === null ? undefined : domain.max}
+        aria-valuemin={interactive || measured === null ? undefined : domain.min}
+        aria-valuenow={interactive || measured === null ? undefined : reached}
+        aria-valuetext={interactive ? undefined : valueText}
         className={`${styles.canvas} ${chartStyles.canvas}`}
         height={drawingHeight}
-        role={measured === null ? 'img' : 'meter'}
+        role={measured === null ? 'img' : interactive ? 'group' : 'meter'}
         viewBox={`0 0 ${width} ${drawingHeight}`}
         width={width}
       >
         <defs>
           <clipPath id={clipId}>
-            <path d={trackPath} />
+            {gapped ? trackBlocks.map((d, index) => <path d={d} key={index} />) : <path d={trackPath} />}
           </clipPath>
+          {rimBlocks.length > 0 && (
+            <clipPath id={`${clipId}-rim`}>
+              {rimBlocks.map((d, index) => (
+                <path d={d} key={index} />
+              ))}
+            </clipPath>
+          )}
         </defs>
 
         <g transform={`translate(${layout.cx} ${layout.cy})`}>
           <g className={status === 'loading' ? styles.loading : undefined}>
-            <path className={styles.track} d={trackPath} />
+            {track ?? <path className={styles.track} d={trackPath} />}
             {trackBands && (
               <g clipPath={`url(#${clipId})`}>
                 {bands.map((band, index) => (
@@ -384,19 +598,22 @@ export function ChartGauge({
                     opacity={bandOpacity}
                   />
                 ))}
-                {bands.slice(1).map((band, index) => (
-                  <path
-                    className={styles.separator}
-                    d={radialPath(angleOf(band.from), innerRadius, radius)}
-                    key={index}
-                  />
-                ))}
+                {!gapped &&
+                  bands
+                    .slice(1)
+                    .map((band, index) => (
+                      <path
+                        className={styles.separator}
+                        d={radialPath(angleOf(band.from), innerRadius, radius)}
+                        key={index}
+                      />
+                    ))}
               </g>
             )}
           </g>
 
           {rim && (
-            <g>
+            <g clipPath={gapped ? `url(#${clipId}-rim)` : undefined}>
               {bands.map((band, index) => (
                 <path
                   className={bandClass(index)}
@@ -406,13 +623,16 @@ export function ChartGauge({
                   opacity={status === 'value' ? 1 : 0.5}
                 />
               ))}
-              {bands.slice(1).map((band, index) => (
-                <path
-                  className={styles.separator}
-                  d={radialPath(angleOf(band.from), radius + rimGap - 1, radius + rimGap + rimWidth + 1)}
-                  key={index}
-                />
-              ))}
+              {!gapped &&
+                bands
+                  .slice(1)
+                  .map((band, index) => (
+                    <path
+                      className={styles.separator}
+                      d={radialPath(angleOf(band.from), radius + rimGap - 1, radius + rimGap + rimWidth + 1)}
+                      key={index}
+                    />
+                  ))}
             </g>
           )}
 
@@ -462,21 +682,23 @@ export function ChartGauge({
           )}
 
           {showFill && status === 'value' && Math.abs(fillEnd - fillStart) > 1e-4 && (
-            <path
-              className={styles.fill}
-              d={arcPath({
-                cornerRadius: corner,
-                endAngle: Math.max(fillStart, fillEnd),
-                innerRadius,
-                outerRadius: radius,
-                startAngle: Math.min(fillStart, fillEnd),
-              })}
-              fill={fillColor}
-            />
+            <g className={partClass('value')} clipPath={gapped ? `url(#${clipId})` : undefined}>
+              <path
+                className={styles.fill}
+                d={arcPath({
+                  cornerRadius: corner,
+                  endAngle: Math.max(fillStart, fillEnd),
+                  innerRadius,
+                  outerRadius: radius,
+                  startAngle: Math.min(fillStart, fillEnd),
+                })}
+                fill={fillColor}
+              />
+            </g>
           )}
 
           {shownTarget && (
-            <g>
+            <g className={partClass('target')}>
               <path
                 className={styles.targetOutline}
                 d={radialPath(angleOf(shownTarget.value), innerRadius - 3, radius + outerBand)}
@@ -488,85 +710,140 @@ export function ChartGauge({
             </g>
           )}
 
-          {layout.outsideLabels.map(({ anchor, label, x, y }) => (
-            <text
-              className={
-                label.kind === 'target'
-                  ? styles.targetLabel
-                  : `${styles.segmentLabel} ${segmentLabels === 'onHover' ? styles.segmentLabelOnHover : ''}`
-              }
-              dominantBaseline="central"
-              key={`${label.kind}-${label.angle}`}
-              textAnchor={anchor}
-              x={x}
-              y={y}
-            >
-              {label.text}
-            </text>
-          ))}
+          <g {...(interactive ? groupProps : {})}>
+            {layout.outsideLabels.map(({ anchor, label, x, y }) => {
+              const key = label.kind === 'target' ? 'target' : label.index!;
 
-          {needle && (
-            <g>
-              <path
-                className={styles.needle}
-                d={needlePath(showFill ? innerRadius - 5 : radius - layout.thickness * 0.3, compact ? 2.2 : 3.6)}
-                transform={`rotate(${toDegrees(angleOf(shown))})`}
-              />
-              <circle className={styles.needle} r={layout.pinRadius} />
-              <circle className={styles.pinDot} r={compact ? 1.5 : 2.6} />
-            </g>
-          )}
-
-          <CenterText center={layout.center} empty={status === 'empty'} />
-
-          {status === 'value' && (
-            <g className={styles.hits} onMouseLeave={() => setHovered(null)}>
-              {bands.length > 0 ? (
-                bands.map((band, index) => (
-                  <path
-                    d={ring(angleOf(band.from), angleOf(band.to), hitInner, hitOuter)}
-                    key={index}
-                    onMouseEnter={() => setHovered(index)}
+              return (
+                <g className={status === 'value' ? partClass(key) : undefined} key={`${label.kind}-${label.angle}`}>
+                  <text
+                    {...(status === 'value' ? labelProps(key) : {})}
+                    className={
+                      label.kind === 'target'
+                        ? styles.targetLabel
+                        : `${styles.segmentLabel} ${segmentLabels === 'onHover' ? styles.segmentLabelOnHover : ''}`
+                    }
+                    dominantBaseline="central"
+                    textAnchor={anchor}
+                    x={x}
+                    y={y}
                   >
-                    {describe(`${segmentName(band)}: ${rangeText(reading, band)}`)}
-                  </path>
-                ))
-              ) : (
-                <path d={ring(startRadians, endRadians, hitInner, hitOuter)} onMouseEnter={() => setHovered('value')}>
-                  {describe(valueText ?? '')}
-                </path>
-              )}
-              <circle onMouseEnter={() => setHovered('value')} r={Math.max(hitInner * 0.85, 8)}>
-                {describe(valueText ?? '')}
-              </circle>
+                    {label.text}
+                  </text>
+                </g>
+              );
+            })}
+
+            {needle && (
+              <g className={partClass('value')}>
+                <path
+                  className={styles.needle}
+                  d={needlePath(showFill ? innerRadius - 5 : radius - layout.thickness * 0.3, compact ? 2.2 : 3.6)}
+                  transform={`rotate(${toDegrees(angleOf(shown))})`}
+                />
+                <circle className={styles.needle} r={layout.pinRadius} />
+                <circle className={styles.pinDot} r={compact ? 1.5 : 2.6} />
+              </g>
+            )}
+
+            <g className={partClass('value')}>
+              <CenterText center={layout.center} empty={status === 'empty'} />
             </g>
-          )}
+
+            {status === 'value' && (
+              <g className={styles.hits}>
+                {(interactive && !rim && !trackBands ? [] : bands).map((band) => (
+                  <g key={band.index} {...hover(band.index!)} {...button(band.index!)}>
+                    {describe(`${segmentName(band)}: ${rangeText(reading, band)}`)}
+                    <path d={ring(angleOf(band.from), angleOf(band.to), rim ? radius + 1 : hitInner, hitOuter)} />
+                  </g>
+                ))}
+
+                <g {...hover('value')} {...button('value')}>
+                  {describe(valueText ?? '')}
+                  {valueInside && <path d={ring(startRadians, endRadians, hitInner, rim ? radius + 1 : hitOuter)} />}
+                  <circle r={Math.max(hitInner * 0.85, 8)} />
+                  {needle && (
+                    <path
+                      d={`M0,0L${pointAt(angleOf(shown), innerRadius - 5).join(',')}`}
+                      style={{ stroke: 'transparent', strokeWidth: 12 }}
+                    />
+                  )}
+                  {layout.center.height > 0 && (
+                    <rect
+                      height={layout.center.height}
+                      width={layout.center.width}
+                      x={-layout.center.width / 2}
+                      y={layout.center.top}
+                    />
+                  )}
+                </g>
+
+                {shownTarget && (
+                  <g {...hover('target')} {...button('target')}>
+                    {describe(partName('target'))}
+                    <path
+                      d={ring(
+                        angleOf(shownTarget.value) - 7 / radius,
+                        angleOf(shownTarget.value) + 7 / radius,
+                        innerRadius - 4,
+                        radius + outerBand + 2,
+                      )}
+                    />
+                  </g>
+                )}
+              </g>
+            )}
+          </g>
         </g>
       </svg>
     );
   }
 
-  const lateral = legend === 'left' || legend === 'right';
-  const legendView = legend !== 'none' && bands.length > 0 && (
-    <ChartLegend
-      entries={bands.map((band) => ({ color: band.color, label: segmentName(band), value: rangeText(reading, band) }))}
-      position={legend}
-    />
+  const { position } = reveal;
+  const lateral = position === 'left' || position === 'right';
+  const legendView = position !== 'none' && bands.length > 0 && (
+    <LegendSlot reveal={reveal}>
+      <ChartLegend
+        align={legendAlign}
+        entries={bands.map((band) => ({
+          active: hovered === band.index,
+          color: band.color,
+          label: segmentName(band),
+          value: rangeText(reading, band),
+        }))}
+        onHighlight={(label, anchor, order) => {
+          if (label === null) {
+            setLegendPointer(null);
+            highlight(null);
+          } else if (order !== undefined) {
+            setLegendPointer(anchor ?? null);
+            highlight(bands[order].index!);
+          }
+        }}
+        onPointerAt={setLegendPointer}
+        position={position}
+      />
+    </LegendSlot>
   );
   const tip = tooltip();
-  const { figureProps, titleClassName } = chartRoot(root, {
-    figure: fillHeight
-      ? `${styles.figure} ${chartStyles.figure} ${chartStyles.figureFill}`
-      : `${styles.figure} ${chartStyles.figure}`,
-    title: chartStyles.title,
-  });
+  const { figureProps, titleClassName } = chartRoot(
+    root,
+    {
+      figure: fillHeight
+        ? `${styles.figure} ${chartStyles.figure} ${chartStyles.figureFill}`
+        : `${styles.figure} ${chartStyles.figure}`,
+      title: chartStyles.title,
+    },
+    reveal.figureProps,
+  );
 
   return (
     <figure {...figureProps}>
       <figcaption className={titleClassName}>{title}</figcaption>
 
-      <div className={`${chartStyles.body} ${lateral ? chartStyles.bodyRow : chartStyles.bodyColumn}`}>
-        {(legend === 'top' || legend === 'left') && legendView}
+      <div className={`${chartStyles.body} ${lateral ? chartStyles.bodyRow : chartStyles.bodyColumn}`} ref={body.ref}>
+        {(position === 'top' || position === 'left') && legendView}
 
         <div
           className={`${chartStyles.plot} ${fillHeight ? chartStyles.plotFill : ''}`}
@@ -575,7 +852,12 @@ export function ChartGauge({
           style={fillHeight ? undefined : { minHeight: drawingHeight }}
         >
           {width === 0 || drawingHeight === 0 ? null : showTooltip ? (
-            <ChartTooltip columns={[{ format: reading.formatExact }]} computed="none" {...tip}>
+            <ChartTooltip
+              anchor={legendPointer ?? marks.tooltipAnchor}
+              columns={[{ format: reading.formatExact }]}
+              computed="none"
+              {...tip}
+            >
               {drawing()}
             </ChartTooltip>
           ) : (
@@ -583,7 +865,7 @@ export function ChartGauge({
           )}
         </div>
 
-        {(legend === 'bottom' || legend === 'right') && legendView}
+        {(position === 'bottom' || position === 'right') && legendView}
       </div>
     </figure>
   );

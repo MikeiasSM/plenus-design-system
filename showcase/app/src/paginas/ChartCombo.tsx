@@ -43,6 +43,7 @@ const playground = definirPlayground({
     showDataLabels: 'hidden',
     legend: 'bottom',
     legendAlign: 'center',
+    showLegend: 'visible',
     yAxis: 'visible',
     yAxisRight: 'automático',
     accent: 'nenhuma',
@@ -56,6 +57,7 @@ const playground = definirPlayground({
     { tipo: 'opcoes', nome: 'showDots', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'showDataLabels', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'legend', opcoes: ['top', 'right', 'bottom', 'left', 'none'] },
+    { tipo: 'opcoes', nome: 'showLegend', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
     { tipo: 'opcoes', nome: 'yAxis', opcoes: ['visible', 'onHover', 'hidden'] },
     { tipo: 'opcoes', nome: 'yAxisRight', opcoes: ['automático', 'visible', 'onHover', 'hidden'] },
@@ -74,6 +76,7 @@ const playground = definirPlayground({
         formatValue={FORMATOS[valores.formatValue].formatar}
         legend={valores.legend as ChartLegendPosition}
         legendAlign={valores.legendAlign as ChartLegendAlign}
+        showLegend={valores.showLegend as MarkVisibility}
         onHiddenChange={(ocultas) => registrar(`onHiddenChange: [${ocultas.join(', ')}]`)}
         onHover={(categoria) =>
           registrar(`onHover: ${categoria ? `${categoria.category} (${categoria.index})` : null}`)
@@ -105,6 +108,7 @@ const playground = definirPlayground({
       ['showDataLabels', valores.showDataLabels, 'hidden'],
       ['legend', valores.legend, 'bottom'],
       ['legendAlign', valores.legendAlign, 'center'],
+      ['showLegend', valores.showLegend, 'visible'],
       ['yAxis', valores.yAxis, 'visible'],
       ['yAxisRight', valores.yAxisRight, 'automático'],
       ['accent', accentDa(valores.accent)],
@@ -646,6 +650,13 @@ const cores = resolveSeriesColors([{}, {}]);
       tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
       padrao: "'bottom'",
       descricao: 'Posição da legenda, que aparece a partir de duas séries.',
+    },
+    {
+      nome: 'showLegend',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible'",
+      descricao:
+        'Quando a legenda aparece. Escondida, não reserva lugar: o desenho o ocupa. Em onHover, revela com o ponteiro ou o foco no gráfico, sem mudar a altura da figura. legend="none" vence.',
     },
     {
       nome: 'legendAlign',

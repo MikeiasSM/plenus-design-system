@@ -5,6 +5,7 @@ import {
   formatCurrency,
   resolveSeriesColors,
   type ChartLegendAlign,
+  type MarkVisibility,
   type ChartLegendPosition,
   type ChartPieSlice,
 } from '@plenustech/design-system';
@@ -18,6 +19,7 @@ import {
   accentDa,
   formatarCompacto,
   FORMATOS,
+  VISIBILIDADES,
 } from '../dadosDosGraficos';
 import { DecomposicaoDoPie } from '../estrutura/decomposicao';
 
@@ -33,6 +35,7 @@ const playground = definirPlayground({
     otherLabel: 'Outros',
     legend: 'bottom',
     legendAlign: 'center',
+    showLegend: 'visible',
     accent: 'nenhuma',
     formatValue: 'compacto',
     formatTooltipValue: 'igual',
@@ -44,6 +47,7 @@ const playground = definirPlayground({
     { tipo: 'numero', nome: 'smallSliceThreshold', min: 0, max: 0.2, passo: 0.01 },
     { tipo: 'texto', nome: 'otherLabel' },
     { tipo: 'opcoes', nome: 'legend', opcoes: ['top', 'right', 'bottom', 'left', 'none'] },
+    { tipo: 'opcoes', nome: 'showLegend', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
     { tipo: 'opcoes', nome: 'accent', opcoes: OPCOES_DE_ACCENT },
     { tipo: 'opcoes', nome: 'formatValue', opcoes: Object.keys(FORMATOS) },
@@ -57,6 +61,7 @@ const playground = definirPlayground({
         formatValue={FORMATOS[valores.formatValue].formatar}
         legend={valores.legend as ChartLegendPosition}
         legendAlign={valores.legendAlign as ChartLegendAlign}
+        showLegend={valores.showLegend as MarkVisibility}
         onHiddenChange={(ocultas) => registrar(`onHiddenChange: [${ocultas.join(', ')}]`)}
         onHover={(fatia) => registrar(`onHover: ${fatia ? fatia.label : null}`)}
         otherLabel={valores.otherLabel}
@@ -78,6 +83,7 @@ const playground = definirPlayground({
       ['otherLabel', valores.otherLabel, 'Outros'],
       ['legend', valores.legend, 'bottom'],
       ['legendAlign', valores.legendAlign, 'center'],
+      ['showLegend', valores.showLegend, 'visible'],
       ['accent', accentDa(valores.accent)],
       ['formatValue', expr(FORMATOS[valores.formatValue].codigo)],
       ['formatTooltipValue', FORMATOS[valores.formatTooltipValue] && expr(FORMATOS[valores.formatTooltipValue].codigo)],
@@ -454,6 +460,13 @@ const cores = resolveSeriesColors(receita);
       tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
       padrao: "'bottom'",
       descricao: 'Posição da legenda.',
+    },
+    {
+      nome: 'showLegend',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible'",
+      descricao:
+        'Quando a legenda aparece. Escondida, não reserva lugar: o desenho o ocupa. Em onHover, revela com o ponteiro ou o foco no gráfico, sem mudar a altura da figura. legend="none" vence.',
     },
     {
       nome: 'legendAlign',

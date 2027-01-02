@@ -17,6 +17,7 @@ export interface BulletBandName {
 
 export interface BulletLayoutInput {
   compact: boolean;
+  comparison?: BulletScaleText | null;
   fontSize: number;
   head: GaugeCenter;
   height: number;
@@ -25,6 +26,8 @@ export interface BulletLayoutInput {
   names: readonly BulletBandName[];
   needle: boolean;
   orientation: BulletOrientation;
+  /** Texto da projeção, numa linha própria sob o número. */
+  projection?: string;
   rim: 'start' | 'end' | null;
   scale: readonly BulletScaleText[];
   target: BulletScaleText | null;
@@ -43,7 +46,7 @@ export interface BulletPlaced {
 
 export interface BulletHeadItem {
   anchor: BulletAnchor;
-  line: CenterLine | { kind: 'value'; text: string };
+  line: CenterLine | { kind: 'value'; text: string } | { kind: 'projection'; text: string };
   x: number;
   y: number;
 }
@@ -61,6 +64,7 @@ export interface BulletBar {
 
 export interface BulletLayout {
   bar: BulletBar;
+  comparison: BulletPlaced | null;
   head: BulletHeadItem[];
   headHit: { height: number; width: number };
   height: number;
@@ -109,7 +113,7 @@ function headLayout(input: BulletLayoutInput) {
   const widthOf = (line: BulletHeadItem['line']) =>
     line.kind === 'value'
       ? measure(line.text, valueSize, 600)
-      : line.kind === 'text'
+      : line.kind === 'text' || line.kind === 'projection'
         ? measure(line.text, fontSize, 400)
         : line.kind === 'warn'
           ? measure(`${line.glyph} ${line.text}`, fontSize, 600)
@@ -126,7 +130,10 @@ function headLayout(input: BulletLayoutInput) {
     ...head.lines.map(shortened).filter((line) => widthOf(line) <= width),
   ];
 
-  if (lines.length === 0) {
+  const projection =
+    input.projection && widthOf({ kind: 'projection', text: input.projection }) <= width ? input.projection : undefined;
+
+  if (lines.length === 0 && !projection) {
     return { bottom: 0, hit, items };
   }
 
@@ -153,6 +160,14 @@ function headLayout(input: BulletLayoutInput) {
     cursor += size + ITEM_GAP;
   }
 
+  if (projection) {
+    if (items.length) {
+      baseline += lineHeight + 2;
+    }
+
+    items.push({ anchor: 'start', line: { kind: 'projection', text: projection }, x: 0, y: baseline });
+  }
+
   hit.height = (head.value === undefined ? fontSize : valueSize) + 4;
 
   return { bottom: baseline + 4 + (compact ? 2 : 6), hit, items };
@@ -162,6 +177,7 @@ export function bulletLayout(input: BulletLayoutInput): BulletLayout {
   const { compact, fontSize, lineHeight, measure, names, needle, orientation, rim, scale, target, thickness, ticks } =
     input;
   const { width } = input;
+  const comparison = input.comparison ?? null;
   const rimGap = compact ? 2 : 3;
   const rimWidth = compact ? 3 : 5;
   const rimStart = rim === 'start' ? rimGap + rimWidth : 0;
@@ -174,6 +190,7 @@ export function bulletLayout(input: BulletLayoutInput): BulletLayout {
   const placedNames: BulletLayout['names'] = [];
   const placedScale: BulletPlaced[] = [];
   let placedTarget: BulletPlaced | null = null;
+  let placedComparison: BulletPlaced | null = null;
   const base = { markOverflow, orientation, rimGap, rimWidth, thickness };
 
   if (orientation === 'horizontal') {
@@ -182,7 +199,7 @@ export function bulletLayout(input: BulletLayoutInput): BulletLayout {
     let targetY = 0;
     let namesY = 0;
 
-    if (target) {
+    if (target || comparison) {
       targetY = y + lineHeight / 2;
       y += lineHeight + 1;
     }
@@ -231,21 +248,36 @@ export function bulletLayout(input: BulletLayoutInput): BulletLayout {
       }
     }
 
-    if (target) {
-      const size = textWidth(target.text, 600);
-      const x = target.at * width;
+    const onTargetLine = ({ at, text }: BulletScaleText, size: number) => {
+      const x = at * width;
       const anchor: BulletAnchor = x - size / 2 < 0 ? 'start' : x + size / 2 > width ? 'end' : 'middle';
+      const left = anchor === 'start' ? 0 : anchor === 'end' ? width - size : x - size / 2;
 
-      placedTarget = {
-        anchor,
-        text: target.text,
-        x: anchor === 'start' ? 0 : anchor === 'end' ? width : x,
-        y: targetY,
+      return {
+        box: [left, left + size] as [number, number],
+        placed: { anchor, text, x: anchor === 'start' ? 0 : anchor === 'end' ? width : x, y: targetY },
       };
+    };
+    const targetBox: [number, number][] = [];
+
+    if (target) {
+      const { box, placed } = onTargetLine(target, textWidth(target.text, 600));
+      targetBox.push(box);
+      placedTarget = placed;
+    }
+
+    if (comparison) {
+      const size = textWidth(comparison.text);
+      const { box, placed } = onTargetLine(comparison, size);
+
+      if (size <= width && !overlaps(targetBox, box[0], box[1], LABEL_GAP)) {
+        placedComparison = placed;
+      }
     }
 
     return {
       bar,
+      comparison: placedComparison,
       head: head.items,
       headHit: head.hit,
       height: bottom + 2,
@@ -265,10 +297,12 @@ export function bulletLayout(input: BulletLayoutInput): BulletLayout {
   const fits = (size: number) => drawn + size + 8 <= width;
   const sideNames = names.filter(({ text }) => fits(textWidth(text)));
   const sideTarget = target && fits(textWidth(target.text, 600)) ? target : null;
+  const sideComparison = comparison && fits(textWidth(comparison.text)) ? comparison : null;
   const labelWidth = Math.max(
     0,
     ...sideNames.map(({ text }) => textWidth(text)),
     sideTarget ? textWidth(sideTarget.text, 600) : 0,
+    sideComparison ? textWidth(sideComparison.text) : 0,
   );
   const total = drawn + (labelWidth ? labelWidth + 8 : 0);
   const offset = Math.max(0, (width - total) / 2) + before;
@@ -295,6 +329,15 @@ export function bulletLayout(input: BulletLayoutInput): BulletLayout {
     placedTarget = { anchor: 'start', text: sideTarget.text, x: sideX, y };
   }
 
+  if (sideComparison) {
+    const y = yOf(sideComparison.at);
+
+    if (!overlaps(sideTaken, y - half, y + half, 0)) {
+      sideTaken.push([y - half, y + half]);
+      placedComparison = { anchor: 'start', text: sideComparison.text, x: sideX, y };
+    }
+  }
+
   for (const name of endsFirst(sideNames)) {
     const middle = yOf((name.from + name.to) / 2);
     const reach = ((name.to - name.from) * length) / 2;
@@ -312,6 +355,7 @@ export function bulletLayout(input: BulletLayoutInput): BulletLayout {
 
   return {
     bar,
+    comparison: placedComparison,
     head: head.items,
     headHit: head.hit,
     height,
