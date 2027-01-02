@@ -30,7 +30,7 @@ import '@plenustech/design-system/styles/Select.css';
 
 Para uma tela com `Button`, `InputText`, `Select`, `Dialog` e `Table`, a base e as folhas somam cerca de 11 KB comprimidos com gzip. A base sozinha tem cerca de 3,3 KB e a folha do `Button`, com as que ela importa, cerca de 1,5 KB.
 
-Há uma segunda folha, **opcional**, com a base de página do sistema — tipografia do corpo, títulos, links, controles nativos e barra de rolagem:
+Há uma segunda folha, **opcional**, com a base de página do sistema — tipografia do corpo, títulos, links, controles nativos e barra de rolagem (incluída da `scrollbar.css`):
 
 ```ts
 import '@plenustech/design-system/reset.css';
@@ -50,6 +50,34 @@ A API pública do Design System é definida pelas exportações do ponto de entr
 - `src/index.ts`
 
 Isso permite alterar a organização interna do projeto sem transformar a estrutura de arquivos em uma API pública.
+
+## Barra de rolagem
+
+Os componentes já trazem a barra de rolagem do sistema. A folha `scrollbar.css` leva o mesmo desenho à página e aos contêineres do produto:
+
+```ts
+import '@plenustech/design-system/styles.css';
+import '@plenustech/design-system/scrollbar.css';
+```
+
+Quem importa o `reset.css` já a recebe e não precisa importá-la. A folha depende dos tokens, que vêm no `styles.css` ou no `styles/base.css`.
+
+A barra tem 6px, sem setas e sem trilho. Fica invisível em repouso, aparece suave com o ponteiro na área que rola ou o foco dentro dela e escurece com o ponteiro sobre ela ou ao ser arrastada. Onde não há ponteiro que paire, como no toque, vale a barra do navegador, sem cor em repouso e na cor suave com o foco dentro. Em cores forçadas, fica sempre visível, numa cor do sistema.
+
+- No Firefox, que não aceita a espessura em pixels, vale a barra fina do navegador, na cor suave; a espessura e a cor forte não se aplicam.
+- No macOS, a barra de sobreposição do sistema dá lugar à barra de 6px.
+
+O ajuste é feito por token, no `:root` ou num contêiner: `--pl-scrollbar-size` (espessura), `--pl-scrollbar-thumb` (cor suave) e `--pl-scrollbar-thumb-hover` (cor forte). As cores têm um valor por tema: para trocá-las, declare as duas em cada escopo de tema em uso; com só a suave, a barra volta à cor do sistema sob o ponteiro. Não é necessário CSS próprio com `::-webkit-scrollbar`, e declarar `scrollbar-width` ou `scrollbar-color` num elemento substitui o desenho pelo do navegador. Uma regra global do produto com `::-webkit-scrollbar` ou `scrollbar-*`, carregada depois das folhas da biblioteca, vale também dentro dos componentes; se ela não declara o `:hover` do polegar, a cor forte do sistema aparece sob o ponteiro.
+
+### Esconder a barra
+
+Numa faixa que rola de lado, o atributo `data-scrollbar="hidden"` no elemento que rola esconde a barra. A rolagem continua por roda, toque e teclado.
+
+```html
+<div class="faixa" data-scrollbar="hidden" tabindex="0" role="region" aria-label="Categorias">...</div>
+```
+
+Cabe quando há outra pista de continuidade, como um item cortado na borda, um degradê ou botões de avançar e voltar. Não cabe na rolagem da página, em listas e tabelas verticais nem onde a barra é o único sinal de que há mais conteúdo. Quando a faixa não tem nada focável, ela precisa de `tabindex="0"` e nome acessível para ser rolada pelo teclado.
 
 ## Tema e paleta
 

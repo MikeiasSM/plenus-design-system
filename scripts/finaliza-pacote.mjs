@@ -7,9 +7,11 @@ import { basename, dirname, join, resolve } from 'node:path';
 
 const raiz = resolve(import.meta.dirname, '..');
 
-// O reset e opcional, entao nao entra pelo ponto de entrada e nao vai parar no
-// bundle dos componentes. Ele viaja como arquivo proprio.
-copyFileSync(resolve(raiz, 'src/styles/reset.css'), resolve(raiz, 'dist/reset.css'));
+// O reset e a barra de rolagem sao opcionais, entao nao entram pelo ponto de entrada e nao vao parar no
+// bundle dos componentes. Viajam como arquivos proprios, e o reset importa a outra.
+for (const folha of ['reset.css', 'scrollbar.css']) {
+  copyFileSync(resolve(raiz, 'src/styles', folha), resolve(raiz, 'dist', folha));
+}
 
 // O `tsc` copia para a declaracao os imports de efeito colateral do ponto de
 // entrada, inclusive os de CSS. Esses caminhos nao existem no pacote, e um
@@ -198,5 +200,5 @@ for (const modulo of modulosEmOrdem) {
 }
 
 console.log(
-  `Pacote finalizado: reset copiado, folhas declaradas, ${modulosEmOrdem.length} folhas de componente, ${ajustados} declaracoes com extensao explicita, suite de icones sem mapa, ${nomesDosIcones.length} modulos por icone.`,
+  `Pacote finalizado: reset e scrollbar copiados, folhas declaradas, ${modulosEmOrdem.length} folhas de componente, ${ajustados} declaracoes com extensao explicita, suite de icones sem mapa, ${nomesDosIcones.length} modulos por icone.`,
 );

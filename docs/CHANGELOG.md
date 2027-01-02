@@ -9,15 +9,20 @@ A política de versão está em `CONTRIBUTING.md` §11. Cada versão tem uma se�
 ### Adicionado
 
 - `ChartBullet`: medidor em barra, horizontal ou vertical, de uma medida, com faixas de significado numa linha fina ou ao fundo, meta, variação e legenda com `showLegend`. O valor, cada faixa e a meta respondem em separado, com balão próprio, `onHover` e `onMarkClick`, e `intent="segment"` pinta a barra com a cor da faixa. É `meter` sem `onMarkClick` e `group` com botões com ele.
+- `@plenustech/design-system/scrollbar.css`: folha opcional com a barra de rolagem do sistema para a página e os contêineres do produto, para quem não importa o `reset.css`, que passa a incluí-la.
+- Tokens `--pl-scrollbar-size`, a espessura da barra, e `--pl-scrollbar-thumb-hover`, a cor com o ponteiro sobre ela. O `--pl-scrollbar-thumb` passa a ser a cor suave, abaixo de 3:1; quem já o redefine mantém a cor escolhida na área que rola e, para mantê-la sob o ponteiro, redefine também o novo token.
+- `data-scrollbar="hidden"`: com a `scrollbar.css` ou o `reset.css`, o atributo no elemento que rola esconde a barra, e a rolagem segue por roda, toque e teclado.
+- `pl-verificar`: sugere a folha, os tokens ou o atributo onde o CSS ou o estilo inline do produto desenha ou esconde a barra de rolagem à mão (verificação `barra-de-rolagem`).
 - Índice para agentes e `pl-verificar`: o `ChartBullet` entra na lista de peças, o índice orienta a escolha entre `ChartBullet`, `ChartGauge`, `ChartRadial` e `Meter` e a cor pela faixa, e o achado do `<meter>` nativo passa a indicar `Meter (ou ChartBullet, com faixas e meta)`.
 
 ### Alterado
 
-- Barra de rolagem: mais fina e discreta em toda a interface de quem importa o `reset.css`, ficando mais visível ao passar o ponteiro ou com o foco dentro, como a dos componentes. Antes, a barra era de 10px e sempre visível. No Safari anterior ao 18.2, vale a barra fina do `::-webkit-scrollbar`.
+- Barra de rolagem: desenho novo e único para os componentes e para a página de quem importa o `reset.css`, com 6px, sem setas e sem trilho. Fica invisível em repouso, suave com o ponteiro na área que rola ou o foco dentro dela e mais escura com o ponteiro sobre a barra. No Firefox, que não aceita a espessura, e no toque, vale a barra do navegador, na cor suave; no macOS, a barra de sobreposição do sistema dá lugar à de 6px, que ocupa lugar no contêiner. Uma regra global do produto com `::-webkit-scrollbar` ou `scrollbar-*`, antes anulada nos componentes, passa a valer neles quando carregada depois.
 - O uso do pacote na aplicação (folhas de estilo, tema e paleta, ícones e fontes) passa do `README.md` para o `docs/USO.md`, que viaja no pacote. O `README.md` fica como apresentação, e a descrição do pacote no npm é reescrita.
 
 ### Corrigido
 
+- `dist/docs/tokens.json`: `--pl-type-code-size`, `--pl-type-code-line-height` e `--pl-color-picker-size` saíam com o tipo de cor e passam a medida.
 - `AvatarGroup`: o painel com as pessoas que não cabem passa a ter o recuo de 8px previsto também para quem importa a folha inteira (`styles.css`). Nela, a regra do `Popover` vinha depois e deixava 12px; quem importa as folhas por componente já tinha 8px.
 - `CardMetric.Bar`: o esqueleto do carregamento passa a ter as pontas arredondadas da barra também na folha inteira, pelo mesmo motivo. Só aparece em quem dá altura à barra.
 - Gráficos, no toque: depois de o desenho recarregar com uma marca fixada pelo dedo, tocar nela de novo não a realçava, e tocar fora ou rolar a página não soltava o realce nem avisava `onHover` com `null`. Agora vale também quando o toque ou a rolagem acontece durante a recarga e quando os dados voltam com menos marcas.

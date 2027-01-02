@@ -304,6 +304,7 @@ import { Button, Select } from '${pacote}';
 import '${pacote}/styles/base.css';
 import '${pacote}/styles/Button.css';
 import '${pacote}/styles/Select.css';
+import '${pacote}/scrollbar.css';
 
 createRoot(document.getElementById('raiz')).render(
   <>

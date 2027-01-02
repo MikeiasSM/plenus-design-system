@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { lerCss } from '../test/folha';
+import { lerCss, normalizarCss } from '../test/folha';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
 function arquivos(dir: string, extensao: string): string[] {
@@ -22,45 +22,65 @@ const rolam = arquivos(resolve(raiz, 'components'), '.module.css').filter((camin
 const SEM_BARRA = ['components/navigation/Sidebar/Sidebar.module.css'];
 
 describe('barra de rolagem dos contêineres', () => {
-  it('a classe usa barra fina, polegar transparente em repouso e a cor do token no ponteiro e no foco dentro', () => {
-    const css = ler('utils/scrollbar/scrollbar.module.css');
+  const semComentarios = (caminho: string) =>
+    normalizarCss(readFileSync(resolve(raiz, caminho), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+  const folha = semComentarios('styles/scrollbar.css');
+  const [padrao, webkit] = folha.split('@supports selector(::-webkit-scrollbar)');
 
-    expect(css).toMatch(/\.thin \{\s*scrollbar-width: thin;\s*scrollbar-color: transparent transparent;/);
-    expect(css).toMatch(/\.thin:focus-within \{\s*scrollbar-color: var\(--pl-scrollbar-thumb\) transparent;/);
-    expect(css).toMatch(
-      /@media \(hover: hover\) \{\s*\.thin:hover \{\s*scrollbar-color: var\(--pl-scrollbar-thumb\) transparent;/,
-    );
-    expect(css).not.toContain('::-webkit-scrollbar');
-  });
-
-  it('o reset aplica a mesma barra fina à página toda, e o ::-webkit-scrollbar só vale onde o padrão não existe', () => {
-    const reset = ler('styles/reset.css');
-    const [padrao, antigo] = reset.split('@supports not (scrollbar-width: thin)');
-
-    expect(padrao).toMatch(/\* \{\s*scrollbar-width: thin;\s*scrollbar-color: transparent transparent;/);
-    expect(padrao).toMatch(/\*:focus-within \{\s*scrollbar-color: var\(--pl-scrollbar-thumb\) transparent;/);
+  it('parte da barra fina do navegador, que aparece com o foco dentro e com o ponteiro na área', () => {
     expect(padrao).toMatch(
-      /@media \(hover: hover\) \{\s*\*:hover \{\s*scrollbar-color: var\(--pl-scrollbar-thumb\) transparent;/,
+      /\* \{ --_scrollbar-thumb: transparent; scrollbar-width: thin; scrollbar-color: var\(--_scrollbar-thumb\) transparent; \}/,
     );
-    expect(padrao).not.toContain('::-webkit-scrollbar');
-    expect(antigo).toMatch(/::-webkit-scrollbar \{\s*width: 6px;\s*height: 6px;/);
-    expect(antigo).toMatch(/::-webkit-scrollbar-thumb \{\s*background: transparent;/);
-    expect(antigo).toMatch(/\*:hover::-webkit-scrollbar-thumb \{\s*background: var\(--pl-scrollbar-thumb\);/);
-    expect(reset).not.toContain('--pl-color-border-strong');
+    expect(padrao).toMatch(/\*:focus-within \{ --_scrollbar-thumb: var\(--pl-scrollbar-thumb\); \}/);
+    expect(padrao).toMatch(
+      /@media \(hover: hover\) \{ \*:hover \{ --_scrollbar-thumb: var\(--pl-scrollbar-thumb\); \} $/,
+    );
   });
 
-  it('o token tem um valor por tema, recalculado em cada escopo', () => {
-    const scroll = ler('tokens/semantic/scroll.css');
+  it('com ponteiro que paira, desenha a barra de 6px, sem setas e sem trilho', () => {
+    expect(webkit).toMatch(/^ \{ \* \{ scrollbar-width: auto; scrollbar-color: auto; \}/);
+    expect(webkit).toMatch(
+      /::-webkit-scrollbar \{ width: var\(--pl-scrollbar-size\); height: var\(--pl-scrollbar-size\); \}/,
+    );
+    expect(webkit).toMatch(/::-webkit-scrollbar-button \{ display: none; \}/);
+    expect(webkit).toMatch(/::-webkit-scrollbar-track, ::-webkit-scrollbar-corner \{ background: transparent; \}/);
+    expect(webkit).toMatch(/::-webkit-scrollbar-thumb \{ background: var\(--_scrollbar-thumb\);/);
+    expect(webkit).toMatch(
+      /::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active \{ background: var\(--pl-scrollbar-thumb-hover\); \}/,
+    );
+    expect(webkit).toMatch(/@media \(forced-colors: active\) \{[^{}]*\{ background: CanvasText; \}/);
+    expect(webkit).not.toMatch(/:hover::-webkit/);
+  });
 
-    expect(scroll).toMatch(
-      /:root,\s*\[data-theme='light'\] \{\s*--pl-scrollbar-thumb: color-mix\(in srgb, var\(--pl-color-text\) 54%, transparent\)/,
-    );
-    expect(scroll).toMatch(
-      /\[data-theme='dark'\] \{\s*--pl-scrollbar-thumb: color-mix\(in srgb, var\(--pl-color-text\) 37%, transparent\)/,
-    );
-    expect(scroll).toMatch(
-      /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme\]\) \{\s*--pl-scrollbar-thumb: color-mix\(in srgb, var\(--pl-color-text\) 37%, transparent\)/,
-    );
+  it('esconde a barra de quem pede com data-scrollbar="hidden"', () => {
+    expect(webkit).toMatch(/\[data-scrollbar='hidden'\] \{ scrollbar-width: none; \}/);
+    expect(webkit).toMatch(/\[data-scrollbar='hidden'\]::-webkit-scrollbar \{ display: none; \}/);
+  });
+
+  it('a classe dos componentes tem o mesmo desenho da folha da página', () => {
+    const daPagina = folha.split(" [data-scrollbar='hidden']")[0];
+    const naClasse = daPagina.replace(/(?<=^|[{},] ?)(\*|(?=::-webkit-))/g, ':where(.thin)');
+
+    expect(semComentarios('utils/scrollbar/scrollbar.module.css')).toBe(naClasse);
+  });
+
+  it('o reset inclui a folha, sem desenho próprio', () => {
+    const reset = ler('styles/reset.css');
+
+    expect(reset).toContain("@import './scrollbar.css';");
+    expect(reset).not.toMatch(/scrollbar-(width|color)|::-webkit-scrollbar/);
+  });
+
+  it('os tokens têm um valor por tema, recalculado em cada escopo', () => {
+    const scroll = ler('tokens/semantic/scroll.css');
+    const cores = (suave: number, forte: number) =>
+      `--pl-scrollbar-thumb: color-mix(in srgb, var(--pl-color-text) ${suave}%, transparent); ` +
+      `--pl-scrollbar-thumb-hover: color-mix(in srgb, var(--pl-color-text) ${forte}%, transparent);`;
+
+    expect(scroll).toContain(':root { --pl-scrollbar-size: 6px; }');
+    expect(scroll).toContain(`:root, [data-theme='light'] { ${cores(24, 54)}`);
+    expect(scroll).toContain(`[data-theme='dark'] { ${cores(16, 37)}`);
+    expect(scroll).toContain(`@media (prefers-color-scheme: dark) { :root:not([data-theme]) { ${cores(16, 37)}`);
     expect(ler('styles/tokens.css')).toContain("@import '../tokens/semantic/scroll.css';");
   });
 
