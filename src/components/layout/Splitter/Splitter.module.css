@@ -1,0 +1,202 @@
+.root {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.root[data-orientation='vertical'],
+.root[data-orientation='stacked'] {
+  flex-direction: column;
+}
+
+.root[data-orientation='stacked'] {
+  min-height: 0;
+}
+
+.root[data-dragging] {
+  user-select: none;
+}
+
+/* Sem isto, o iframe de um painel engole o ponteiro no meio do arrasto. */
+.root[data-dragging] iframe {
+  pointer-events: none;
+}
+
+/* `isolation`: o que se empilha dentro de um painel, como a divisória aninhada, fica sob a divisória de fora. */
+.panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  isolation: isolate;
+}
+
+.panel[data-collapsed] {
+  overflow: hidden;
+}
+
+/* Recolhido a zero: o respiro e a borda que o produto pôs no painel segurariam uma faixa à vista. */
+.root[data-orientation='horizontal'] > .panel[data-collapsed][inert] {
+  padding-inline: 0 !important;
+  border-inline-width: 0 !important;
+}
+
+.root[data-orientation='vertical'] > .panel[data-collapsed][inert] {
+  padding-block: 0 !important;
+  border-block-width: 0 !important;
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--pl-color-primary-strong);
+  outline-offset: -2px;
+}
+
+.root[data-orientation='stacked'] > .panel + .panel {
+  border-top: 1px solid var(--pl-color-border);
+}
+
+.separator {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 1px;
+  background: var(--pl-color-border-strong);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.root[data-orientation='vertical'] > .separator {
+  cursor: row-resize;
+}
+
+/* Área de toque de 25px, centrada na linha. */
+.separator::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline: -12px;
+}
+
+.root[data-orientation='vertical'] > .separator::before {
+  inset: -12px 0;
+}
+
+/* Com ponteiro fino, 12px bastam, e a área não cobre a barra de rolagem de um lado nem os controles do outro. */
+@media (hover: hover) and (pointer: fine) {
+  .separator::before {
+    inset-inline: -3px -8px;
+  }
+
+  .root[data-orientation='vertical'] > .separator::before {
+    inset: -3px 0 -8px;
+  }
+}
+
+.separator::after {
+  content: '';
+  position: absolute;
+  inset: 0 -1px;
+  transition: background-color var(--pl-speed-1) var(--pl-ease);
+}
+
+.root[data-orientation='vertical'] > .separator::after {
+  inset: -1px 0;
+}
+
+@media (hover: hover) {
+  .separator:hover::after {
+    background: var(--pl-color-primary-strong);
+  }
+}
+
+.separator:focus-visible {
+  outline: none;
+}
+
+.separator:focus-visible::after,
+.separator[data-dragging]::after {
+  background: var(--pl-color-primary-strong);
+}
+
+.separator:focus-visible::after {
+  inset: 0 -2px;
+}
+
+.root[data-orientation='vertical'] > .separator:focus-visible::after {
+  inset: -2px 0;
+}
+
+.handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 7px;
+  height: 32px;
+  border: 1px solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius-full);
+  background: var(--pl-color-surface);
+  transform: translate(-50%, -50%);
+}
+
+.root[data-orientation='vertical'] > .separator > .handle {
+  width: 32px;
+  height: 7px;
+}
+
+.separator:focus-visible > .handle,
+.separator[data-dragging] > .handle {
+  border-color: var(--pl-color-primary-strong);
+  background: var(--pl-color-primary-container);
+}
+
+.root[data-disabled] > .separator {
+  background: var(--pl-color-border);
+  cursor: default;
+}
+
+.root[data-disabled] > .separator::before,
+.root[data-disabled] > .separator::after,
+.root[data-disabled] > .separator > .handle {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .separator::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .separator {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .separator:focus-visible::after,
+  .separator[data-dragging]::after {
+    background: Highlight;
+  }
+
+  @media (hover: hover) {
+    .separator:hover::after {
+      background: Highlight;
+    }
+  }
+
+  .handle {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .separator:focus-visible > .handle,
+  .separator[data-dragging] > .handle {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .panel:focus-visible {
+    outline-color: Highlight;
+  }
+}

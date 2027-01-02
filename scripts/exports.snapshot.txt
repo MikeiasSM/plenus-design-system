@@ -2,7 +2,7 @@
 # Cada entrada, por modo de resolucao do consumidor: nomes exportados em execucao e so como tipo.
 
 ## . (bundler)
-### execucao (194)
+### execucao (197)
 Accordion
 ActivityFeed
 Alert
@@ -45,7 +45,9 @@ ColorField
 ColorPicker
 Columns
 ComboBox
+CommandPalette
 Container
+ContextMenu
 CopyField
 DataGrid
 DatePicker
@@ -146,6 +148,7 @@ SortableList
 Sparkline
 Spinner
 SplitButton
+Splitter
 Stack
 Steps
 Switch
@@ -197,7 +200,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (529)
+### tipo (539)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -427,8 +430,15 @@ ComboBoxOption
 ComboBoxProps
 ComboBoxSingleProps
 ComboBoxSize
+CommandGroup
+CommandItem
+CommandPaletteLabels
+CommandPaletteProps
 CompactNotation
 ContainerProps
+ContextMenuNative
+ContextMenuOpenDetails
+ContextMenuProps
 CopyFieldLabels
 CopyFieldProps
 CreatePaletteOptions
@@ -579,6 +589,7 @@ PaletteMeasure
 PaletteRole
 PaletteScope
 PaletteTheme
+PanelSize
 PinInputProps
 PinInputSize
 PinInputType
@@ -651,6 +662,8 @@ SpinnerProps
 SpinnerSize
 SplitButtonProps
 SplitButtonVariant
+SplitterPanelProps
+SplitterProps
 StackAlign
 StackDirection
 StackGap
@@ -729,7 +742,7 @@ UseToastResult
 VisuallyHiddenProps
 
 ## . (node16)
-### execucao (194)
+### execucao (197)
 Accordion
 ActivityFeed
 Alert
@@ -772,7 +785,9 @@ ColorField
 ColorPicker
 Columns
 ComboBox
+CommandPalette
 Container
+ContextMenu
 CopyField
 DataGrid
 DatePicker
@@ -873,6 +888,7 @@ SortableList
 Sparkline
 Spinner
 SplitButton
+Splitter
 Stack
 Steps
 Switch
@@ -924,7 +940,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (529)
+### tipo (539)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -1154,8 +1170,15 @@ ComboBoxOption
 ComboBoxProps
 ComboBoxSingleProps
 ComboBoxSize
+CommandGroup
+CommandItem
+CommandPaletteLabels
+CommandPaletteProps
 CompactNotation
 ContainerProps
+ContextMenuNative
+ContextMenuOpenDetails
+ContextMenuProps
 CopyFieldLabels
 CopyFieldProps
 CreatePaletteOptions
@@ -1306,6 +1329,7 @@ PaletteMeasure
 PaletteRole
 PaletteScope
 PaletteTheme
+PanelSize
 PinInputProps
 PinInputSize
 PinInputType
@@ -1378,6 +1402,8 @@ SpinnerProps
 SpinnerSize
 SplitButtonProps
 SplitButtonVariant
+SplitterPanelProps
+SplitterProps
 StackAlign
 StackDirection
 StackGap
@@ -1456,7 +1482,7 @@ UseToastResult
 VisuallyHiddenProps
 
 ## . (node10)
-### execucao (194)
+### execucao (197)
 Accordion
 ActivityFeed
 Alert
@@ -1499,7 +1525,9 @@ ColorField
 ColorPicker
 Columns
 ComboBox
+CommandPalette
 Container
+ContextMenu
 CopyField
 DataGrid
 DatePicker
@@ -1600,6 +1628,7 @@ SortableList
 Sparkline
 Spinner
 SplitButton
+Splitter
 Stack
 Steps
 Switch
@@ -1651,7 +1680,7 @@ useColorScheme
 useSidebar
 useToast
 useTour
-### tipo (529)
+### tipo (539)
 AccordionAppearance
 AccordionHeaderStyle
 AccordionHeadingLevel
@@ -1881,8 +1910,15 @@ ComboBoxOption
 ComboBoxProps
 ComboBoxSingleProps
 ComboBoxSize
+CommandGroup
+CommandItem
+CommandPaletteLabels
+CommandPaletteProps
 CompactNotation
 ContainerProps
+ContextMenuNative
+ContextMenuOpenDetails
+ContextMenuProps
 CopyFieldLabels
 CopyFieldProps
 CreatePaletteOptions
@@ -2033,6 +2069,7 @@ PaletteMeasure
 PaletteRole
 PaletteScope
 PaletteTheme
+PanelSize
 PinInputProps
 PinInputSize
 PinInputType
@@ -2105,6 +2142,8 @@ SpinnerProps
 SpinnerSize
 SplitButtonProps
 SplitButtonVariant
+SplitterPanelProps
+SplitterProps
 StackAlign
 StackDirection
 StackGap

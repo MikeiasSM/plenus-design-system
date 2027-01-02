@@ -209,6 +209,8 @@ export const familias: readonly Familia[] = [
       componente('Popover', 'Conteúdo ancorado a um gatilho, sem bloquear a página.'),
       componente('Tooltip', 'Descrição curta de um elemento, exibida no ponteiro ou no foco.'),
       componente('Menu', 'Lista de ações disparada por um gatilho.'),
+      componente('CommandPalette', 'Busca de comandos e páginas num diálogo, com teclado e atalho de abertura.'),
+      componente('ContextMenu', 'As ações de um alvo no botão direito, na tecla de menu ou no toque longo.'),
       componente('Tour', 'Tour guiado de uma tela, em passos curtos que apontam seus elementos.', {
         importa: 'Tour, TourProvider, useTour',
       }),
@@ -230,6 +232,7 @@ export const familias: readonly Familia[] = [
       componente('Stack', 'Pilha flex que espaça os filhos num eixo.'),
       componente('Grid', 'Grade de colunas iguais que se ajusta à própria largura.'),
       componente('Container', 'Coluna de conteúdo centrada, com largura máxima.'),
+      componente('Splitter', 'Painéis separados por divisórias arrastáveis, que a pessoa reparte.'),
     ],
   },
   {

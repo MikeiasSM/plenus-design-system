@@ -659,3 +659,26 @@ describe('Table hideBelow em pixels', () => {
     expect(html).toContain('data-precedence="pl-table"');
   });
 });
+
+describe('Table.Row', () => {
+  it('repassa os atributos data-* à linha, sem tirar a classe dela', () => {
+    render(
+      <Table label="Membros" rows={membros}>
+        <Table.Header>
+          <Table.Column id="nome">Nome</Table.Column>
+        </Table.Header>
+        <Table.Body emptyTitle="Nenhum membro encontrado" items={membros}>
+          {(membro) => (
+            <Table.Row data-member={membro.id} id={membro.id}>
+              <Table.Cell>{membro.nome}</Table.Cell>
+            </Table.Row>
+          )}
+        </Table.Body>
+      </Table>,
+    );
+
+    const linha = screen.getByRole('row', { name: 'Ana Prado' });
+    expect(linha).toHaveAttribute('data-member', '1');
+    expect(linha).toHaveClass(styles.row);
+  });
+});

@@ -242,6 +242,8 @@ A altura da área rolável do `DataGrid` vem de `height`. Em pixels, a calha da 
 
 O `Table` não desenha contorno externo. O contorno pertence a quem o envolve, normalmente um `Card`. Fora de um contêiner com borda, a tabela fica solta na página: a faixa do cabeçalho não tem linha em cima. A dica do `help` do título abre embaixo dele, onde cobre só o respiro da primeira linha, e não os filtros e o cabeçalho de página que costumam ficar em cima da tabela; sem espaço embaixo, ela inverte sozinha. A `Table` não rola na vertical: com muitas linhas em altura limitada, como o corpo de um `Card` de altura imposta, o excesso é cortado. Para esse caso, use o `DataGrid` com `height="fill"`. A coluna com `hideBelow` sai quando a largura da própria tabela, a do envoltório que rola e que vem do elemento pai, chega ao breakpoint do sistema que ele nomeia, medido por container query e não na janela: `sm` é 900px, `md` é 1180px e `lg` é 1280px. Uma tabela de 745px numa janela de 1280px esconde a coluna `lg`. O envoltório é o contêiner da medida, então uma `Table` dentro de um pai que se ajusta ao conteúdo, como uma coluna `auto` de `grid` ou um item flex sem largura, encolhe a zero: dê ao pai a largura, como `width: 100%` ou `flex: 1` com `min-width: 0` no item flex. O HTML sai com a coluna escondida pelo CSS, sem JavaScript, no servidor e na hidratação. O `hideBelow` também aceita uma largura em pixels, como `hideBelow={640}`, para a coluna sair numa medida que não é breakpoint do sistema: a regra `@container (max-width: 640px)` vai num `<style>` com `href` e `precedence` do React 19, que sobe ao `<head>` uma vez por valor, por mais colunas e tabelas que o usem, e sai no HTML do servidor antes da tabela, então a coluna também nasce escondida sem JavaScript. A coluna e as células levam o valor em `data-hide-below`, como os breakpoints.
 
+A `Table.Row` repassa à `tr` os atributos `data-*`, como o que identifica a linha num `ContextMenu` em volta da tabela (seção 9). Os demais atributos não são repassados.
+
 O fundo da `Table` é o `--pl-color-surface`, o do `Card`. Sobre outra superfície, como uma faixa em `--pl-color-surface-muted` ou um painel com fundo próprio, `surface="inherit"` tira o fundo da tabela e deixa o do cabeçalho translúcido, um véu de 4% da cor do texto, que escurece no tema claro e clareia no escuro sobre qualquer fundo. Com `stickyHeader`, o cabeçalho que gruda passa por cima das linhas: o véu fica sobre a cor opaca de `--table-surface`, que o produto define com a cor da superfície em volta, num ancestral ou na `className` da tabela; sem ela, o cabeçalho continua translúcido.
 
 A `Table.Toolbar` é a barra acima da tabela, com a busca e as ações dela. Ela pode vir como irmã antes da `Table` ou como filha dela; como filha, a `Table` a desenha antes do `<table>`, no mesmo contêiner, e o HTML segue válido; nos dois casos, ela fica parada quando a tabela rola de lado. É um grupo rotulado (`label`), e não `role="toolbar"`, que pede navegação por setas entre os controles e impede o uso do campo de texto da busca. O primeiro filho, em geral a busca, cresce até 360px; os demais ficam ao lado, e tudo quebra de linha quando falta espaço. Os itens se alinham pela base, para o campo com rótulo visível não esticar os controles ao lado. O respiro lateral é o da margem da tabela, para a busca alinhar com a primeira coluna.
@@ -746,6 +748,8 @@ import { Link } from 'react-router-dom';
 | `Popover` | Conteúdo ancorado a um gatilho, sem bloquear a página. | Disponível |
 | `Tooltip` | Descrição curta de um elemento, exibida no ponteiro ou no foco. | Disponível |
 | `Menu` | Lista de ações disparada por um gatilho. | Disponível |
+| `CommandPalette` | Busca de comandos e páginas num diálogo, operada pelo teclado, com atalho de abertura opcional. | Disponível |
+| `ContextMenu` | As ações de um alvo no botão direito, na tecla de menu ou no toque longo. Complementa um caminho visível. | Disponível |
 | `Tour` | Tour guiado de uma tela, em passos curtos que apontam seus elementos. | Disponível |
 
 `Drawer` e `Dialog` são a mesma interação modal — fundo oculto à tecnologia assistiva, com o foco preso, e Escape fecha — e dividem a mecânica. Ao abrir, o foco vai ao primeiro elemento focável, que, com `title`, é o botão Fechar do cabeçalho; para começar num campo, dê `autoFocus` a ele. Ao fechar, o foco volta a quem abriu. O `Dialog` mantém em volta do cartão um respiro de 16px ou a safe area, o que for maior, limita a altura a `100dvh` menos esse respiro, e acompanha a barra do navegador e o teclado virtual no celular; o `Drawer` respeita a safe area na borda em que se prende, no topo e no pé. A fronteira é a tarefa: o `Dialog` interrompe para uma decisão ou um formulário curto; o `Drawer` abre ao lado da página para editar ou detalhar um item sem sair da página, e comporta conteúdo longo. Um painel que fica ao lado do conteúdo sem bloquear a página não é `Drawer`: é o `SidePanel`. Ele abre de qualquer lado e empurra o conteúdo, que continua usável, sem foco preso nem fundo inerte. Em largura estreita, abaixo de 900px, onde não há espaço para empurrar, o `SidePanel` passa a ser modal, como o `Drawer`: foco preso, fundo inerte, Escape fecha e a página não rola. Dentro de um `SidebarProvider` ou de um `AppShell`, o ponto de virada é o `narrowBelow` deles, para o painel e a navegação mudarem de forma na mesma largura; o `narrowBelow` do próprio `SidePanel` vale sobre os dois. As propriedades (`id`, `className`, `data-*`, `aria-*` e as demais) chegam ao elemento do painel nas duas larguras.
@@ -775,6 +779,204 @@ No `Dialog`, no `Drawer` e no `Popover`, os manipuladores do produto no elemento
 Os overlays em portal vão ao `document.body`, e por isso herdam o tema e a paleta do documento, e não os da subárvore do gatilho. Para herdá-los, o produto indica o elemento de destino. O `PortalProvider` recebe o elemento em `container` e vale para todos os overlays abaixo dele: `Dialog`, `Drawer`, `Popover`, `Tooltip`, `Menu` e seus submenus, `Toolbar` ancorada, `ChartTooltip`, os painéis de `Select`, `ComboBox`, `DatePicker`, `DateTimePicker` e `TimePicker`, e o canto do `ToastRegion` quando o destino foi escolhido. Cada um aceita também `portalContainer`, que vale sobre o provider. O elemento chega por `ref` em estado (`useState` e `ref={setContainer}`), porque o provider precisa dele depois da montagem; com `null`, o destino é o `document.body`. Um destino com `transform` ou `contain` cria o bloco de contenção dos elementos de posição fixa, e a posição do overlay passa a contar a partir dele. Os painéis ancorados (`Popover`, `Menu`, `Toolbar` ancorada e os painéis de `Select`, `ComboBox`, `DatePicker`, `DatePickerRange`, `DateTimePicker` e `TimePicker`) ficam na camada `--pl-z-popover` (130), acima do `Dialog` (`--pl-z-modal`, 100) e do canto de avisos (`--pl-z-toast`, 110); a dica do `Tooltip` fica no maior entre `--pl-z-tooltip` e `--pl-z-popover`, e nunca embaixo de um painel. Essa ordem só vale entre elementos do mesmo contexto de empilhamento: o destino do portal não pode ficar dentro de um elemento que crie outro contexto, como um com `transform`, `filter`, `opacity` menor que 1, `isolation: isolate` ou `z-index` posicionado, senão os painéis ficam presos à camada desse elemento.
 
 O `Tour` apresenta uma tela em passos curtos, quando a pessoa pede: ele nunca abre sozinho, e o produto o oferece num botão de ajuda ou por `useTour().start(id)`. Não é `Popover` nem `Tooltip`: é uma sequência com começo e fim, e cada passo é um diálogo nomeado pelo título, com o texto e o "Passo N de M" na descrição. O recorte no fundo não chega ao leitor de tela, e por isso o texto diz qual é o elemento apontado. Modal por padrão: o resto da página fica oculto à tecnologia assistiva, o Tab circula no painel e o clique não chega à página, para o painel nunca cobrir o foco. Com `modal={false}`, a página continua usável e o painel não cobre o alvo. O passo que espera uma ação (`advanceOn: 'click'`) é sempre não modal: o foco vai ao alvo, que ganha a descrição do passo, e o tour segue quando a pessoa o usa. O Esc e o Fechar encerram o tour inteiro, e o clique no fundo não fecha. Até 5 passos, e de preferência 3: acima disso, o tour avisa em desenvolvimento. O que é do produto fica com ele: o texto, quando e a quem oferecer, onde guardar o "já visto" (o `storage` do `TourProvider`, de preferência no servidor, por usuário), o limite de repetição e o destino dos eventos. O painel fica na camada `--pl-z-popover`, e o fundo usa `--pl-tour-scrim`, com `--pl-color-scrim` como reserva. O fundo e o bloqueio do passo modal são camada de cima, como o painel (`data-react-aria-top-layer`): o toque neles não conta como toque fora de uma gaveta ou de um diálogo que o passo abriu. O alvo só é aceito à vista, fora de uma área inerte (`[inert]`), como um submenu ou um painel fechados, e parado: enquanto o próprio alvo ou um ancestral está numa animação ou transição com fim, o passo espera, dentro do `targetTimeout`. Os pontos do progresso que não cabem ao lado das ações ficam ocultos; o "Passo N de M" continua inteiro.
+
+### CommandPalette
+
+A paleta é um `Dialog` sem cabeçalho, preso ao topo, com um campo que é um combobox e a lista de comandos abaixo. Serve para chegar a um comando ou a uma página digitando, de qualquer tela. Os comandos são do produto: a paleta não os descobre, não registra os atalhos deles e não guarda histórico.
+
+**Quando usar.** Muitas ações e destinos, usados com frequência por quem trabalha no teclado. Ela é um segundo caminho: a navegação e os botões continuam na tela, porque no toque não há atalho e quem não conhece o comando não o procura. Para escolher um valor de um formulário, a peça é o `ComboBox`; para as ações de um gatilho, o `Menu`; para buscar registros como conteúdo da página, um `InputText` com a lista de resultados na própria tela.
+
+```tsx
+const [aberta, setAberta] = useState(false);
+
+<Button onClick={() => setAberta(true)}>Buscar</Button>
+<CommandPalette
+  items={[
+    { key: 'novo', label: 'Novo pedido', keywords: ['criar', 'venda'], onSelect: criarPedido },
+    {
+      key: 'ir',
+      title: 'Ir para',
+      items: [{ key: 'relatorios', label: 'Relatórios', href: '/relatorios' }],
+    },
+  ]}
+  onOpenChange={setAberta}
+  open={aberta}
+  shortcut="Mod+K"
+/>
+```
+
+| Propriedade | Padrão | Efeito |
+| --- | --- | --- |
+| `items` | obrigatória | `CommandItem` e `CommandGroup`, na ordem em que aparecem. Itens soltos seguidos formam um bloco sem título. |
+| `open`, `defaultOpen`, `onOpenChange` | `false` | Abertura controlada ou não. `onOpenChange` avisa cada abertura e fechamento pedidos. |
+| `shortcut` | nenhum | Atalho que abre e fecha, como `Mod+K`. Sem ele, nada é escutado. |
+| `shortcutInFields` | `true` | O atalho vale dentro de campo de texto, quando tem Ctrl, ⌘ ou Alt. |
+| `closeOnSelect` | `true` | Fecha ao escolher; `false` mantém aberta, para escolhas em sequência. |
+| `onItemSelect` | | Toda escolha, antes do `onSelect` do item, como para registrar o recente. |
+| `recentItems` | nenhum | Grupo "Recentes", só na primeira lista e sem termo. O produto monta e guarda. |
+| `onSearch` | | Busca do produto; desliga o filtro local da primeira lista. |
+| `searchDelay` | `250` | Espera, em ms, depois da última tecla, antes do `onSearch`. |
+| `loading` | `false` | Linha de espera no lugar das opções, só na primeira lista. |
+| `label` | `'Paleta de comandos'` | Nome do diálogo e da lista. |
+| `placeholder` | `'Buscar comando'` | Texto e nome do campo. |
+| `emptyMessage` | `'Nenhum resultado'` | Texto sem itens para o termo. |
+| `footer` | nenhum | Rodapé, como as dicas de tecla. |
+| `labels` | português | `back`, `close`, `loading`, `opensList`, `recent` e `results(count)`. |
+| `size` | `'md'` | Largura do diálogo, como no `Dialog`. |
+| `fullScreenBelow` | `640` | Abaixo desta largura de janela, em px, ocupa a tela, com botão Fechar; `0` desliga. |
+| `portalContainer` | | Destino do overlay, como no `Dialog`. |
+| `as` | `'a'` | Componente de link, para os itens com `href` ou `linkProps`. |
+
+As demais propriedades nativas, como `className`, `data-*` e `ref`, vão ao diálogo.
+
+| Campo do item | Efeito |
+| --- | --- |
+| `key`, `label` | Identidade e texto. Obrigatórios. |
+| `keywords` | Termos que também casam no filtro local, como sinônimos. |
+| `icon` | Ícone decorativo antes do texto. |
+| `detail` | Valor curto à direita, que entra no nome da opção. |
+| `shortcut` | Atalho mostrado com o `Kbd` e anunciado. A paleta não o registra. |
+| `tone` | `'danger'`, para a ação que destrói. A paleta não pede confirmação. |
+| `disabled` | Fica visível, as setas o pulam e não pode ser escolhido. |
+| `href`, `linkProps` | O item é um link, conforme a seção "Link da aplicação". |
+| `items` | O item abre outra lista, e o `onSelect` não é chamado. |
+| `onSelect` | A ação. Roda depois de a paleta fechar e devolver o foco; com `closeOnSelect={false}`, na hora. |
+
+O `CommandGroup` é `{ key, title?, items }`; o título é visível e nomeia o grupo.
+
+**Filtro.** Sem `onSearch`, o filtro é local, sobre `label` e `keywords`, sem distinguir acento nem caixa, e mantém a ordem declarada: não há ordenação por relevância. O trecho que casa no `label` é destacado. Não há limite nem virtualização; listas grandes pedem `onSearch`.
+
+**Páginas.** Um item com `items` abre outra lista, com o nome dele no lugar da lupa. Volta-se por esse botão, pelo Esc ou pelo Backspace com o campo vazio. Os itens da página precisam já estar carregados: ela filtra localmente, e `onSearch`, `loading` e `recentItems` valem só na primeira lista.
+
+**Teclado.** O foco fica no campo, e a opção ativa segue por `aria-activedescendant`. Seta para cima e para baixo percorrem as opções habilitadas, sem dar a volta; Page Up e Page Down andam 8; Enter escolhe; Home e End movem o cursor no campo. Esc volta da página ou fecha a paleta. Ctrl ou ⌘ com clique num item de link abre outra aba, e a paleta fica aberta.
+
+**Atalho.** `Mod` é Ctrl, ou ⌘ no macOS; as teclas se ligam por `+`, como em `Mod+Shift+P`, e mais de um atalho se separa por espaço ou vírgula. A escolha do atalho é do produto. Um espaço no lugar do `+` cria dois atalhos (`Ctrl K` abre com a tecla K sozinha), e o navegador retém Ctrl ou ⌘ com N, T e W, que a página não recebe. Atalho sem modificador nunca vale dentro de campo de texto. A tecla já tratada pelo produto, com `preventDefault`, não abre a paleta.
+
+**Acessibilidade.** Diálogo modal nomeado por `label`, com o foco preso e devolvido a quem abriu. O campo é um `combobox` e a lista, um `listbox` com os grupos; o nome da opção junta `label`, `detail` e, no item com página, "abre outra lista". Uma região de status anuncia a contagem de resultados, o vazio e a espera.
+
+**Busca no servidor e recentes.** Com `onSearch`, o termo é avisado depois de `searchDelay`, a espera aparece desde a digitação e apagar o campo avisa na hora, com `''`. Nada é avisado ao abrir nem ao fechar: o resultado anterior é o produto que descarta. A resposta atrasada também é dele, como com o `AbortController`.
+
+```tsx
+const [resultados, setResultados] = useState<readonly CommandItem[] | null>(null);
+const [carregando, setCarregando] = useState(false);
+const [recentes, setRecentes] = useState<string[]>(lerRecentes);
+const pedido = useRef<AbortController | null>(null);
+
+async function buscar(termo: string) {
+  pedido.current?.abort();
+  pedido.current = null;
+
+  if (!termo) {
+    setResultados(null);
+    setCarregando(false);
+    return;
+  }
+
+  const controle = new AbortController();
+  pedido.current = controle;
+  setCarregando(true);
+
+  try {
+    const achados = await procurar(termo, controle.signal);
+    if (!controle.signal.aborted) setResultados(achados.map(paraItem));
+  } catch (erro) {
+    if (!controle.signal.aborted) setResultados([]);
+  } finally {
+    if (!controle.signal.aborted) setCarregando(false);
+  }
+}
+
+<CommandPalette
+  items={resultados ?? comandos}
+  loading={carregando}
+  onItemSelect={(item) => setRecentes((atuais) => guardarRecente(atuais, item.key))}
+  onOpenChange={(aberta) => {
+    if (!aberta) buscar('');
+  }}
+  onSearch={buscar}
+  recentItems={recentes.flatMap((chave) => itensDeComando.find((item) => item.key === chave) ?? [])}
+  shortcut="Mod+K"
+/>;
+```
+
+`procurar`, `paraItem`, `itensDeComando` (os comandos sem os grupos), `lerRecentes` e `guardarRecente` são do produto, que decide o que entra nos recentes, quantos e onde ficam.
+
+### ContextMenu
+
+O painel do `Menu`, com os mesmos itens, seções, submenus e teclado, aberto sobre um alvo pelo botão direito, pela tecla de menu, por Shift+F10 ou pelo toque longo.
+
+**Quando usar.** Atalho para as ações de uma linha, um cartão ou uma área de trabalho. **Nunca é o único caminho:** o leitor de tela não anuncia que o menu existe, e no toque ele não é descoberto; cada ação dele precisa também de um controle visível, como um botão "Mais ações" com `Menu`. Para ações disparadas por um gatilho à vista, a peça é o próprio `Menu`.
+
+```tsx
+<ContextMenu items={itens} label="Ações do projeto">
+  <Card tabIndex={0}>
+    <Card.Body>
+      <Menu items={itens} label="Ações do Projeto Vitrine">
+        <Button variant="secondary">Mais ações</Button>
+      </Menu>
+    </Card.Body>
+  </Card>
+</ContextMenu>
+```
+
+| Propriedade | Padrão | Efeito |
+| --- | --- | --- |
+| `children` | obrigatória | O alvo: um único elemento, que aceite eventos, `className` e `data-*`. |
+| `items` | obrigatória | `MenuItem` e `MenuSection`, ou uma função do elemento clicado. |
+| `label` | obrigatória | Nome acessível do menu. |
+| `header` | nenhum | Bloco no topo do painel, como no `Menu`. |
+| `disabled` | `false` | Não intercepta nada: vale o menu do navegador. |
+| `longPress` | `true` | Abre com o toque longo em telas de toque e com caneta. |
+| `longPressDelay` | `500` | Duração do toque longo, em ms. |
+| `native` | `['editable', 'selection', 'link']` | Onde o menu do navegador continua valendo; `link` inclui imagem e vídeo. |
+| `onOpenChange` | | Avisa cada abertura, com `{ source, target }`, e cada fechamento. `source` é `pointer`, `keyboard` ou `touch`. |
+| `as` | `'a'` | Componente de link, como no `Menu`. |
+| `portalContainer` | | Destino do overlay, como no `Menu`. |
+
+Não há `open` nem `placement`: a posição vem do gatilho. O componente não desenha elemento próprio em volta do alvo e não recebe outras propriedades. O alvo não pode ser um fragmento, e o componente próprio do produto precisa repassar ao DOM as propriedades que recebe.
+
+**O menu do navegador continua** sobre campo de texto, texto selecionado sob o ponteiro, link, imagem e vídeo (conforme `native`), com Shift e botão direito, e quando `items` devolve `null` ou lista vazia. Pelo teclado, só `editable` conta: com o foco num link de dentro do alvo, abre o menu de contexto.
+
+**Posição e foco.** Pelo ponteiro ou toque, abre no ponto; pelo teclado, no canto inferior esquerdo do elemento em foco, trazido para a parte dele que está à vista. Abrir fecha outro `Menu` ou `ContextMenu` aberto. O foco entra no primeiro item. Ao fechar, volta ao elemento focável clicado, a quem tinha o foco ou, sem nenhum dos dois, ao primeiro focável do alvo; o componente não põe `tabindex`, e o alvo sem nada focável, que precise abrir pelo teclado, recebe `tabIndex={0}`. Enquanto aberto, o alvo (com `items` em função, a linha ou o item de lista) leva `data-context-open` e um contorno.
+
+**Teclado.** Tecla de menu e Shift+F10 abrem. Dentro do menu, vale o do `Menu`: setas, Home, End, letra inicial, seta para a direita e para a esquerda no submenu, e Esc ou Tab fecham. Num `Dialog` ou `SidePanel`, o Esc fecha só o menu.
+
+**Toque.** O toque longo é cancelado se o dedo andar mais de 10px ou a página rolar, e não começa onde o menu do navegador continua valendo, como num campo ou num link. Sobre um botão de dentro do alvo ele vale, e o clique de soltar o dedo é descartado. Com ele ligado, o alvo deixa de selecionar texto em telas de toque; onde a seleção importa, `longPress={false}` e o controle visível. Com alvos aninhados, vale o de dentro; se ele estiver com `disabled`, vale o de fora. Com um menu de contexto aberto, o toque noutro alvo pode só fechá-lo, e o toque seguinte abre o outro.
+
+**Tabela inteira.** Um só `ContextMenu` em volta da `Table`, com `items` em função e um `data-*` em cada `Table.Row`:
+
+```tsx
+<ContextMenu
+  items={(alvo) => {
+    const id = alvo.closest<HTMLElement>('[data-project]')?.dataset.project;
+    return id ? itensDoProjeto(id) : null;
+  }}
+  label="Ações do projeto"
+>
+  <Table label="Projetos" rows={projetos}>
+    <Table.Header>
+      <Table.Column id="nome">Nome</Table.Column>
+      <Table.Column id="acoes">Ações</Table.Column>
+    </Table.Header>
+    <Table.Body emptyTitle="Nenhum projeto" items={projetos}>
+      {(projeto) => (
+        <Table.Row data-project={projeto.id} id={projeto.id}>
+          <Table.Cell>{projeto.nome}</Table.Cell>
+          <Table.Cell>
+            <Menu items={itensDoProjeto(projeto.id)} label={`Ações de ${projeto.nome}`}>
+              <Button size="sm" variant="secondary">
+                Mais ações
+              </Button>
+            </Menu>
+          </Table.Cell>
+        </Table.Row>
+      )}
+    </Table.Body>
+  </Table>
+</ContextMenu>
+```
+
+Sobre o cabeçalho, sem linha com o atributo, a função devolve `null` e vale o menu do navegador.
 
 ## 10. Ícones
 
@@ -816,10 +1018,98 @@ Todo contêiner que rola dentro de um componente do pacote segue o mesmo desenho
 | `Stack` | Pilha flex que espaça os filhos num eixo. | Disponível |
 | `Grid` | Grade de colunas iguais que se ajusta à própria largura. | Disponível |
 | `Container` | Coluna de conteúdo centrada, com largura máxima. | Disponível |
+| `Splitter` | Painéis separados por divisórias arrastáveis, que a pessoa reparte, com `Splitter.Panel`. | Disponível |
 
-Os componentes de leiaute arranjam o que o produto já tem, sem conteúdo nem aparência próprios, com os espaçamentos do `--pl-space-N`. A `Stack` espaça os filhos num eixo, na vertical por padrão e na horizontal com `direction="horizontal"`, com `gap`, `align`, `justify` e `wrap`. A `Grid` reparte a largura em colunas iguais e mede a si mesma, e não a janela: entram quantas colunas couberem, cada uma com ao menos `minColumnWidth`, e `columns` limita o máximo. O `Grid.Item` com `span` ocupa várias colunas, e numa grade com menos colunas que o `span` passa a ocupar a linha inteira. Quando o número de colunas não é múltiplo do `span`, como itens de duas colunas numa grade que caiu para três, sobra espaço vazio na linha, como em toda grade CSS: para conteúdos de larguras diferentes, use uma `Grid` para cada grupo, como os indicadores numa e os gráficos noutra. O `Container` centra a coluna de conteúdo com um `maxWidth` e o respiro lateral dos tokens; com o mesmo valor no `PageHeader`, os dois alinham na mesma borda. O respiro vertical é de quem usa o `Container`.
+A `Stack`, a `Grid` e o `Container` arranjam o que o produto já tem, sem conteúdo nem aparência próprios, com os espaçamentos do `--pl-space-N`. A `Stack` espaça os filhos num eixo, na vertical por padrão e na horizontal com `direction="horizontal"`, com `gap`, `align`, `justify` e `wrap`. A `Grid` reparte a largura em colunas iguais e mede a si mesma, e não a janela: entram quantas colunas couberem, cada uma com ao menos `minColumnWidth`, e `columns` limita o máximo. O `Grid.Item` com `span` ocupa várias colunas, e numa grade com menos colunas que o `span` passa a ocupar a linha inteira. Quando o número de colunas não é múltiplo do `span`, como itens de duas colunas numa grade que caiu para três, sobra espaço vazio na linha, como em toda grade CSS: para conteúdos de larguras diferentes, use uma `Grid` para cada grupo, como os indicadores numa e os gráficos noutra. O `Container` centra a coluna de conteúdo com um `maxWidth` e o respiro lateral dos tokens; com o mesmo valor no `PageHeader`, os dois alinham na mesma borda. O respiro vertical é de quem usa o `Container`.
 
 As predefinições da seção seguinte arranjam a página; estes componentes arranjam um trecho dela. A fronteira com as predefinições é o conteúdo: as predefinições conhecem partes com papel próprio, como o trilho e a coluna lateral, e o leiaute só distribui.
+
+### Splitter
+
+Dois ou mais painéis em linha ou em coluna, com uma divisória entre cada par, no padrão WAI-ARIA Window Splitter.
+
+**Quando usar.** Áreas de trabalho em que a pessoa decide quanto cada parte ocupa: navegação e conteúdo, lista e detalhe, editor e prévia. Quando a proporção é fixa, a peça é o `Columns` ou a `Grid`; para um painel que abre e fecha ao lado da página, o `SidePanel`; a largura das colunas de uma grade é do `DataGrid`.
+
+```tsx
+<div style={{ height: 480 }}>
+  <Splitter stackBelow={640}>
+    <Splitter.Panel collapsible defaultSize={240} label="navegação" minSize={180}>
+      <Navegacao />
+    </Splitter.Panel>
+    <Splitter.Panel label="conteúdo" minSize="30%">
+      <Conteudo />
+    </Splitter.Panel>
+  </Splitter>
+</div>
+```
+
+| Propriedade do `Splitter` | Padrão | Efeito |
+| --- | --- | --- |
+| `children` | | Os `Splitter.Panel`. Outro filho é ignorado, com aviso em desenvolvimento; um componente que embrulhe o painel também. |
+| `orientation` | `'horizontal'` | Direção em que os painéis se enfileiram. |
+| `defaultSizes` | | Tamanhos iniciais, por posição; a ausente usa o `defaultSize` do painel. Lidos só na montagem. |
+| `sizes` | | Tamanhos controlados, por posição. |
+| `onSizesChange` | | Durante o arrasto e a cada tecla, com cada painel na unidade em que foi declarado. |
+| `onSizesCommit` | | Ao soltar, a cada tecla e no duplo clique: é onde o produto grava. |
+| `disabled` | `false` | Divisórias fora do Tab e sem arrasto. |
+| `stackBelow` | não empilha | Largura do próprio componente, em px, abaixo da qual os painéis se empilham sem divisórias. |
+| `step` | `16` | px por seta; com Shift, cinco vezes. |
+| `withHandle` | `true` | Pega visível na divisória. |
+| `resetOnDoubleClick` | `true` | O duplo clique volta o par vizinho à proporção declarada. |
+
+| Propriedade do `Splitter.Panel` | Padrão | Efeito |
+| --- | --- | --- |
+| `label` | obrigatória | Nome do painel, usado no nome da divisória: "Redimensionar navegação". |
+| `defaultSize` | partes iguais | Número em px, fixo, ou porcentagem do que sobra dos painéis em px. |
+| `minSize` | `0` | Menor tamanho, em px ou em porcentagem do espaço total. |
+| `maxSize` | `'100%'` | Maior tamanho, nas mesmas unidades. |
+| `collapsible` | `false` | Permite recolher, por Enter na divisória ou arrastando além de metade do caminho até o mínimo. |
+| `collapsedSize` | `0` | Tamanho recolhido. Com `0`, o conteúdo fica `inert`. Só vale com `collapsible`. |
+| `onCollapsedChange` | | Ao recolher e ao restaurar por ação da pessoa. Só vale com `collapsible`. |
+
+As propriedades nativas, a `className` e o `ref` chegam à `div` da raiz e à de cada painel.
+
+**Altura.** O `Splitter` ocupa a altura e a largura do pai. Na vertical, o pai precisa de altura definida; sem ela, não há espaço a repartir. Cada painel rola por conta própria, com a barra da biblioteca.
+
+**Teclado.** Cada divisória é uma parada do Tab. Na horizontal, setas para a esquerda e para a direita (espelhadas em texto da direita para a esquerda); na vertical, para cima e para baixo. Home e End levam ao mínimo e ao máximo, Enter recolhe e restaura, e Esc durante o arrasto o desfaz. A divisória comanda o painel anterior, ou o seguinte quando só ele é recolhível.
+
+**Acessibilidade.** A divisória é um `separator` focável, com `aria-controls`, `aria-orientation`, valor em porcentagem e o texto "240 pixels, 30%" ou "navegação recolhido". A área de pegar é maior que a linha: 12px com o mouse e 25px no toque. O painel que rola e não tem nada focável vira região nomeada pelo `label`, e o foco que estava num painel recolhido vai para a divisória.
+
+**Guardado pelo produto.** A biblioteca não grava. O painel recolhido vai aos avisos com o próprio `collapsedSize`, e o mesmo valor em `sizes` ou `defaultSizes` o devolve recolhido. Não controlado, basta ler na montagem e gravar no fim de cada ajuste; `sizes` com `onSizesChange` serve quando o produto também muda os tamanhos.
+
+```tsx
+const [iniciais] = useState<PanelSize[] | undefined>(() => lerTamanhos());
+
+<Splitter defaultSizes={iniciais} onSizesCommit={gravarTamanhos}>
+  …
+</Splitter>;
+```
+
+Em renderização no servidor, o tamanho lido só no navegador chega depois da montagem: nesse caso, ele vai em `sizes`, com `onSizesChange`.
+
+**Aninhado.** Um painel leva outro `Splitter`, em outra direção. O de fora precisa de altura, e o de dentro ocupa a do painel:
+
+```tsx
+<div style={{ height: 520 }}>
+  <Splitter>
+    <Splitter.Panel defaultSize={220} label="arquivos">
+      <Arquivos />
+    </Splitter.Panel>
+    <Splitter.Panel label="edição">
+      <Splitter orientation="vertical">
+        <Splitter.Panel label="editor">
+          <Editor />
+        </Splitter.Panel>
+        <Splitter.Panel collapsedSize={32} collapsible defaultSize="30%" label="terminal" minSize={80}>
+          <Terminal />
+        </Splitter.Panel>
+      </Splitter>
+    </Splitter.Panel>
+  </Splitter>
+</div>
+```
+
+Fora do componente: empurrar o painel seguinte quando o vizinho chega ao limite, redimensionar só ao soltar e guardar os tamanhos.
 
 ## 14. Predefinições
 

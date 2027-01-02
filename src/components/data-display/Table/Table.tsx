@@ -544,15 +544,20 @@ export interface TableRowProps {
   disabled?: boolean;
   id: string;
   label?: string;
+  /** Atributos `data-*`, repassados à `tr`, como o que identifica a linha num `ContextMenu`. Sem padrão. */
+  [attribute: `data-${string}`]: unknown;
 }
 
-function TableRow({ children, disabled = false, id, label }: TableRowProps) {
+function TableRow({ children, disabled = false, id, label, ...rest }: TableRowProps) {
   const { baseId, selection } = useTableContext('Table.Row');
   const selected = selection.mode !== 'none' && selection.isSelected(id);
 
   return (
     // Sem `aria-selected` na linha: ele so vale em grade, e numa tabela quem anuncia a marcacao e o controle.
-    <tr className={[styles.row, selected && selection.highlight && styles.selected].filter(Boolean).join(' ')}>
+    <tr
+      {...Object.fromEntries(Object.entries(rest).filter(([name]) => name.startsWith('data-')))}
+      className={[styles.row, selected && selection.highlight && styles.selected].filter(Boolean).join(' ')}
+    >
       {selection.mode !== 'none' && (
         <td className={[styles.cell, styles.lead].join(' ')}>
           <input
