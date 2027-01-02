@@ -208,11 +208,13 @@ export function valueTooltip(options: {
   domain: GaugeDomain;
   reading: GaugeReading;
   segment?: GaugeSegment;
+  /** Nome da faixa do valor, para quando a escala termina antes de desenhá-la. */
+  segmentLabel?: string;
   target?: ChartGaugeTarget;
   title: string;
   value: number;
 }): GaugeTooltip {
-  const { color, delta, domain, reading, segment, target, title, value } = options;
+  const { color, delta, domain, reading, segment, segmentLabel, target, title, value } = options;
   const percent = reading.showsPercent;
   const rows: ChartTooltipRow[] = [
     { color, emphasis: !percent, label: 'Valor', values: [value] },
@@ -240,7 +242,9 @@ export function valueTooltip(options: {
         ? `Abaixo do mínimo de ${formatShown(reading, domain.min)}`
         : segment
           ? `${segment.label ? `Faixa ${segment.label} · ` : 'Faixa '}${rangeText(reading, segment)}`
-          : `Escala ${formatShown(reading, domain.min)} a ${formatShown(reading, domain.max)}`;
+          : segmentLabel
+            ? `Faixa ${segmentLabel}`
+            : `Escala ${formatShown(reading, domain.min)} a ${formatShown(reading, domain.max)}`;
 
   return { rows, subtitle, title };
 }

@@ -94,6 +94,22 @@ describe('ChartGauge', () => {
     expect(centerTexts()).toEqual(['112%', '▲ acima do máximo']);
   });
 
+  it('classifica pelo valor real, mesmo com a faixa fora da escala', () => {
+    const { rerender } = render(revenue({ colorBySegment: true, max: 2_000_000, value: 2_540_000 }));
+    const text = () => screen.getByRole('meter').getAttribute('aria-valuetext');
+    const fill = () => document.querySelector(`.${styles.fill}`)!.getAttribute('fill');
+
+    expect(text()).toContain('faixa Atingida');
+    expect(fill()).toBe('var(--pl-chart-positive)');
+
+    rerender(revenue({ colorBySegment: true, max: 2_000_000, value: 2_000_000 }));
+    expect(text()).toContain('faixa Atingida');
+
+    fireEvent.pointerMove(document.querySelector(`.${styles.hits} circle`)!, { clientX: 10, clientY: 10 });
+    fireEvent.mouseEnter(document.querySelector(`.${styles.hits} circle`)!);
+    expect(screen.getByText('Faixa Atingida')).toBeInTheDocument();
+  });
+
   it('desenha uma faixa por limite e, com colorBySegment, pinta o arco pela faixa do valor', () => {
     const { rerender } = render(sla());
 

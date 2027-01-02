@@ -105,6 +105,32 @@ describe('toque nas marcas', () => {
     expect(ultimo(onHover)).toBeNull();
   });
 
+  it('depois de o desenho sair e voltar com uma marca fixada, o toque nela realça de novo', () => {
+    const onHover = vi.fn();
+    const { rerender } = render(<ChartPie onHover={onHover} slices={fatias} title="Receita" />);
+
+    tocar(fatia('Alfa'));
+    rerender(<ChartPie onHover={onHover} slices={[]} title="Receita" />);
+    rerender(<ChartPie onHover={onHover} slices={fatias} title="Receita" />);
+    onHover.mockClear();
+    tocar(fatia('Alfa'));
+
+    expect(ultimo(onHover)).toEqual(expect.objectContaining({ label: 'Alfa' }));
+  });
+
+  it('depois de o desenho sair e voltar com uma marca fixada, tocar fora solta o realce', () => {
+    const onHover = vi.fn();
+    const { rerender } = render(<ChartPie onHover={onHover} slices={fatias} title="Receita" />);
+
+    tocar(fatia('Alfa'));
+    rerender(<ChartPie onHover={onHover} slices={[]} title="Receita" />);
+    rerender(<ChartPie onHover={onHover} slices={fatias} title="Receita" />);
+    fireEvent.pointerDown(document.body, dedo);
+
+    expect(ultimo(onHover)).toBeNull();
+    expect(fatia('Beta').getAttribute('class')).not.toMatch(/Dim/);
+  });
+
   it('mouse e caneta seguem o ponteiro de sempre, sem fixar', () => {
     const onHover = vi.fn();
     render(<ChartPie onHover={onHover} slices={fatias} title="Receita" />);

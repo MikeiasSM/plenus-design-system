@@ -355,6 +355,49 @@ describe('ChartBullet', () => {
     expect(all(`.${styles.hot}, .${styles.dimmed}`)).toHaveLength(0);
   });
 
+  it('o toque numa faixa realça de novo depois de recarregar com ela fixada', () => {
+    const onHover = vi.fn();
+    const touch = { clientX: 40, clientY: 40, isPrimary: true, pointerType: 'touch' };
+    const tap = () => {
+      fireEvent.pointerDown(hit(1), touch);
+      fireEvent.pointerUp(hit(1), touch);
+    };
+    const { rerender } = render(sla({ onHover }));
+
+    tap();
+    rerender(sla({ loading: true, onHover }));
+    rerender(sla({ onHover }));
+    expect(onHover).toHaveBeenLastCalledWith(null);
+
+    tap();
+    expect(onHover).toHaveBeenLastCalledWith(expect.objectContaining({ index: 1, kind: 'segment' }));
+  });
+
+  it.each<[string, Partial<ChartBulletProps>]>([
+    ['padrão', {}],
+    ['sem valor ainda', { value: null }],
+    ['sem meta', { target: undefined }],
+    ['sem o número', { showValue: false }],
+    ['ponteiro e marcas', { indicator: 'needle', ticks: 'major' }],
+    ['faixas acima, com nomes', { rimPosition: 'start', showSegmentLabels: 'visible' }],
+    ['faixas abaixo, com nomes', { showSegmentLabels: 'visible' }],
+    ['variação', { delta: { label: 'vs. setembro', value: 3 }, valueLabel: 'no mês' }],
+    ['compacto', { size: 'compact' }],
+    ['vertical', { indicator: 'fillAndNeedle', orientation: 'vertical', showSegmentLabels: 'visible' }],
+  ])('carregando ocupa o mesmo espaço e deixa o trilho no mesmo lugar: %s', (_, props) => {
+    const place = () => {
+      const svg = query(`.${styles.canvas}`)!;
+      const track = query(`.${styles.track}`)!;
+
+      return [svg, track].map((node) => ['x', 'y', 'width', 'height'].map((name) => node.getAttribute(name)));
+    };
+    const { rerender } = render(sla({ ...props, loading: true }));
+    const loading = place();
+
+    rerender(sla({ ...props, value: 87 }));
+    expect(loading).toEqual(place());
+  });
+
   it('a parte leva a posição em segments quando uma faixa não é desenhada', () => {
     const onHover = vi.fn();
     render(

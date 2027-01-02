@@ -1,6 +1,6 @@
 import { formatCurrency, formatNumber } from '../../../utils/formatters';
 import { deltaText, gaugeCenter, gaugeReading, gaugeValueText, type CenterLine } from './gaugeReading';
-import { gaugeSegments, segmentAt } from './gaugeScale';
+import { gaugeSegments } from './gaugeScale';
 
 const percent = (valor: number) => `${formatNumber(valor)}%`;
 const currency = (valor: number) => formatCurrency(valor, { compact: true });
@@ -55,7 +55,7 @@ describe('gaugeValueText', () => {
       delta: { format: (v) => `${formatNumber(v, { decimals: 1 })} p.p.`, label: 'vs. setembro', value: 3.2 },
       domain,
       reading,
-      segment: segmentAt(segments, 87.4),
+      segment: segments[1],
       target: { value: 95 },
       value: 87.4,
     });
@@ -64,7 +64,7 @@ describe('gaugeValueText', () => {
   });
 
   it('diz o valor real e o limite quando o valor sai da escala', () => {
-    const text = gaugeValueText({ domain, reading, segment: segmentAt(segments, 100), value: 112 });
+    const text = gaugeValueText({ domain, reading, segment: segments[2], value: 112 });
 
     expect(text).toBe('112%, acima do máximo de 100%, faixa Bom');
   });

@@ -19,6 +19,21 @@ function markOf(target: Element) {
   return target.closest(MARK) ?? target;
 }
 
+/** Posicao do elemento na arvore do desenho, para achar quem o substitui depois de uma recarga. */
+function pathOf(root: Element | null, node: Element | null) {
+  const path: number[] = [];
+
+  for (let current = node; root && current && current !== root; current = current.parentElement) {
+    path.unshift(Array.prototype.indexOf.call(current.parentElement?.children ?? [], current));
+  }
+
+  return path;
+}
+
+function nodeAt(root: Element | null, path: readonly number[]) {
+  return path.reduce<Element | null>((node, index) => node?.children[index] ?? null, root);
+}
+
 function dispatchMouse(
   type: 'mousemove' | 'mouseout' | 'mouseover',
   target: Element,
@@ -39,6 +54,7 @@ function dispatchMouse(
 export function useTouchPin() {
   const [pinned, setPinned] = useState<Element | null>(null);
   const pinnedRef = useRef<Element | null>(null);
+  const pinnedPath = useRef<number[]>([]);
   const touch = useRef<Touch | null>(null);
   const holdClick = useRef(false);
   const area = useRef<HTMLElement | null>(null);
@@ -66,17 +82,21 @@ export function useTouchPin() {
   }, []);
 
   function pin(target: Element | null, x: number, y: number) {
-    const previous = pinnedRef.current;
+    const kept = pinnedRef.current;
 
-    if (previous === target) {
+    if (kept === target) {
       return;
     }
 
+    // A marca que saiu do desenho numa recarga nao recebe mais evento: quem avisa a saida e a que ficou no lugar dela.
+    const previous = !kept || kept.isConnected ? kept : nodeAt(area.current, pinnedPath.current);
+
     pinnedRef.current = target;
+    pinnedPath.current = pathOf(area.current, target);
     setPinned(target);
 
     // Sair de uma marca para outra e um evento so, o `mouseout` com destino; entrar sem marca anterior e o `mouseover`.
-    if (previous) {
+    if (previous && previous !== target) {
       dispatchMouse('mouseout', previous, target, x, y);
     } else if (target) {
       dispatchMouse('mouseover', target, null, x, y);

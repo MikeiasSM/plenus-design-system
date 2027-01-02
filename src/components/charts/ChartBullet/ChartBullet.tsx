@@ -96,7 +96,7 @@ export interface ChartBulletProps extends ChartRootProps {
   legend?: ChartLegendPosition;
   /** Alinhamento da legenda em cima ou embaixo. */
   legendAlign?: ChartLegendAlign;
-  /** Mostra o trilho pulsando, sem faixas nem meta. */
+  /** Mostra o trilho pulsando, sem faixas nem meta, e guarda o lugar delas: informadas desde já, a altura não muda depois. */
   loading?: boolean;
   /** Fim da escala. Omitido com meta, vai a 120% dela. */
   max?: number;
@@ -235,17 +235,20 @@ export function ChartBullet({
     (intent === 'segment' ? segmentColor : undefined) ??
     resolveSeriesColors([{ intent: intent === 'segment' ? undefined : intent }], { accent })[0];
 
-  const shownTarget = target && isNumber(target.value) && status !== 'loading' ? target : undefined;
-  const drawn = status !== 'loading' && bands.length > 0;
-  const rim = segmentStyle === 'rim' && drawn;
+  const settledTarget = target && isNumber(target.value) ? target : undefined;
+  const shownTarget = loading ? undefined : settledTarget;
+  const drawn = !loading && bands.length > 0;
+  const rimSpace = segmentStyle === 'rim' && bands.length > 0;
+  const rim = rimSpace && drawn;
   const trackBands = segmentStyle === 'track' && drawn;
   const mode = indicator ?? (domain.min > 0 ? 'needle' : 'fill');
   const showFill = status === 'value' && mode !== 'needle';
-  const needle = status === 'value' && mode !== 'fill';
+  const needleSpace = status !== 'empty' && mode !== 'fill';
+  const needle = needleSpace && !loading;
   const barThickness = compact ? Math.min(thickness, COMPACT_MAX_THICKNESS) : thickness;
   const scaleMode = compact ? 'hidden' : scaleLabels;
   const tickMode = compact ? 'hidden' : ticks;
-  const nameMode = compact || status === 'loading' ? 'hidden' : showSegmentLabels;
+  const nameMode = compact ? 'hidden' : showSegmentLabels;
   const majors = majorTicks(domain, tickCount, reading.showsPercent ? base : null);
   const scaleValues =
     scaleMode === 'ticks'
@@ -261,8 +264,8 @@ export function ChartBullet({
     emptyMessage,
     reading,
     showCenter: showValue,
-    status,
-    value: measured ?? 0,
+    status: loading ? 'value' : status,
+    value: isNumber(value) ? value : (base ?? domain.max),
   });
 
   const valueText =
@@ -382,21 +385,17 @@ export function ChartBullet({
     }
 
     if (hovered === 'value') {
-      const tip = valueTooltip({
+      return valueTooltip({
         color: barColor,
         delta,
         domain,
         reading,
         segment: currentBand,
+        segmentLabel: currentDefinition?.label,
         target,
         title,
         value: measured,
       });
-      const outside = measured > domain.max || measured < domain.min;
-
-      return !outside && !currentBand && currentDefinition?.label
-        ? { ...tip, subtitle: `Faixa ${currentDefinition.label}` }
-        : tip;
     }
 
     const segment = bands.find((band) => band.index === hovered);
@@ -445,8 +444,8 @@ export function ChartBullet({
     const px = (pixels: number) => pixels / (bar.length || 1);
     const rimFrom = rimPosition === 'start' ? -bar.rimGap - bar.rimWidth : barThickness + bar.rimGap;
     const rimTo = rimFrom + bar.rimWidth;
-    const rimStart = rim && rimPosition === 'start' ? bar.rimGap + bar.rimWidth : 0;
-    const rimEnd = rim && rimPosition === 'end' ? bar.rimGap + bar.rimWidth : 0;
+    const rimStart = rimSpace && rimPosition === 'start' ? bar.rimGap + bar.rimWidth : 0;
+    const rimEnd = rimSpace && rimPosition === 'end' ? bar.rimGap + bar.rimWidth : 0;
     const inset = trackBands ? Math.round(barThickness * TRACK_INSET) : 0;
     const from = fraction(start);
     const to = fraction(tweened);
@@ -490,7 +489,7 @@ export function ChartBullet({
     const tickPath = (at: number, length: number, className: string, key: string) => {
       const outward = horizontal
         ? barThickness + rimEnd + bar.markOverflow + 1
-        : -rimStart - bar.markOverflow - (needle ? 9 : 0) - 1;
+        : -rimStart - bar.markOverflow - (needleSpace ? 9 : 0) - 1;
       const [x1, y1] = bulletPoint(bar, at, outward);
       const [x2, y2] = bulletPoint(bar, at, outward + (horizontal ? length : -length));
 
@@ -751,7 +750,8 @@ export function ChartBullet({
   }
 
   const valueSize = font.centerSteps[compact ? 2 : 1].size;
-  const layout =
+  // Carregando, o desenho guarda o lugar do que vai chegar, para a altura e o trilho nao mudarem quando o valor chega.
+  const settledLayout =
     width > 0
       ? bulletLayout({
           compact,
@@ -771,15 +771,15 @@ export function ChartBullet({
                     text: band.label!,
                     to: fraction(band.to),
                   })),
-          needle,
+          needle: needleSpace,
           orientation,
-          rim: rim ? rimPosition : null,
+          rim: rimSpace ? rimPosition : null,
           scale: scaleValues.map((at) => ({ at: fraction(at), text: formatShown(reading, at) })),
           target:
-            shownTarget && !compact
+            settledTarget && !compact
               ? {
-                  at: fraction(shownTarget.value),
-                  text: `${shownTarget.label || 'Meta'} ${formatValue(shownTarget.value)}`,
+                  at: fraction(settledTarget.value),
+                  text: `${settledTarget.label || 'Meta'} ${formatValue(settledTarget.value)}`,
                 }
               : null,
           thickness: barThickness,
@@ -788,6 +788,17 @@ export function ChartBullet({
           width,
         })
       : null;
+  const layout =
+    settledLayout && loading
+      ? {
+          ...settledLayout,
+          head: settledLayout.head
+            .slice(0, 1)
+            .map((item) => ({ ...item, line: { kind: 'text' as const, text: 'Carregando…' } })),
+          names: [],
+          target: null,
+        }
+      : settledLayout;
   const svgHeight = layout ? Math.max(layout.height, askedHeight) : askedHeight;
 
   const visibility = legend === 'none' ? 'hidden' : (showLegend ?? (legend ? 'visible' : 'hidden'));

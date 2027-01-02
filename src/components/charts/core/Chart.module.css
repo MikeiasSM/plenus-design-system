@@ -575,3 +575,16 @@
   background: color-mix(in srgb, currentColor 14%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 50%, transparent);
 }
+
+/* O desenho mantem as cores dele; a amostra que liga o nome a cor precisa manter as mesmas. */
+@media (forced-colors: active) {
+  .swatch,
+  .swatchReferenceLine,
+  .swatchReferenceBand {
+    forced-color-adjust: none;
+  }
+
+  .legendOff .swatch {
+    box-shadow: inset 0 0 0 1px CanvasText;
+  }
+}
