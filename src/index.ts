@@ -509,6 +509,7 @@ export { ChartBar } from './components/charts/ChartBar';
 export type { ChartBarOrientation, ChartBarProps, ChartBarSeries } from './components/charts/ChartBar';
 export { ChartLine } from './components/charts/ChartLine';
 export type { ChartLineProps, ChartLineSeries } from './components/charts/ChartLine';
+export type { ChartVisibleRange, ChartZoomProps } from './components/charts/core';
 export { ChartBullet } from './components/charts/ChartBullet';
 export type {
   ChartBulletOrientation,
@@ -543,6 +544,9 @@ export { ChartMap } from './components/charts/ChartMap';
 export type {
   ChartMapFeature,
   ChartMapFeatureCollection,
+  ChartMapFlow,
+  ChartMapFlowEvent,
+  ChartMapFlowSeries,
   ChartMapLegendPosition,
   ChartMapMark,
   ChartMapMarker,

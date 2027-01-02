@@ -23,6 +23,7 @@ import {
   useLegendReveal,
   chartHeight,
   roundedBarPath,
+  useCategoryZoom,
   useChartMetrics,
   useHoveredBand,
   useMarkNavigation,
@@ -50,6 +51,7 @@ import {
   type ChartReference,
   type ChartRootProps,
   type ChartValueAxis,
+  type ChartZoomProps,
 } from '../core';
 import { resolveSeriesColors, type ChartPalette, type SeriesAppearance } from '../palette';
 import { bandScale, domainOf, mergeDomains, stackDiverging, ticksFor } from '../scales';
@@ -72,7 +74,7 @@ export interface ChartBarSeries extends SeriesAppearance {
   values: readonly number[];
 }
 
-export interface ChartBarProps extends Omit<ChartRootProps, 'hidden'>, ChartCardProps {
+export interface ChartBarProps extends Omit<ChartRootProps, 'hidden'>, ChartCardProps, ChartZoomProps {
   accent?: string;
   categories: readonly string[];
   /** Series ocultas de inicio, enquanto o produto nao controla `hidden`. */
@@ -139,7 +141,7 @@ export interface ChartBarProps extends Omit<ChartRootProps, 'hidden'>, ChartCard
 
 export function ChartBar({
   accent,
-  categories,
+  categories: todasAsCategorias,
   defaultHidden,
   emptyMessage = 'Sem dados no período',
   formatRightValue,
@@ -153,12 +155,12 @@ export function ChartBar({
   minRightTickStep,
   minTickStep,
   onHiddenChange,
-  onHover,
-  onMarkClick,
+  onHover: aoPairar,
+  onMarkClick: aoClicar,
   orientation = 'vertical',
   palette,
   references,
-  series,
+  series: todasAsSeries,
   showDataLabels = 'hidden',
   showLegend = 'visible',
   showTableToggle,
@@ -171,8 +173,36 @@ export function ChartBar({
   yAxisTitle,
   yAxisRight,
   yAxisRightTitle,
+  defaultVisibleRange,
+  minVisibleCategories,
+  onVisibleRangeChange,
+  overview,
+  showZoomControls,
+  visibleRange,
+  zoomable,
   ...root
 }: ChartBarProps) {
+  const {
+    categories,
+    onHover,
+    onMarkClick,
+    keys: chaves,
+    rangeKey,
+    series,
+    state: zoom,
+  } = useCategoryZoom({
+    categories: todasAsCategorias,
+    defaultVisibleRange,
+    minVisibleCategories,
+    onHover: aoPairar,
+    onMarkClick: aoClicar,
+    onVisibleRangeChange,
+    overview,
+    series: todasAsSeries,
+    showZoomControls,
+    visibleRange,
+    zoomable,
+  });
   const { font, height: alturaMedida, radius: raioDoCanto, ref, width } = useChartMetrics();
   const { fillHeight, value: alturaBase } = chartHeight(height, alturaMedida);
   // Barras horizontais consomem a largura: a legenda ao lado espremeria o desenho.
@@ -193,8 +223,9 @@ export function ChartBar({
   const hoverDaCategoria = onHover
     ? (index: number | null) => onHover(index === null ? null : { category: categories[index], index })
     : undefined;
-  const { hover: focarFaixa, hovered: faixaEmFoco } = useHoveredBand(hoverDaCategoria);
-  const [serieEmFoco, setSerieEmFoco] = useState<number | null>(null);
+  const { hover: focarFaixa, hovered: faixaEmFoco, resume: retomarFaixa } = useHoveredBand(hoverDaCategoria, rangeKey);
+  const [serieApontada, setSerieEmFoco] = useState<number | null>(null);
+  const serieEmFoco = faixaEmFoco === null ? null : serieApontada;
   const marcas = useMarkNavigation({
     onActivate:
       onMarkClick &&
@@ -333,8 +364,8 @@ export function ChartBar({
   const fimDaFaixa = vertical ? 0 : comprimentoValores;
 
   const escalaCategorias = useMemo(
-    () => bandScale({ domain: categories, range: [0, comprimentoCategorias] }),
-    [categories, comprimentoCategorias],
+    () => bandScale({ domain: chaves, range: [0, comprimentoCategorias] }),
+    [chaves, comprimentoCategorias],
   );
 
   const {
@@ -444,9 +475,9 @@ export function ChartBar({
     );
   }
 
-  const marcasCategoria: AxisTick[] = categories.map((categoria, indice) => ({
+  const marcasCategoria: AxisTick[] = categories.map((_, indice) => ({
     label: nomesDaColuna[indice],
-    position: (escalaCategorias(categoria) ?? 0) + vao / 2,
+    position: (escalaCategorias(chaves[indice]) ?? 0) + vao / 2,
   }));
 
   const marcasDeValor = (
@@ -529,6 +560,7 @@ export function ChartBar({
       }
       tooltipAnchor={marcas.tooltipAnchor}
       width={width}
+      zoom={{ isHidden, scale: 'band', orientation, state: zoom }}
       xAxis={{ ...(vertical ? eixoDeCategoria : eixoDeValor), visibility: xAxis }}
       yAxis={{ ...(vertical ? eixoDeValor : eixoDeCategoria), visibility: yAxis }}
       yAxisRight={{
@@ -539,7 +571,7 @@ export function ChartBar({
     >
       {faixaEmFoco !== null && (
         <BandCursor
-          offset={escalaCategorias(categories[faixaEmFoco]) ?? 0}
+          offset={escalaCategorias(chaves[faixaEmFoco]) ?? 0}
           orientation={orientation}
           plot={plot}
           size={vao}
@@ -571,7 +603,7 @@ export function ChartBar({
                   return null;
                 }
 
-                const inicioCategoria = escalaCategorias(categoria) ?? 0;
+                const inicioCategoria = escalaCategorias(chaves[indiceCategoria]) ?? 0;
                 const [de, ate] = segmentoDa(indiceSerie, indiceCategoria);
                 const escala = escalaDa(indiceSerie);
                 const comeco = escala(de);
@@ -601,13 +633,14 @@ export function ChartBar({
                       focarFaixa(null);
                       setSerieEmFoco(null);
                     }}
+                    onMouseMove={() => retomarFaixa(indiceCategoria)}
                   />
                 );
               })}
 
               {rotulosDeDado !== 'hidden' &&
                 !stacked &&
-                categories.map((categoria, indiceCategoria) => {
+                categories.map((_, indiceCategoria) => {
                   const valor = serie.values[indiceCategoria];
 
                   if (!Number.isFinite(valor)) {
@@ -615,7 +648,9 @@ export function ChartBar({
                   }
 
                   const centro =
-                    (escalaCategorias(categoria) ?? 0) + deslocamentoDa(indiceSerie) + espessuraDa(indiceSerie) / 2;
+                    (escalaCategorias(chaves[indiceCategoria]) ?? 0) +
+                    deslocamentoDa(indiceSerie) +
+                    espessuraDa(indiceSerie) / 2;
 
                   return rotuloAlemDaPonta(
                     valor,
@@ -633,7 +668,7 @@ export function ChartBar({
 
       {rotulosDeDado !== 'hidden' &&
         stacked &&
-        categories.flatMap((categoria, indiceCategoria) =>
+        categories.flatMap((_, indiceCategoria) =>
           (['left', 'right'] as const).map((eixo) => {
             const indices = series.flatMap((serie, indice) =>
               eixos[indice] === eixo && !isHidden(serie.label) && Number.isFinite(serie.values[indiceCategoria])
@@ -649,7 +684,7 @@ export function ChartBar({
             const pontas = indices.map((indice) => pilhas[indiceCategoria][indice][1]);
             const extremo = total < 0 ? Math.min(0, ...pontas) : Math.max(0, ...pontas);
             const posicao = posicaoNaFaixa(indices[0]);
-            const centro = (escalaCategorias(categoria) ?? 0) + posicao.offset + posicao.thickness / 2;
+            const centro = (escalaCategorias(chaves[indiceCategoria]) ?? 0) + posicao.offset + posicao.thickness / 2;
 
             return rotuloAlemDaPonta(
               total,

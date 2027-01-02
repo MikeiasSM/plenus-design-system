@@ -1,7 +1,18 @@
 import { sum } from 'd3-array';
 import { geoPath, type GeoProjection } from 'd3-geo';
 import { scaleSqrt } from 'd3-scale';
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type SyntheticEvent,
+} from 'react';
 import { Button } from '../../actions/Button';
 import { EmptyState } from '../../feedback/EmptyState';
 import { IconChartBar } from '../../icons';
@@ -34,7 +45,7 @@ import { resolveSeriesColors, type ChartPalette, type SeriesAppearance } from '.
 import { formatNumber, formatPercent } from '../../../utils/formatters';
 import { blockRepeatedPress } from '../../../utils/press/press';
 import { ChartMapLegend } from './ChartMapLegend';
-import { ChartMapTable, type MapTableMarkerRow, type MapTableRegionRow } from './ChartMapTable';
+import { ChartMapTable, type MapTableFlowRow, type MapTableMarkerRow, type MapTableRegionRow } from './ChartMapTable';
 import {
   MAP_PADDING,
   MAX_FOCUS_ZOOM,
@@ -67,6 +78,10 @@ import {
   type ChartMapView,
 } from './mapView';
 import { useMapGestures } from './useMapGestures';
+import type { ChartMapFlowEvent, ChartMapFlowSeries } from './mapFlows';
+import { MapFlowLayer } from './MapFlowLayer';
+import { edgeFlow, flowTooltip, linkedFlows } from './flowReadings';
+import { useMapFlows, type DrawnFlow, type MapFlow } from './useMapFlows';
 import { buildColorScale, type ChartColorScale, type ColorScale } from '../scales/colorScale';
 import type { Point, Ring } from './polylabel';
 import chartStyles from '../core/Chart.module.css';
@@ -130,7 +145,7 @@ export interface ChartMapProps extends Omit<ChartRootProps, 'hidden'> {
   defaultHiddenClasses?: readonly number[];
   /** Vista de inicio, no modo nao controlado. Sem ela, o enquadramento inicial. */
   defaultView?: ChartMapView;
-  /** Categorias e series de marcadores ocultas de inicio, pelo `id`, no modo nao controlado. */
+  /** Categorias, series de marcadores e series de rotas ocultas de inicio, pelo `id`, no modo nao controlado. */
   defaultHidden?: readonly string[];
   /** Regiao escolhida de inicio, no modo nao controlado. Com ele, as regioes viram botoes. */
   defaultSelectedRegion?: string | null;
@@ -141,6 +156,22 @@ export interface ChartMapProps extends Omit<ChartRootProps, 'hidden'> {
   featureLabelKey?: string;
   /** Caminho do nome exibido no balao, na tabela e na descricao. */
   featureNameKey?: string;
+  /** Seta no destino (`end`, o padrão), no meio da rota, ou nenhuma. */
+  flowArrow?: 'end' | 'middle' | 'none';
+  /** Cor das rotas: a da série (padrão), a do marcador de origem ou de destino, ou a rampa sequencial pela medida. */
+  flowColor?: 'series' | 'source' | 'target' | 'value';
+  /** Curvatura das rotas, de 0 a 1; 0 é reta, e 0.25, o padrão. Ida e volta curvam para lados opostos. */
+  flowCurvature?: number;
+  /** Espessura da rota de maior medida, em px; 9 por padrão. */
+  flowMaxWidth?: number;
+  /** Piso da espessura das rotas, em px; 1.5 por padrão. */
+  flowMinWidth?: number;
+  /** Séries de rotas entre marcadores, pelos `id` deles. */
+  flows?: readonly ChartMapFlowSeries[];
+  /** Nome da medida das rotas, na legenda, no balão e na tabela; "Volume" por padrão. */
+  flowValueLabel?: string;
+  /** Espessura pela medida (`value`, o padrão) ou a mesma em todas. */
+  flowWidth?: 'value' | 'uniform';
   /** Ids que o enquadramento abraca. As demais regioes ficam em cinza, como contexto, sem interacao. */
   focus?: readonly string[];
   /**
@@ -157,7 +188,7 @@ export interface ChartMapProps extends Omit<ChartRootProps, 'hidden'> {
   height?: ChartHeight;
   /** Faixas ocultas pelo indice, na escala por classes (controlado). */
   hiddenClasses?: readonly number[];
-  /** Categorias e series de marcadores desligadas, pelo `id` (controlado). As faixas da escala ficam em `hiddenClasses`. Substitui o `hidden` nativo da figure. */
+  /** Categorias, series de marcadores e series de rotas desligadas, pelo `id` (controlado). As faixas da escala ficam em `hiddenClasses`. Substitui o `hidden` nativo da figure. */
   hidden?: readonly string[];
   /** Abaixo de 640 px de largura, `right` cai para `bottom`. */
   legend?: ChartMapLegendPosition;
@@ -169,8 +200,12 @@ export interface ChartMapProps extends Omit<ChartRootProps, 'hidden'> {
   markerValueLabel?: string;
   noDataLabel?: string;
   noDataStyle?: NoDataStyle;
+  /** Com ele, as rotas viram botões e entram no teclado, junto com as demais marcas. */
+  onFlowClick?: (flow: ChartMapFlowEvent) => void;
+  /** Rota sob o ponteiro ou, com `onFlowClick`, em foco pelo teclado; `null` ao sair. */
+  onFlowHover?: (flow: ChartMapFlowEvent | null) => void;
   onHiddenClassesChange?: (hidden: readonly number[]) => void;
-  /** Ids das categorias e das series de marcadores ocultas, a cada alternancia da legenda. */
+  /** Ids das categorias, das series de marcadores e das series de rotas ocultas, a cada alternancia da legenda. */
   onHiddenChange?: (hidden: readonly string[]) => void;
   /** Regiao ou marcador sob o ponteiro ou o foco, para paineis vizinhos, ou `null` ao sair. */
   onHover?: (mark: ChartMapMark | null) => void;
@@ -236,7 +271,8 @@ interface PlacedMarker {
   y: number;
 }
 
-type Target = { kind: 'region'; entry: RegionEntry } | { kind: 'marker'; marker: PlacedMarker };
+type Target =
+  { kind: 'region'; entry: RegionEntry } | { kind: 'marker'; marker: PlacedMarker } | { key: string; kind: 'flow' };
 
 const DEFAULT_SCALE: ChartColorScale = { type: 'sequential' };
 const NARROW = 640;
@@ -246,6 +282,8 @@ const SIDE_LEGEND_MAX = 240;
 const SUBDIVISION_RATIO = 0.6;
 const HIDDEN_FILL = 'var(--pl-color-surface-subtle)';
 const ALL_MARK_KINDS: readonly ChartMapMark['kind'][] = ['region', 'marker'];
+const NO_DATA: readonly ChartMapRegionDatum[] = [];
+const NO_MARKERS: readonly ChartMapMarkerSeries[] = [];
 /** Folga alem da area, em px, em que o desenho ainda e recortado: a borda da regiao no limite nao aparece como linha. */
 const CLIP_MARGIN = 16;
 
@@ -409,7 +447,7 @@ function isDimmed(key: string | undefined, highlightedKey: string | null) {
 }
 
 /**
- * Regioes pintadas pelo valor e marcadores por coordenada, sobre a geometria GeoJSON que o produto fornece. O desenho
+ * Regioes pintadas pelo valor, marcadores por coordenada e rotas entre eles (`flows`), sobre a geometria GeoJSON que o produto fornece. O desenho
  * e imagem nomeada pelo titulo; com `onMarkClick`, ou a selecao de regiao, um grupo cujas marcas sao botoes de tabulacao
  * movel. A leitura completa, com busca, esta na visao em tabela.
  */
@@ -417,7 +455,7 @@ export function ChartMap({
   accent,
   clickableMarks = ALL_MARK_KINDS,
   colorScale = DEFAULT_SCALE,
-  data = [],
+  data = NO_DATA,
   defaultHidden,
   defaultHiddenClasses,
   defaultSelectedRegion,
@@ -426,6 +464,14 @@ export function ChartMap({
   featureIdKey = 'id',
   featureLabelKey,
   featureNameKey = 'properties.name',
+  flowArrow = 'end',
+  flowColor = 'series',
+  flowCurvature = 0.25,
+  flowMaxWidth = 9,
+  flowMinWidth = 1.5,
+  flows,
+  flowValueLabel = 'Volume',
+  flowWidth = 'value',
   focus,
   focusMarkers,
   formatPercent = defaultPercent,
@@ -443,6 +489,8 @@ export function ChartMap({
   markerValueLabel = 'Valor',
   noDataLabel = 'Sem dado',
   noDataStyle = 'hatch',
+  onFlowClick,
+  onFlowHover,
   onHiddenChange,
   onHiddenClassesChange,
   onHover,
@@ -472,6 +520,7 @@ export function ChartMap({
   const hatchId = `${useId().replace(/[^\w-]/g, '')}-hatch`;
   const clipId = `${useId().replace(/[^\w-]/g, '')}-clip`;
   const outer = useChartMetrics();
+  const { ref: measureBody } = outer;
   const plot = useChartMetrics();
   const touch = useTouchPin();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -492,6 +541,18 @@ export function ChartMap({
   const [tabStopMark, setTabStopMark] = useState<string | null>(null);
   const [highlightedKey, setHighlightedKey] = useState<string | null>(null);
   const [tableView, setTableView] = useState(false);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const attachBody = useCallback(
+    (node: HTMLDivElement | null) => {
+      bodyRef.current = node;
+      measureBody(node);
+    },
+    [measureBody],
+  );
+  const [measuredLegend, setMeasuredLegend] = useState({ height: 0, key: '' });
+  /** Quais avisos de ponteiro ou foco estão abertos: cada um fecha no próprio retorno de chamada. */
+  const announcedHover = useRef({ flow: false, mark: false });
+  const [keyboardFocus, setKeyboardFocus] = useState<{ left: number; top: number } | null>(null);
   const regionSelectable =
     selectedRegion !== undefined || defaultSelectedRegion !== undefined || onSelectedRegionChange !== undefined;
   const [internalSelectedRegion, setInternalSelectedRegion] = useState(defaultSelectedRegion ?? null);
@@ -594,7 +655,7 @@ export function ChartMap({
     }
   }, [orphanKey, title]);
 
-  const markerSeries = markers ?? [];
+  const markerSeries = markers ?? NO_MARKERS;
   const markerColors = useMemo(
     () => resolveSeriesColors(markerSeries, { accent, palette }),
     [accent, palette, markerSeries],
@@ -650,13 +711,40 @@ export function ChartMap({
 
   const revelacao = useLegendReveal({ fillHeight, hasLegend: true, position: legendPosition, showLegend });
 
+  // Em `fill`, o desenho fica com o que a legenda deixa no corpo. A conta parte da altura do corpo, que não muda quando a
+  // legenda sai, e da altura medida dela: assim a decisão não oscila. A medida vale para este conteúdo e esta largura.
+  const sharedHeight = fillHeight && !sideLegend;
+  const flowValues =
+    flows?.flatMap(({ links }) => links.flatMap(({ value }) => (value && value > 0 ? value : []))) ?? [];
+  const legendKey = sharedHeight
+    ? JSON.stringify([
+        outer.width,
+        noDataCount > 0,
+        hasMarkers && formatValue(radius.domain()[1]),
+        flowValues.length > 0 && formatValue(flowValues.reduce((most, value) => Math.max(most, value))),
+        valueLabel,
+        markerValueLabel,
+        flowValueLabel,
+        flowColor,
+        flowWidth,
+        scale.entries.map((entry) => entry.label),
+        markerSeries.map((series) => series.label),
+        flows?.map((series) => series.label),
+      ])
+    : '';
+  const legendRoom =
+    sharedHeight && revelacao.position !== 'none' && measuredLegend.key === legendKey && measuredLegend.height > 0
+      ? { height: measuredLegend.height, width: 0 }
+      : colorLegendRoom(revelacao.position, fillHeight);
+  const availableHeight = sharedHeight ? outer.height : maxHeight;
+
   const removed = useFit(
-    width > 0 && maxHeight > 0 ? (['legend'] as const) : [],
+    width > 0 && availableHeight > 0 ? (['legend'] as const) : [],
     (partes, parteDaLegenda) =>
       plotRoom(
-        { height: maxHeight, width },
-        revelacao.room(colorLegendRoom(revelacao.position, fillHeight), width),
-        parteDaLegenda,
+        { height: availableHeight, width },
+        revelacao.room(legendRoom, width),
+        sharedHeight ? 0 : parteDaLegenda,
         !partes.has('legend'),
       ),
     CHART_MIN_PLOT,
@@ -664,6 +752,21 @@ export function ChartMap({
     revelacao.progress,
   );
   const shownLegend = removed.has('legend') || revelacao.position === 'none' ? 'none' : legendPosition;
+
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    const legendNode = shownLegend === 'top' ? body?.firstElementChild : body?.lastElementChild;
+
+    if (!sharedHeight || !body || shownLegend === 'none' || body.childElementCount < 2 || revelacao.active) {
+      return;
+    }
+
+    const height =
+      ((legendNode as HTMLElement).offsetHeight || 0) + (Number.parseFloat(getComputedStyle(body).rowGap) || 0);
+    setMeasuredLegend((current) =>
+      current.key === legendKey && Math.abs(current.height - height) < 1 ? current : { height, key: legendKey },
+    );
+  }, [empty, legendKey, plot.font, revelacao.active, sharedHeight, shownLegend, tableView]);
 
   const labelsOn = regionLabels !== 'hidden';
   const valuesOn = showDataLabels !== 'hidden' && scale.numeric;
@@ -879,6 +982,27 @@ export function ChartMap({
         .sort((a, b) => b.radius - a.radius)
     : [];
 
+  const radiusOf = useCallback((value: number) => Math.max(markerMinSize, radius(value)), [markerMinSize, radius]);
+  const flowData = useMapFlows({
+    accent,
+    arrow: flowArrow,
+    colorMode: flowColor,
+    curvature: flowCurvature,
+    flows,
+    isHidden: seriesToggle.isHidden,
+    markerColors,
+    markers,
+    maxWidth: flowMaxWidth,
+    minWidth: flowMinWidth,
+    palette,
+    projection,
+    radiusOf,
+    title,
+    validPoints,
+    widthMode: flowWidth,
+  });
+  const drawnFlows = flowData.drawn;
+
   const clickRegion =
     clickableMarks.includes('region') && onMarkClick
       ? (region: ChartMapRegion) => onMarkClick({ kind: 'region', ...region })
@@ -890,11 +1014,13 @@ export function ChartMap({
   const regionsInteractive =
     clickRegion !== undefined || onSelectedRegionChange !== undefined || defaultSelectedRegion !== undefined;
   const markersInteractive = clickMarker !== undefined;
-  const interactive = regionsInteractive || markersInteractive;
+  const flowsInteractive = onFlowClick !== undefined && drawnFlows.length > 0;
+  const interactive = regionsInteractive || markersInteractive || flowsInteractive;
   const regionMark = (index: number) => `region:${index}`;
   const marks = [
     ...(regionsInteractive ? entries.map((_, index) => regionMark(index)) : []),
     ...(markersInteractive ? placedMarkers.map((marker) => marker.key) : []),
+    ...(flowsInteractive ? drawnFlows.map((flow) => flow.key) : []),
   ];
   const selectedIndex = entries.findIndex((entry) => entry.region.id === currentSelectedRegion);
   const tabStop = marks.includes(tabStopMark ?? '')
@@ -906,10 +1032,29 @@ export function ChartMap({
   const entryOfMark = (mark: string | null) =>
     mark?.startsWith('region:') ? entries[Number(mark.slice('region:'.length))] : undefined;
   const markerOfMark = (mark: string | null) => placedMarkers.find((marker) => marker.key === mark);
+  const flowOfMark = (mark: string | null) => drawnFlows.find((flow) => flow.key === mark);
   const focusedEntry = entryOfMark(focusedMark);
   const focusedMarker = markerOfMark(focusedMark);
   const hoveredEntry = target?.kind === 'region' ? target.entry : undefined;
   const activeRegionId = hoveredEntry?.region.id ?? focusedEntry?.region.id;
+
+  // O ponteiro vence o foco do teclado; passar numa região não destaca rota.
+  const keyboardMark = keyboardFocus ? focusedMark : null;
+  const subjectMark = target === null ? keyboardMark : target.kind === 'flow' ? target.key : null;
+  const { ends: linkedEnds, key: linkedKey } = linkedFlows(
+    drawnFlows,
+    subjectMark,
+    target?.kind === 'marker' ? target.marker.key : subjectMark,
+  );
+  const linked = useMemo(() => (linkedKey ? new Set(linkedKey.split(' ')) : null), [linkedKey]);
+
+  const anchoredFlow = target === null && keyboardFocus ? flowOfMark(keyboardMark) : undefined;
+  const anchorX = anchoredFlow && keyboardFocus ? keyboardFocus.left + anchoredFlow.middle[0] : undefined;
+  const anchorY = anchoredFlow && keyboardFocus ? keyboardFocus.top + anchoredFlow.middle[1] : undefined;
+  const flowAnchor = useMemo(
+    () => (anchorX === undefined || anchorY === undefined ? undefined : { x: anchorX, y: anchorY }),
+    [anchorX, anchorY],
+  );
 
   const regionEvent = (entry: RegionEntry): ChartMapRegion => ({
     category: entry.category,
@@ -924,8 +1069,28 @@ export function ChartMap({
     value: point.value,
   });
 
+  const flowEvent = ({ seriesId, source, target, value }: MapFlow): ChartMapFlowEvent => ({
+    series: seriesId,
+    source,
+    target,
+    value,
+  });
+
   const describeMarker = ({ point, series }: PlacedMarker) =>
     `${point.label}, ${series.label}, ${formatValue(point.value)}`;
+
+  const { hasValues } = flowData.scale;
+  const describeFlow = useCallback(
+    (flow: DrawnFlow) =>
+      [
+        `${flow.sourceLabel} para ${flow.targetLabel}`,
+        flow.seriesLabel,
+        flow.value === null ? hasValues && noDataLabel : formatValue(flow.value),
+      ]
+        .filter(Boolean)
+        .join(', '),
+    [formatValue, hasValues, noDataLabel],
+  );
 
   function markFrom(event: SyntheticEvent) {
     return (event.target as Element).getAttribute?.('data-mark') ?? null;
@@ -935,7 +1100,15 @@ export function ChartMap({
     const entry = entryOfMark(mark);
     const marker = markerOfMark(mark);
 
-    setTarget(entry ? { entry, kind: 'region' } : marker ? { kind: 'marker', marker } : null);
+    setTarget(
+      entry
+        ? { entry, kind: 'region' }
+        : marker
+          ? { kind: 'marker', marker }
+          : flowOfMark(mark)
+            ? { key: mark!, kind: 'flow' }
+            : null,
+    );
     announceHover(mark);
   }
 
@@ -943,14 +1116,56 @@ export function ChartMap({
     const entry = entryOfMark(mark);
     const marker = markerOfMark(mark);
 
+    const flow = flowOfMark(mark);
+    const { current: announced } = announcedHover;
+
+    if (flow) {
+      announced.flow = true;
+      onFlowHover?.(flowEvent(flow));
+      return;
+    }
+
+    if (entry || marker) {
+      announced.mark = true;
+    } else if (announced.flow) {
+      announced.flow = false;
+      onFlowHover?.(null);
+
+      if (!announced.mark) {
+        return;
+      }
+    }
+
+    if (!entry && !marker) {
+      announced.mark = false;
+    }
+
     onHover?.(
       entry ? { kind: 'region', ...regionEvent(entry) } : marker ? { kind: 'marker', ...markerEvent(marker) } : null,
+    );
+  }
+
+  /** A rota sem clique próprio cobre a região e o marcador com a área de acerto: o clique é de quem está embaixo. */
+  function clickedMark(event: MouseEvent) {
+    const mark = markFrom(event);
+
+    if (!flowOfMark(mark) || onFlowClick) {
+      return mark;
+    }
+
+    return (
+      document
+        .elementsFromPoint?.(event.clientX, event.clientY)
+        .filter((element) => svgRef.current?.contains(element))
+        .map((element) => element.getAttribute('data-mark'))
+        .find((under) => under !== null && !flowOfMark(under)) ?? null
     );
   }
 
   function activate(mark: string | null) {
     const entry = entryOfMark(mark);
     const marker = markerOfMark(mark);
+    const flow = flowOfMark(mark);
 
     if (entry && regionsInteractive) {
       setTabStopMark(mark);
@@ -961,6 +1176,9 @@ export function ChartMap({
     } else if (marker && clickMarker) {
       setTabStopMark(mark);
       clickMarker(markerEvent(marker));
+    } else if (flow && onFlowClick) {
+      setTabStopMark(mark);
+      onFlowClick(flowEvent(flow));
     }
   }
 
@@ -980,7 +1198,7 @@ export function ChartMap({
       ? geoPath(projection).centroid(entry.region.shape)
       : marker
         ? [marker.x, marker.y]
-        : [0, 0];
+        : (flowOfMark(mark)?.middle ?? [0, 0]);
   }
 
   /** A marca focada pelo teclado fora da vista leva a vista ate ela. */
@@ -1048,9 +1266,11 @@ export function ChartMap({
       return;
     }
 
-    if (event.key in directions) {
+    const edge = flowOfMark(mark) && (event.key === 'Home' || event.key === 'End');
+
+    if (edge || event.key in directions) {
       event.preventDefault();
-      const next = neighbor(mark, directions[event.key]);
+      const next = edge ? edgeFlow(drawnFlows, event.key === 'Home') : neighbor(mark, directions[event.key]);
 
       if (next) {
         setTabStopMark(next);
@@ -1059,18 +1279,49 @@ export function ChartMap({
     }
   }
 
+  function leaveMark() {
+    setKeyboardFocus(null);
+    setFocusedMark(null);
+
+    // Com o ponteiro numa rota, o foco que sai fecha só o aviso dele.
+    if (target?.kind === 'flow' && flowOfMark(target.key)) {
+      if (announcedHover.current.mark) {
+        announcedHover.current.mark = false;
+        onHover?.(null);
+      }
+      if (flowOfMark(focusedMark) && focusedMark !== target.key) {
+        announceHover(target.key);
+      }
+      return;
+    }
+
+    announceHover(null);
+  }
+
+  // A marca focada ou a rota sob o ponteiro que sai do desenho, como numa recarga, não avisa a saída: o balão e o
+  // realce voltariam com ela.
+  useEffect(() => {
+    if (target?.kind === 'flow' && !flowOfMark(target.key)) {
+      hover(null);
+    }
+
+    if (focusedMark !== null && !svgRef.current?.querySelector(`[data-mark="${focusedMark}"]`)) {
+      leaveMark();
+    }
+  });
+
   const markHandlers = {
-    onBlur: () => {
-      setFocusedMark(null);
-      announceHover(null);
-    },
-    onClick: (event: SyntheticEvent) => activate(markFrom(event)),
+    onBlur: leaveMark,
+    onClick: (event: MouseEvent) => activate(clickedMark(event)),
     onFocus: (event: SyntheticEvent) => {
       const mark = markFrom(event);
       setFocusedMark(mark);
       setTabStopMark(mark);
       announceHover(mark);
       revealMark(mark, event.target as Element);
+
+      const box = isKeyboardFocus(event.target as Element) ? svgRef.current?.getBoundingClientRect() : undefined;
+      setKeyboardFocus(box ? { left: box.left, top: box.top } : null);
     },
     onKeyDown: handleKeyDown,
     onMouseOut: () => hover(null),
@@ -1154,14 +1405,16 @@ export function ChartMap({
         : '',
     ].join('');
 
+    const routes = flows?.length ? ` ${plural(flowData.visible.length, 'rota', 'rotas')}.` : '';
+
     if (!scale.numeric || ranked.length === 0) {
-      return `Mapa de ${count}.${missing}${hint}`;
+      return `Mapa de ${count}.${missing}${routes}${hint}`;
     }
 
     const [top, bottom] = [ranked[0], ranked[ranked.length - 1]];
     return `Mapa de ${count}. Maior valor: ${top.region.name}, ${formatValue(top.value!)}. Menor: ${
       bottom.region.name
-    }, ${formatValue(bottom.value!)}.${missing}${hint}`;
+    }, ${formatValue(bottom.value!)}.${missing}${routes}${hint}`;
   })();
 
   function labelClass(id: string, onHoverOnly: boolean) {
@@ -1220,11 +1473,27 @@ export function ChartMap({
         {focusedEntry && <path className={styles.focusOutline} d={paths.get(focusedEntry.region.id)} />}
       </g>
 
+      {drawnFlows.length > 0 && (
+        <g clipPath={clip} {...markHandlers}>
+          <MapFlowLayer
+            clickableClass={styles.clickable}
+            describe={describeFlow}
+            flows={drawnFlows}
+            focusedKey={keyboardMark}
+            interactive={flowsInteractive}
+            linked={linked}
+            tabStop={tabStop}
+          />
+        </g>
+      )}
+
       <g clipPath={clip} {...markHandlers}>
         {placedMarkers.map((marker) => (
           <circle
             aria-label={describeMarker(marker)}
-            className={`${styles.marker} ${markersInteractive ? styles.clickable : ''}`}
+            className={`${styles.marker} ${markersInteractive ? styles.clickable : ''}${
+              linked ? ` ${linkedEnds.has(marker.key) ? styles.linkedMarker : styles.dimmed}` : ''
+            }`}
             cx={marker.x}
             cy={marker.y}
             data-mark={marker.key}
@@ -1288,19 +1557,31 @@ export function ChartMap({
     </svg>
   );
 
-  const tooltip = tooltipOf(target, {
-    formatPercent,
-    formatValue,
-    formatTooltipValue: formatTooltipValue ?? formatValue,
-    markerValueLabel,
-    noDataLabel,
-    rankedCount: ranked.length,
-    scale,
-    showShare,
-    total,
-    valueLabel,
-    colorScale,
-  });
+  const tooltipTarget: Target | null = anchoredFlow ? { key: anchoredFlow.key, kind: 'flow' } : target;
+  const tooltipFlow = tooltipTarget?.kind === 'flow' ? flowOfMark(tooltipTarget.key) : undefined;
+  const tooltip = tooltipFlow
+    ? flowTooltip(tooltipFlow, flowData.visible, {
+        formatPercent,
+        formatTooltipValue: formatTooltipValue ?? formatValue,
+        hasValues,
+        noDataLabel,
+        showShare,
+        total: flowData.total,
+        valueLabel: flowValueLabel,
+      })
+    : tooltipOf(tooltipTarget, {
+        formatPercent,
+        formatValue,
+        formatTooltipValue: formatTooltipValue ?? formatValue,
+        markerValueLabel,
+        noDataLabel,
+        rankedCount: ranked.length,
+        scale,
+        showShare,
+        total,
+        valueLabel,
+        colorScale,
+      });
 
   const counts = new Map<string, number>();
   entries.forEach((entry) => entry.key !== undefined && counts.set(entry.key, (counts.get(entry.key) ?? 0) + 1));
@@ -1308,6 +1589,24 @@ export function ChartMap({
   const legendView = shownLegend !== 'none' && (
     <ChartMapLegend
       align={legendAlign}
+      flows={
+        flows?.length
+          ? {
+              arrow: flowArrow !== 'none',
+              colorByValue: flowColor === 'value',
+              entries: flows.map((series, index) => ({
+                color: flowColor === 'series' ? flowData.seriesColors[index] : 'var(--pl-color-text-tertiary)',
+                hidden: seriesToggle.isHidden(series.id),
+                key: series.id,
+                label: series.label,
+              })),
+              onToggle: seriesToggle.toggle,
+              scale: flowData.scale,
+              valueLabel: flowValueLabel,
+              widths: flowWidth === 'value' ? { narrowest: flowMinWidth, widest: flowMaxWidth } : undefined,
+            }
+          : undefined
+      }
       entries={scale.entries.map((entry) => ({
         ...entry,
         count: counts.get(entry.key) ?? 0,
@@ -1366,6 +1665,16 @@ export function ChartMap({
             value: formatValue(point.value),
           })),
   );
+  const tableFlows: MapTableFlowRow[] = [...flowData.visible]
+    .sort((a, b) => (b.value ?? -1) - (a.value ?? -1))
+    .map((flow) => ({
+      key: flow.key,
+      series: flow.seriesLabel,
+      share: flow.value !== null && flowData.total > 0 ? flow.value / flowData.total : undefined,
+      source: flow.sourceLabel,
+      target: flow.targetLabel,
+      value: flow.value === null ? noDataLabel : formatValue(flow.value),
+    }));
   const { figureProps, titleClassName } = chartRoot(
     root,
     {
@@ -1404,7 +1713,7 @@ export function ChartMap({
         {summary}
       </span>
 
-      <div className={`${styles.body} ${sideLegend && !tableView ? styles.bodyRow : ''}`} ref={outer.ref}>
+      <div className={`${styles.body} ${sideLegend && !tableView ? styles.bodyRow : ''}`} ref={attachBody}>
         {shownLegend === 'top' && !tableView && !empty && placedLegend}
 
         {empty ? (
@@ -1413,6 +1722,9 @@ export function ChartMap({
           </div>
         ) : tableView ? (
           <ChartMapTable
+            flowRows={tableFlows}
+            flowShare={showShare}
+            flowValueLabel={hasValues ? flowValueLabel : undefined}
             markerRows={tableMarkers}
             markerValueLabel={markerValueLabel}
             maxHeight={typeof height === 'number' ? Math.max(height, MIN_HEIGHT) : undefined}
@@ -1443,7 +1755,14 @@ export function ChartMap({
             }
             {...touch.props}
           >
-            {svg && (showTooltip ? <ChartTooltip {...tooltip}>{svg}</ChartTooltip> : svg)}
+            {svg &&
+              (showTooltip ? (
+                <ChartTooltip {...tooltip} anchor={flowAnchor}>
+                  {svg}
+                </ChartTooltip>
+              ) : (
+                svg
+              ))}
             {viewport && activeView && (
               <>
                 {(outer.width === 0 || outer.width >= TABLE_TOGGLE_MIN_WIDTH) && (
@@ -1497,7 +1816,7 @@ interface TooltipOptions {
 
 /** Balao do que esta sob o ponteiro: a regiao com valor, faixa, parte do total e posicao, ou o marcador. */
 function tooltipOf(target: Target | null, options: TooltipOptions): Omit<ChartTooltipProps, 'children'> {
-  if (target === null) {
+  if (target === null || target.kind === 'flow') {
     return { rows: [] };
   }
 

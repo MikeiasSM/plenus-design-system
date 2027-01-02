@@ -22,6 +22,7 @@ import {
   markShown,
   nearestSeriesAt,
   pointLabelPlacement,
+  useCategoryZoom,
   useChartMetrics,
   useHoveredBand,
   useMarkNavigation,
@@ -43,6 +44,7 @@ import {
   type ChartReference,
   type ChartRootProps,
   type ChartValueAxis,
+  type ChartZoomProps,
   type ChartCategoryHover,
   type ChartMarkClick,
   type MarkPosition,
@@ -66,7 +68,7 @@ export interface ChartLineSeries extends SeriesAppearance {
   values: readonly (number | null)[];
 }
 
-export interface ChartLineProps extends Omit<ChartRootProps, 'hidden'>, ChartCardProps {
+export interface ChartLineProps extends Omit<ChartRootProps, 'hidden'>, ChartCardProps, ChartZoomProps {
   accent?: string;
   categories: readonly string[];
   curve?: ChartCurve;
@@ -141,7 +143,7 @@ export interface ChartLineProps extends Omit<ChartRootProps, 'hidden'>, ChartCar
 
 export function ChartLine({
   accent,
-  categories,
+  categories: todasAsCategorias,
   curve = 'smooth',
   defaultHidden,
   emptyMessage = 'Sem dados no período',
@@ -157,11 +159,11 @@ export function ChartLine({
   legend = 'bottom',
   legendAlign,
   onHiddenChange,
-  onHover,
-  onMarkClick,
+  onHover: aoPairar,
+  onMarkClick: aoClicar,
   palette,
   references,
-  series,
+  series: todasAsSeries,
   showDataLabels = 'hidden',
   showDots = 'onHover',
   showLegend = 'visible',
@@ -175,8 +177,36 @@ export function ChartLine({
   yAxisRight,
   yAxisRightTitle,
   yAxisTitle,
+  defaultVisibleRange,
+  minVisibleCategories,
+  onVisibleRangeChange,
+  overview,
+  showZoomControls,
+  visibleRange,
+  zoomable,
   ...root
 }: ChartLineProps) {
+  const {
+    categories,
+    onHover,
+    onMarkClick,
+    keys: chaves,
+    rangeKey,
+    series,
+    state: zoom,
+  } = useCategoryZoom({
+    categories: todasAsCategorias,
+    defaultVisibleRange,
+    minVisibleCategories,
+    onHover: aoPairar,
+    onMarkClick: aoClicar,
+    onVisibleRangeChange,
+    overview,
+    series: todasAsSeries,
+    showZoomControls,
+    visibleRange,
+    zoomable,
+  });
   const { font, height: alturaMedida, ref, width } = useChartMetrics();
   const { fillHeight, value: alturaBase } = chartHeight(height, alturaMedida);
   const revelacao = useLegendReveal({
@@ -259,14 +289,18 @@ export function ChartLine({
   });
 
   const escalaCategorias = useMemo(
-    () => pointScale({ domain: categories, padding: 0, range: [0, plot.width] }),
-    [categories, plot.width],
+    () => pointScale({ domain: chaves, padding: 0, range: [0, plot.width] }),
+    [chaves, plot.width],
   );
 
   const hoverDaCategoria = onHover
     ? (index: number | null) => onHover(index === null ? null : { category: categories[index], index })
     : undefined;
-  const { hover: focarCategoria, hovered: categoriaEmFoco } = useHoveredBand(hoverDaCategoria);
+  const {
+    hover: focarCategoria,
+    hovered: categoriaEmFoco,
+    resume: retomarCategoria,
+  } = useHoveredBand(hoverDaCategoria, rangeKey);
   const visibilidadeDosPontos = removed.has('detail') ? 'hidden' : showDots;
   const rotulosDeDado = removed.has('detail') ? 'hidden' : showDataLabels;
   const [alturaDoPonteiro, setAlturaDoPonteiro] = useState<number | null>(null);
@@ -291,14 +325,14 @@ export function ChartLine({
   const marcasDireita = ticksFor(alvoDireita, plot.height, undefined, passoDireito);
 
   const pontosPorSerie = series.map((serie, indiceSerie) =>
-    categories.map<ChartPoint | null>((categoria, indice) => {
+    categories.map<ChartPoint | null>((_, indice) => {
       const valor = serie.values[indice];
 
       if (valor === null || valor === undefined || !Number.isFinite(valor)) {
         return null;
       }
 
-      return { x: escalaCategorias(categoria) ?? 0, y: escalaDa(indiceSerie)(valor) };
+      return { x: escalaCategorias(chaves[indice]) ?? 0, y: escalaDa(indiceSerie)(valor) };
     }),
   );
 
@@ -326,9 +360,9 @@ export function ChartLine({
     ),
   });
 
-  const marcasCategoria: AxisTick[] = categories.map((categoria) => ({
+  const marcasCategoria: AxisTick[] = categories.map((categoria, indice) => ({
     label: categoria,
-    position: escalaCategorias(categoria) ?? 0,
+    position: escalaCategorias(chaves[indice]) ?? 0,
   }));
   const posicoesCategoria = marcasCategoria.map((marca) => marca.position);
 
@@ -399,6 +433,7 @@ export function ChartLine({
       }
       tooltipAnchor={pontos.tooltipAnchor}
       width={width}
+      zoom={{ includeZero, isHidden, scale: 'point', state: zoom }}
       xAxis={{ labelRotation: rotation, ticks: marcasCategoria, title: xAxisTitle, visibility: xAxis }}
       yAxis={{
         hideLine: true,
@@ -523,6 +558,7 @@ export function ChartLine({
             })
           }
           onHover={focarCategoria}
+          onStay={retomarCategoria}
           onPointerY={setAlturaDoPonteiro}
           plot={plot}
           positions={posicoesCategoria}

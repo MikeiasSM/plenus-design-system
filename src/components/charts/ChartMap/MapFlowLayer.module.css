@@ -1,0 +1,72 @@
+.flow {
+  transition: opacity var(--pl-speed-2) var(--pl-ease);
+}
+
+.dimmed {
+  opacity: 0.22;
+}
+
+.halo,
+.line,
+.focus {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.halo {
+  stroke: var(--pl-color-surface);
+}
+
+.arrow {
+  stroke: var(--pl-color-surface);
+  stroke-width: 0.5;
+  pointer-events: none;
+}
+
+.hit {
+  fill: none;
+  stroke: transparent;
+  stroke-linecap: round;
+  pointer-events: stroke;
+}
+
+.arrowHit {
+  fill: transparent;
+  pointer-events: fill;
+}
+
+.hit:focus-visible {
+  outline: none;
+}
+
+.focus {
+  stroke: var(--pl-color-primary-strong);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .halo,
+  .arrow {
+    stroke: Canvas;
+  }
+
+  .line {
+    stroke: CanvasText;
+  }
+
+  .arrow {
+    fill: CanvasText;
+  }
+
+  .focus {
+    stroke: Highlight;
+  }
+}

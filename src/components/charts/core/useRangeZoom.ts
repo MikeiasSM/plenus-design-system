@@ -23,9 +23,18 @@ const WHEEL_IDLE = 250;
 export interface RangeZoomOptions {
   /** Posição, na unidade do eixo, em que o zoom do teclado se ancora: a marca focada. */
   anchor?: () => number | undefined;
-  /** Elemento cuja borda esquerda é o x = 0 do desenho; recebe os gestos. */
+  /** Elemento cuja borda esquerda é o x = 0 do desenho (com `axis` `y`, o topo é o y = 0); recebe os gestos. */
   areaRef: RefObject<HTMLElement | null>;
+  /** Eixo do zoom; `x` por padrão. */
+  axis?: 'x' | 'y';
+  /** Área de dados desenhada, em px, quando `plot` se estende além dela; sem ela, vale o `plot`. */
+  bounds?: NumericRange;
   enabled: boolean;
+  /**
+   * Eixo de passos inteiros: as faixas entregues são inteiras, a rolagem, a pinça e o arraste acumulam fração, e a
+   * seleção cobre os passos tocados.
+   */
+  integer?: boolean;
   /** O ponteiro está sobre o eixo. */
   isAxis: (clientX: number, clientY: number) => boolean;
   limits: RangeLimits;
@@ -54,6 +63,28 @@ interface Pinch {
   span: number;
 }
 
+/** Faixa em passos inteiros, dentro do domínio. `null` é a vista inteira. */
+function wholeRange(range: NumericRange | null, { domain, minSpan }: RangeLimits): NumericRange | null {
+  if (!range) {
+    return null;
+  }
+
+  const total = domain.end - domain.start;
+  const span = Math.min(Math.max(Math.round(range.end - range.start), Math.ceil(minSpan)), total);
+
+  if (span >= total) {
+    return null;
+  }
+
+  const start = Math.min(Math.max(Math.round(range.start), domain.start), domain.end - span);
+
+  return { end: start + span, start };
+}
+
+function sameRange(a: NumericRange | null, b: NumericRange | null, near: number) {
+  return a === null || b === null ? a === b : Math.abs(a.start - b.start) <= near && Math.abs(a.end - b.end) <= near;
+}
+
 /** A rolagem sem a tecla rola a página; a dica diz como aproximar. */
 export function zoomHint() {
   const key = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl';
@@ -67,11 +98,15 @@ export function zoomHint() {
  */
 export function useRangeZoom(options: RangeZoomOptions) {
   const { areaRef, limits, range, scrollsAside = false } = options;
+  const vertical = options.axis === 'y';
+  const integer = options.integer === true;
   const total = limits.domain.end - limits.domain.start;
   const enabled = options.enabled && limits.minSpan < total;
   const [dragging, setDragging] = useState(false);
   const [hint, setHint] = useState(false);
-  const [selection, setSelection] = useState<NumericRange | null>(null);
+  const [selection, setSelection] = useState<{ pixels: NumericRange; values?: NumericRange } | null>(null);
+  /** A vista fracionária por trás da inteira entregue, enquanto a faixa for a que saiu dela. */
+  const fraction = useRef<{ domain: NumericRange; rounded: NumericRange | null; view: NumericRange } | null>(null);
   const latest = useRef(options);
   /** O valor mais novo: o do gesto em curso, mesmo antes de o produto renderizar. */
   const pending = useRef(range);
@@ -96,20 +131,30 @@ export function useRangeZoom(options: RangeZoomOptions) {
     pending.current = latest.current.range;
   };
   const clamped = () => pending.current && clampRange(pending.current, latest.current.limits);
-  const current = () => clamped() ?? latest.current.limits.domain;
+  const shown = () => clamped() ?? latest.current.limits.domain;
+  const current = () => {
+    const kept = fraction.current;
+
+    if (kept && sameRange(kept.domain, latest.current.limits.domain, 0) && sameRange(kept.rounded, clamped(), 1e-9)) {
+      return kept.view;
+    }
+
+    fraction.current = null;
+    return shown();
+  };
 
   function emit(next: NumericRange | null) {
     const before = clamped();
     const { domain } = latest.current.limits;
-    const near = (domain.end - domain.start) * 1e-9;
-    const same =
-      before === null || next === null
-        ? before === next
-        : Math.abs(before.start - next.start) <= near && Math.abs(before.end - next.end) <= near;
+    const delivered = integer ? wholeRange(next, latest.current.limits) : next;
 
-    if (!same) {
-      pending.current = next;
-      latest.current.onChange(next);
+    if (integer) {
+      fraction.current = next && { domain, rounded: delivered, view: next };
+    }
+
+    if (!sameRange(before, delivered, (domain.end - domain.start) * 1e-9)) {
+      pending.current = delivered;
+      latest.current.onChange(delivered);
     }
   }
 
@@ -123,6 +168,22 @@ export function useRangeZoom(options: RangeZoomOptions) {
     const view = current();
     emit(zoomRange(view, factor, anchor ?? (view.start + view.end) / 2, latest.current.limits));
   };
+
+  /** Um aperto de botão ou tecla: em passos inteiros, muda ao menos um passo até o limite. */
+  function stepBy(factor: number, anchor?: number) {
+    if (!integer) {
+      zoom(factor, anchor);
+      return;
+    }
+
+    const view = shown();
+    const count = view.end - view.start;
+    const wanted = Math.round(count * factor);
+    const changed = factor < 1 ? Math.min(wanted, count - 1) : Math.max(wanted, count + 1);
+    const { domain, minSpan } = latest.current.limits;
+    const target = Math.min(Math.max(changed, minSpan), domain.end - domain.start);
+    emit(zoomRange(view, target / count, anchor ?? (view.start + view.end) / 2, latest.current.limits));
+  }
 
   function cancelSelection() {
     if (gesture.current?.mode !== 'select' || !gesture.current.active) {
@@ -148,7 +209,7 @@ export function useRangeZoom(options: RangeZoomOptions) {
     const onWheel = (event: WheelEvent) => {
       const unit = event.deltaMode === 1 ? WHEEL_LINE : 1;
       const zooming = event.ctrlKey || event.metaKey;
-      const aside = !zooming && Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      const aside = !vertical && !zooming && Math.abs(event.deltaX) > Math.abs(event.deltaY);
 
       if (event.timeStamp - wheelAt.current > WHEEL_IDLE) {
         begin();
@@ -170,7 +231,7 @@ export function useRangeZoom(options: RangeZoomOptions) {
       const view = current();
 
       if (zooming) {
-        const anchor = positionAt(event.clientX - node.getBoundingClientRect().left, view);
+        const anchor = positionAt(along(event), integer ? shown() : view);
         zoom(Math.exp(event.deltaY * unit * WHEEL_SENSITIVITY), anchor);
       } else {
         const { plot } = latest.current;
@@ -182,6 +243,7 @@ export function useRangeZoom(options: RangeZoomOptions) {
       const touched = gesture.current;
       const finger = event.touches[0];
       const horizontal =
+        !vertical &&
         touched?.touch === true &&
         finger !== undefined &&
         (touched.active || Math.abs(finger.clientX - touched.x) > Math.abs(finger.clientY - touched.y));
@@ -197,7 +259,7 @@ export function useRangeZoom(options: RangeZoomOptions) {
       }
     };
 
-    node.style.touchAction = scrollsAside ? 'pan-x pan-y' : 'pan-y';
+    node.style.touchAction = scrollsAside || vertical ? 'pan-x pan-y' : 'pan-y';
     node.style.userSelect = 'none';
     node.style.cursor = dragging && !selection ? 'grabbing' : 'crosshair';
     node.addEventListener('wheel', onWheel, { passive: false });
@@ -214,16 +276,40 @@ export function useRangeZoom(options: RangeZoomOptions) {
     };
   });
 
-  function xOf(clientX: number) {
-    return clientX - (areaRef.current?.getBoundingClientRect().left ?? 0);
+  function along({ clientX, clientY }: { clientX: number; clientY: number }) {
+    const box = areaRef.current?.getBoundingClientRect();
+
+    return vertical ? clientY - (box?.top ?? 0) : clientX - (box?.left ?? 0);
   }
 
-  const inPlot = (px: number) => Math.min(Math.max(px, latest.current.plot.start), latest.current.plot.end);
+  const inPlot = (px: number) => {
+    const { bounds, plot } = latest.current;
+    const limit = bounds ?? plot;
+
+    return Math.min(Math.max(px, limit.start), limit.end);
+  };
+
+  /** Os passos inteiros sob o trecho, e o realce que os cobre. */
+  function snap(a: number, b: number) {
+    const view = shown();
+    const stepAt = (px: number) => Math.min(Math.max(Math.floor(positionAt(px, view)), view.start), view.end - 1);
+    const touched = { end: stepAt(Math.max(a, b)) + 1, start: stepAt(Math.min(a, b)) };
+    const { limits: bound, plot } = latest.current;
+    // Menos que o mínimo cresce já no arraste: o realce e o balão mostram a faixa que será entregue.
+    const values = wholeRange(clampRange(touched, bound), bound) ?? bound.domain;
+    const pixelAt = (value: number) =>
+      inPlot(plot.start + ((value - view.start) / (view.end - view.start)) * (plot.end - plot.start));
+
+    return { pixels: { end: pixelAt(values.end), start: pixelAt(values.start) }, values };
+  }
 
   function spread() {
     const [a, b] = [...fingers.current.values()];
 
-    return { distance: Math.hypot(b.x - a.x, b.y - a.y) || 1, middle: xOf((a.x + b.x) / 2) };
+    return {
+      distance: Math.hypot(b.x - a.x, b.y - a.y) || 1,
+      middle: along({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 }),
+    };
   }
 
   function finish() {
@@ -264,11 +350,12 @@ export function useRangeZoom(options: RangeZoomOptions) {
 
     if (apply && ended.mode === 'select') {
       const a = inPlot(ended.origin);
-      const b = inPlot(xOf(event.clientX));
+      const b = inPlot(along(event));
 
       if (Math.abs(b - a) > MIN_SELECTION) {
         const view = current();
-        emit(clampRange({ end: positionAt(b, view), start: positionAt(a, view) }, latest.current.limits));
+        const chosen = integer ? snap(a, b).values : { end: positionAt(b, view), start: positionAt(a, view) };
+        emit(clampRange(chosen, latest.current.limits));
       }
     }
   }
@@ -319,6 +406,12 @@ export function useRangeZoom(options: RangeZoomOptions) {
       }
 
       begin();
+      // No eixo vertical, um dedo é da rolagem da página.
+      if (touch && vertical) {
+        gesture.current = null;
+        return;
+      }
+
       const mode = touch
         ? options.isAxis(event.clientX, event.clientY)
           ? 'select'
@@ -333,7 +426,7 @@ export function useRangeZoom(options: RangeZoomOptions) {
         active: false,
         id: event.pointerId,
         mode,
-        origin: xOf(event.clientX),
+        origin: along(event),
         start: current(),
         touch,
         x: event.clientX,
@@ -391,13 +484,14 @@ export function useRangeZoom(options: RangeZoomOptions) {
       if (moving.mode === 'pan') {
         const { plot } = latest.current;
         const span = moving.start.end - moving.start.start;
-        emit(panRange(moving.start, (-dx / Math.max(plot.end - plot.start, 1)) * span, latest.current.limits));
+        const moved = along(event) - moving.origin;
+        emit(panRange(moving.start, (-moved / Math.max(plot.end - plot.start, 1)) * span, latest.current.limits));
         return;
       }
 
       const a = inPlot(moving.origin);
-      const b = inPlot(xOf(event.clientX));
-      setSelection({ end: Math.max(a, b), start: Math.min(a, b) });
+      const b = inPlot(along(event));
+      setSelection(integer ? snap(a, b) : { pixels: { end: Math.max(a, b), start: Math.min(a, b) } });
     },
     onPointerUp: (event: PointerEvent<Element>) => release(event, true),
   };
@@ -408,7 +502,7 @@ export function useRangeZoom(options: RangeZoomOptions) {
 
   function step(factor: number, anchor?: number) {
     begin();
-    zoom(factor, anchor);
+    stepBy(factor, anchor);
   }
 
   function reset() {
@@ -438,7 +532,8 @@ export function useRangeZoom(options: RangeZoomOptions) {
 
       const zoomIn = event.key === '+' || event.key === '=';
       const zoomOut = event.key === '-' || event.key === '_';
-      const side = event.shiftKey ? { ArrowLeft: -1, ArrowRight: 1 }[event.key] : undefined;
+      const sides: Record<string, number> = vertical ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowLeft: -1, ArrowRight: 1 };
+      const side = event.shiftKey ? sides[event.key] : undefined;
 
       if (!zoomIn && !zoomOut && event.key !== '0' && side === undefined) {
         return false;
@@ -452,10 +547,11 @@ export function useRangeZoom(options: RangeZoomOptions) {
       }
 
       if (zoomIn || zoomOut) {
-        zoom(zoomIn ? 1 / ZOOM_STEP : ZOOM_STEP, options.anchor?.());
+        stepBy(zoomIn ? 1 / ZOOM_STEP : ZOOM_STEP, options.anchor?.());
       } else if (side !== undefined) {
-        const shown = current();
-        emit(panRange(shown, (side * (shown.end - shown.start)) / 4, limits));
+        const view = integer ? shown() : current();
+        const quarter = (view.end - view.start) / 4;
+        emit(panRange(view, side * (integer ? Math.max(1, Math.round(quarter)) : quarter), limits));
       } else {
         emit(null);
       }
@@ -464,8 +560,10 @@ export function useRangeZoom(options: RangeZoomOptions) {
     },
     props,
     reset,
+    /** Os passos cobertos pela seleção em andamento; só no eixo inteiro. */
+    selected: selection?.values,
     /** Seleção em andamento, em px do desenho. */
-    selection,
+    selection: selection?.pixels ?? null,
     zoomIn: () => step(1 / ZOOM_STEP),
     zoomOut: () => step(ZOOM_STEP),
   };

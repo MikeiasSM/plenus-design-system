@@ -1,0 +1,284 @@
+.area {
+  position: absolute;
+  inset: 0;
+}
+
+.area:focus-visible {
+  outline: 2px solid var(--pl-color-primary-strong);
+  outline-offset: 2px;
+  border-radius: var(--pl-radius-sm);
+}
+
+.footer {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--pl-space-2);
+  min-width: 0;
+}
+
+.footer[hidden] {
+  display: none;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pl-space-2);
+  min-width: 0;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pl-space-2);
+}
+
+.range {
+  margin-right: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--pl-color-text);
+  font-family: var(--pl-font-body);
+  font-size: var(--pl-type-body-size);
+}
+
+.count {
+  margin-left: var(--pl-space-2);
+  color: var(--pl-color-text-tertiary);
+  font-size: var(--pl-type-caption-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 200px));
+  gap: var(--pl-space-3);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.overview {
+  position: relative;
+  height: var(--pl-space-7);
+  margin-inline: 12px;
+  border: 1px solid var(--pl-color-border);
+  border-radius: var(--pl-radius-sm);
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+
+  /* As pontas da janela, que o componente informa. */
+  --from: 0%;
+  --to: 100%;
+
+  /* Em janela estreita as alças vão para fora e sobra um miolo de 24px, para a janela continuar arrastável. */
+  --half: max((var(--to) - var(--from)) / 2, 24px);
+  --middle: clamp(var(--half), (var(--from) + var(--to)) / 2, 100% - var(--half));
+}
+
+.lines {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.line {
+  fill: none;
+  stroke: var(--pl-chart-neutral);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.outside {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--pl-color-surface-muted);
+  opacity: 0.75;
+}
+
+.before {
+  left: 0;
+  width: var(--from);
+}
+
+.after {
+  right: 0;
+  left: var(--to);
+}
+
+.window {
+  position: absolute;
+  top: 0;
+  right: min(100% - var(--to), 100% - var(--middle) - 12px);
+  bottom: 0;
+  left: min(var(--from), var(--middle) - 12px);
+  cursor: grab;
+  touch-action: none;
+}
+
+.frame {
+  position: absolute;
+  top: 0;
+  right: calc(100% - var(--to));
+  bottom: 0;
+  left: var(--from);
+  border-block: 2px solid var(--pl-color-primary-strong);
+  pointer-events: none;
+}
+
+.window:focus-visible {
+  outline: none;
+}
+
+.window:focus-visible + .frame {
+  outline: 2px solid var(--pl-color-primary-strong);
+  outline-offset: 2px;
+}
+
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  margin-left: -12px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.handle.atStart {
+  left: calc(var(--middle) - var(--half));
+}
+
+.handle.atEnd {
+  left: calc(var(--middle) + var(--half));
+}
+
+/* A alça desenhada fica na ponta da janela ou, com a área de toque fora dela, o mais perto que essa área permite. */
+.grip {
+  position: absolute;
+  top: 20%;
+  width: 12px;
+  height: 60%;
+  margin-left: -6px;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 2px solid var(--pl-color-primary-strong);
+  border-radius: var(--pl-radius-sm);
+  background: var(--pl-color-surface);
+}
+
+.grip.atStart {
+  left: clamp(var(--middle) - var(--half) - 6px, var(--from), var(--middle) - var(--half) + 6px);
+}
+
+.grip.atEnd {
+  left: clamp(var(--middle) + var(--half) - 6px, var(--to), var(--middle) + var(--half) + 6px);
+}
+
+.handle:focus-visible {
+  outline: none;
+}
+
+.handle:focus-visible + .grip {
+  outline: 2px solid var(--pl-color-primary-strong);
+  outline-offset: 2px;
+}
+
+/* Véu entre o balão e o que está atrás: apaga e desfoca a linha de controles enquanto o período muda. */
+.veil {
+  position: absolute;
+  right: -12px;
+  bottom: calc(100% + 1px);
+  left: -12px;
+  z-index: 2;
+  height: 56px;
+  opacity: 0;
+  background: color-mix(in srgb, var(--pl-color-surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(to top, black 72%, transparent);
+  mask-image: linear-gradient(to top, black 72%, transparent);
+  pointer-events: none;
+  transition: opacity var(--pl-speed-2) var(--pl-ease);
+}
+
+.veilActive {
+  opacity: 1;
+}
+
+.balloon {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 3;
+  display: flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  gap: 0.35em;
+  padding: var(--pl-space-1) var(--pl-space-2);
+  border: 1px solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-color-surface);
+  box-shadow: var(--pl-sh-2);
+  color: var(--pl-color-text);
+  font-family: var(--pl-font-body);
+  font-size: var(--pl-type-caption-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.balloonName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.balloonCount {
+  flex: none;
+  margin-left: var(--pl-space-1);
+  color: var(--pl-color-text-tertiary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veil {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .line {
+    stroke: CanvasText;
+  }
+
+  .outside {
+    background: Canvas;
+    opacity: 0.7;
+  }
+
+  .frame {
+    border-color: Highlight;
+  }
+
+  .grip {
+    border-color: Highlight;
+    background: Canvas;
+  }
+
+  .veil {
+    display: none;
+  }
+
+  .balloon {
+    border-color: CanvasText;
+  }
+}

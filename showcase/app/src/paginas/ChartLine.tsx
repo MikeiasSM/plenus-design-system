@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Button,
   ChartLine,
   ChartTooltip,
   formatCurrency,
@@ -10,6 +11,7 @@ import {
   type ChartCurve,
   type ChartLegendAlign,
   type ChartLegendPosition,
+  type ChartVisibleRange,
   type MarkVisibility,
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
@@ -60,6 +62,10 @@ const playground = definirPlayground({
     accent: 'nenhuma',
     formatValue: 'compacto',
     formatTooltipValue: 'igual',
+    zoomable: false,
+    overview: false,
+    showZoomControls: true,
+    minVisibleCategories: 2,
   },
   controles: [
     { tipo: 'texto', nome: 'title' },
@@ -74,6 +80,10 @@ const playground = definirPlayground({
     { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
     { tipo: 'opcoes', nome: 'xAxis', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'yAxis', opcoes: VISIBILIDADES },
+    { tipo: 'booleano', nome: 'zoomable' },
+    { tipo: 'booleano', nome: 'overview' },
+    { tipo: 'booleano', nome: 'showZoomControls' },
+    { tipo: 'numero', nome: 'minVisibleCategories', min: 1, max: 6 },
     { tipo: 'opcoes', nome: 'accent', opcoes: OPCOES_DE_ACCENT },
     { tipo: 'opcoes', nome: 'formatValue', opcoes: Object.keys(FORMATOS) },
     { tipo: 'opcoes', nome: 'formatTooltipValue', opcoes: ['igual', ...Object.keys(FORMATOS)] },
@@ -100,6 +110,13 @@ const playground = definirPlayground({
         }))}
         showDataLabels={valores.showDataLabels as MarkVisibility}
         showDots={valores.showDots as MarkVisibility}
+        overview={valores.overview}
+        minVisibleCategories={valores.minVisibleCategories}
+        onVisibleRangeChange={(faixa) =>
+          registrar(`onVisibleRangeChange: ${faixa ? `${faixa.start} a ${faixa.end}` : null}`)
+        }
+        showZoomControls={valores.showZoomControls}
+        zoomable={valores.zoomable}
         title={valores.title}
         xAxis={valores.xAxis as AxisVisibility}
         yAxis={valores.yAxis as AxisVisibility}
@@ -120,6 +137,10 @@ const playground = definirPlayground({
       ['showLegend', valores.showLegend, 'visible'],
       ['xAxis', valores.xAxis, 'visible'],
       ['yAxis', valores.yAxis, 'visible'],
+      ['zoomable', valores.zoomable, false],
+      ['overview', valores.zoomable && valores.overview, false],
+      ['showZoomControls', !valores.zoomable || valores.showZoomControls, true],
+      ['minVisibleCategories', valores.zoomable ? valores.minVisibleCategories : 2, 2],
       ['accent', accentDa(valores.accent)],
       ['formatValue', expr(FORMATOS[valores.formatValue].codigo)],
       ['formatTooltipValue', FORMATOS[valores.formatTooltipValue] && expr(FORMATOS[valores.formatTooltipValue].codigo)],
@@ -288,11 +309,142 @@ function Modos() {
   );
 }
 
+/** Dois anos fictícios, mês a mês. */
+const MESES_DE_ZOOM = ['25', '26'].flatMap((ano) =>
+  ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'].map((mes) => `${mes}/${ano}`),
+);
+const VALORES_DE_ZOOM = MESES_DE_ZOOM.map((_, i) => 40000 + Math.round(Math.sin(i / 2) * 12000) + i * 900);
+
+/** A faixa é do produto: os dois gráficos recebem a mesma. */
+function MesmaFaixa() {
+  const [faixa, setFaixa] = useState<ChartVisibleRange | null>({ end: 17, start: 6 });
+
+  return (
+    <div className="stack" style={{ width: '100%' }}>
+      <ChartLine
+        categories={MESES_DE_ZOOM}
+        formatValue={formatarCompacto}
+        height={200}
+        onVisibleRangeChange={setFaixa}
+        series={[{ label: 'Receita', values: VALORES_DE_ZOOM }]}
+        title="Receita"
+        visibleRange={faixa}
+        zoomable
+      />
+      <ChartLine
+        categories={MESES_DE_ZOOM}
+        height={200}
+        onVisibleRangeChange={setFaixa}
+        series={[{ label: 'Pedidos', values: VALORES_DE_ZOOM.map((valor) => Math.round(valor / 260)) }]}
+        showZoomControls={false}
+        title="Pedidos"
+        visibleRange={faixa}
+        zoomable
+      />
+    </div>
+  );
+}
+
+const PERIODOS: { nome: string; faixa: ChartVisibleRange | null }[] = [
+  { nome: '6 meses', faixa: { end: 23, start: 18 } },
+  { nome: '12 meses', faixa: { end: 23, start: 12 } },
+  { nome: 'Tudo', faixa: null },
+];
+
+/** Sem os botões da biblioteca, o produto dá o caminho sem arrasto. */
+function ControlesDoProduto() {
+  const [faixa, setFaixa] = useState<ChartVisibleRange | null>({ end: 23, start: 12 });
+
+  return (
+    <div className="stack" style={{ width: '100%' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--pl-space-2)' }}>
+        {PERIODOS.map((periodo) => (
+          <Button
+            aria-pressed={periodo.faixa?.start === faixa?.start && periodo.faixa?.end === faixa?.end}
+            key={periodo.nome}
+            onClick={() => setFaixa(periodo.faixa)}
+            size="sm"
+            variant="secondary"
+          >
+            {periodo.nome}
+          </Button>
+        ))}
+      </div>
+      <ChartLine
+        categories={MESES_DE_ZOOM}
+        formatValue={formatarCompacto}
+        height={240}
+        onVisibleRangeChange={setFaixa}
+        overview
+        series={[{ label: 'Receita', values: VALORES_DE_ZOOM }]}
+        showZoomControls={false}
+        title="Receita por mês"
+        visibleRange={faixa}
+        zoomable
+      />
+    </div>
+  );
+}
+
 const VISIBILIDADE = "'visible' | 'hidden' | 'onHover'";
 
 export const pagina: Pagina = {
   playground,
   exemplos: [
+    {
+      titulo: 'Zoom com visão geral',
+      descricao:
+        'Arrastar sobre o desenho escolhe a faixa; Shift desloca; Ctrl ou ⌘ com a rolagem e a pinça aproximam; o duplo clique no eixo das categorias volta. Abaixo, os botões, a escolha por dois campos e a visão geral com a série inteira. O eixo de valor se ajusta ao trecho.',
+      Previa: () => (
+        <div style={{ width: '100%' }}>
+          <ChartLine
+            categories={MESES_DE_ZOOM}
+            formatValue={formatarCompacto}
+            height={240}
+            overview
+            zoomable
+            series={[{ label: 'Receita', values: VALORES_DE_ZOOM }]}
+            title="Receita por mês"
+          />
+        </div>
+      ),
+      codigo: `<ChartLine
+  title="Receita por mês"
+  categories={meses}
+  series={series}
+  zoomable
+  overview
+/>`,
+    },
+    {
+      titulo: 'Zoom sem os botões',
+      descricao:
+        'Com showZoomControls falso, saem a linha da faixa e os botões; ficam o gesto, o teclado e a visão geral: mais e menos aproximam e afastam, 0 volta, Shift com as setas desloca. O caminho sem arrasto passa a ser do produto: aqui, três períodos prontos sobre visibleRange.',
+      Previa: ControlesDoProduto,
+      codigo: `const [faixa, setFaixa] = useState<ChartVisibleRange | null>({ start: 12, end: 23 });
+
+<Button onClick={() => setFaixa({ start: 18, end: 23 })}>6 meses</Button>
+<Button onClick={() => setFaixa(null)}>Tudo</Button>
+<ChartLine
+  title="Receita por mês"
+  categories={meses}
+  series={series}
+  zoomable
+  overview
+  showZoomControls={false}
+  visibleRange={faixa}
+  onVisibleRangeChange={setFaixa}
+/>`,
+    },
+    {
+      titulo: 'Dois gráficos na mesma faixa',
+      descricao: 'Com visibleRange e onVisibleRangeChange, o produto guarda a faixa e a entrega aos dois gráficos.',
+      Previa: MesmaFaixa,
+      codigo: `const [faixa, setFaixa] = useState<ChartVisibleRange | null>(null);
+
+<ChartLine title="Receita" categories={meses} series={receita} zoomable visibleRange={faixa} onVisibleRangeChange={setFaixa} />
+<ChartLine title="Pedidos" categories={meses} series={pedidos} zoomable visibleRange={faixa} onVisibleRangeChange={setFaixa} />`,
+    },
     {
       titulo: 'Meta e faixa aceitável',
       descricao:
@@ -545,6 +697,14 @@ const cores = resolveSeriesColors([{}, {}]);
       acao: 'Percorre as entradas da legenda, que são botões a partir de duas séries. O desenho não recebe foco.',
     },
     { teclas: ['Enter', 'Espaço'], acao: 'Liga ou desliga a série da entrada focada; aria-pressed acompanha.' },
+    { teclas: ['+', '-'], acao: 'Com zoomable e o foco no desenho, aproxima e afasta.' },
+    { teclas: ['0'], acao: 'Com zoomable, volta à vista inteira.' },
+    { teclas: ['Shift + ←', 'Shift + →'], acao: 'Com zoomable, desloca a faixa.' },
+    { teclas: ['Esc'], acao: 'Com zoomable, cancela a seleção em andamento.' },
+    {
+      teclas: ['←', '→', 'PageUp', 'PageDown', 'Home', 'End'],
+      acao: 'Com overview, movem a janela ou a alça focada da visão geral.',
+    },
   ],
   garantias: [
     {
@@ -604,6 +764,16 @@ const cores = resolveSeriesColors([{}, {}]);
       garantia: 'Ausência anunciada',
       como: 'Sem séries ou categorias, um EmptyState no lugar do desenho.',
       teste: 'ChartLine.test.tsx',
+    },
+    {
+      garantia: 'Zoom sem arrasto',
+      como: 'Teclado, botões e campos "De" e "Até" fazem o que o gesto faz, e a faixa nova é anunciada.',
+      teste: 'useCategoryZoom.test.tsx',
+    },
+    {
+      garantia: 'Visão geral por teclado',
+      como: 'A janela e as duas alças são focáveis e se movem pelas setas, PageUp, PageDown, Home e End.',
+      teste: 'ChartOverview.test.tsx',
     },
   ],
   api: [
@@ -785,6 +955,49 @@ const cores = resolveSeriesColors([{}, {}]);
       nome: 'onMarkClick',
       tipo: '(mark: ChartMarkClick) => void',
       descricao: 'Torna os pontos botões, percorridos pelas setas; o clique na faixa vale pelo ponto mais próximo.',
+    },
+    {
+      nome: 'zoomable',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao:
+        'Zoom nas categorias: arrasto sobre o desenho, Ctrl ou ⌘ com a rolagem, dois dedos, teclado e os botões abaixo do gráfico, com os campos "De" e "Até".',
+    },
+    {
+      nome: 'visibleRange',
+      tipo: 'ChartVisibleRange | null',
+      descricao:
+        'Faixa visível, no modo controlado: { start, end }, índices de categories com as duas pontas incluídas; null é a vista inteira. Com zoomable, guarde o valor de onVisibleRangeChange.',
+    },
+    {
+      nome: 'defaultVisibleRange',
+      tipo: 'ChartVisibleRange | null',
+      padrao: 'null',
+      descricao: 'Faixa de início, no modo não controlado.',
+    },
+    {
+      nome: 'onVisibleRangeChange',
+      tipo: '(range: ChartVisibleRange | null) => void',
+      descricao: 'A faixa pedida por um gesto, um botão, o teclado ou a visão geral.',
+    },
+    {
+      nome: 'overview',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Visão geral com as séries inteiras, a janela e duas alças. Só com zoomable.',
+    },
+    {
+      nome: 'showZoomControls',
+      tipo: 'boolean',
+      padrao: 'true',
+      descricao:
+        'Linha com a faixa escrita e os botões. Só com zoomable. Sem ela, ponha controles próprios sobre visibleRange; overview sozinha não muda o tamanho da faixa sem arrasto.',
+    },
+    {
+      nome: 'minVisibleCategories',
+      tipo: 'number',
+      padrao: '2',
+      descricao: 'Menor número de categorias à vista.',
     },
   ],
 };

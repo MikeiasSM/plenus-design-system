@@ -110,7 +110,7 @@ import {
 import { timelineTooltip, type TimelineMarker, type TimelineRowBand, type TimelineTarget } from './timelineTooltip';
 import { useDependencyFocus } from './useDependencyFocus';
 import { GROUP_BAR, milestoneNames, useTimelineRoutes } from './useTimelineRoutes';
-import { useViewAnnouncement } from './useViewAnnouncement';
+import { useViewAnnouncement } from '../core/useViewAnnouncement';
 import { useVisibleRange } from './useVisibleRange';
 import chartStyles from '../core/Chart.module.css';
 import zoomStyles from '../core/RangeZoom.module.css';

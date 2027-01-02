@@ -26,9 +26,23 @@ export interface MapTableMarkerRow {
   value: string;
 }
 
+export interface MapTableFlowRow {
+  key: string;
+  series: string;
+  /** Parte do total, de 0 a 1. */
+  share?: number;
+  source: string;
+  target: string;
+  value: string;
+}
+
 type SortKey = 'name' | 'value' | 'class' | 'share' | 'rank';
 
 interface ChartMapTableProps {
+  /** Já na ordem da medida. Sem `flowValueLabel`, nenhuma rota tem medida, e a coluna sai. */
+  flowRows?: readonly MapTableFlowRow[];
+  flowShare?: boolean;
+  flowValueLabel?: string;
   formatPercent: (ratio: number) => string;
   markerRows: readonly MapTableMarkerRow[];
   markerValueLabel: string;
@@ -56,6 +70,9 @@ function normalized(text: string) {
  * regioes de poucos pixels, que o ponteiro e o dedo nao alcancam.
  */
 export function ChartMapTable({
+  flowRows = [],
+  flowShare,
+  flowValueLabel,
   formatPercent,
   markerRows,
   markerValueLabel,
@@ -110,6 +127,7 @@ export function ChartMapTable({
       return (sort.key === 'rank' ? -order : order) * sign;
     });
   const markers = markerRows.filter((row) => matches(row.name));
+  const flows = flowRows.filter((row) => matches(row.source) || matches(row.target));
 
   const columns: { key: SortKey; label: string; numeric: boolean }[] = [
     { key: 'name', label: 'Nome', numeric: false },
@@ -212,6 +230,42 @@ export function ChartMapTable({
                   <th scope="row">{row.name}</th>
                   <td>{row.series}</td>
                   <td className={styles.numeric}>{row.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        {flows.length > 0 && (
+          <table className={styles.table}>
+            <caption className={styles.tableCaption}>Rotas</caption>
+            <thead>
+              <tr>
+                <th scope="col">Origem</th>
+                <th scope="col">Destino</th>
+                <th scope="col">Série</th>
+                {flowValueLabel !== undefined && (
+                  <th className={styles.numeric} scope="col">
+                    {flowValueLabel}
+                  </th>
+                )}
+                {flowShare && (
+                  <th className={styles.numeric} scope="col">
+                    % do total
+                  </th>
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {flows.map((row) => (
+                <tr key={row.key}>
+                  <th scope="row">{row.source}</th>
+                  <td>{row.target}</td>
+                  <td>{row.series}</td>
+                  {flowValueLabel !== undefined && <td className={styles.numeric}>{row.value}</td>}
+                  {flowShare && (
+                    <td className={styles.numeric}>{row.share === undefined ? '' : formatPercent(row.share)}</td>
+                  )}
                 </tr>
               ))}
             </tbody>

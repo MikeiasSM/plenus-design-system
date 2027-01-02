@@ -354,7 +354,9 @@ function Balao({
 
               {colunas.map((coluna, indice) => (
                 <span className={`${styles.value} ${linha.emphasis ? styles.emphasis : ''}`} key={indice}>
-                  {(linha.format ?? coluna.format ?? formatNumber)(linha.values[indice] ?? 0)}
+                  {/* Linha sem valor, como "Sem dado", é só o rótulo. */}
+                  {linha.values.length > 0 &&
+                    (linha.format ?? coluna.format ?? formatNumber)(linha.values[indice] ?? 0)}
                 </span>
               ))}
 

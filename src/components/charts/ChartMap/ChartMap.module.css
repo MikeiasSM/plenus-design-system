@@ -222,6 +222,12 @@
   }
 }
 
+/* As pontas da rota em destaque. */
+.marker.linkedMarker {
+  stroke: var(--pl-color-text);
+  stroke-width: 2.5;
+}
+
 /* O halo na cor da superficie garante o contraste do texto sobre qualquer tom da escala, nos dois temas. */
 text.label,
 .callout {
@@ -295,6 +301,43 @@ text.label {
   display: block;
   border: 1px solid var(--pl-color-text-tertiary);
   border-radius: var(--pl-radius-full);
+}
+
+.widthKey {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--pl-space-3);
+  color: var(--pl-color-text-tertiary);
+  font-family: var(--pl-font-body);
+  font-size: var(--pl-type-caption-size);
+}
+
+.widthKeyItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.widthKeyLine {
+  display: block;
+  width: var(--pl-space-5);
+  border-top: 0 solid var(--pl-color-text-tertiary);
+}
+
+.flowRamp {
+  width: 240px;
+  max-width: 100%;
+}
+
+.flowRampTicks {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pl-space-3);
+  color: var(--pl-chart-axis);
+  font-family: var(--pl-font-body);
+  font-size: var(--pl-type-caption-size);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Tabela */
