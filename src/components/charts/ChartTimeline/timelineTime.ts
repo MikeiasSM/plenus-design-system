@@ -11,6 +11,10 @@ const MIN_TICK_GAP = 40;
 const MIN_DAY_TICK_GAP = 44;
 const WEEKDAY_TICK_GAP = 70;
 const HOUR_STEPS = [1, 3, 6, 12];
+const SHORT_HOUR_STEPS = [0.25, 0.5, ...HOUR_STEPS];
+/** Abaixo disso o eixo de datas passa a marcar horas, e abaixo de `SHORT_RANGE_HOURS`, também 30 e 15 minutos. */
+const HOUR_TICKS_BELOW = 3 * DAY_MS;
+const SHORT_RANGE_HOURS = 3;
 
 export interface TimeTick {
   label: string;
@@ -93,9 +97,34 @@ export function formatPosition(position: number, scale: ChartTimelineScale) {
   return `${dayMonth(date)}${time}`;
 }
 
-function hourTicks([start, end]: readonly [number, number], width: number) {
-  const pixelsPerHour = width / Math.max(end - start, Number.EPSILON);
-  const step = HOUR_STEPS.find((hours) => hours * pixelsPerHour >= MIN_TICK_GAP) ?? HOURS_IN_DAY;
+/** Em `dayHours`, a hora depois da meia-noite é lida no relógio do dia seguinte. */
+export function clockPosition(position: number, scale: ChartTimelineScale) {
+  return scale === 'dayHours' && position > HOURS_IN_DAY ? position - HOURS_IN_DAY : position;
+}
+
+/** Período escrito: só os dias quando ele é longo, que a hora ali não ajuda a ler. */
+export function formatPeriod(start: number, end: number, scale: ChartTimelineScale) {
+  const write = (position: number) =>
+    scale === 'calendar' && end - start >= HOUR_TICKS_BELOW
+      ? dayMonth(new Date(position))
+      : formatPosition(clockPosition(position, scale), scale);
+
+  return `${write(start)} a ${write(end)}`;
+}
+
+function hourStep(hours: number, width: number, fine = true) {
+  const pixelsPerHour = width / Math.max(hours, Number.EPSILON);
+  const steps = fine && hours < SHORT_RANGE_HOURS ? SHORT_HOUR_STEPS : HOUR_STEPS;
+
+  return steps.find((step) => step * pixelsPerHour >= MIN_TICK_GAP);
+}
+
+function clockLabel(hours: number, minutes: number) {
+  return `${hours}h${minutes ? pad(minutes) : ''}`;
+}
+
+function hourTicks([start, end]: readonly [number, number], width: number, fine: boolean) {
+  const step = hourStep(end - start, width, fine) ?? HOURS_IN_DAY;
   const ticks: number[] = [];
 
   for (let hour = Math.ceil(start / step) * step; hour <= end; hour += step) {
@@ -137,21 +166,65 @@ function dateTicks([start, end]: readonly [number, number], width: number) {
   }
 }
 
+/** Marcas no relógio local: somar milissegundos repetiria ou pularia marca no dia de mudança de horário. */
+function calendarHourTicks([start, end]: readonly [number, number], step: number) {
+  const ticks: number[] = [];
+
+  for (let day = startOfDay(start); day <= end; day = addDays(day, 1)) {
+    const date = new Date(day);
+
+    for (let minutes = 0; minutes < HOURS_IN_DAY * 60; minutes += step * 60) {
+      const tick = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, minutes);
+      // A hora que o relógio pula cai noutra; a virada do dia vale mesmo assim.
+      const exists = minutes === 0 || tick.getHours() * 60 + tick.getMinutes() === minutes;
+      const time = tick.getTime();
+
+      // No dia sem meia-noite, a virada e a primeira hora são o mesmo instante.
+      const repeated = time === ticks[ticks.length - 1];
+
+      if (exists && !repeated && time >= start && time <= end) {
+        ticks.push(time);
+      }
+    }
+  }
+
+  return ticks;
+}
+
 export function timeTicks(
   domain: readonly [number, number],
   scale: ChartTimelineScale,
   width: number,
   formatTick?: (time: Date) => string,
+  zoomed = false,
 ): TimeTick[] {
   if (!domain.every(Number.isFinite) || width <= 0) {
     return [];
   }
 
   if (scale === 'dayHours') {
-    return hourTicks(domain, width).map((hour) => ({
-      label: formatTick ? formatTick(toDate(hour, scale)) : `${hour}h`,
-      position: hour,
-    }));
+    return hourTicks(domain, width, zoomed).map((hour) => {
+      const minutes = Math.round(hour * 60);
+      const label = formatTick ? formatTick(toDate(hour, scale)) : clockLabel(Math.floor(minutes / 60), minutes % 60);
+
+      return { label, position: hour };
+    });
+  }
+
+  const span = domain[1] - domain[0];
+  const step = span < HOUR_TICKS_BELOW ? hourStep(span / HOUR_MS, width) : undefined;
+
+  if (step !== undefined) {
+    const withDayName = (step * HOUR_MS * width) / Math.max(span, 1) >= WEEKDAY_TICK_GAP;
+
+    return calendarHourTicks(domain, step).map((position) => {
+      const date = new Date(position);
+      const dayName = withDayName ? `${WEEKDAYS[date.getDay()]} ${dayMonth(date)}` : dayMonth(date);
+      // À meia-noite, ou na primeira hora de um dia que não a tem, a marca é a do dia.
+      const label = position === startOfDay(position) ? dayName : clockLabel(date.getHours(), date.getMinutes());
+
+      return { label: formatTick ? formatTick(date) : label, position };
+    });
   }
 
   const withWeekday = (width * DAY_MS) / Math.max(domain[1] - domain[0], 1) >= WEEKDAY_TICK_GAP;

@@ -1,0 +1,92 @@
+<figure class="figure figure ">
+<figcaption class="header">
+<span class="title title" id="">Filas</span>
+<button aria-pressed="false" class="button secondary sm tableToggle" type="button">Ver como tabela</button>
+</figcaption>
+<ul data-chart-legend="" class="legend legendLeft">
+<li class="legendItem">
+<button aria-pressed="true" class="legendButton " type="button">
+<span aria-hidden="true" class="swatch " style="background: var(--pl-chart-series-1);">
+</span>
+<span class="legendLabel">Ativa</span>
+</button>
+</li>
+<li class="legendItem">
+<button aria-pressed="true" class="legendButton " type="button">
+<span aria-hidden="true" class="swatch " style="background: var(--pl-chart-warning);">
+</span>
+<span class="legendLabel">Parada</span>
+</button>
+</li>
+</ul>
+<div class="plot ">
+<div class="body bodySized" style="height: 200px;">
+<div class="labels " style="gap: 4px; margin-bottom: 24px; padding-bottom: 6px; padding-top: 6px;">
+<div class="rowLabel " style="height: 36px;">
+<span class="labelLine">
+<span class="labelText" title="Fila">Fila</span> </span>
+</div>
+</div>
+<div aria-label="Filas, área rolável" class="scroll thin scrollSized" role="region" tabindex="0">
+<div class="area">
+<svg aria-labelledby="" class="canvas" height="48" role="img" viewBox="0 0 640 48" width="640">
+<defs>
+</defs>
+<g aria-hidden="true">
+<rect class="track" height="28" rx="4" width="616" x="10" y="10">
+</rect>
+<rect class="hoverArea" height="36" width="640" x="0" y="6">
+</rect>
+</g>
+<g aria-hidden="true" class="passThrough">
+</g>
+<g class="passThrough" transform="translate(0 0)">
+<g aria-hidden="true">
+<line class="gridLine" x1="10.5" x2="10.5" y1="0" y2="48">
+</line>
+<line class="gridLine" x1="133.5" x2="133.5" y1="0" y2="48">
+</line>
+<line class="gridLine" x1="256.5" x2="256.5" y1="0" y2="48">
+</line>
+<line class="gridLine" x1="380.5" x2="380.5" y1="0" y2="48">
+</line>
+<line class="gridLine" x1="503.5" x2="503.5" y1="0" y2="48">
+</line>
+<line class="gridLine" x1="626.5" x2="626.5" y1="0" y2="48">
+</line>
+</g>
+</g>
+<g>
+<g aria-label="Fila, Ativa, 01/03 a 03/03, 48h" class="segment  " role="graphics-symbol">
+<path d="M16,14L250.39999999999998,14Q255.39999999999998,14 255.39999999999998,19L255.39999999999998,29Q255.39999999999998,34 250.39999999999998,34L16,34Q11,34 11,29L11,19Q11,14 16,14Z" fill="var(--pl-chart-series-1)">
+</path>
+<text class="segmentLabel" dominant-baseline="central" fill="var(--pl-chart-on-series-1)" text-anchor="middle" x="133.2" y="24">48h</text>
+</g>
+<g aria-label="Fila, Parada, 03/03 a 06/03, 72h" class="segment  " role="graphics-symbol">
+<path d="M262.4,14L620,14Q625,14 625,19L625,29Q625,34 620,34L262.4,34Q257.4,34 257.4,29L257.4,19Q257.4,14 262.4,14Z" fill="var(--pl-chart-warning)">
+</path>
+<text class="segmentLabel" dominant-baseline="central" fill="var(--pl-chart-on-warning)" text-anchor="middle" x="441.2" y="24">72h</text>
+</g>
+</g>
+<g aria-hidden="true">
+</g>
+<g aria-hidden="true" class="passThrough">
+</g>
+</svg>
+<svg aria-hidden="true" class="canvas axisBottom" height="24" viewBox="0 48 640 24" width="640">
+<g aria-hidden="true" class="passThrough ">
+<line class="axisLine" x1="10" x2="626" y1="48.5" y2="48.5">
+</line>
+<text class="axisLabel" dominant-baseline="hanging" text-anchor="start" x="10" y="56.5">Dom 01/03</text>
+<text class="axisLabel" dominant-baseline="hanging" text-anchor="middle" x="133.2" y="56.5">Seg 02/03</text>
+<text class="axisLabel" dominant-baseline="hanging" text-anchor="middle" x="256.4" y="56.5">Ter 03/03</text>
+<text class="axisLabel" dominant-baseline="hanging" text-anchor="middle" x="379.59999999999997" y="56.5">Qua 04/03</text>
+<text class="axisLabel" dominant-baseline="hanging" text-anchor="middle" x="502.8" y="56.5">Qui 05/03</text>
+<text class="axisLabel" dominant-baseline="hanging" text-anchor="end" x="626" y="56.5">Sex 06/03</text>
+</g>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</figure>

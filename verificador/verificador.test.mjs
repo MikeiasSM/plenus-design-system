@@ -540,4 +540,210 @@ describe('pl-verificar', () => {
       tela("<div onMouseEnter={() => setSobre(true)}><ChartBar legend={aberto ? 'top' : 'none'} /></div>"),
     ).toEqual([]);
   });
+
+  describe('ChartTimeline', () => {
+    const IMPORTA = "import { ChartTimeline } from '@plenustech/design-system';\n";
+    const tela = (jsx) => rodar({ 'src/App.tsx': `${ESTILOS}${IMPORTA}${jsx}` }).regras;
+
+    it('acusa `virtualized` sem `height`', () => {
+      expect(tela('const a = <ChartTimeline rows={r} virtualized />;')).toEqual(['virtualizacao-sem-altura']);
+      expect(tela('const a = <ChartTimeline rows={r} virtualized={true} />;')).toEqual(['virtualizacao-sem-altura']);
+      expect(
+        tela(
+          'const a = [<ChartTimeline virtualized height={480} />, <ChartTimeline virtualized={muitas} />, <ChartTimeline virtualized={false} />, <ChartTimeline virtualized {...p} />];',
+        ),
+      ).toEqual([]);
+    });
+
+    it('não acusa componente homônimo, de outro pacote ou sem importação da biblioteca', () => {
+      const jsx = 'const a = <ChartTimeline virtualized overscan={2} />;';
+      expect(rodar({ 'src/App.tsx': `${ESTILOS}import { ChartTimeline } from './graficos';\n${jsx}` }).regras).toEqual(
+        [],
+      );
+      expect(rodar({ 'src/App.tsx': `${ESTILOS}${jsx}` }).regras).toEqual([]);
+      expect(
+        rodar({
+          'src/App.tsx': `${ESTILOS}import { Card, ChartTimeline as Linha } from '@plenustech/design-system';\nconst a = <Linha virtualized />;`,
+        }).regras,
+      ).toEqual(['virtualizacao-sem-altura']);
+    });
+
+    it('acusa o período controlado sem aviso de mudança', () => {
+      expect(tela('const a = <ChartTimeline zoomable visibleRange={{ start: a, end: b }} />;')).toEqual([
+        'periodo-travado',
+      ]);
+      expect(
+        tela(
+          'function A() { const [periodo] = useState<Periodo | null>(null); return <ChartTimeline zoomable visibleRange={periodo} />; }',
+        ),
+      ).toEqual(['periodo-travado']);
+      expect(
+        tela(
+          `const a = [<ChartTimeline zoomable visibleRange={periodo} />,
+            <ChartTimeline zoomable visibleRange={p.periodo} />,
+            <ChartTimeline zoomable visibleRange={null} onVisibleRangeChange={guardar} />,
+            <ChartTimeline visibleRange={{ start: a, end: b }} />,
+            <ChartTimeline zoomable defaultVisibleRange={{ start: a, end: b }} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa `dependencies` com intervalos literais sem `key`', () => {
+      const dependencias = "series={s} dependencies={[{ from: 'a', to: 'b' }]}";
+      expect(
+        tela(
+          `const a = <ChartTimeline ${dependencias} segments={[{ row: 'r', start: 0, end: 1 }, { row: 's', start: 1, end: 2, label: 'key: x' }]} />;`,
+        ),
+      ).toEqual(['dependencia-sem-chave']);
+      expect(
+        tela(
+          `const a = [<ChartTimeline ${dependencias} segments={[{ key: 'a' }, { key: 'b' }, { row: 'r' }]} />,
+            <ChartTimeline ${dependencias} segments={[{ row: 'r', key }]} />,
+            <ChartTimeline ${dependencias} segments={[{ ...etapa }]} />,
+            <ChartTimeline ${dependencias} segments={[criar(1)]} />,
+            <ChartTimeline ${dependencias} segments={etapas} />,
+            <ChartTimeline ${dependencias} segments={[{ row: 'r' }].concat(resto)} />,
+            <ChartTimeline ${dependencias} segments={[{ row: 'r' }]} milestones={marcos} />,
+            <ChartTimeline series={s} dependencies={[]} segments={[{ row: 'r' }]} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa leituras sem faixas e leituras junto de intervalos ou estados literais', () => {
+      expect(tela('const a = <ChartTimeline readings={leituras} />;')).toEqual(['leituras-sem-faixas']);
+      expect(tela('const a = <ChartTimeline readings={[{ row: 1 }]} thresholds={f} states={[{ row: 1 }]} />;')).toEqual(
+        ['leituras-em-conflito'],
+      );
+      expect(
+        tela(
+          `const a = [<ChartTimeline readings={leituras} thresholds={faixas} segments={etapas} />,
+            <ChartTimeline readings={modo ? leituras : undefined} thresholds={faixas} segments={[{ row: 1 }]} />,
+            <ChartTimeline readings={[{ row: 1 }]} thresholds={faixas} segments={[]} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa `series` esquecida, menos quando as leituras bastam', () => {
+      expect(tela('const a = <ChartTimeline rows={r} segments={etapas} />;')).toEqual(['series-ausentes']);
+      expect(tela('const a = <ChartTimeline readings={l} thresholds={t} milestones={m} />;')).toEqual([
+        'series-ausentes',
+      ]);
+      expect(
+        tela(
+          `const a = [<ChartTimeline segments={etapas} series={s} />, <ChartTimeline readings={l} thresholds={t} />,
+            <ChartTimeline readings={l} thresholds={t} segments={etapas} />, <ChartTimeline segments={etapas} {...p} />,
+            <ChartTimeline rows={r} segments={[]} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('lê até o fim a tag com aspas escapadas', () => {
+      expect(
+        tela("const a = <ChartTimeline virtualized title={'Caixa d\\'água'} rows={r} series={s} height={480} />;"),
+      ).toEqual([]);
+      expect(
+        tela(
+          "const a = <ChartTimeline readings={l} formatReading={(v) => v + ' m d\\'água'} thresholds={t} zoomable minVisibleRange={1} />;",
+        ),
+      ).toEqual([]);
+      expect(tela('const a = <ChartTimeline title="C:\\" virtualized />;')).toEqual(['virtualizacao-sem-altura']);
+    });
+
+    it('segue a constante do arquivo e a importação inteira, e cala quando o nome pode ser outro', () => {
+      const etapas = "const etapas = [{ row: 'r', start: 0, end: 1, label: 'Em análise...' }];\n";
+      const grafico = "<ChartTimeline series={s} segments={etapas} dependencies={[{ from: 'a', to: 'b' }]} />";
+      expect(tela(`${etapas}const a = ${grafico};`)).toEqual(['dependencia-sem-chave']);
+      expect(tela(`${etapas}function A({ etapas }) { return ${grafico}; }`)).toEqual([]);
+      expect(
+        rodar({
+          'src/App.tsx': `${ESTILOS}import * as DS from '@plenustech/design-system';\nconst a = <DS.ChartTimeline virtualized />;`,
+        }).regras,
+      ).toEqual(['virtualizacao-sem-altura']);
+    });
+
+    it('acusa a ponta que não existe e a dependência sem onde apontar', () => {
+      const intervalos = "series={s} segments={[{ key: 'a' }, { key: 'b' }]}";
+      const { achados } = rodar({
+        'src/App.tsx': `${ESTILOS}${IMPORTA}const a = <ChartTimeline ${intervalos} dependencies={[{ from: 'a', to: 'c' }]} />;`,
+      });
+      expect(achados.map((a) => a.regra)).toEqual(['dependencia-sem-chave']);
+      expect(achados[0].mensagem).toContain('`c`');
+      expect(tela('const a = <ChartTimeline series={s} states={e} dependencies={d} />;')).toEqual([
+        'dependencia-sem-chave',
+      ]);
+      expect(
+        tela(
+          `const a = [<ChartTimeline ${intervalos} dependencies={[{ from: 'a', to: 'b' }]} />,
+            <ChartTimeline ${intervalos} milestones={m} dependencies={[{ from: 'a', to: 'c' }]} />,
+            <ChartTimeline series={s} segments={[{ key: id }]} dependencies={[{ from: 'a', to: 'c' }]} />,
+            <ChartTimeline series={s} segments={[{ ['key']: 'a' }]} dependencies={[{ from: 'a', to: 'c' }]} />,
+            <ChartTimeline series={s} segments={etapas} dependencies={[{ from: 'a', to: 'c' }]} />,
+            <ChartTimeline series={s} states={e} milestones={m} dependencies={d} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa o período travado por estado, memória, constante ou unidade trocada, só na mesma função', () => {
+      const tag = '<ChartTimeline zoomable visibleRange={periodo} />';
+      for (const origem of [
+        'const [periodo] = useState(() => ({ start: a, end: b }));',
+        'const periodo = useMemo(() => ({ start: a, end: b }), [a, b]);',
+      ]) {
+        expect(tela(`function A() { ${origem} return ${tag}; }`)).toEqual(['periodo-travado']);
+      }
+      expect(tela(`const periodo = { start: 1, end: 2 };\nconst a = ${tag};`)).toEqual(['periodo-travado']);
+      expect(
+        tela('const a = <ChartTimeline zoomable timeScale="dayHours" minVisibleRange={60 * 60 * 1000} />;'),
+      ).toEqual(['periodo-travado']);
+      expect(
+        tela(
+          `function B() { const [periodo] = useState(null); return periodo; }\nfunction A({ periodo }) { return ${tag}; }`,
+        ),
+      ).toEqual([]);
+      expect(tela('const a = <ChartTimeline zoomable timeScale="dayHours" minVisibleRange={0.5} />;')).toEqual([]);
+    });
+
+    it('acusa combinações que se anulam', () => {
+      expect(tela('const a = <ChartTimeline readings={l} thresholds={[]} />;')).toEqual(['leituras-sem-faixas']);
+      for (const props of [
+        'onVisibleRangeChange={f}',
+        'dependencies={d} showDependencies="hidden" onDependencyClick={f}',
+        'dependencies={d} showDependencies="onHover" highlightDependencies="none"',
+      ]) {
+        expect(tela(`const a = <ChartTimeline ${props} />;`)).toEqual(['cronograma-sem-efeito']);
+      }
+    });
+
+    it('acusa, numa sugestão por elemento, o que está sem efeito', () => {
+      const { achados } = rodar({
+        'src/App.tsx': `${ESTILOS}${IMPORTA}const a = <ChartTimeline showZoomControls={false} minVisibleRange={1} overscan={8} onDependencyClick={f} onMilestoneClick={f} thresholds={t} />;`,
+      });
+      expect(achados.map((a) => a.regra)).toEqual(['cronograma-sem-efeito']);
+      for (const propriedade of [
+        'showZoomControls',
+        'minVisibleRange',
+        'overscan',
+        'onDependencyClick',
+        'onMilestoneClick',
+        'thresholds',
+      ]) {
+        expect(achados[0].mensagem).toContain(`\`${propriedade}\``);
+      }
+    });
+
+    it('não acusa o que tem o requisito escrito, dinâmico ou por espalhamento', () => {
+      expect(
+        tela(
+          `const a = [<ChartTimeline zoomable showZoomControls={false} minVisibleRange={1} />,
+            <ChartTimeline zoomable={pode} showZoomControls={false} />,
+            <ChartTimeline minVisibleRange={1} visibleRange={periodo} />,
+            <ChartTimeline virtualized height={400} overscan={8} />,
+            <ChartTimeline dependencies={d} onDependencyClick={f} showDependencies="onHover" />,
+            <ChartTimeline series={s} milestones={m} onMilestoneClick={f} />,
+            <ChartTimeline readings={l} thresholds={t} formatReading={f} />,
+            <ChartTimeline {...props} showZoomControls={false} overscan={2} />];`,
+        ),
+      ).toEqual([]);
+    });
+  });
 });

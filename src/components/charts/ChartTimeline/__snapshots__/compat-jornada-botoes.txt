@@ -1,0 +1,231 @@
+<figure class="figure figure ">
+<figcaption class="header">
+<span class="title title" id="">Jornada de trabalho</span>
+<button aria-pressed="false" class="button secondary sm tableToggle" type="button">Ver como tabela</button>
+</figcaption>
+<span class="visuallyHidden" id="">Use as setas para percorrer os intervalos.</span>
+<ul data-chart-legend="" class="legend legendLeft">
+<li class="legendItem">
+<button aria-pressed="true" class="legendButton " type="button">
+<span aria-hidden="true" class="swatch " style="background: var(--pl-color-border);">
+</span>
+<span class="legendLabel">Horário da jornada</span>
+</button>
+</li>
+<li class="legendItem">
+<button aria-pressed="true" class="legendButton " type="button">
+<span aria-hidden="true" class="swatch " style="background: var(--pl-chart-series-1);">
+</span>
+<span class="legendLabel">Dentro da jornada</span>
+</button>
+</li>
+<li class="legendItem">
+<button aria-pressed="true" class="legendButton " type="button">
+<span aria-hidden="true" class="swatch " style="background: var(--pl-chart-warning);">
+</span>
+<span class="legendLabel">Antes da jornada</span>
+</button>
+</li>
+<li class="legendItem">
+<button aria-pressed="true" class="legendButton " type="button">
+<span aria-hidden="true" class="swatch " style="background: var(--pl-chart-neutral);">
+</span>
+<span class="legendLabel">Batida isolada</span>
+</button>
+</li>
+<li class="legendItem">
+<button aria-pressed="true" class="legendButton " type="button">
+<span aria-hidden="true" class="swatch " style="background: repeating-linear-gradient(45deg, var(--pl-chart-series-2) 0 1.5px, var(--pl-color-surface-muted) 1.5px 4px);">
+</span>
+<span class="legendLabel">Noturno</span>
+</button>
+</li>
+</ul>
+<div class="plot ">
+<div class="body ">
+<div class="labels " style="gap: 4px; padding-top: 44px;">
+<div class="rowLabel " style="height: 36px;">
+<span class="labelLine">
+<span class="labelText" title="Seg 05/10">Seg 05/10</span> <span class="labelDescription">plantão</span>
+</span>
+</div>
+<div class="rowLabel " style="height: 36px;">
+<span class="labelLine">
+<span class="labelText" title="Ter 06/10">Ter 06/10</span> </span>
+</div>
+<div class="groupLabel" style="height: 28px;">
+<button aria-expanded="true" class="groupButton" type="button">
+<svg aria-hidden="true" fill="currentColor" focusable="false" height="1em" viewBox="0 0 16 16" width="1em" xmlns="http://www.w3.org/2000/svg" class="chevron ">
+<path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708">
+</path>
+</svg>
+<span class="groupName">Semana</span>
+<span class="groupCount">(2)</span>
+</button>
+</div>
+<div class="rowLabel childLabel" style="height: 59px;">
+<span class="labelLine">
+<span class="labelText" title="Sex 02/10">Sex 02/10</span> </span>
+</div>
+<div class="rowLabel childLabel" style="height: 36px;">
+<span class="labelLine">
+<span class="labelText" title="Sáb 03/10">Sáb 03/10</span> </span>
+</div>
+</div>
+<div class="scroll thin ">
+<div class="area">
+<svg aria-describedby="" aria-labelledby="" class="canvas" height="261" role="group" viewBox="0 0 640 261" width="640">
+<defs>
+<pattern height="6" id="" patternTransform="rotate(45)" patternUnits="userSpaceOnUse" width="6">
+<line class="hatchLine" stroke="var(--pl-chart-series-2)" x1="0" x2="0" y1="0" y2="6">
+</line>
+</pattern>
+</defs>
+<g aria-hidden="true">
+<rect class="track" height="28" rx="4" width="616" x="10" y="48">
+</rect>
+<rect class="hoverArea" height="36" width="640" x="0" y="44">
+</rect>
+</g>
+<g aria-hidden="true">
+<rect class="track" height="28" rx="4" width="616" x="10" y="88">
+</rect>
+<text class="emptyRowText" dominant-baseline="central" x="18" y="102">Sem registro</text>
+<rect class="hoverArea" height="36" width="640" x="0" y="84">
+</rect>
+</g>
+<g aria-hidden="true">
+<rect class="track" height="51" rx="4" width="616" x="10" y="160">
+</rect>
+<rect fill="var(--pl-color-border)" height="51" rx="4" width="102.66666666666669" x="215.33333333333331" y="160">
+</rect>
+<rect class="hoverArea" height="59" width="640" x="0" y="156">
+</rect>
+</g>
+<g aria-hidden="true">
+<rect class="track" height="28" rx="4" width="616" x="10" y="223">
+</rect>
+<rect class="hoverArea" height="36" width="640" x="0" y="219">
+</rect>
+</g>
+<g aria-hidden="true" class="passThrough">
+<g>
+<rect fill="url(#)" height="237" width="51.33333333333337" x="574.6666666666666" y="24">
+</rect>
+</g>
+</g>
+<g class="passThrough" transform="translate(0 24)">
+<g aria-hidden="true">
+<line class="gridLine" x1="10.5" x2="10.5" y1="0" y2="237">
+</line>
+<line class="gridLine" x1="87.5" x2="87.5" y1="0" y2="237">
+</line>
+<line class="gridLine" x1="164.5" x2="164.5" y1="0" y2="237">
+</line>
+<line class="gridLine" x1="241.5" x2="241.5" y1="0" y2="237">
+</line>
+<line class="gridLine" x1="318.5" x2="318.5" y1="0" y2="237">
+</line>
+<line class="gridLine" x1="395.5" x2="395.5" y1="0" y2="237">
+</line>
+<line class="gridLine" x1="472.5" x2="472.5" y1="0" y2="237">
+</line>
+<line class="gridLine" x1="549.5" x2="549.5" y1="0" y2="237">
+</line>
+<line class="gridLine" x1="626.5" x2="626.5" y1="0" y2="237">
+</line>
+</g>
+</g>
+<g aria-hidden="true">
+<g class="passThrough">
+<rect class="groupBar" height="6" rx="3" width="260.94444444444446" x="185.38888888888889" y="135">
+</rect>
+<rect class="groupProgress" height="6" rx="3" width="130.47222222222223" x="185.38888888888889" y="135">
+</rect>
+</g>
+<rect class="hoverArea" height="28" width="640" x="0" y="124">
+</rect>
+</g>
+<g>
+<g aria-label="Seg 05/10, Dentro da jornada, 08:00 a 12:00, 4h" data-mark="3" class="segment clickable " role="button" tabindex="0">
+<path d="M221.33333333333331,52L312,52Q317,52 317,57L317,67Q317,72 312,72L221.33333333333331,72Q216.33333333333331,72 216.33333333333331,67L216.33333333333331,57Q216.33333333333331,52 221.33333333333331,52Z" fill="var(--pl-chart-series-1)">
+</path>
+<text class="segmentLabel" dominant-baseline="central" fill="var(--pl-chart-on-series-1)" text-anchor="middle" x="266.66666666666663" y="62">4h</text>
+</g>
+<g aria-label="Sex 02/10, Antes da jornada, 06:50 a 08:00, 1h10m" data-mark="0" class="segment clickable " role="button" tabindex="-1">
+<path d="M191.38888888888889,164L209.33333333333331,164Q214.33333333333331,164 214.33333333333331,169L214.33333333333331,179Q214.33333333333331,184 209.33333333333331,184L191.38888888888889,184Q186.38888888888889,184 186.38888888888889,179L186.38888888888889,169Q186.38888888888889,164 191.38888888888889,164Z" fill="var(--pl-chart-warning)">
+</path>
+</g>
+<g aria-label="Sex 02/10, Dentro da jornada, 08:00 a 12:00, 4h, 50% concluído" data-mark="1" class="segment clickable " role="button" tabindex="-1">
+<path d="M221.33333333333331,164L312,164Q317,164 317,169L317,179Q317,184 312,184L221.33333333333331,184Q216.33333333333331,184 216.33333333333331,179L216.33333333333331,169Q216.33333333333331,164 221.33333333333331,164Z" fill="var(--pl-chart-series-1)" fill-opacity="0.3">
+</path>
+<path d="M221.33333333333331,164L266.66666666666663,164L266.66666666666663,184L221.33333333333331,184Q216.33333333333331,184 216.33333333333331,179L216.33333333333331,169Q216.33333333333331,164 221.33333333333331,164Z" fill="var(--pl-chart-series-1)">
+</path>
+<text class="segmentLabel" dominant-baseline="central" fill="var(--pl-chart-on-series-1)" text-anchor="middle" x="266.66666666666663" y="174">4h</text>
+</g>
+<g aria-label="Sex 02/10, Dentro da jornada, Turno, 11:00 a 17:00, 6h" data-mark="2" class="segment clickable " role="button" tabindex="-1">
+<path d="M298.3333333333333,187L440.33333333333337,187Q445.33333333333337,187 445.33333333333337,192L445.33333333333337,202Q445.33333333333337,207 440.33333333333337,207L298.3333333333333,207Q293.3333333333333,207 293.3333333333333,202L293.3333333333333,192Q293.3333333333333,187 298.3333333333333,187Z" fill="var(--pl-chart-series-1)">
+</path>
+<text class="segmentLabel" dominant-baseline="central" fill="var(--pl-chart-on-series-1)" text-anchor="middle" x="369.33333333333337" y="197">6h</text>
+</g>
+</g>
+<g aria-hidden="true">
+<g>
+<path class="marker" d="M189.66666666666669,168L195.66666666666669,174L189.66666666666669,180L183.66666666666669,174Z" fill="var(--pl-chart-neutral)">
+</path>
+<rect class="hoverArea" height="59" width="10" x="184.66666666666669" y="156">
+</rect>
+</g>
+<g>
+<rect class="marker" fill="var(--pl-chart-neutral)" height="26" rx="1" width="2" x="560.8333333333334" y="224">
+</rect>
+<rect class="hoverArea" height="36" width="10" x="556.8333333333334" y="219">
+</rect>
+</g>
+</g>
+<g aria-hidden="true" class="passThrough">
+<g>
+<line class="referenceLine" stroke="var(--pl-color-text-secondary)" x1="318.5" x2="318.5" y1="28" y2="261">
+</line>
+<text class="referenceLabel" text-anchor="start" x="322.5" y="37">Almoço</text>
+</g>
+</g>
+<g aria-hidden="true" class="passThrough ">
+<line class="axisLine" x1="10" x2="626" y1="23.5" y2="23.5">
+</line>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="10" y="15.5">0h</text>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="87" y="15.5">3h</text>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="164" y="15.5">6h</text>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="241" y="15.5">9h</text>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="318" y="15.5">12h</text>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="395" y="15.5">15h</text>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="472" y="15.5">18h</text>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="549" y="15.5">21h</text>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="626" y="15.5">24h</text>
+</g>
+</svg>
+</div>
+</div>
+<div class="summary" style="gap: 4px; padding-top: 44px;">
+<div class="summaryItem " style="height: 36px;">
+<span class="summaryTitle">9h10m</span>
+<span class="summarySubtitle">1h10m fora</span>
+</div>
+<div class="summaryItem " style="height: 36px;">
+<span class="summaryTitle">9h10m</span>
+<span class="summarySubtitle">1h10m fora</span>
+</div>
+<div class="summaryItem " style="height: 28px;">
+</div>
+<div class="summaryItem " style="height: 59px;">
+<span class="summaryTitle">9h10m</span>
+<span class="summarySubtitle">1h10m fora</span>
+</div>
+<div class="summaryItem " style="height: 36px;">
+<span class="summaryTitle">9h10m</span>
+<span class="summarySubtitle">1h10m fora</span>
+</div>
+</div>
+</div>
+</div>
+</figure>

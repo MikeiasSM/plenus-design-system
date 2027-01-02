@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  Button,
   ButtonIcon,
   Card,
   ChartTimeline,
@@ -12,10 +13,16 @@ import {
   type MarkVisibility,
   type ChartTimelineBand,
   type ChartTimelineDensity,
+  type ChartTimelineDependency,
+  type ChartTimelineDependencyHighlight,
+  type ChartTimelineDependencyVisibility,
   type ChartTimelineLabelAlign,
   type ChartTimelineMarker,
+  type ChartTimelineMilestone,
+  type ChartTimelineMilestoneLabels,
   type ChartTimelineOverlap,
   type ChartTimelineProps,
+  type ChartTimelineReading,
   type ChartTimelineRow,
   type ChartTimelineRowBand,
   type ChartTimelineSegment,
@@ -23,6 +30,7 @@ import {
   type ChartTimelineSegmentLabels,
   type ChartTimelineSeries,
   type ChartTimelineState,
+  type ChartTimelineVisibleRange,
 } from '@plenustech/design-system';
 import { expr, gerarJsx, type Atributo } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
@@ -502,6 +510,115 @@ const SALAS: ChartTimelineProps = {
   },
 };
 
+/* ---- Cronograma com marcos e dependencias ------------------------------------------------------------------------- */
+
+const ETAPAS: ChartTimelineSegment[] = [
+  { key: 'req', row: 'req', series: 'Descoberta', start: em(1, 9), end: em(9, 18), label: 'Ana R.', progress: 1 },
+  { key: 'tel', row: 'tel', series: 'Descoberta', start: em(6, 9), end: em(16, 18), label: 'Bruno S.', progress: 1 },
+  { key: 'val', row: 'val', series: 'Descoberta', start: em(19, 9), end: em(23, 18), label: 'Ana R.' },
+  { key: 'mod', row: 'mod', series: 'Construção', start: em(5, 9), end: em(14, 18), label: 'Carla M.', progress: 1 },
+  { key: 'api', row: 'api', series: 'Construção', start: em(13, 9), end: em(30, 18), label: 'Diego R.', progress: 0.4 },
+  { key: 'tdm', row: 'tdm', series: 'Construção', start: em(15, 9), end: em(6, 18, 10), label: 'Elisa P.' },
+  { key: 'mig', row: 'mig', series: 'Implantação', start: em(26, 9), end: em(4, 18, 10), label: 'Fábio N.' },
+  { key: 'trn', row: 'trn', series: 'Implantação', start: em(3, 9, 10), end: em(6, 18, 10), label: 'Gabriela T.' },
+];
+
+const MARCOS: ChartTimelineMilestone[] = [
+  { key: 'escopo', row: 'req', series: 'Marco', time: em(12, 9), label: 'Aprovação do escopo' },
+  { key: 'virada', row: 'prd', series: 'Marco', time: em(9, 12, 10), label: 'Virada para produção' },
+];
+
+/** `mod` para `api` é violada: a API começa antes do fim da modelagem. */
+const LIGACOES: ChartTimelineDependency[] = [
+  { from: 'req', to: 'escopo' },
+  { from: 'tel', to: 'val' },
+  { from: 'mod', to: 'api' },
+  { from: 'api', to: 'tdm', type: 'start-to-start' },
+  { from: 'tdm', to: 'trn', type: 'finish-to-finish' },
+  { from: 'mig', to: 'virada' },
+  { from: 'trn', to: 'virada' },
+];
+
+const DEPENDENCIAS: ChartTimelineProps = {
+  ...CRONOGRAMA,
+  title: 'Cronograma com dependências',
+  segments: ETAPAS,
+  markers: undefined,
+  milestones: MARCOS,
+  dependencies: LIGACOES,
+};
+
+const OUTUBRO_EM_FOCO: ChartTimelineVisibleRange = { start: em(12), end: em(26) };
+
+/* ---- Cor pelo valor: leituras com limites ------------------------------------------------------------------------- */
+
+const LATENCIAS: ChartTimelineReading[] = SERVICOS.flatMap((servico, linha) => {
+  const sorte = aleatorio(900 + linha);
+
+  return Array.from({ length: 30 }, (_, indice) => ({
+    row: servico.key,
+    time: indice / 2,
+    value: servico.key === 'fila' && indice > 12 && indice < 18 ? null : Math.round(30 + sorte() ** 3 * 90),
+  }));
+});
+
+const LATENCIA: ChartTimelineProps = {
+  title: 'Latência dos serviços em 18/10/2026',
+  timeScale: 'dayHours',
+  domain: [0, 15],
+  rows: SERVICOS,
+  readings: LATENCIAS,
+  thresholds: [
+    { to: 60, label: 'Normal', intent: 'positive' },
+    { to: 80, label: 'Atenção', intent: 'warning' },
+    { label: 'Crítico', intent: 'negative' },
+  ],
+  formatReading: (valor) => `${valor} ms`,
+};
+
+/* ---- Muitas linhas ------------------------------------------------------------------------------------------------ */
+
+const EQUIPAMENTOS: ChartTimelineRow[] = Array.from({ length: 2000 }, (_, indice) => ({
+  key: `eq${indice}`,
+  label: `Equipamento ${String(indice + 1).padStart(4, '0')}`,
+}));
+
+const OPERACOES: ChartTimelineSegment[] = EQUIPAMENTOS.flatMap((equipamento, linha) => {
+  const sorte = aleatorio(5000 + linha);
+  const inicio = 6 + sorte() * 3;
+  const pausa = inicio + 2 + sorte() * 3;
+
+  return [
+    { row: equipamento.key, series: 'Em operação', start: inicio, end: pausa },
+    { row: equipamento.key, series: 'Parado', start: pausa, end: pausa + 0.5 + sorte() },
+    { row: equipamento.key, series: 'Em operação', start: pausa + 2, end: 18 + sorte() * 4 },
+  ];
+});
+
+const MUITAS_LINHAS: ChartTimelineProps = {
+  title: 'Operação de 2.000 equipamentos',
+  timeScale: 'dayHours',
+  domain: [0, 24],
+  rows: EQUIPAMENTOS,
+  series: [
+    { label: 'Em operação', intent: 'positive' },
+    { label: 'Parado', intent: 'warning' },
+  ],
+  segments: OPERACOES,
+  height: 360,
+  virtualized: true,
+};
+
+const PERIODOS: Record<string, ChartTimelineVisibleRange> = {
+  jornada: { start: 6, end: 20 },
+  cronograma: OUTUBRO_EM_FOCO,
+  dependencias: OUTUBRO_EM_FOCO,
+  servicos: { start: 8, end: 12 },
+  latencia: { start: 6, end: 12 },
+  plantoes: { start: em(14), end: em(17) },
+  muitas: { start: 8, end: 16 },
+};
+
 /* ---- Playground ---------------------------------------------------------------------------------------------------- */
 
 const JORNADA_DA_QUINZENA: ChartTimelineProps = {
@@ -544,7 +661,51 @@ const CONJUNTOS: Record<string, { dados: readonly Atributo[]; props: ChartTimeli
     props: SERVICOS_EM_ESTADOS,
   },
   plantoes: { dados: [['segments', expr('plantoes')]], props: PLANTOES },
+  dependencias: {
+    dados: [
+      ['groups', expr('equipes')],
+      ['segments', expr('etapas')],
+      ['milestones', expr('marcos')],
+      ['dependencies', expr('ligacoes')],
+    ],
+    props: DEPENDENCIAS,
+  },
+  latencia: {
+    dados: [
+      ['readings', expr('leituras')],
+      ['thresholds', expr('faixas')],
+    ],
+    props: LATENCIA,
+  },
+  muitas: { dados: [['segments', expr('operacoes')]], props: MUITAS_LINHAS },
 };
+
+/** O período controlado é estado do produto, e por isso o exemplo é um componente. */
+function PeriodoControlado({
+  aoMudar,
+  inicial,
+  props,
+}: {
+  aoMudar?: (periodo: ChartTimelineVisibleRange | null) => void;
+  inicial: ChartTimelineVisibleRange;
+  props: ChartTimelineProps;
+}) {
+  const [periodo, setPeriodo] = useState<ChartTimelineVisibleRange | null>(inicial);
+
+  return (
+    <ChartTimeline
+      {...props}
+      onVisibleRangeChange={(novo) => {
+        setPeriodo(novo);
+        aoMudar?.(novo);
+      }}
+      visibleRange={periodo}
+    />
+  );
+}
+
+const descreverPeriodo = (periodo: ChartTimelineVisibleRange | null) =>
+  periodo ? `${String(periodo.start)} a ${String(periodo.end)}` : 'vista inteira';
 
 const playground = definirPlayground({
   inicial: {
@@ -571,6 +732,23 @@ const playground = definirPlayground({
     highlightOnHover: false,
     onMarkClick: true,
     accent: 'nenhuma',
+    showDependencies: 'visible',
+    highlightDependencies: 'chain',
+    showMilestoneLabels: 'visible',
+    onMilestoneClick: true,
+    onDependencyClick: true,
+    onDependencyHover: false,
+    zoomable: false,
+    showZoomControls: true,
+    minVisibleRange: 0,
+    defaultVisibleRange: false,
+    visibleRange: false,
+    onVisibleRangeChange: true,
+    thresholdRanges: true,
+    formatReading: true,
+    virtualized: false,
+    height: 0,
+    overscan: 4,
   },
   controles: [
     { tipo: 'opcoes', nome: 'conjunto', opcoes: Object.keys(CONJUNTOS) },
@@ -596,44 +774,94 @@ const playground = definirPlayground({
     { tipo: 'booleano', nome: 'highlightOnHover' },
     { tipo: 'booleano', nome: 'onMarkClick' },
     { tipo: 'opcoes', nome: 'accent', opcoes: OPCOES_DE_ACCENT },
+    { tipo: 'opcoes', nome: 'showDependencies', opcoes: ['visible', 'onHover', 'hidden'] },
+    { tipo: 'opcoes', nome: 'highlightDependencies', opcoes: ['chain', 'adjacent', 'none'] },
+    { tipo: 'opcoes', nome: 'showMilestoneLabels', opcoes: ['visible', 'auto', 'hidden'] },
+    { tipo: 'booleano', nome: 'onMilestoneClick' },
+    { tipo: 'booleano', nome: 'onDependencyClick' },
+    { tipo: 'booleano', nome: 'onDependencyHover' },
+    { tipo: 'booleano', nome: 'zoomable' },
+    { tipo: 'booleano', nome: 'showZoomControls' },
+    { tipo: 'numero', nome: 'minVisibleRange', min: 0, max: 30 },
+    { tipo: 'booleano', nome: 'defaultVisibleRange' },
+    { tipo: 'booleano', nome: 'visibleRange' },
+    { tipo: 'booleano', nome: 'onVisibleRangeChange' },
+    { tipo: 'booleano', nome: 'thresholdRanges' },
+    { tipo: 'booleano', nome: 'formatReading' },
+    { tipo: 'booleano', nome: 'virtualized' },
+    { tipo: 'numero', nome: 'height', min: 0, max: 800 },
+    { tipo: 'numero', nome: 'overscan', min: 0, max: 20 },
   ],
   renderizar: (valores, registrar) => {
     const { props } = CONJUNTOS[valores.conjunto];
+    const periodo = PERIODOS[valores.conjunto];
+    const unidade = props.timeScale === 'dayHours' ? 1 : 24 * HORA;
+    const avisarPeriodo = valores.onVisibleRangeChange
+      ? (novo: ChartTimelineVisibleRange | null) => registrar(`onVisibleRangeChange: ${descreverPeriodo(novo)}`)
+      : undefined;
+    const propriedades: ChartTimelineProps = {
+      ...props,
+      defaultVisibleRange: valores.defaultVisibleRange ? periodo : undefined,
+      formatReading: valores.formatReading ? props.formatReading : undefined,
+      height: valores.height || props.height,
+      highlightDependencies: valores.highlightDependencies as ChartTimelineDependencyHighlight,
+      minVisibleRange: valores.minVisibleRange ? valores.minVisibleRange * unidade : undefined,
+      onDependencyClick: valores.onDependencyClick
+        ? ({ dependency, violated }) =>
+            registrar(`onDependencyClick: ${dependency.from} → ${dependency.to}${violated ? ' (violada)' : ''}`)
+        : undefined,
+      onDependencyHover: valores.onDependencyHover
+        ? (mark) => registrar(`onDependencyHover: ${mark ? `${mark.dependency.from} → ${mark.dependency.to}` : 'null'}`)
+        : undefined,
+      onMilestoneClick: valores.onMilestoneClick
+        ? ({ milestone }) => registrar(`onMilestoneClick: ${milestone.label}`)
+        : undefined,
+      onVisibleRangeChange: avisarPeriodo,
+      overscan: valores.overscan,
+      showDependencies: valores.showDependencies as ChartTimelineDependencyVisibility,
+      showMilestoneLabels: valores.showMilestoneLabels as ChartTimelineMilestoneLabels,
+      showZoomControls: valores.showZoomControls,
+      thresholdRanges: valores.thresholdRanges,
+      virtualized: valores.virtualized || props.virtualized,
+      zoomable: valores.zoomable,
+    };
+    const completas: ChartTimelineProps = {
+      ...propriedades,
+      accent: accentDa(valores.accent),
+      axisPosition: valores.axisPosition as 'top' | 'bottom',
+      collapsibleGroups: valores.collapsibleGroups,
+      compactSummary: valores.compactSummary as 'below' | 'hidden',
+      density: valores.density as ChartTimelineDensity,
+      highlightOnHover: valores.highlightOnHover,
+      legend: valores.legend as 'top' | 'bottom' | 'none',
+      legendAlign: valores.legendAlign as ChartLegendAlign,
+      showLegend: valores.showLegend as MarkVisibility,
+      mergeConsecutive: valores.mergeConsecutive,
+      onCollapsedGroupsChange: (grupos) => registrar(`onCollapsedGroupsChange: [${grupos.join(', ')}]`),
+      onHiddenChange: (ocultas) => registrar(`onHiddenChange: [${ocultas.join(', ')}]`),
+      onMarkClick: valores.onMarkClick
+        ? ({ row, segment }) => registrar(`onMarkClick: ${row.label} · ${segment.series}`)
+        : undefined,
+      overlap: valores.overlap as ChartTimelineOverlap,
+      rowGap: valores.rowGap,
+      rowSummary: valores.rowSummary ? props.rowSummary : undefined,
+      segmentLabel: valores.segmentLabel as ChartTimelineSegmentLabelContent,
+      segmentLabelAlign: valores.segmentLabelAlign as ChartTimelineLabelAlign,
+      showGrid: valores.showGrid,
+      showProgress: valores.showProgress,
+      showSegmentLabels: valores.showSegmentLabels as ChartTimelineSegmentLabels,
+      showTooltip: valores.showTooltip,
+      title: valores.title,
+      xAxis: valores.xAxis as AxisVisibility,
+    };
 
     return (
       <div style={{ width: '100%' }}>
-        <ChartTimeline
-          {...props}
-          accent={accentDa(valores.accent)}
-          axisPosition={valores.axisPosition as 'top' | 'bottom'}
-          collapsibleGroups={valores.collapsibleGroups}
-          compactSummary={valores.compactSummary as 'below' | 'hidden'}
-          density={valores.density as ChartTimelineDensity}
-          highlightOnHover={valores.highlightOnHover}
-          key={valores.conjunto}
-          legend={valores.legend as 'top' | 'bottom' | 'none'}
-          legendAlign={valores.legendAlign as ChartLegendAlign}
-          showLegend={valores.showLegend as MarkVisibility}
-          mergeConsecutive={valores.mergeConsecutive}
-          onCollapsedGroupsChange={(grupos) => registrar(`onCollapsedGroupsChange: [${grupos.join(', ')}]`)}
-          onHiddenChange={(ocultas) => registrar(`onHiddenChange: [${ocultas.join(', ')}]`)}
-          onMarkClick={
-            valores.onMarkClick
-              ? ({ row, segment }) => registrar(`onMarkClick: ${row.label} · ${segment.series}`)
-              : undefined
-          }
-          overlap={valores.overlap as ChartTimelineOverlap}
-          rowGap={valores.rowGap}
-          rowSummary={valores.rowSummary ? props.rowSummary : undefined}
-          segmentLabel={valores.segmentLabel as ChartTimelineSegmentLabelContent}
-          segmentLabelAlign={valores.segmentLabelAlign as ChartTimelineLabelAlign}
-          showGrid={valores.showGrid}
-          showProgress={valores.showProgress}
-          showSegmentLabels={valores.showSegmentLabels as ChartTimelineSegmentLabels}
-          showTooltip={valores.showTooltip}
-          title={valores.title}
-          xAxis={valores.xAxis as AxisVisibility}
-        />
+        {valores.visibleRange ? (
+          <PeriodoControlado aoMudar={avisarPeriodo} inicial={periodo} key={valores.conjunto} props={completas} />
+        ) : (
+          <ChartTimeline {...completas} key={`${valores.conjunto}-${valores.defaultVisibleRange}`} />
+        )}
       </div>
     );
   },
@@ -645,7 +873,7 @@ const playground = definirPlayground({
       ['timeScale', props.timeScale, 'calendar'],
       ['domain', props.domain && expr('dominio')],
       ['rows', expr('linhas')],
-      ['series', expr('series')],
+      ['series', props.series && expr('series')],
       ['accent', accentDa(valores.accent)],
       ...dados,
       ['density', valores.density, 'md'],
@@ -668,6 +896,23 @@ const playground = definirPlayground({
       ['showTooltip', valores.showTooltip, true],
       ['highlightOnHover', valores.highlightOnHover, false],
       ['onMarkClick', valores.onMarkClick ? expr('abrirDetalhe') : undefined],
+      ['showDependencies', valores.showDependencies, 'visible'],
+      ['highlightDependencies', valores.highlightDependencies, 'chain'],
+      ['showMilestoneLabels', valores.showMilestoneLabels, 'visible'],
+      ['onMilestoneClick', props.milestones && valores.onMilestoneClick ? expr('abrirMarco') : undefined],
+      ['onDependencyClick', props.dependencies && valores.onDependencyClick ? expr('abrirLigacao') : undefined],
+      ['onDependencyHover', props.dependencies && valores.onDependencyHover ? expr('realcarLigacao') : undefined],
+      ['zoomable', valores.zoomable, false],
+      ['showZoomControls', valores.showZoomControls, true],
+      ['minVisibleRange', valores.minVisibleRange ? expr('menorPeriodo') : undefined],
+      ['defaultVisibleRange', valores.defaultVisibleRange ? expr('periodoInicial') : undefined],
+      ['visibleRange', valores.visibleRange ? expr('periodo') : undefined],
+      ['onVisibleRangeChange', valores.visibleRange ? expr('setPeriodo') : undefined],
+      ['thresholdRanges', valores.thresholdRanges, true],
+      ['formatReading', props.formatReading && valores.formatReading ? expr('formatarLeitura') : undefined],
+      ['virtualized', valores.virtualized || (props.virtualized ?? false), false],
+      ['height', valores.height || props.height],
+      ['overscan', valores.overscan, 4],
     ]);
   },
   verificar: (valores) => {
@@ -715,6 +960,14 @@ const playground = definirPlayground({
         nivel: 'atencao',
         titulo: 'Só em estados',
         detalhe: 'mergeConsecutive vale para states; este conjunto usa segments.',
+      });
+    }
+
+    if (valores.virtualized && !valores.height && !CONJUNTOS[valores.conjunto].props.height) {
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Virtualização sem altura',
+        detalhe: 'virtualized exige height; sem ela, todas as linhas são desenhadas.',
       });
     }
 
@@ -859,6 +1112,35 @@ function Modos() {
           desce para baixo do rótulo, ou sai.
         </dd>
         <dt>
+          <code>milestones</code> e <code>dependencies</code>
+        </dt>
+        <dd>
+          Marcos são instantes com nome; as dependências ligam a <code>key</code> de intervalos e marcos. O clique fixa
+          o caminho, e outro clique, a área vazia ou Esc soltam. A dependência violada é apontada, e as datas continuam
+          sendo do produto.
+        </dd>
+        <dt>
+          <code>zoomable</code>
+        </dt>
+        <dd>
+          Arrastar aproxima num período; Shift com arrasto desloca; Ctrl ou ⌘ com a rolagem e dois dedos aproximam; no
+          teclado, <code>+</code>, <code>-</code>, <code>0</code> e Shift com as setas.
+        </dd>
+        <dt>
+          <code>readings</code> e <code>thresholds</code>
+        </dt>
+        <dd>
+          O gráfico classifica cada leitura pela faixa: o valor igual ao limite fica na de cima, e <code>null</code> é
+          lacuna.
+        </dd>
+        <dt>
+          <code>virtualized</code>
+        </dt>
+        <dd>
+          Com <code>height</code>, só as linhas visíveis são desenhadas. Cima, baixo, Page Up, Page Down e Ctrl com Home
+          ou End alcançam as demais.
+        </dd>
+        <dt>
           <code>onMarkClick</code>
         </dt>
         <dd>
@@ -925,6 +1207,31 @@ function Modos() {
           Sem intervalos, faixas ou instantes, o gráfico anuncia a ausência com <code>emptyMessage</code>.
         </p>
       </div>
+    </div>
+  );
+}
+
+function ZoomDoProduto() {
+  const [periodo, setPeriodo] = useState<ChartTimelineVisibleRange | null>(null);
+
+  return (
+    <div className="stack" style={{ width: '100%' }}>
+      <div className="demo-row">
+        <Button onClick={() => setPeriodo({ start: 8, end: 12 })} size="sm" variant="secondary">
+          Manhã
+        </Button>
+        <Button onClick={() => setPeriodo(null)} size="sm" variant="secondary">
+          Dia inteiro
+        </Button>
+      </div>
+      <ChartTimeline
+        {...SALAS}
+        legend="bottom"
+        onVisibleRangeChange={setPeriodo}
+        showZoomControls={false}
+        visibleRange={periodo}
+        zoomable
+      />
     </div>
   );
 }
@@ -1025,6 +1332,105 @@ const dias = jornadaDoMes(mes);
   rowSummary={(tarefa, [etapa]) => etapa && { title: formatPercent(etapa.progress ?? 0), subtitle: formatarDias(duracao(etapa)) }}
   density="sm"
   legend="bottom"
+/>`,
+    },
+    {
+      titulo: 'Marcos e dependências',
+      largo: true,
+      descricao:
+        'As setas seguem as dependências, e o clique fixa o caminho. A API começa antes do fim da modelagem: a seta fica tracejada, com o atraso.',
+      Previa: () => (
+        <div style={{ width: '100%' }}>
+          <ChartTimeline {...DEPENDENCIAS} legend="bottom" />
+        </div>
+      ),
+      codigo: `<ChartTimeline
+  title="Cronograma com dependências"
+  rows={tarefas}
+  series={fases}
+  segments={[{ key: 'mod', row: 'mod', series: 'Construção', start, end }, /* ... */]}
+  milestones={[{ key: 'virada', row: 'prd', series: 'Marco', time: entrega, label: 'Virada para produção' }]}
+  dependencies={[
+    { from: 'mod', to: 'api' },
+    { from: 'api', to: 'tdm', type: 'start-to-start' },
+  ]}
+  legend="bottom"
+/>`,
+    },
+    {
+      titulo: 'Aberto num período',
+      largo: true,
+      descricao: 'Começa em duas semanas de outubro; os botões, o arrasto e o teclado mudam o período.',
+      Previa: () => (
+        <div style={{ width: '100%' }}>
+          <ChartTimeline {...DEPENDENCIAS} defaultVisibleRange={OUTUBRO_EM_FOCO} legend="bottom" zoomable />
+        </div>
+      ),
+      codigo: `<ChartTimeline
+  title="Cronograma com dependências"
+  defaultVisibleRange={{ start: new Date(2026, 9, 12), end: new Date(2026, 9, 26) }}
+  zoomable
+  /* dados */
+/>`,
+    },
+    {
+      titulo: 'Zoom sem botões',
+      largo: true,
+      descricao: 'O período vem de controles do produto, e o gesto continua valendo.',
+      Previa: ZoomDoProduto,
+      codigo: `const [periodo, setPeriodo] = useState<ChartTimelineVisibleRange | null>(null);
+
+<Button onClick={() => setPeriodo({ start: 8, end: 12 })}>Manhã</Button>
+<Button onClick={() => setPeriodo(null)}>Dia inteiro</Button>
+<ChartTimeline
+  zoomable
+  showZoomControls={false}
+  visibleRange={periodo}
+  onVisibleRangeChange={setPeriodo}
+  /* dados */
+/>`,
+    },
+    {
+      titulo: 'Cor pelo valor',
+      largo: true,
+      descricao: 'Leituras de latência classificadas por limites, com lacuna onde não houve coleta.',
+      Previa: () => (
+        <div style={{ width: '100%' }}>
+          <ChartTimeline {...LATENCIA} density="sm" legend="bottom" showSegmentLabels="hidden" />
+        </div>
+      ),
+      codigo: `<ChartTimeline
+  title="Latência dos serviços"
+  timeScale="dayHours"
+  domain={[0, 15]}
+  rows={servicos}
+  readings={leituras}
+  thresholds={[
+    { to: 60, label: 'Normal', intent: 'positive' },
+    { to: 80, label: 'Atenção', intent: 'warning' },
+    { label: 'Crítico', intent: 'negative' },
+  ]}
+  formatReading={(valor) => \`\${valor} ms\`}
+/>`,
+    },
+    {
+      titulo: 'Muitas linhas',
+      largo: true,
+      descricao: 'Duas mil linhas geradas, com as visíveis no desenho.',
+      Previa: () => (
+        <div style={{ width: '100%' }}>
+          <ChartTimeline {...MUITAS_LINHAS} density="sm" showSegmentLabels="hidden" />
+        </div>
+      ),
+      codigo: `<ChartTimeline
+  title="Operação de 2.000 equipamentos"
+  timeScale="dayHours"
+  domain={[0, 24]}
+  rows={equipamentos}
+  series={estados}
+  segments={operacoes}
+  height={360}
+  virtualized
 />`,
     },
     {

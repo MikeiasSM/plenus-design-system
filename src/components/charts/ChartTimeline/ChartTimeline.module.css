@@ -334,6 +334,11 @@
   opacity: 0.28;
 }
 
+/* A seta passa por trás da barra; o trecho claro do progresso não pode deixá-la aparecer. */
+.barBackdrop {
+  fill: var(--pl-color-surface);
+}
+
 /* Em `overlay`, o anel da superficie separa o intervalo do que esta embaixo dele. */
 .barOverlay {
   stroke: var(--pl-color-surface);
@@ -467,7 +472,81 @@
   white-space: nowrap;
 }
 
+.headerZoom {
+  flex-wrap: wrap;
+}
+
+.headerZoom > .title {
+  flex: 1 1 8rem;
+}
+
+.headerActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--pl-space-2);
+  margin-left: auto;
+}
+
+.plotZoom {
+  position: relative;
+}
+
+.zoomArea:focus-visible {
+  outline: 2px solid var(--pl-color-primary-strong);
+  outline-offset: -2px;
+}
+
+.spacer {
+  flex: none;
+}
+
+.sizer {
+  flex: none;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.milestone {
+  outline: none;
+  transition: opacity var(--pl-speed-1) var(--pl-ease);
+}
+
+.milestoneShape {
+  stroke: var(--pl-color-surface);
+  stroke-width: 1.5;
+}
+
+.milestoneLabel {
+  fill: var(--pl-color-text);
+  paint-order: stroke;
+  stroke: var(--pl-color-surface);
+  stroke-linejoin: round;
+  stroke-width: 3px;
+}
+
+.pinRing {
+  fill: none;
+  stroke: var(--pl-color-primary-strong);
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .focusRing,
+  .pinRing {
+    stroke: Highlight;
+  }
+
+  .milestoneShape {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .milestone,
   .segment,
   .chevron,
   .axisOnHover {

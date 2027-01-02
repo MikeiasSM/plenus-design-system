@@ -558,9 +558,12 @@ describe('ChartTimelineTable', () => {
   const tabela = () => (
     <ChartTimelineTable
       emptyRowLabel="Sem intervalos"
-      rows={[{ entries: [], key: 'd2', label: 'Sex 02/10' }]}
+      overscan={4}
+      rows={[{ entryCount: 0, key: 'd2', read: () => ({ entries: [], key: 'd2', label: 'Sex 02/10' }) }]}
+      showDependencies={false}
       showProgress={false}
       title="Jornada de trabalho"
+      virtualized={false}
     />
   );
 

@@ -1,0 +1,96 @@
+<figure class="figure figure ">
+<figcaption class="header">
+<span class="title title" id="">Cronograma</span>
+<button aria-pressed="false" class="button secondary sm tableToggle" type="button">Ver como tabela</button>
+</figcaption>
+<div class="plot ">
+<div class="body ">
+<div class="labels " style="gap: 4px; padding-top: 44px;">
+<div class="rowLabel " style="height: 36px;">
+<span class="labelLine">
+<span class="labelText" title="Levantamento">Levantamento</span> </span>
+</div>
+<div class="rowLabel " style="height: 36px;">
+<span class="labelLine">
+<span class="labelText" title="Construção">Construção</span> </span>
+</div>
+<div class="rowLabel " style="height: 36px;">
+<span class="labelLine">
+<span class="labelText" title="Sem tarefa">Sem tarefa</span> </span>
+</div>
+</div>
+<div class="scroll thin ">
+<div class="area">
+<svg aria-labelledby="" class="canvas" height="166" role="img" viewBox="0 0 640 166" width="640">
+<defs>
+</defs>
+<g aria-hidden="true">
+<rect class="track" height="28" rx="4" width="616" x="10" y="48">
+</rect>
+<rect class="hoverArea" height="36" width="640" x="0" y="44">
+</rect>
+</g>
+<g aria-hidden="true">
+<rect class="track" height="28" rx="4" width="616" x="10" y="88">
+</rect>
+<rect class="hoverArea" height="36" width="640" x="0" y="84">
+</rect>
+</g>
+<g aria-hidden="true">
+<rect class="track" height="28" rx="4" width="616" x="10" y="128">
+</rect>
+<text class="emptyRowText" dominant-baseline="central" x="18" y="142">Sem registro</text>
+<rect class="hoverArea" height="36" width="640" x="0" y="124">
+</rect>
+</g>
+<g aria-hidden="true" class="passThrough">
+</g>
+<g class="passThrough" transform="translate(0 24)">
+<g aria-hidden="true">
+<line class="gridLine" x1="36.5" x2="36.5" y1="0" y2="142">
+</line>
+<line class="gridLine" x1="215.5" x2="215.5" y1="0" y2="142">
+</line>
+<line class="gridLine" x1="395.5" x2="395.5" y1="0" y2="142">
+</line>
+<line class="gridLine" x1="575.5" x2="575.5" y1="0" y2="142">
+</line>
+</g>
+</g>
+<g>
+<g aria-label="Levantamento, Etapa, Ana, 01/03 09:00 a 09/03 18:00, 201h" class="segment  " role="graphics-symbol">
+<path d="M25.625,52L228.58333333333331,52Q233.58333333333331,52 233.58333333333331,57L233.58333333333331,67Q233.58333333333331,72 228.58333333333331,72L25.625,72Q20.625,72 20.625,67L20.625,57Q20.625,52 25.625,52Z" fill="var(--pl-chart-series-1)">
+</path>
+<text class="segmentLabel" dominant-baseline="central" fill="var(--pl-chart-on-series-1)" text-anchor="middle" x="127.10416666666666" y="62">201h</text>
+</g>
+<g aria-label="Construção, Etapa, 08/03 09:00 a 24/03 18:00, 393h, 40% concluído" class="segment  " role="graphics-symbol">
+<path d="M205.29166666666669,92L613.5833333333334,92Q618.5833333333334,92 618.5833333333334,97L618.5833333333334,107Q618.5833333333334,112 613.5833333333334,112L205.29166666666669,112Q200.29166666666669,112 200.29166666666669,107L200.29166666666669,97Q200.29166666666669,92 205.29166666666669,92Z" fill="var(--pl-chart-series-1)" fill-opacity="0.3">
+</path>
+<path d="M205.29166666666669,92L367.60833333333335,92L367.60833333333335,112L205.29166666666669,112Q200.29166666666669,112 200.29166666666669,107L200.29166666666669,97Q200.29166666666669,92 205.29166666666669,92Z" fill="var(--pl-chart-series-1)">
+</path>
+<text class="segmentLabel" dominant-baseline="central" fill="var(--pl-color-text)" text-anchor="middle" x="409.4375" y="102">393h</text>
+</g>
+</g>
+<g aria-hidden="true">
+</g>
+<g aria-hidden="true" class="passThrough">
+<g>
+<line class="referenceLine" stroke="var(--pl-color-text-secondary)" x1="241.5" x2="241.5" y1="28" y2="166">
+</line>
+<text class="referenceLabel" text-anchor="start" x="245.5" y="37">Hoje</text>
+</g>
+</g>
+<g aria-hidden="true" class="passThrough ">
+<line class="axisLine" x1="10" x2="626" y1="23.5" y2="23.5">
+</line>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="35.666666666666664" y="15.5">02/03</text>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="215.33333333333331" y="15.5">09/03</text>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="395" y="15.5">16/03</text>
+<text class="axisLabel" dominant-baseline="auto" text-anchor="middle" x="574.6666666666666" y="15.5">23/03</text>
+</g>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</figure>

@@ -2,6 +2,8 @@ import { ButtonIcon } from '../../actions/ButtonIcon';
 import { IconFullscreen, IconZoomIn, IconZoomOut } from '../../icons/icons';
 import styles from './ChartMap.module.css';
 
+export { zoomHint } from '../core/useRangeZoom';
+
 interface ChartMapZoomControlsProps {
   canReset: boolean;
   canZoomIn: boolean;
@@ -57,11 +59,4 @@ export function zoomAnnouncement(scale: number, backToInitial: boolean) {
   }
 
   return backToInitial ? 'Enquadramento inicial' : '';
-}
-
-/** A rolagem sem a tecla rola a pagina; a dica diz como aproximar. */
-export function zoomHint() {
-  const key = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl';
-
-  return `Use ${key} + rolagem para aproximar`;
 }

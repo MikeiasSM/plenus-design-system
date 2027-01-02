@@ -117,8 +117,18 @@ export function measureLabel(text: string, font: LabelFont, weight = 400) {
   return medida.measureText(text).width || estimativa;
 }
 
+export function measureLabels(labels: readonly string[], font: LabelFont) {
+  const medida = contextoDeMedida();
+
+  if (medida) {
+    medida.font = `400 ${font.size}px ${font.family}`;
+  }
+
+  return labels.map((rotulo) => medida?.measureText(rotulo).width || rotulo.length * font.size * LARGURA_POR_CARACTERE);
+}
+
 export function widestLabel(labels: readonly string[], font: LabelFont) {
-  return labels.reduce((maior, rotulo) => Math.max(maior, measureLabel(rotulo, font)), 0);
+  return measureLabels(labels, font).reduce((maior, largura) => Math.max(maior, largura), 0);
 }
 
 /**
