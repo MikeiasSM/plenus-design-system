@@ -34,13 +34,13 @@ function blocos(css) {
 }
 
 function tipo(nome, valor) {
+  if (/^-?[\d.]+(px|rem|em|%)$/.test(valor)) return 'dimension';
   if (
     /^(#|rgba?\(|hsla?\(|color-mix\(|light-dark\()/.test(valor) ||
     /-(color|palette|chart|code|scrollbar|neutral|brand|status)-/.test(`${nome}-`)
   ) {
     return 'color';
   }
-  if (/^-?[\d.]+(px|rem|em|%)$/.test(valor)) return 'dimension';
   if (/^[\d.]+m?s$/.test(valor)) return 'duration';
   if (/^cubic-bezier\(/.test(valor)) return 'cubicBezier';
   if (/^\d{3}$/.test(valor)) return 'fontWeight';
@@ -267,7 +267,7 @@ const linhas = [
   `   import '${pacote}/reset.css';`,
   '   ```',
   '',
-  '   O `styles.css` traz os componentes e os tokens. O `reset.css` dá à página o fundo, a cor do texto e a fonte do tema; sem ele, o texto solto fora dos componentes fica com a fonte e a cor do navegador.',
+  '   O `styles.css` traz os componentes e os tokens. O `reset.css` dá à página o fundo, a cor do texto, a fonte do tema e a barra de rolagem; sem ele, o texto solto fora dos componentes fica com a fonte e a cor do navegador.',
   '2. O tema escuro vale com `data-theme="dark"` no `<html>`; sem `data-theme`, segue o sistema. O seletor de tema do produto usa o `useColorScheme`.',
   "3. Tudo vem de um só ponto: `import { Button, InputText } from '" +
     pacote +
@@ -277,7 +277,8 @@ const linhas = [
   '4. Onde a biblioteca tem peça, ela já traz rótulo, foco, estados e tema: botão, campo, tabela, diálogo, lista, abas, aviso. O elemento nativo equivalente não traz.',
   '5. Cor, espaço, raio, tipografia e sombra têm tokens `--pl-*`, listados abaixo; nome fora da lista não existe na biblioteca. Não há `--pl-font-size-*`: o tamanho do texto é `--pl-type-<papel>-size`.',
   '6. Os textos de interface da biblioteca estão em português do Brasil.',
-  '7. O `npx pl-verificar` lê `src`, ou as pastas passadas como argumento. Aponta token que não existe, cor e medida fixas, reserva dispensável em `var()`, elemento nativo onde há peça, data em campo de texto, propriedade de gráfico sem efeito, legenda escondida por estado de ponteiro, estilos não importados e peça descontinuada, sempre com a alternativa da biblioteca. Sai com código 0; com `--strict`, sai com código 1 quando há sugestões, para uso em integração contínua.',
+  '7. O `npx pl-verificar` lê `src`, ou as pastas passadas como argumento. Aponta token que não existe, cor e medida fixas, reserva dispensável em `var()`, elemento nativo onde há peça, data em campo de texto, propriedade de gráfico sem efeito, legenda de gráfico escondida por estado de ponteiro, estilos não importados, peça descontinuada e barra de rolagem desenhada à mão, no CSS ou no estilo inline, sempre com a alternativa da biblioteca. Sai com código 0; com `--strict`, sai com código 1 quando há sugestões, para uso em integração contínua.',
+  `8. A barra de rolagem já vem desenhada: nos componentes, pelo \`styles.css\`; na página e nos contêineres do produto, pelo \`reset.css\` ou, sem ele, por \`import '${pacote}/scrollbar.css'\`. Espessura e cor se ajustam por \`--pl-scrollbar-size\`, \`--pl-scrollbar-thumb\` e \`--pl-scrollbar-thumb-hover\`, sem CSS próprio de \`::-webkit-scrollbar\`; quem troca uma cor troca as duas, em cada tema em uso. Numa faixa que rola de lado e tem outra pista de continuidade, \`data-scrollbar="hidden"\` esconde a barra, com uma dessas folhas importada; sem nada focável dentro, a faixa recebe \`tabindex="0"\` e nome acessível para rolar pelo teclado. No Firefox e no toque vale a barra do navegador.`,
   '',
   '## Escolhas que mais se confundem',
   '',

@@ -234,7 +234,14 @@ const FOLHAS = [
     folha: '@plenustech/design-system/reset.css',
     traz: 'Opcional: tipografia do corpo, títulos, links, controles nativos e barra de rolagem.',
   },
+  {
+    id: 'scrollbar.css',
+    folha: '@plenustech/design-system/scrollbar.css',
+    traz: 'Opcional: só a barra de rolagem, para quem não importa o reset.css, que já a inclui.',
+  },
 ];
+
+const ITENS_DE_ROLAGEM = Array.from({ length: 16 }, (_, indice) => `Item ${indice + 1}`);
 
 const IMPORTACAO_POR_COMPONENTE = `import '@plenustech/design-system/styles/base.css';
 import '@plenustech/design-system/styles/Button.css';
@@ -285,6 +292,33 @@ function EstrategiaDeCss() {
           <code>InputText</code>, <code>Select</code>, <code>Dialog</code> e <code>Table</code>, a base e as folhas
           somam cerca de 8 KB com gzip.
         </p>
+      </div>
+      <div className="fundamentos-grupo">
+        <h3>Barra de rolagem</h3>
+        <p className="section-sub">
+          A barra aparece suave com o ponteiro na área ou o foco dentro dela, e escurece com o ponteiro sobre ela. A
+          faixa abaixo usa <code>data-scrollbar="hidden"</code>: o item cortado na borda indica que há mais.
+        </p>
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- área que rola sem nada focável */}
+        <div aria-label="Lista que rola" className="fundamentos-rolagem" role="region" tabIndex={0}>
+          <ul>
+            {ITENS_DE_ROLAGEM.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div
+          aria-label="Faixa com a barra escondida"
+          className="fundamentos-faixa"
+          data-scrollbar="hidden"
+          role="region"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- área que rola sem nada focável
+          tabIndex={0}
+        >
+          {ITENS_DE_ROLAGEM.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </div>
       </div>
     </>
   );

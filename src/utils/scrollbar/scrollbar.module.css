@@ -1,14 +1,58 @@
-.thin {
+/* `:where` deixa a classe sem especificidade: o produto e o `data-scrollbar` a sobrepoem. */
+:where(.thin) {
+  --_scrollbar-thumb: transparent;
   scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
+  scrollbar-color: var(--_scrollbar-thumb) transparent;
 }
 
-.thin:focus-within {
-  scrollbar-color: var(--pl-scrollbar-thumb) transparent;
+:where(.thin):focus-within {
+  --_scrollbar-thumb: var(--pl-scrollbar-thumb);
 }
 
 @media (hover: hover) {
-  .thin:hover {
-    scrollbar-color: var(--pl-scrollbar-thumb) transparent;
+  :where(.thin):hover {
+    --_scrollbar-thumb: var(--pl-scrollbar-thumb);
+  }
+
+  /* So com ponteiro que paira: no toque, a barra desenhada reservaria a espessura sem aparecer. */
+  @supports selector(::-webkit-scrollbar) {
+    :where(.thin) {
+      /* Fora de `auto`, as propriedades padrao anulam o ::-webkit-scrollbar. */
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+
+    :where(.thin)::-webkit-scrollbar {
+      width: var(--pl-scrollbar-size);
+      height: var(--pl-scrollbar-size);
+    }
+
+    :where(.thin)::-webkit-scrollbar-button {
+      display: none;
+    }
+
+    :where(.thin)::-webkit-scrollbar-track,
+    :where(.thin)::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    /* A cor vem por variavel do elemento: o Chrome nao repinta a barra quando so o pseudo-elemento muda. */
+    :where(.thin)::-webkit-scrollbar-thumb {
+      background: var(--_scrollbar-thumb);
+      border-radius: var(--pl-radius-full);
+    }
+
+    :where(.thin)::-webkit-scrollbar-thumb:hover,
+    :where(.thin)::-webkit-scrollbar-thumb:active {
+      background: var(--pl-scrollbar-thumb-hover);
+    }
+
+    @media (forced-colors: active) {
+      :where(.thin)::-webkit-scrollbar-thumb,
+      :where(.thin)::-webkit-scrollbar-thumb:hover,
+      :where(.thin)::-webkit-scrollbar-thumb:active {
+        background: CanvasText;
+      }
+    }
   }
 }

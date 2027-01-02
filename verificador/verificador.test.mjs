@@ -277,6 +277,77 @@ describe('pl-verificar', () => {
     expect(r).toEqual([]);
   });
 
+  it('sugere a folha do sistema onde o CSS desenha a barra de rolagem, uma vez por bloco', () => {
+    const { achados } = rodar({
+      'src/app.css': [
+        '.lista {',
+        '  scrollbar-width: thin;',
+        '  scrollbar-color: gray transparent;',
+        '}',
+        '.lista::-webkit-scrollbar {',
+        '  width: 8px;',
+        '}',
+        '.faixa { scrollbar-width: none; }',
+        '.faixa::-webkit-scrollbar { display: none; }',
+        '.painel { scrollbar-gutter: stable; scrollbar-width: auto; }',
+        '/* pl-verificar-ignorar barra-de-rolagem */',
+        '.mapa::-webkit-scrollbar { width: 12px; }',
+      ].join('\n'),
+    });
+    const barra = achados.filter((a) => a.regra === 'barra-de-rolagem');
+
+    expect(barra.map((a) => [a.linha, a.mensagem.includes('data-scrollbar="hidden"'), a.excecao])).toEqual([
+      [2, false, undefined],
+      [5, false, undefined],
+      [8, true, undefined],
+      [9, true, undefined],
+      [12, false, 'linha'],
+    ]);
+    expect(barra[0].mensagem).toContain('@plenustech/design-system/scrollbar.css');
+  });
+
+  it('diz que a barra está escondida só quando ela inteira some', () => {
+    const css = (texto) =>
+      rodar({ 'src/app.css': texto })
+        .achados.filter((a) => a.regra === 'barra-de-rolagem')
+        .map((a) => a.mensagem.includes('escondida'));
+
+    expect(css('.a::-webkit-scrollbar { width: 0rem; height: 0; }')).toEqual([true]);
+    expect(css('.a::-webkit-scrollbar { display: NONE }')).toEqual([true]);
+    expect(css('.a::-webkit-scrollbar { width: 0.5rem; }')).toEqual([false]);
+    expect(css('.a::-webkit-scrollbar { width: 8px; height: 0; }')).toEqual([false]);
+    expect(css('.a::-webkit-scrollbar-button { display: none; }')).toEqual([false]);
+    expect(css('.a { content: "}"; scrollbar-width: none; }')).toEqual([true]);
+    expect(css('[data-x="::-webkit-scrollbar"] { display: none; }')).toEqual([]);
+  });
+
+  it('acusa a barra desenhada ou escondida no estilo inline', () => {
+    const inline = (estilo) =>
+      rodar({ 'src/App.tsx': `${ESTILOS}const a = <div style={{ ${estilo} }} />;` }).achados.map((a) => [
+        a.regra,
+        a.mensagem.includes('escondida'),
+      ]);
+
+    expect(inline("overflowX: 'auto', scrollbarWidth: 'none'")).toEqual([['barra-de-rolagem', true]]);
+    expect(inline("scrollbarWidth: 'thin'")).toEqual([['barra-de-rolagem', false]]);
+    expect(inline("scrollbarWidth: 'auto', scrollbarGutter: 'stable'")).toEqual([]);
+  });
+
+  it('a scrollbar.css sem os estilos da biblioteca deixa os tokens de fora', () => {
+    expect(rodar({ 'src/main.tsx': "import '@plenustech/design-system/scrollbar.css';" }).regras).toEqual([
+      'estilos-ausentes',
+    ]);
+  });
+
+  it('não acusa a importação da scrollbar.css', () => {
+    expect(
+      rodar({
+        'src/main.tsx': `${ESTILOS}import '@plenustech/design-system/scrollbar.css';`,
+        'src/app.css': "@import '@plenustech/design-system/scrollbar.css';",
+      }).regras,
+    ).toEqual([]);
+  });
+
   it('excetua a linha marcada pelo produto, e a seguinte quando a marca está sozinha na linha', () => {
     const { achados, corrigido } = rodar({
       'a.css': [

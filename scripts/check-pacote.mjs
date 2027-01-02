@@ -187,6 +187,7 @@ if (existsSync(resolve(raiz, 'dist/types'))) {
 }
 
 exigir(arquivoComConteudo('dist/reset.css', 500), 'dist/reset.css ausente ou pequeno demais');
+exigir(arquivoComConteudo('dist/scrollbar.css', 500), 'dist/scrollbar.css ausente ou pequeno demais');
 exigir(arquivoComConteudo('dist/design-system.css', 1000), 'dist/design-system.css ausente ou pequeno demais');
 exigir(arquivoComConteudo('dist/docs/index.md', 5000), 'dist/docs/index.md ausente ou pequeno demais');
 exigir(arquivoComConteudo('dist/docs/tokens.json', 5000), 'dist/docs/tokens.json ausente ou pequeno demais');

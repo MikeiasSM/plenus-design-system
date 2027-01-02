@@ -4,8 +4,8 @@ import { join } from 'node:path';
 /**
  * Verificador de uso da biblioteca, sem dependencias. Le o codigo do produto (TS, JS, JSX e CSS) e aponta onde ele se
  * afasta do uso previsto, com a alternativa da biblioteca: token que nao existe, cor, medida e sombra fixas, elemento
- * nativo onde ha peca, data em campo de texto, periodo com dois `DatePicker`, peca descontinuada e estilos nao
- * importados. Os achados sao sugestoes: seguir cada uma e decisao do produto.
+ * nativo onde ha peca, data em campo de texto, periodo com dois `DatePicker`, peca descontinuada, estilos nao
+ * importados e barra de rolagem desenhada a mao. Os achados sao sugestoes: seguir cada uma e decisao do produto.
  *
  * As regras vem de `dist/docs/regras.json`, gerado no build a partir dos tokens e do catalogo.
  */
@@ -326,6 +326,7 @@ export const VERIFICACOES = [
   'cor-sem-efeito',
   'estilos-ausentes',
   'reset-ausente',
+  'barra-de-rolagem',
 ];
 
 const MARCA_DE_EXCECAO = /pl-verificar-ignorar\b([ \t]+[\w-]+(?:[ \t]*,[ \t]*[\w-]+)*)?/;
@@ -530,6 +531,7 @@ export function verificar(
       )) {
         verificarDeclaracao(propriedade, valor, index + trecho.length - valor.length);
       }
+      verificarBarraDeRolagem(codigo, achar);
       for (const { 1: folha, index } of codigo.matchAll(
         new RegExp(`@import\\s+(?:url\\()?['"]?${PACOTE}/(styles|reset)\\.css`, 'g'),
       )) {
@@ -572,6 +574,9 @@ export function verificar(
     if (/\.[jt]sx$/.test(arquivo)) {
       verificarJsx(texto, codigo, semStrings, regras, achar);
       verificarGraficos(codigo, semStrings, achar);
+      for (const { index, 1: aspas, 2: valor } of codigo.matchAll(/\bscrollbar(?:Width|Color)\s*:\s*(['"`])(.*?)\1/g)) {
+        if (aspas && !SEM_DESENHO.test(valor)) achar(index, 'barra-de-rolagem', mensagemDaBarra(/^none$/i.test(valor)));
+      }
     }
 
     for (const { 1: dono, 2: membro, index } of semStrings.matchAll(/\b(\w+)\.(\w+)\b/g)) {
@@ -610,6 +615,60 @@ export function verificar(
   }
 
   return achados.sort((a, b) => a.arquivo.localeCompare(b.arquivo) || a.linha - b.linha || a.coluna - b.coluna);
+}
+
+const SEM_DESENHO = /^\s*(auto|inherit|initial|unset|revert|revert-layer)\b/i;
+
+function mensagemDaBarra(esconde) {
+  return esconde
+    ? `Barra de rolagem escondida à mão. Com a \`${PACOTE}/scrollbar.css\` (ou o \`reset.css\`, que já a traz), o atributo \`data-scrollbar="hidden"\` no elemento que rola tem o mesmo efeito.`
+    : `Barra de rolagem desenhada à mão. A \`${PACOTE}/scrollbar.css\` (ou o \`reset.css\`, que já a traz) aplica o desenho do sistema, ajustável por \`--pl-scrollbar-size\`, \`--pl-scrollbar-thumb\` e \`--pl-scrollbar-thumb-hover\`.`;
+}
+
+/** Um achado por bloco que desenha ou esconde a barra de rolagem, no seletor ou, sem ele, na primeira declaracao. */
+function verificarBarraDeRolagem(css, achar) {
+  // Strings em branco: chave, ponto e virgula e nome de pseudo-elemento dentro delas nao contam.
+  const codigo = css.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, (texto) => ' '.repeat(texto.length));
+  const abertos = [{ declaracoes: [] }];
+  let inicio = 0;
+
+  for (const { 0: sinal, index } of codigo.matchAll(/[{};]/g)) {
+    const trecho = codigo.slice(inicio, index);
+    const indice = inicio + trecho.length - trecho.trimStart().length;
+    inicio = index + 1;
+
+    if (sinal === '{') {
+      abertos.push({ seletor: trecho.trim(), indice, declaracoes: [] });
+      continue;
+    }
+
+    const declaracao = trecho.trim().match(/^([\w-]+)\s*:\s*([\s\S]+)$/);
+    if (declaracao) abertos.at(-1).declaracoes.push({ indice, propriedade: declaracao[1], valor: declaracao[2] });
+    if (sinal !== '}' || abertos.length === 1) continue;
+
+    const bloco = abertos.pop();
+    const noSeletor = bloco.seletor.startsWith('@') ? -1 : bloco.seletor.indexOf('::-webkit-scrollbar');
+    const padrao = bloco.declaracoes.filter(
+      ({ propriedade, valor }) => /^scrollbar-(width|color)$/.test(propriedade) && !SEM_DESENHO.test(valor),
+    );
+    if (noSeletor < 0 && !padrao.length) continue;
+
+    const vale = (propriedades, valores) =>
+      bloco.declaracoes.some(({ propriedade, valor }) => propriedades.test(propriedade) && valores.test(valor.trim()));
+    const zero = /^0([a-z]+|%)?(\s*!important)?$/i;
+    const barraInteira = /::-webkit-scrollbar(?![\w-])/.test(bloco.seletor);
+    const esconde =
+      noSeletor < 0
+        ? vale(/^scrollbar-width$/, /^none\b/i)
+        : barraInteira &&
+          (vale(/^display$/, /^none\b/i) ||
+            (vale(/^(width|height)$/, zero) &&
+              !bloco.declaracoes.some(
+                ({ propriedade, valor }) => /^(width|height)$/.test(propriedade) && !zero.test(valor.trim()),
+              )));
+
+    achar(noSeletor >= 0 ? bloco.indice + noSeletor : padrao[0].indice, 'barra-de-rolagem', mensagemDaBarra(esconde));
+  }
 }
 
 function normalizarCor(valor) {
