@@ -441,11 +441,56 @@ describe('pl-verificar', () => {
     ).toEqual([]);
   });
 
-  it('acusa `color` com `colorBySegment` e a cor da faixa sem faixas', () => {
-    expect(grafico('const a = <ChartGauge segments={f} colorBySegment intent="segment" color="red" />;')).toContain(
-      'cor-sem-efeito',
-    );
+  it('acusa a cor da faixa sem faixas, e não a cor de reserva do `colorBySegment`', () => {
     expect(grafico('const a = <ChartBullet value={1} intent="segment" />;')).toEqual(['cor-sem-efeito']);
+    expect(
+      grafico('const a = <ChartGauge segments={f} value={1} colorBySegment color="var(--pl-color-primary)" />;'),
+    ).not.toContain('cor-sem-efeito');
+  });
+
+  it('não acusa a função de outro lugar nem a série que o espalhamento pode controlar', () => {
+    const estado = 'const [h, setH] = useState(false)';
+    expect(
+      grafico(`function A() {
+        ${estado}
+        const entrar = () => buscar()
+        const alternar = () => { setH(!h) }
+        return <div onMouseEnter={entrar}><ChartBar legend={h ? 'top' : 'none'} /></div>
+      }`),
+    ).toEqual([]);
+    expect(
+      grafico(`function P() { ${estado}; const entrar = () => setH(true); return <div onMouseEnter={entrar} />; }
+      function T() { ${estado}; const entrar = () => buscar(); return <div onMouseEnter={entrar}><ChartBar legend={h ? 'top' : 'none'} /></div>; }`),
+    ).toEqual([]);
+    expect(
+      grafico(`function A() {
+        ${estado}
+        const entrar = () => {
+          if (ativo) { buscar(); }
+          setH(true);
+        };
+        return <div onMouseEnter={entrar}><ChartBar legend={h ? 'top' : 'none'} /></div>;
+      }`),
+    ).toEqual(['legenda-a-mao']);
+    expect(grafico('const A = (p) => <ChartLine {...p} legend="none" defaultHidden={[1]} />;')).toEqual([]);
+  });
+
+  it('a barra de rolagem não se confunde com rótulo, tipo, texto, comentário nem com um eixo só', () => {
+    const codigo = `const r = { scrollbarWidth: 'Largura da barra', scrollbarColor: 'Cor da barra' };
+      interface O { scrollbarWidth: 'thin' | 'none' }
+      const e = "style={{ scrollbarWidth: 'none' }}";`;
+    expect(grafico(codigo)).toEqual([]);
+    expect(grafico("const s = { scrollbarColor: 'var(--pl-color-border) transparent' };")).toEqual([
+      'barra-de-rolagem',
+    ]);
+    expect(rodar({ 'a.scss': '.a { color: inherit; }\n// &::-webkit-scrollbar { display: none; }' }).regras).toEqual(
+      [],
+    );
+    expect(
+      rodar({ 'a.css': '.g::-webkit-scrollbar:horizontal { height: 0; }' }).achados.map((a) =>
+        a.mensagem.includes('escondida'),
+      ),
+    ).toEqual([false]);
   });
 
   it('a alternativa da série sem volta inclui o lado quando `legend` é `none`', () => {

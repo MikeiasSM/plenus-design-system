@@ -126,7 +126,7 @@ function fimDaRegex(texto, i) {
  * Apaga comentarios e regex literais (e, numa segunda copia, o conteudo das strings) sem mudar posicoes, e lista as
  * strings.
  */
-function mascarar(texto, css) {
+function mascarar(texto, css, comentarioDeLinha = !css) {
   const semComentario = texto.split('');
   const semString = texto.split('');
   const literais = [];
@@ -139,7 +139,7 @@ function mascarar(texto, css) {
   while (i < texto.length) {
     const c = texto[i];
     const d = texto[i + 1];
-    if (!css && c === '/' && d === '/' && texto[i - 1] !== ':') {
+    if (comentarioDeLinha && c === '/' && d === '/' && texto[i - 1] !== ':') {
       const fim = texto.indexOf('\n', i);
       const ate = fim < 0 ? texto.length : fim;
       apagar([semComentario, semString], i, ate);
@@ -391,7 +391,7 @@ export function verificar(
     const texto = ler(arquivo);
     excecoesPorArquivo.set(arquivo, excecoesDoArquivo(texto));
     const css = EXTENSOES_DE_CSS.test(arquivo);
-    const { codigo, semStrings, literais } = mascarar(texto, css);
+    const { codigo, semStrings, literais } = mascarar(texto, css, !/\.css$/.test(arquivo));
 
     const achar = (indice, regra, mensagem, correcao) =>
       registrar({ arquivo, ...posicao(texto, indice), regra, mensagem, ...(correcao && { correcao }) });
@@ -574,8 +574,11 @@ export function verificar(
     if (/\.[jt]sx$/.test(arquivo)) {
       verificarJsx(texto, codigo, semStrings, regras, achar);
       verificarGraficos(codigo, semStrings, achar);
-      for (const { index, 1: aspas, 2: valor } of codigo.matchAll(/\bscrollbar(?:Width|Color)\s*:\s*(['"`])(.*?)\1/g)) {
-        if (aspas && !SEM_DESENHO.test(valor)) achar(index, 'barra-de-rolagem', mensagemDaBarra(/^none$/i.test(valor)));
+      // So valor que e estilo: o mesmo nome aparece em rotulo, em tipo e dentro de texto.
+      for (const { index, 1: valor } of codigo.matchAll(
+        /\bscrollbar(?:Width\s*:\s*['"`](thin|none)['"`]|Color\s*:\s*['"`](?:#|(?:rgba?|hsla?|oklch|var|color-mix)\(|transparent\b|[a-z]+ transparent\b))(?!\s*\|)/g,
+      )) {
+        if (semStrings[index] === 's') achar(index, 'barra-de-rolagem', mensagemDaBarra(valor === 'none'));
       }
     }
 
@@ -656,7 +659,7 @@ function verificarBarraDeRolagem(css, achar) {
     const vale = (propriedades, valores) =>
       bloco.declaracoes.some(({ propriedade, valor }) => propriedades.test(propriedade) && valores.test(valor.trim()));
     const zero = /^0([a-z]+|%)?(\s*!important)?$/i;
-    const barraInteira = /::-webkit-scrollbar(?![\w-])/.test(bloco.seletor);
+    const barraInteira = /::-webkit-scrollbar(?!-|:horizontal|:vertical)/.test(bloco.seletor);
     const esconde =
       noSeletor < 0
         ? vale(/^scrollbar-width$/, /^none\b/i)
@@ -825,6 +828,22 @@ function envolve(semStrings, codigo, nome, indice, alvo) {
   return true;
 }
 
+/** A ultima definicao da funcao antes do elemento: ate a chave que fecha ou, sem chaves, ate o fim da linha. */
+function corpoDaFuncao(antes, nome) {
+  const inicio = [...antes.matchAll(new RegExp(`(?:const\\s+${nome}\\s*=|function\\s+${nome}\\b)`, 'g'))].at(-1)?.index;
+  if (inicio === undefined) return undefined;
+  const texto = antes.slice(inicio);
+  const abre = texto.match(/^function[^{]*\{|^[^\n]*=>\s*\{/)?.[0].length;
+  if (!abre) return texto.match(/^[^\n]*?=>\s*[^\n;]*|^[^\n;]*/)[0];
+  let profundidade = 1;
+  let fim = abre;
+  for (; fim < texto.length && profundidade > 0; fim++) {
+    if (texto[fim] === '{') profundidade++;
+    else if (texto[fim] === '}') profundidade--;
+  }
+  return texto.slice(0, fim);
+}
+
 /** Propriedades de grafico sem efeito ou com armadilha, so com o que esta escrito no JSX: uma sugestao por elemento. */
 function verificarGraficos(codigo, semStrings, achar) {
   const tags = [...semStrings.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)].map(({ 1: nome, index }) => ({
@@ -841,9 +860,7 @@ function verificarGraficos(codigo, semStrings, achar) {
   const comPonteiro = tags.flatMap((tag) =>
     ['onMouseEnter', 'onMouseOver', 'onPointerEnter'].flatMap((evento) => {
       const escrito = tag.atributos.get(evento)?.expressao;
-      const expressao = /^\w+$/.test(escrito ?? '')
-        ? semStrings.match(new RegExp(`(?:const\\s+${escrito}\\s*=|function\\s+${escrito}\\b)[^;}]*`))?.[0]
-        : escrito;
+      const expressao = /^\w+$/.test(escrito ?? '') ? corpoDaFuncao(semStrings.slice(0, tag.index), escrito) : escrito;
       return expressao ? [{ ...tag, expressao }] : [];
     }),
   );
@@ -895,7 +912,7 @@ function verificarGraficos(codigo, semStrings, achar) {
       desligada === 'defaultHiddenClasses'
         ? ['a faixa desligada', 'hiddenClasses', 'onHiddenClassesChange']
         : ['a série desligada', 'hidden', 'onHiddenChange'];
-    if ((legenda === 'none' || quando === 'hidden') && desligada && !atributos.has(controle)) {
+    if ((legenda === 'none' || quando === 'hidden') && desligada && !espalha && !atributos.has(controle)) {
       sugerir(
         'serie-sem-volta',
         `\`${desligada}\` com a legenda escondida: ${oQue} fica sem caminho de volta na tela. Alternativas: ${legenda === 'none' ? '`legend` com o lado e ' : ''}\`showLegend="onHover"\`, ou o controle no produto, com \`${controle}\` e \`${aviso}\`.`,
@@ -921,15 +938,13 @@ function verificarGraficos(codigo, semStrings, achar) {
     const porFaixa = atributos.get('colorBySegment');
     const semFaixas = !atributos.has('segments') && !espalha;
     const [propriedade, motivo] =
-      nome === 'ChartGauge' && cor && (porFaixa === true || porFaixa?.expressao === 'true')
-        ? ['color', '`colorBySegment` vence']
-        : atributos.get('intent') === 'segment' && !porFaixa && cor
-          ? ['intent="segment"', '`color` vence']
-          : atributos.get('intent') === 'segment' && semFaixas
-            ? ['intent="segment"', 'a cor vem da faixa do valor, e não há `segments`']
-            : atributos.get('intent') === 'segment' && atributos.get('segmentPalette') === 'tones'
-              ? ['intent="segment"', 'com `segmentPalette="tones"`, a barra fica na cor do texto']
-              : [];
+      atributos.get('intent') === 'segment' && !porFaixa && cor
+        ? ['intent="segment"', '`color` vence']
+        : atributos.get('intent') === 'segment' && semFaixas
+          ? ['intent="segment"', 'a cor vem da faixa do valor, e não há `segments`']
+          : atributos.get('intent') === 'segment' && atributos.get('segmentPalette') === 'tones'
+            ? ['intent="segment"', 'com `segmentPalette="tones"`, a barra fica na cor do texto']
+            : [];
     if (propriedade) sugerir('cor-sem-efeito', `\`${propriedade}\` sem efeito em \`${nome}\`: ${motivo}.`);
   }
 }
