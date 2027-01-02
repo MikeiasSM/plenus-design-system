@@ -191,3 +191,32 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.fundamentos-rolagem {
+  max-height: 160px;
+  overflow-y: auto;
+  border: 1px solid var(--pl-color-border);
+  border-radius: var(--pl-radius-md);
+  padding: var(--pl-space-3);
+}
+
+.fundamentos-rolagem ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fundamentos-faixa {
+  display: flex;
+  gap: var(--pl-space-3);
+  margin-top: var(--pl-space-3);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.fundamentos-faixa span {
+  flex: none;
+  border: 1px solid var(--pl-color-border);
+  border-radius: var(--pl-radius-md);
+  padding: var(--pl-space-2) var(--pl-space-4);
+}

@@ -62,6 +62,10 @@
       "types": "./dist/folha.d.ts",
       "default": "./dist/reset.css"
     },
+    "./scrollbar.css": {
+      "types": "./dist/folha.d.ts",
+      "default": "./dist/scrollbar.css"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [

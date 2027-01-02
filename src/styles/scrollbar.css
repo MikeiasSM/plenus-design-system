@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Plenus Design System — scrollbar.css
+   A barra de rolagem do sistema para a pagina inteira, opcional. O reset.css
+   ja a inclui; quem nao o usa importa:
+
+     import '@plenustech/design-system/scrollbar.css';
+
+   Depende dos tokens, que vem no styles.css.
+   ========================================================================== */
+
+* {
+  --_scrollbar-thumb: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--_scrollbar-thumb) transparent;
+}
+
+*:focus-within {
+  --_scrollbar-thumb: var(--pl-scrollbar-thumb);
+}
+
+@media (hover: hover) {
+  *:hover {
+    --_scrollbar-thumb: var(--pl-scrollbar-thumb);
+  }
+
+  /* So com ponteiro que paira: no toque, a barra desenhada reservaria a espessura sem aparecer. */
+  @supports selector(::-webkit-scrollbar) {
+    * {
+      /* Fora de `auto`, as propriedades padrao anulam o ::-webkit-scrollbar. */
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+
+    ::-webkit-scrollbar {
+      width: var(--pl-scrollbar-size);
+      height: var(--pl-scrollbar-size);
+    }
+
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    /* A cor vem por variavel do elemento: o Chrome nao repinta a barra quando so o pseudo-elemento muda. */
+    ::-webkit-scrollbar-thumb {
+      background: var(--_scrollbar-thumb);
+      border-radius: var(--pl-radius-full);
+    }
+
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      background: var(--pl-scrollbar-thumb-hover);
+    }
+
+    @media (forced-colors: active) {
+      ::-webkit-scrollbar-thumb,
+      ::-webkit-scrollbar-thumb:hover,
+      ::-webkit-scrollbar-thumb:active {
+        background: CanvasText;
+      }
+    }
+  }
+}
+
+[data-scrollbar='hidden'] {
+  scrollbar-width: none;
+}
+
+[data-scrollbar='hidden']::-webkit-scrollbar {
+  display: none;
+}
