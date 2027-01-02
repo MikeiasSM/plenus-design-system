@@ -8,6 +8,7 @@ import { Grid, type GridOrientation } from './Grid';
 import type { LabelFont } from './measureText';
 import type { AxisLabelRotation, AxisPosition, AxisVisibility, ChartMargins, ChartPlot } from './cartesianLayout';
 import type { AxisReveal, CartesianAxisSide, CartesianPart } from './useCartesianLayout';
+import { useCategoryZoomFrame, type CartesianZoom } from './useCategoryZoomFrame';
 import styles from './Chart.module.css';
 
 export interface CartesianAxis {
@@ -60,6 +61,8 @@ export interface CartesianFrameProps {
   xAxis: CartesianAxis;
   yAxis: CartesianAxis;
   yAxisRight?: CartesianAxis;
+  /** Zoom das categorias, dos gráficos que o oferecem. */
+  zoom?: CartesianZoom;
 }
 
 interface EixoProps {
@@ -140,6 +143,7 @@ export function CartesianFrame({
   xAxis: xAxisProp,
   yAxis: yAxisProp,
   yAxisRight: yAxisRightProp,
+  zoom,
 }: CartesianFrameProps) {
   const revealed = axisReveal?.revealed ?? false;
   const without = (part: CartesianPart) => removed?.has(part) ?? false;
@@ -151,6 +155,18 @@ export function CartesianFrame({
   const xAxis = decomposed(xAxisProp, 'x');
   const yAxis = decomposed(yAxisProp, 'y');
   const yAxisRight = yAxisRightProp && decomposed(yAxisRightProp, 'yRight');
+
+  const zoomFrame = useCategoryZoomFrame({
+    axisHidden: (zoom?.orientation === 'horizontal' ? yAxis : xAxis).visibility === 'hidden',
+    fillHeight,
+    font,
+    height,
+    interactive: canvasRole === 'group',
+    margins,
+    plot,
+    title,
+    zoom,
+  });
 
   return (
     <ChartFrame
@@ -174,7 +190,12 @@ export function CartesianFrame({
       showTableToggle={showTableToggle}
       table={table}
       title={title}
-      tooltip={tooltip}
+      footer={zoomFrame.footer}
+      resetKey={zoomFrame.resetKey}
+      status={zoomFrame.status}
+      // Durante o arraste da seleção o balão do gráfico sai.
+      tooltip={tooltip && zoomFrame.dragging ? { ...tooltip, content: undefined, rows: [] } : tooltip}
+      wrapDrawing={zoomFrame.wrapDrawing}
       tooltipAnchor={tooltipAnchor}
       width={width}
     >
@@ -247,6 +268,7 @@ export function CartesianFrame({
           </TituloDoEixo>
         )}
       </g>
+      {zoomFrame.overlay}
     </ChartFrame>
   );
 }

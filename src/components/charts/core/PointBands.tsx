@@ -8,6 +8,8 @@ export interface PointBandsProps {
   onHover: (index: number | null) => void;
   /** Altura do ponteiro na area de desenho, para quem escolhe a serie mais proxima dele. */
   onPointerY?: (y: number | null) => void;
+  /** Ponteiro em movimento dentro da faixa, para retomar o realce que a troca do recorte soltou. */
+  onStay?: (index: number) => void;
   plot: ChartPlot;
   /** Posicao de cada categoria no eixo, na ordem das categorias. */
   positions: readonly number[];
@@ -17,7 +19,7 @@ export interface PointBandsProps {
  * Faixas invisiveis sobre a area de desenho, uma por categoria, que vao do ponto
  * ate o meio do caminho para cada vizinho: o ponteiro sempre cai no ponto mais proximo.
  */
-export function PointBands({ onActivate, onHover, onPointerY, plot, positions }: PointBandsProps) {
+export function PointBands({ onActivate, onHover, onPointerY, onStay, plot, positions }: PointBandsProps) {
   return (
     <g>
       {positions.map((position, index) => {
@@ -36,7 +38,10 @@ export function PointBands({ onActivate, onHover, onPointerY, plot, positions }:
               onHover(null);
               onPointerY?.(null);
             }}
-            onMouseMove={(evento) => onPointerY?.(evento.clientY - evento.currentTarget.getBoundingClientRect().top)}
+            onMouseMove={(evento) => {
+              onStay?.(index);
+              onPointerY?.(evento.clientY - evento.currentTarget.getBoundingClientRect().top);
+            }}
             width={Math.max(0, end - start)}
             x={start}
             y={0}

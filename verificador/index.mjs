@@ -331,6 +331,17 @@ export const VERIFICACOES = [
   'leituras-sem-faixas',
   'leituras-em-conflito',
   'cronograma-sem-efeito',
+  'faixa-travada',
+  'faixa-sem-indice',
+  'zoom-sem-alternativa',
+  'zoom-sem-efeito',
+  'zoom-indisponivel',
+  'rotas-sem-marcadores',
+  'rotas-sem-efeito',
+  'rotas-sobre-escala',
+  'curvatura-fora-do-intervalo',
+  'clique-de-rota',
+  'rota-sem-ponta',
   'estilos-ausentes',
   'reset-ausente',
   'barra-de-rolagem',
@@ -582,6 +593,8 @@ export function verificar(
       verificarJsx(texto, codigo, semStrings, regras, achar);
       verificarGraficos(codigo, semStrings, achar);
       verificarLinhaDoTempo(codigo, semStrings, achar);
+      verificarZoom(codigo, semStrings, achar);
+      verificarRotas(codigo, semStrings, achar);
       // So valor que e estilo: o mesmo nome aparece em rotulo, em tipo e dentro de texto.
       for (const { index, 1: valor } of codigo.matchAll(
         /\bscrollbar(?:Width\s*:\s*['"`](thin|none)['"`]|Color\s*:\s*['"`](?:#|(?:rgba?|hsla?|oklch|var|color-mix)\(|transparent\b|[a-z]+ transparent\b))(?!\s*\|)/g,
@@ -1002,16 +1015,20 @@ function campoDoObjeto(item, campo) {
   );
 }
 
-/** Nomes locais com que o `ChartTimeline` da biblioteca foi importado no arquivo. */
-function nomesDoCronograma(codigo) {
-  const nomes = new Set();
+/** Componentes da biblioteca importados no arquivo: do nome local para o nome exportado. */
+function importadosDaBiblioteca(codigo, componentes) {
+  const nomes = new Map();
   const importacoes = new RegExp(`\\bimport\\s*\\{([^{}]*)\\}\\s*from\\s*['"]${PACOTE}['"]`, 'g');
   for (const [, lista] of codigo.matchAll(importacoes)) {
-    const marca = lista.match(/(?:^|,)\s*ChartTimeline(?:\s+as\s+(\w+))?\s*(?=,|$)/);
-    if (marca) nomes.add(marca[1] ?? 'ChartTimeline');
+    for (const componente of componentes) {
+      const marca = lista.match(new RegExp(`(?:^|,)\\s*${componente}(?:\\s+as\\s+(\\w+))?\\s*(?=,|$)`));
+      if (marca) nomes.set(marca[1] ?? componente, componente);
+    }
   }
   const inteiras = new RegExp(`\\bimport\\s*\\*\\s*as\\s+(\\w+)\\s+from\\s*['"]${PACOTE}['"]`, 'g');
-  for (const [, nome] of codigo.matchAll(inteiras)) nomes.add(`${nome}.ChartTimeline`);
+  for (const [, nome] of codigo.matchAll(inteiras)) {
+    for (const componente of componentes) nomes.set(`${nome}.${componente}`, componente);
+  }
   return nomes;
 }
 
@@ -1025,6 +1042,7 @@ function constanteDoArquivo(codigo, semStrings, nome) {
   ];
   const vinculos = semStrings.match(new RegExp(`\\b(?:const|let|var|function)\\s+${nome}\\b`, 'g'))?.length;
   if (declaracoes.length !== 1 || vinculos !== 1) return undefined;
+  if (new RegExp(`(?<![.\\w])${nome}\\b[^;\\n]*\\.(?:push|unshift|splice)\\(`).test(semStrings)) return undefined;
   if (new RegExp(`[{,([]\\s*${nome}\\s*[,})\\]=:]`).test(semStrings.replace(/=\s*\{\s*\w+\s*\}/g, '')))
     return undefined;
   const inicio = declaracoes[0].index + declaracoes[0][0].length;
@@ -1054,11 +1072,23 @@ function periodoDaFuncao(semStrings, nome, indice) {
         ),
       ),
   ].at(-1);
+  if (!declaracao) return false;
+  const entre = semStrings.slice(declaracao.index, indice);
+  // O parametro de mesmo nome de um componente aninhado e outro valor.
+  const parametro = `\\([^()]*(?<![.\\w])${nome}\\b[^()]*\\)`;
   return (
-    !!declaracao &&
-    !/\n(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function|const|class)\b/.test(
-      semStrings.slice(declaracao.index, indice),
-    )
+    !/\n(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function|const|class)\b/.test(entre) &&
+    !new RegExp(`${parametro}\\s*=>|\\bfunction\\s*\\w*\\s*${parametro}`).test(entre)
+  );
+}
+
+/** O periodo controlado que nunca e `undefined`: literal, constante, ou estado que comeca preenchido ou com `null`. */
+function periodoFixo(codigo, semStrings, expressao = '', indice) {
+  if (/^(\{|null$)/.test(expressao)) return true;
+  return (
+    /^[A-Za-z_]\w*$/.test(expressao) &&
+    (periodoDaFuncao(semStrings, expressao, indice) ||
+      !!constanteDoArquivo(codigo, semStrings, expressao)?.startsWith('{'))
   );
 }
 
@@ -1067,7 +1097,7 @@ function periodoDaFuncao(semStrings, nome, indice) {
  * o que esta escrito no arquivo: com `{...props}`, nada e apontado.
  */
 function verificarLinhaDoTempo(codigo, semStrings, achar) {
-  const nomes = nomesDoCronograma(codigo);
+  const nomes = importadosDaBiblioteca(codigo, ['ChartTimeline']);
   if (!nomes.size) return;
 
   for (const { 1: nome, index } of semStrings.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)) {
@@ -1101,12 +1131,7 @@ function verificarLinhaDoTempo(codigo, semStrings, achar) {
       );
     }
 
-    const periodo = expressao('visibleRange');
-    const fixo =
-      /^(\{|null$)/.test(periodo ?? '') ||
-      (/^[A-Za-z_]\w*$/.test(periodo ?? '') &&
-        (periodoDaFuncao(semStrings, periodo, index) ||
-          constanteDoArquivo(codigo, semStrings, periodo)?.startsWith('{')));
+    const fixo = periodoFixo(codigo, semStrings, expressao('visibleRange'), index);
     if (ligada('zoomable') && !tem('onVisibleRangeChange') && fixo) {
       sugerir(
         'periodo-travado',
@@ -1204,6 +1229,242 @@ function verificarLinhaDoTempo(codigo, semStrings, achar) {
       return escritas.length ? [`${escritas.map((p) => `\`${p}\``).join(', ')} ${motivo}`] : [];
     });
     if (semEfeito.length) sugerir('cronograma-sem-efeito', `Sem efeito em \`${nome}\`: ${semEfeito.join('; ')}.`);
+  }
+}
+
+const COM_ZOOM_NAS_CATEGORIAS = ['ChartLine', 'ChartArea', 'ChartBar', 'ChartCombo'];
+const SEM_ZOOM = [
+  'ChartBullet',
+  'ChartDonut',
+  'ChartGauge',
+  'ChartHeatmap',
+  'ChartPie',
+  'ChartRadial',
+  'ChartSankey',
+  'ChartScatter',
+  'ChartSunburst',
+  'ChartTreemap',
+  'ChartWaterfall',
+  'Sparkline',
+];
+const PROPRIEDADES_DE_ZOOM = [
+  'zoomable',
+  'visibleRange',
+  'defaultVisibleRange',
+  'onVisibleRangeChange',
+  'overview',
+  'showZoomControls',
+  'minVisibleCategories',
+];
+const PONTA_SEM_INDICE = /^(?:new Date\([^()]*\)|Date\.(?:now|parse|UTC)\([^()]*\)|(["'`])(?:(?!\1)[^\\])*\1)$/;
+
+/**
+ * Zoom das categorias nos graficos cartesianos. Como no `ChartTimeline`: so o componente importado da biblioteca, so o
+ * que esta escrito no arquivo, e nada com `{...props}`.
+ */
+function verificarZoom(codigo, semStrings, achar) {
+  const nomes = importadosDaBiblioteca(codigo, [...COM_ZOOM_NAS_CATEGORIAS, ...SEM_ZOOM]);
+  if (!nomes.size) return;
+
+  for (const { 1: nome, index } of semStrings.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)) {
+    if (!nomes.has(nome)) continue;
+    const { atributos, espalha } = atributosDaTag(codigo.slice(index, fimDaTag(codigo, index)));
+    if (espalha) continue;
+    const sugerir = (regra, mensagem) => achar(index + 1, regra, mensagem);
+    const tem = (propriedade) => atributos.has(propriedade);
+    const expressao = (propriedade) => atributos.get(propriedade)?.expressao;
+    const ligada = (propriedade) => atributos.get(propriedade) === true || expressao(propriedade) === 'true';
+    const desligada = (propriedade) => !tem(propriedade) || expressao(propriedade) === 'false';
+    const nomear = (propriedades) => propriedades.map((p) => `\`${p}\``).join(', ');
+
+    if (SEM_ZOOM.includes(nomes.get(nome))) {
+      const escritas = PROPRIEDADES_DE_ZOOM.filter((p) => (p === 'zoomable' ? !desligada(p) : tem(p)));
+      if (escritas.length) {
+        sugerir(
+          'zoom-indisponivel',
+          `${nomear(escritas)} sem efeito: \`${nome}\` não tem zoom. O zoom das categorias é de ${nomear(COM_ZOOM_NAS_CATEGORIAS)}.`,
+        );
+      }
+      continue;
+    }
+
+    const semIndice = ['visibleRange', 'defaultVisibleRange'].filter((propriedade) => {
+      const valor = expressao(propriedade) ?? '';
+      const escrito = /^[A-Za-z_]\w*$/.test(valor) ? constanteDoArquivo(codigo, semStrings, valor) : valor;
+      return (
+        !!escrito &&
+        objetoAberto(escrito) &&
+        ['start', 'end'].some((ponta) => PONTA_SEM_INDICE.test(trechoDoCampo(escrito, ponta) ?? ''))
+      );
+    });
+    if (semIndice.length) {
+      sugerir(
+        'faixa-sem-indice',
+        `${nomear(semIndice)} com data ou texto: a faixa é ignorada ou sai em outro trecho. \`start\` e \`end\` são índices de \`categories\`, com as duas pontas incluídas, como \`{ start: 0, end: 11 }\`.`,
+      );
+    }
+
+    const fixo = periodoFixo(codigo, semStrings, expressao('visibleRange'), index);
+    if (ligada('zoomable') && !tem('onVisibleRangeChange') && fixo) {
+      sugerir(
+        'faixa-travada',
+        '`visibleRange` com `zoomable` e sem `onVisibleRangeChange`: a faixa fica controlada e o zoom não muda a vista. Alternativas: guardar o valor de `onVisibleRangeChange`, ou `defaultVisibleRange` para a faixa inicial.',
+      );
+    }
+
+    if (ligada('zoomable') && expressao('showZoomControls') === 'false' && !tem('visibleRange')) {
+      sugerir(
+        'zoom-sem-alternativa',
+        '`showZoomControls={false}` sem `visibleRange`: fora do teclado, aproximar depende de arrasto ou pinça (WCAG 2.5.7), e `overview` só move a faixa sem arrasto, sem mudar o tamanho dela. Alternativas: os controles da biblioteca, ou controles do produto sobre `visibleRange` e `onVisibleRangeChange`.',
+      );
+    }
+
+    const semZoom = desligada('zoomable');
+    const semEfeito = [
+      [semZoom, ['showZoomControls', 'onVisibleRangeChange'], 'sem `zoomable`'],
+      [semZoom && !desligada('overview'), ['overview'], 'sem `zoomable`'],
+      [semZoom && !tem('visibleRange') && !tem('defaultVisibleRange'), ['minVisibleCategories'], 'sem `zoomable`'],
+      [fixo, ['defaultVisibleRange'], 'com `visibleRange` controlado, que vale no lugar dela'],
+    ].flatMap(([falta, propriedades, motivo]) => {
+      const escritas = falta ? propriedades.filter(tem) : [];
+      return escritas.length ? [`${nomear(escritas)} ${motivo}`] : [];
+    });
+    if (semEfeito.length) sugerir('zoom-sem-efeito', `Sem efeito em \`${nome}\`: ${semEfeito.join('; ')}.`);
+  }
+}
+
+const PROPRIEDADES_DE_ROTA = [
+  'flowWidth',
+  'flowMinWidth',
+  'flowMaxWidth',
+  'flowColor',
+  'flowCurvature',
+  'flowArrow',
+  'flowValueLabel',
+  'onFlowClick',
+  'onFlowHover',
+];
+
+/** O texto de um campo do primeiro nivel do objeto literal; `undefined` sem o campo. */
+function trechoDoCampo(item, campo) {
+  const marca = new RegExp(`^(['"]?)${campo}\\1\\s*(?::\\s*([^]*))?$`);
+  for (const entrada of itensDoArray(`[${item.slice(1, -1)}]`) ?? []) {
+    const achado = entrada.match(marca);
+    if (achado) return achado[2] ?? campo;
+  }
+  return undefined;
+}
+
+const soTexto = (trecho) => trecho?.match(/^(['"])([^'"\\]*)\1$/)?.[2];
+
+/** Rotas do `ChartMap`: mesmo criterio do zoom, so o que esta escrito no arquivo e nada com `{...props}`. */
+function verificarRotas(codigo, semStrings, achar) {
+  const nomes = importadosDaBiblioteca(codigo, ['ChartMap']);
+  if (!nomes.size) return;
+
+  for (const { 1: nome, index } of semStrings.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)) {
+    if (!nomes.has(nome)) continue;
+    const { atributos, espalha } = atributosDaTag(codigo.slice(index, fimDaTag(codigo, index)));
+    if (espalha) continue;
+    const sugerir = (regra, mensagem) => achar(index + 1, regra, mensagem);
+    const tem = (propriedade) => atributos.has(propriedade);
+    const expressao = (propriedade) => atributos.get(propriedade)?.expressao;
+    const resolver = (valor) =>
+      /^[A-Za-z_]\w*$/.test(valor ?? '') ? (constanteDoArquivo(codigo, semStrings, valor) ?? valor) : valor;
+    const itens = (valor) => itensDoArray(resolver(valor));
+    const texto = (propriedade) =>
+      typeof atributos.get(propriedade) === 'string' ? atributos.get(propriedade) : soTexto(expressao(propriedade));
+
+    const clicaveis = itens(expressao('clickableMarks'))?.some((item) => soTexto(item) === 'flow');
+    const retornos = ['onMarkClick', 'onHover'].filter((p) => {
+      const funcao = expressao(p) ?? '';
+      const marca = funcao.match(/^\(?\s*([A-Za-z_]\w*)[^=()]*\)?\s*=>/)?.[1];
+      return (
+        !!marca &&
+        new RegExp(
+          `(?<![.\\w])${marca}\\??\\.kind\\s*(?:===?\\s*(['"])flow\\1|\\)\\s*\\{[^]*?\\bcase\\s*(['"])flow\\2)`,
+        ).test(funcao)
+      );
+    });
+    if (clicaveis || retornos.length) {
+      sugerir(
+        'clique-de-rota',
+        `${(clicaveis ? ['clickableMarks', ...retornos] : retornos).map((p) => `\`${p}\``).join(', ')} à espera de rota: \`onMarkClick\`, \`onHover\` e \`clickableMarks\` só conhecem regiões e marcadores. As rotas avisam em \`onFlowClick\` e \`onFlowHover\`.`,
+      );
+    }
+
+    if (!tem('flows')) {
+      const escritas = PROPRIEDADES_DE_ROTA.filter(tem);
+      if (escritas.length) {
+        sugerir(
+          'rotas-sem-efeito',
+          `${escritas.map((p) => `\`${p}\``).join(', ')} sem \`flows\`: não há rota no mapa.`,
+        );
+      }
+      continue;
+    }
+
+    const series = itens(expressao('flows'));
+    if (series?.length === 0 || expressao('flows') === 'undefined') continue;
+
+    if (!tem('markers') || expressao('markers') === 'undefined' || itens(expressao('markers'))?.length === 0) {
+      sugerir(
+        'rotas-sem-marcadores',
+        '`flows` sem pontos em `markers`: nenhuma rota é desenhada. `source` e `target` são os `id` dos pontos de `markers`.',
+      );
+    }
+
+    const curvatura = expressao('flowCurvature');
+    if (/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(curvatura ?? '') && (Number(curvatura) < 0 || Number(curvatura) > 1)) {
+      sugerir(
+        'curvatura-fora-do-intervalo',
+        `\`flowCurvature={${curvatura}}\` fora de 0 a 1: vale o limite mais próximo. 0 é reta; o padrão é 0.25.`,
+      );
+    }
+
+    const pintadas = tem('data') && expressao('data') !== 'undefined' && itens(expressao('data'))?.length !== 0;
+    if (texto('flowColor') === 'value' && pintadas) {
+      const escala = resolver(expressao('colorScale'));
+      const tipo = escala && objetoAberto(escala) ? soTexto(trechoDoCampo(escala, 'type')) : undefined;
+      if (!tem('colorScale') || ['sequential', 'diverging', 'classes'].includes(tipo)) {
+        sugerir(
+          'rotas-sobre-escala',
+          '`flowColor="value"` sobre regiões pintadas pela rampa: duas escalas de cor no mesmo desenho se confundem. Alternativas: `flowColor` `series`, `source` ou `target`, com a medida na espessura, ou `colorScale={{ type: \'none\' }}`.',
+        );
+      }
+    }
+
+    const pontos = itens(expressao('markers'))?.map((item) =>
+      objetoAberto(item) ? itens(trechoDoCampo(item, 'points')) : undefined,
+    );
+    const ids = pontos
+      ?.flatMap((lista) => lista ?? [undefined])
+      .map((ponto) => (ponto && objetoAberto(ponto) ? soTexto(trechoDoCampo(ponto, 'id')) : undefined));
+    const conhecidos = ids?.every((id) => id !== undefined) ? new Set(ids) : undefined;
+    const perdidas = new Set();
+    let lacos = false;
+
+    for (const serie of series ?? []) {
+      if (!objetoAberto(serie)) continue;
+      for (const rota of itens(trechoDoCampo(serie, 'links')) ?? []) {
+        if (!objetoAberto(rota)) continue;
+        const [origem, destino] = ['source', 'target'].map((campo) => soTexto(trechoDoCampo(rota, campo)));
+        if (origem !== undefined && origem === destino) lacos = true;
+        for (const ponta of [origem, destino]) {
+          if (ponta !== undefined && conhecidos && !conhecidos.has(ponta)) perdidas.add(ponta);
+        }
+      }
+    }
+
+    const motivos = [
+      perdidas.size && `${[...perdidas].map((id) => `\`${id}\``).join(', ')} não é \`id\` de ponto de \`markers\``,
+      lacos && 'há rota com `source` igual a `target`',
+    ].filter(Boolean);
+    if (motivos.length)
+      sugerir(
+        'rota-sem-ponta',
+        `Rota que não é desenhada: ${motivos.join('; ')}. \`source\` e \`target\` são \`id\` de dois pontos diferentes de \`markers\`: acrescente o ponto que falta ou corrija o \`id\`; o que fica no mesmo lugar é medida do marcador, e não rota.`,
+      );
   }
 }
 

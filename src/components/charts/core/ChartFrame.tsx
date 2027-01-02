@@ -65,6 +65,14 @@ export interface ChartFrameProps {
   canvasRole?: 'img' | 'group';
   /** Marcas do grafico, em coordenadas da area de desenho. */
   children: ReactNode;
+  /** Controles e visão geral, depois do corpo e da legenda. Só com o desenho medido e com dados. */
+  footer?: ReactNode;
+  /** Região viva ou outro texto só para o leitor de tela. */
+  status?: ReactNode;
+  /** Recorte desenhado; quando muda, o toque fixado numa marca se solta. */
+  resetKey?: string;
+  /** Invólucro do desenho, como a área que recebe os gestos de zoom. Sai com o desenho, na visão em tabela. */
+  wrapDrawing?: (drawing: ReactNode) => ReactNode;
   /**
    * Leva a origem das marcas para o centro da area, de modo que o filho
    * raciocine em raio e angulo em vez de converter coordenadas.
@@ -121,6 +129,7 @@ export function ChartFrame({
   empty,
   emptyMessage,
   fillHeight,
+  footer,
   height,
   legend,
   legendAlign,
@@ -136,19 +145,22 @@ export function ChartFrame({
   root = {},
   shapeWidth,
   showTableToggle: showTableToggleProp,
+  resetKey,
+  status,
   swatch = 'square',
   table,
   title,
   tooltip,
   tooltipAnchor,
   width,
+  wrapDrawing,
 }: ChartFrameProps) {
   const showTableToggle = useShowTableToggle(showTableToggleProp);
   const tituloId = useId();
   const detalheId = useId();
   const cabecalho = useRef<HTMLElement>(null);
   const [emTabela, setEmTabela] = useState(false);
-  const toque = useTouchPin();
+  const toque = useTouchPin(resetKey);
   // Sobre a legenda, o balao segue o ponteiro, como sobre o desenho; a ancora da marca fica para o teclado.
   const [ponteiroNaLegenda, setPonteiroNaLegenda] = useState<ChartAnchorPoint | null>(null);
   // O botao divide a linha com o titulo: vale a largura do corpo, que a legenda ao lado nao estreita como a do desenho.
@@ -196,6 +208,8 @@ export function ChartFrame({
       {centerOrigin ? <g transform={`translate(${width / 2} ${height / 2})`}>{children}</g> : children}
     </svg>
   );
+
+  const desenhado = wrapDrawing ? wrapDrawing(desenho) : desenho;
 
   const botaoDaTabela = alternavel && (
     <Button
@@ -303,15 +317,18 @@ export function ChartFrame({
             table
           ) : width === 0 || height === 0 ? null : tooltip ? (
             <ChartTooltip anchor={ponteiroNaLegenda ?? tooltipAnchor} {...tooltip}>
-              {desenho}
+              {desenhado}
             </ChartTooltip>
           ) : (
-            desenho
+            desenhado
           )}
         </div>
 
         {(legendPosition === 'bottom' || legendPosition === 'right') && legendaNoLugar}
       </div>
+
+      {!empty && width > 0 && footer}
+      {status}
 
       {nameDetail && (
         <span hidden id={detalheId}>

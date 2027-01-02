@@ -10,4 +10,5 @@ export type {
   ChartMapRegionDatum,
   ChartMapView,
 } from './ChartMap';
+export type { ChartMapFlow, ChartMapFlowEvent, ChartMapFlowSeries } from './mapFlows';
 export type { ChartMapFeature, ChartMapFeatureCollection } from './mapGeometry';

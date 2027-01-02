@@ -11,6 +11,7 @@ import {
   type ChartColorScale,
   type ChartMapFeature,
   type ChartMapFeatureCollection,
+  type ChartMapFlowSeries,
   type ChartMapLegendPosition,
   type ChartMapMarkerSeries,
   type ChartMapProps,
@@ -235,6 +236,87 @@ const CLIENTES_ESPARSOS: ChartMapMarkerSeries[] = [
     ],
   },
 ];
+/* Rotas fictícias entre centros de distribuição. */
+
+const CENTROS: ChartMapMarkerSeries[] = [
+  {
+    id: 'centros',
+    label: 'Centros de distribuição',
+    points: (
+      [
+        ['sao', 'São Paulo', -23.55, -46.63, 1840],
+        ['rec', 'Recife', -8.05, -34.88, 410],
+        ['mao', 'Manaus', -3.12, -60.02, 230],
+        ['bsb', 'Brasília', -15.79, -47.88, 540],
+        ['poa', 'Porto Alegre', -30.03, -51.23, 520],
+        ['for', 'Fortaleza', -3.73, -38.52, 390],
+      ] as const
+    ).map(([id, label, latitude, longitude, value]) => ({ id, label, latitude, longitude, value })),
+  },
+];
+
+const ROTAS: ChartMapFlowSeries[] = [
+  {
+    id: 'entregas',
+    label: 'Entregas',
+    links: [
+      { source: 'sao', target: 'rec', value: 1240 },
+      { source: 'sao', target: 'mao', value: 520 },
+      { source: 'sao', target: 'poa', value: 880 },
+      { source: 'bsb', target: 'for', value: 460 },
+      { source: 'sao', target: 'bsb', value: 970 },
+    ],
+  },
+  {
+    id: 'devolucoes',
+    label: 'Devoluções',
+    links: [
+      { source: 'rec', target: 'sao', value: 310 },
+      { source: 'poa', target: 'sao', value: 140 },
+      { source: 'for', target: 'bsb', value: 90 },
+    ],
+  },
+];
+
+const ROTAS_SEM_MEDIDA: ChartMapFlowSeries[] = [
+  {
+    id: 'atendidas',
+    label: 'Rotas atendidas',
+    links: [
+      { source: 'sao', target: 'bsb' },
+      { source: 'bsb', target: 'rec' },
+      { source: 'bsb', target: 'mao' },
+      { source: 'sao', target: 'poa' },
+      { source: 'rec', target: 'for' },
+    ],
+  },
+];
+
+function RotasClicaveis() {
+  const [escolhida, setEscolhida] = useState('Nenhuma rota escolhida.');
+
+  return (
+    <div className="stack" style={{ width: '100%' }}>
+      <ChartMap
+        {...MALHA}
+        colorScale={{ type: 'none' }}
+        flows={ROTAS}
+        height={400}
+        markers={CENTROS}
+        markerValueLabel="Pedidos"
+        onFlowClick={(rota) =>
+          setEscolhida(`Rota escolhida: ${rota.source} para ${rota.target}, ${rota.value ?? 'sem dado'}.`)
+        }
+        regionLabels="hidden"
+        title="Rotas por centro"
+      />
+      <p className="note" role="status">
+        {escolhida}
+      </p>
+    </div>
+  );
+}
+
 const AMAZONAS = { ...MALHA_DAS_UFS, features: MALHA_DAS_UFS.features.filter((feicao) => feicao.id === 'AM') };
 const IDS_DOS_BAIRROS = BAIRROS_DE_MANAUS[0].points.map((bairro) => bairro.id);
 
@@ -381,6 +463,13 @@ const playground = definirPlayground({
     height: 440,
     showTableToggle: true,
     accent: 'nenhuma',
+    rotas: false,
+    flowWidth: 'value',
+    flowMinWidth: 1.5,
+    flowMaxWidth: 9,
+    flowColor: 'series',
+    flowCurvature: 0.25,
+    flowArrow: 'end',
   },
   controles: [
     { tipo: 'opcoes', nome: 'colorScale', opcoes: Object.keys(CONJUNTOS) },
@@ -402,10 +491,18 @@ const playground = definirPlayground({
     { tipo: 'numero', nome: 'height', min: 240, max: 640, passo: 20 },
     { tipo: 'booleano', nome: 'showTableToggle' },
     { tipo: 'opcoes', nome: 'accent', opcoes: OPCOES_DE_ACCENT },
+    { tipo: 'booleano', nome: 'rotas' },
+    { tipo: 'opcoes', nome: 'flowWidth', opcoes: ['value', 'uniform'] },
+    { tipo: 'numero', nome: 'flowMinWidth', min: 0.5, max: 4, passo: 0.5 },
+    { tipo: 'numero', nome: 'flowMaxWidth', min: 2, max: 16 },
+    { tipo: 'opcoes', nome: 'flowColor', opcoes: ['series', 'source', 'target', 'value'] },
+    { tipo: 'numero', nome: 'flowCurvature', min: 0, max: 1, passo: 0.05 },
+    { tipo: 'opcoes', nome: 'flowArrow', opcoes: ['end', 'middle', 'none'] },
   ],
   renderizar: (valores, registrar) => {
     const conjunto = CONJUNTOS[valores.colorScale];
-    const comMarcadores = valores.markers || valores.colorScale === 'none';
+    const comMarcadores = valores.rotas || valores.markers || valores.colorScale === 'none';
+    const marcadores = valores.rotas ? CENTROS : CAPITAIS;
 
     return (
       <div style={{ width: '100%' }}>
@@ -428,8 +525,22 @@ const playground = definirPlayground({
             legend: valores.legend as ChartMapLegendPosition,
             legendAlign: valores.legendAlign as ChartLegendAlign,
             showLegend: valores.showLegend as MarkVisibility,
-            markers: comMarcadores ? CAPITAIS : undefined,
-            markerValueLabel: 'Clientes',
+            markers: comMarcadores ? marcadores : undefined,
+            markerValueLabel: valores.rotas ? 'Pedidos' : 'Clientes',
+            ...(valores.rotas
+              ? {
+                  flowArrow: valores.flowArrow as ChartMapProps['flowArrow'],
+                  flowColor: valores.flowColor as ChartMapProps['flowColor'],
+                  flowCurvature: valores.flowCurvature,
+                  flowMaxWidth: valores.flowMaxWidth,
+                  flowMinWidth: valores.flowMinWidth,
+                  flows: ROTAS,
+                  flowWidth: valores.flowWidth as ChartMapProps['flowWidth'],
+                  onFlowClick: (rota) => registrar(`onFlowClick: ${rota.source} para ${rota.target}`),
+                  onFlowHover: (rota) =>
+                    registrar(`onFlowHover: ${rota ? `${rota.source} para ${rota.target}` : null}`),
+                }
+              : {}),
             noDataStyle: valores.noDataStyle as 'hatch' | 'neutral',
             onHiddenClassesChange: (ocultas) => registrar(`onHiddenClassesChange: [${ocultas.join(', ')}]`),
             onHiddenChange: (ocultas) => registrar(`onHiddenChange: [${ocultas.join(', ')}]`),
@@ -452,7 +563,7 @@ const playground = definirPlayground({
   },
   codigo: (valores) => {
     const conjunto = CONJUNTOS[valores.colorScale];
-    const comMarcadores = valores.markers || valores.colorScale === 'none';
+    const comMarcadores = valores.rotas || valores.markers || valores.colorScale === 'none';
     const escala = codigoDaEscala(
       valores.colorScale,
       valores.method,
@@ -478,8 +589,16 @@ const playground = definirPlayground({
       ['regionLabels', valores.regionLabels, 'visible'],
       ['smallRegionLabels', valores.smallRegionLabels, 'callout'],
       ['showDataLabels', valores.showDataLabels, 'hidden'],
-      ['markers', comMarcadores ? expr('clientesPorCidade') : undefined],
-      ['markerValueLabel', comMarcadores ? 'Clientes' : undefined],
+      ['markers', comMarcadores ? expr(valores.rotas ? 'centros' : 'clientesPorCidade') : undefined],
+      ['markerValueLabel', comMarcadores ? (valores.rotas ? 'Pedidos' : 'Clientes') : undefined],
+      ['flows', valores.rotas ? expr('rotas') : undefined],
+      ['flowWidth', valores.rotas ? valores.flowWidth : undefined, 'value'],
+      ['flowMinWidth', valores.rotas ? valores.flowMinWidth : undefined, 1.5],
+      ['flowMaxWidth', valores.rotas ? valores.flowMaxWidth : undefined, 9],
+      ['flowColor', valores.rotas ? valores.flowColor : undefined, 'series'],
+      ['flowCurvature', valores.rotas ? valores.flowCurvature : undefined, 0.25],
+      ['flowArrow', valores.rotas ? valores.flowArrow : undefined, 'end'],
+      ['onFlowClick', valores.rotas ? expr('(rota) => abrirRota(rota.source, rota.target)') : undefined],
       ['focus', valores.focus === 'Brasil' ? undefined : expr(`ufsDo${valores.focus.replace('-', '')}`)],
       ['selectedRegion', valores.onMarkClick ? expr('selecionada') : undefined],
       [
@@ -536,6 +655,14 @@ const playground = definirPlayground({
         nivel: 'ok',
         titulo: 'Sinal escrito',
         detalhe: 'Vermelho e verde se confundem na deuteranopia: o sinal está no balão, na legenda e na tabela.',
+      });
+    }
+
+    if (valores.rotas && valores.flowColor === 'value' && !['categorical', 'none'].includes(valores.colorScale)) {
+      verificacoes.push({
+        nivel: 'atencao',
+        titulo: 'Duas escalas de cor',
+        detalhe: 'A rampa das rotas sobre regiões pintadas se confunde com a das regiões.',
       });
     }
 
@@ -1035,6 +1162,107 @@ export const pagina: Pagina = {
     },
     {
       largo: true,
+      titulo: 'Rotas de ida e volta',
+      descricao:
+        'flows liga marcadores pelos ids. A espessura mede o volume, a seta aponta o destino, e ida e volta curvam para lados opostos. Passar numa rota ou num centro realça o que está ligado.',
+      Previa: () => (
+        <Exemplo
+          colorScale={{ type: 'none' }}
+          markers={CENTROS}
+          markerValueLabel="Pedidos"
+          regionLabels="hidden"
+          flows={ROTAS}
+          showShare
+          title="Volume entre centros"
+        />
+      ),
+      codigo: `<ChartMap
+  title="Volume entre centros"
+  geometry={malhaDasUfs}
+  featureNameKey="properties.nome"
+  colorScale={{ type: 'none' }}
+  markers={centros}
+  flows={[
+    { id: 'entregas', label: 'Entregas', links: [{ source: 'sao', target: 'rec', value: 1240 }] },
+    { id: 'devolucoes', label: 'Devoluções', links: [{ source: 'rec', target: 'sao', value: 310 }] },
+  ]}
+  showShare
+/>`,
+    },
+    {
+      largo: true,
+      titulo: 'Medida na cor das rotas',
+      descricao:
+        'flowColor="value" pinta as rotas pela rampa sequencial, com a rampa na legenda; com flowWidth="uniform", a espessura é a mesma em todas.',
+      Previa: () => (
+        <Exemplo
+          colorScale={{ type: 'none' }}
+          markers={CENTROS}
+          markerValueLabel="Pedidos"
+          regionLabels="hidden"
+          flowColor="value"
+          flows={ROTAS}
+          flowWidth="uniform"
+          title="Volume pela cor"
+        />
+      ),
+      codigo: `<ChartMap
+  title="Volume pela cor"
+  geometry={malhaDasUfs}
+  featureNameKey="properties.nome"
+  colorScale={{ type: 'none' }}
+  markers={centros}
+  flows={rotas}
+  flowColor="value"
+  flowWidth="uniform"
+/>`,
+    },
+    {
+      largo: true,
+      titulo: 'Rotas em linha reta',
+      descricao:
+        'Sem medida e com flowCurvature={0}: um traço único por ligação, sem seta, e a legenda sem chave de espessura.',
+      Previa: () => (
+        <Exemplo
+          colorScale={{ type: 'none' }}
+          markers={CENTROS}
+          markerValueLabel="Pedidos"
+          regionLabels="hidden"
+          flowArrow="none"
+          flowCurvature={0}
+          flows={ROTAS_SEM_MEDIDA}
+          title="Rotas atendidas"
+        />
+      ),
+      codigo: `<ChartMap
+  title="Rotas atendidas"
+  geometry={malhaDasUfs}
+  featureNameKey="properties.nome"
+  colorScale={{ type: 'none' }}
+  markers={centros}
+  flows={[{ id: 'atendidas', label: 'Rotas atendidas', links: [{ source: 'sao', target: 'bsb' }] }]}
+  flowArrow="none"
+  flowCurvature={0}
+/>`,
+    },
+    {
+      largo: true,
+      titulo: 'Rotas clicáveis',
+      descricao:
+        'Com onFlowClick, as rotas viram botões e entram no mesmo grupo de teclado do mapa: um Tab, setas pela posição, Enter ou Espaço para ativar.',
+      Previa: RotasClicaveis,
+      codigo: `<ChartMap
+  title="Rotas por centro"
+  geometry={malhaDasUfs}
+  featureNameKey="properties.nome"
+  colorScale={{ type: 'none' }}
+  markers={centros}
+  flows={rotas}
+  onFlowClick={(rota) => abrirRota(rota.source, rota.target)}
+/>`,
+    },
+    {
+      largo: true,
       titulo: 'Municípios do Nordeste',
       descricao:
         'Os 1.794 municípios, carregados sob demanda, em sete quantis: a concentração nas capitais apagaria a escala linear. As outras UFs ficam como contexto. Clicar num município desce para a UF dele, e a página troca a geometria. Geografia, área e população: IBGE, referência 2025; vendas simuladas.',
@@ -1180,13 +1408,14 @@ const contexto = malhaDasUfs.features.filter((feicao) =>
   teclado: [
     {
       teclas: ['Tab'],
-      acao: 'Com onMarkClick ou a seleção de região, entra no mapa por uma marca só: a selecionada, a última focada ou a primeira. Sem eles, o desenho não recebe foco.',
+      acao: 'Com onMarkClick, onFlowClick ou a seleção de região, entra no mapa por uma marca só: a selecionada, a última focada ou a primeira. Sem eles, o desenho não recebe foco.',
     },
     { teclas: ['←', '→', '↑', '↓'], acao: 'Marca vizinha naquela direção, pelo centro de cada uma.' },
     {
       teclas: ['Enter', 'Espaço'],
-      acao: 'Dispara onMarkClick e alterna a região escolhida; na legenda, liga e desliga a faixa ou a série.',
+      acao: 'Dispara onMarkClick, ou onFlowClick na rota, e alterna a região escolhida; na legenda, liga e desliga a faixa ou a série.',
     },
+    { teclas: ['Home', 'End'], acao: 'Numa rota, vai à de maior e à de menor medida.' },
   ],
   garantias: [
     {
@@ -1248,6 +1477,16 @@ const contexto = malhaDasUfs.features.filter((feicao) =>
       garantia: 'Número inválido',
       como: 'NaN e infinito são sem dado e não viram geometria.',
       teste: 'ChartMap.test.tsx',
+    },
+    {
+      garantia: 'Rotas no teclado',
+      como: 'Com onFlowClick, entram no mesmo grupo das marcas; Home e End vão à maior e à menor medida.',
+      teste: 'ChartMap.flows.test.tsx',
+    },
+    {
+      garantia: 'Rotas sem depender da cor',
+      como: 'Cada rota diz origem, destino, série e medida no aria-label, e a tabela "Rotas" lista as visíveis.',
+      teste: 'ChartMap.flows.test.tsx',
     },
   ],
   api: [
@@ -1396,7 +1635,7 @@ const contexto = malhaDasUfs.features.filter((feicao) =>
     {
       nome: 'hidden',
       tipo: 'readonly string[]',
-      descricao: 'Categorias e séries de marcadores desligadas, pelo id, no modo controlado.',
+      descricao: 'Categorias, séries de marcadores e séries de rotas desligadas, pelo id, no modo controlado.',
     },
     { nome: 'defaultHidden', tipo: 'readonly string[]', descricao: 'As desligadas de início, no modo não controlado.' },
     {
@@ -1555,6 +1794,54 @@ const contexto = malhaDasUfs.features.filter((feicao) =>
           Lista de cores em rotação, ou <code>{'{ base }'}</code>, que gera os tons. Vence o <code>accent</code>.
         </>
       ),
+    },
+    {
+      nome: 'flows',
+      tipo: 'readonly ChartMapFlowSeries[]',
+      descricao: (
+        <>
+          Rotas entre marcadores, pelos ids: <code>{'{ id, label, links, color?, intent? }'}</code>, com{' '}
+          <code>{'{ source, target, value? }'}</code> por ligação. Até cerca de 100 rotas.
+        </>
+      ),
+    },
+    {
+      nome: 'flowWidth',
+      tipo: "'value' | 'uniform'",
+      padrao: "'value'",
+      descricao: 'Espessura linear pela medida, ou a mesma em todas.',
+    },
+    { nome: 'flowMinWidth', tipo: 'number', padrao: '1.5', descricao: 'Piso da espessura, em px.' },
+    { nome: 'flowMaxWidth', tipo: 'number', padrao: '9', descricao: 'Espessura da rota de maior medida, em px.' },
+    {
+      nome: 'flowColor',
+      tipo: "'series' | 'source' | 'target' | 'value'",
+      padrao: "'series'",
+      descricao:
+        'Cor da série, do marcador de origem ou de destino, ou a rampa sequencial pela medida. A rampa não vai junto com regiões pintadas.',
+    },
+    { nome: 'flowCurvature', tipo: 'number', padrao: '0.25', descricao: 'De 0, reta, a 1.' },
+    {
+      nome: 'flowArrow',
+      tipo: "'end' | 'middle' | 'none'",
+      padrao: "'end'",
+      descricao: 'Seta no destino, no meio da rota ou nenhuma.',
+    },
+    {
+      nome: 'flowValueLabel',
+      tipo: 'string',
+      padrao: "'Volume'",
+      descricao: 'Nome da medida das rotas na legenda, no balão e na tabela.',
+    },
+    {
+      nome: 'onFlowClick',
+      tipo: '(flow: ChartMapFlowEvent) => void',
+      descricao: 'Clique, Enter ou Espaço na rota: { series, source, target, value }. Com ele, as rotas viram botões.',
+    },
+    {
+      nome: 'onFlowHover',
+      tipo: '(flow: ChartMapFlowEvent | null) => void',
+      descricao: 'Rota sob o ponteiro ou o foco, ou null ao sair. As rotas não chegam a onHover nem a onMarkClick.',
     },
   ],
 };

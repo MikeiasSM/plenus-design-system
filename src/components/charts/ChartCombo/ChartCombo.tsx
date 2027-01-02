@@ -22,6 +22,7 @@ import {
   chartHeight,
   linePath,
   roundedBarPath,
+  useCategoryZoom,
   useChartMetrics,
   useHoveredBand,
   useSeriesToggle,
@@ -46,6 +47,7 @@ import {
   type ChartReference,
   type ChartRootProps,
   type ChartValueAxis,
+  type ChartZoomProps,
 } from '../core';
 import { resolveSeriesColors, type ChartPalette, type SeriesAppearance } from '../palette';
 import { bandScale, domainOf, mergeDomains, ticksFor } from '../scales';
@@ -75,7 +77,7 @@ export interface ChartComboSeries extends SeriesAppearance {
   values: readonly (number | null)[];
 }
 
-export interface ChartComboProps extends Omit<ChartRootProps, 'hidden'>, ChartCardProps {
+export interface ChartComboProps extends Omit<ChartRootProps, 'hidden'>, ChartCardProps, ChartZoomProps {
   accent?: string;
   categories: readonly string[];
   curve?: ChartCurve;
@@ -153,7 +155,7 @@ function rotuloDaSerie(serie: ChartComboSeries, doGrafico: MarkVisibility) {
  */
 export function ChartCombo({
   accent,
-  categories,
+  categories: todasAsCategorias,
   curve = 'smooth',
   defaultHidden,
   emptyMessage = 'Sem dados no período',
@@ -168,11 +170,11 @@ export function ChartCombo({
   minRightTickStep,
   minTickStep,
   onHiddenChange,
-  onHover,
-  onMarkClick,
+  onHover: aoPairar,
+  onMarkClick: aoClicar,
   palette,
   references,
-  series,
+  series: todasAsSeries,
   showDataLabels = 'hidden',
   showLegend = 'visible',
   showTableToggle,
@@ -185,8 +187,36 @@ export function ChartCombo({
   yAxisRight,
   yAxisRightTitle,
   yAxisTitle,
+  defaultVisibleRange,
+  minVisibleCategories,
+  onVisibleRangeChange,
+  overview,
+  showZoomControls,
+  visibleRange,
+  zoomable,
   ...root
 }: ChartComboProps) {
+  const {
+    categories,
+    onHover,
+    onMarkClick,
+    keys: chaves,
+    rangeKey,
+    series,
+    state: zoom,
+  } = useCategoryZoom({
+    categories: todasAsCategorias,
+    defaultVisibleRange,
+    minVisibleCategories,
+    onHover: aoPairar,
+    onMarkClick: aoClicar,
+    onVisibleRangeChange,
+    overview,
+    series: todasAsSeries,
+    showZoomControls,
+    visibleRange,
+    zoomable,
+  });
   const { font, height: alturaMedida, radius: raioDoCanto, ref, width } = useChartMetrics();
   const { fillHeight, value: alturaBase } = chartHeight(height, alturaMedida);
   const revelacao = useLegendReveal({
@@ -205,8 +235,9 @@ export function ChartCombo({
   const hoverDaCategoria = onHover
     ? (index: number | null) => onHover(index === null ? null : { category: categories[index], index })
     : undefined;
-  const { hover: focarFaixa, hovered: faixaEmFoco } = useHoveredBand(hoverDaCategoria);
-  const [serieEmFoco, setSerieEmFoco] = useState<number | null>(null);
+  const { hover: focarFaixa, hovered: faixaEmFoco, resume: retomarFaixa } = useHoveredBand(hoverDaCategoria, rangeKey);
+  const [serieApontada, setSerieEmFoco] = useState<number | null>(null);
+  const serieEmFoco = faixaEmFoco === null ? null : serieApontada;
   const marcas = useMarkNavigation({
     onActivate:
       onMarkClick &&
@@ -297,10 +328,7 @@ export function ChartCombo({
 
   // Barras e linhas compartilham a escala de faixas: a linha passa pelo centro
   // da faixa, que e onde a marca do eixo de categoria tambem fica.
-  const escalaCategorias = useMemo(
-    () => bandScale({ domain: categories, range: [0, plot.width] }),
-    [categories, plot.width],
-  );
+  const escalaCategorias = useMemo(() => bandScale({ domain: chaves, range: [0, plot.width] }), [chaves, plot.width]);
 
   const {
     left: escalaEsquerda,
@@ -325,9 +353,9 @@ export function ChartCombo({
   );
   const faixaDa = (indice: number) => faixas[indice] ?? NO_BAR_SLOT;
 
-  const marcasCategoria: AxisTick[] = categories.map((categoria) => ({
+  const marcasCategoria: AxisTick[] = categories.map((categoria, indice) => ({
     label: categoria,
-    position: (escalaCategorias(categoria) ?? 0) + vao / 2,
+    position: (escalaCategorias(chaves[indice]) ?? 0) + vao / 2,
   }));
 
   const marcasDeValor = (
@@ -393,6 +421,7 @@ export function ChartCombo({
       }
       tooltipAnchor={marcas.tooltipAnchor}
       width={width}
+      zoom={{ isHidden, scale: 'band', state: zoom }}
       xAxis={{ labelRotation: rotation, ticks: marcasCategoria, title: xAxisTitle, visibility: xAxis }}
       yAxis={{
         hideLine: true,
@@ -408,7 +437,7 @@ export function ChartCombo({
       }}
     >
       {faixaEmFoco !== null && (
-        <BandCursor offset={escalaCategorias(categories[faixaEmFoco]) ?? 0} plot={plot} size={vao} />
+        <BandCursor offset={escalaCategorias(chaves[faixaEmFoco]) ?? 0} plot={plot} size={vao} />
       )}
 
       <ChartReferences
@@ -452,7 +481,7 @@ export function ChartCombo({
                     aria-label={`${serie.label}, ${categoria}: ${formatar(valor)}`}
                     {...marcas.markProps({ column: indiceCategoria, row: indiceSerie }, styles.bar)}
                     d={roundedBarPath(
-                      (escalaCategorias(categoria) ?? 0) + faixaDa(indiceSerie).offset,
+                      (escalaCategorias(chaves[indiceCategoria]) ?? 0) + faixaDa(indiceSerie).offset,
                       Math.min(base, ponta),
                       faixaDa(indiceSerie).thickness,
                       Math.abs(ponta - base),
@@ -468,12 +497,13 @@ export function ChartCombo({
                       focarFaixa(null);
                       setSerieEmFoco(null);
                     }}
+                    onMouseMove={() => retomarFaixa(indiceCategoria)}
                   />
                 );
               })}
 
               {rotulos !== 'hidden' &&
-                categories.map((categoria, indiceCategoria) => {
+                categories.map((_, indiceCategoria) => {
                   const valor = serie.values[indiceCategoria];
 
                   if (valor === null || valor === undefined || !Number.isFinite(valor)) {
@@ -486,7 +516,7 @@ export function ChartCombo({
                       key={indiceCategoria}
                       textAnchor="middle"
                       x={
-                        (escalaCategorias(categoria) ?? 0) +
+                        (escalaCategorias(chaves[indiceCategoria]) ?? 0) +
                         faixaDa(indiceSerie).offset +
                         faixaDa(indiceSerie).thickness / 2
                       }
@@ -509,14 +539,14 @@ export function ChartCombo({
           const escala = escalaDa(serie);
           const formatar = formatoDa(serie);
           const rotulos = removed.has('detail') ? 'hidden' : rotuloDaSerie(serie, showDataLabels);
-          const pontos = categories.map<ChartPoint | null>((categoria, indice) => {
+          const pontos = categories.map<ChartPoint | null>((_, indice) => {
             const valor = serie.values[indice];
 
             if (valor === null || valor === undefined || !Number.isFinite(valor)) {
               return null;
             }
 
-            return { x: (escalaCategorias(categoria) ?? 0) + vao / 2, y: escala(valor) };
+            return { x: (escalaCategorias(chaves[indice]) ?? 0) + vao / 2, y: escala(valor) };
           });
 
           return (

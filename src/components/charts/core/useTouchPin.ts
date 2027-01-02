@@ -89,8 +89,9 @@ function releaseLost(root: Element | null, { path, tagName }: Lost, target: Elem
  * gera do toque, que sao descartados. Tocar numa marca a fixa; em outra, troca; fora do desenho, ou rolar, solta. O
  * primeiro toque so fixa: o clique segue no toque na marca ja fixada. O dedo na marca nao a foca, que o foco avisaria
  * a marca de novo. A rolagem fica intacta: nada aqui muda o `touch-action`. Mouse e caneta nao passam por aqui.
+ * Mudar `resetKey` solta o toque: o desenho passou a outro recorte, e a marca fixada ja e de outra categoria.
  */
-export function useTouchPin() {
+export function useTouchPin(resetKey = '') {
   const [pinned, setPinned] = useState<Element | null>(null);
   const pinnedRef = useRef<Element | null>(null);
   const pinnedPath = useRef<number[]>([]);
@@ -159,17 +160,31 @@ export function useTouchPin() {
     pinnedRef.current = target;
     setPinned(target);
 
-    // Sair de uma marca para outra e um evento so, o `mouseout` com destino; entrar sem marca anterior e o `mouseover`.
+    // De uma marca a outra, o React tira o `onMouseEnter` do `mouseout` com destino; o `mouseover` com a origem serve a
+    // quem ouve `onMouseOver` e nao repete a entrada.
     if (kept && !lost) {
       dispatchMouse('mouseout', kept, target, x, y);
-    } else if (target) {
-      dispatchMouse('mouseover', target, null, x, y);
+    }
+
+    if (target) {
+      dispatchMouse('mouseover', target, lost ? null : kept, x, y);
     }
 
     if (target) {
       dispatchMouse('mousemove', target, null, x, y);
     }
   }
+
+  useEffect(() => {
+    if (pinnedRef.current?.isConnected) {
+      pin(null, 0, 0);
+      return;
+    }
+
+    pinnedRef.current = null;
+    waiting.current = null;
+    setPinned(null);
+  }, [resetKey]);
 
   useEffect(() => {
     if (!pinned) {

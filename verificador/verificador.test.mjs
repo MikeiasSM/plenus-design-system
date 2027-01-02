@@ -746,4 +746,239 @@ describe('pl-verificar', () => {
       ).toEqual([]);
     });
   });
+
+  describe('zoom dos gráficos cartesianos', () => {
+    const IMPORTA =
+      "import { ChartArea, ChartBar, ChartCombo, ChartLine, ChartScatter, ChartWaterfall } from '@plenustech/design-system';\n";
+    const tela = (jsx) => rodar({ 'src/App.tsx': `${ESTILOS}${IMPORTA}${jsx}` }).regras;
+
+    it('acusa a faixa controlada sem aviso de mudança', () => {
+      for (const grafico of ['ChartLine', 'ChartArea', 'ChartBar', 'ChartCombo']) {
+        expect(tela(`const a = <${grafico} zoomable visibleRange={{ start: 0, end: 5 }} />;`)).toEqual([
+          'faixa-travada',
+        ]);
+      }
+      expect(
+        tela('function A() { const [faixa] = useState(null); return <ChartLine zoomable visibleRange={faixa} />; }'),
+      ).toEqual(['faixa-travada']);
+      expect(
+        tela(
+          `function A() { const [faixa, setFaixa] = useState(null);
+            const B = ({ faixa }) => <ChartLine zoomable visibleRange={faixa} />;
+            return <B faixa={faixa} />; }`,
+        ),
+      ).toEqual([]);
+      expect(
+        tela(
+          `const a = [<ChartLine zoomable visibleRange={faixa} />,
+            <ChartLine zoomable visibleRange={p.faixa} />,
+            <ChartLine zoomable visibleRange={null} onVisibleRangeChange={guardar} />,
+            <ChartLine visibleRange={{ start: 0, end: 5 }} />,
+            <ChartLine zoomable={pode} visibleRange={null} />,
+            <ChartLine zoomable visibleRange={null} {...p} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa a faixa escrita com datas ou textos', () => {
+      expect(tela("const a = <ChartBar defaultVisibleRange={{ start: 'jan', end: 'mar' }} />;")).toEqual([
+        'faixa-sem-indice',
+      ]);
+      expect(
+        tela('const a = <ChartBar defaultVisibleRange={{ start: new Date(2027, 0, 1), end: 5 }} zoomable />;'),
+      ).toEqual(['faixa-sem-indice']);
+      expect(tela("const a = <ChartBar defaultVisibleRange={{ start: Date.parse('2027-01-01'), end: 5 }} />;")).toEqual(
+        ['faixa-sem-indice'],
+      );
+      expect(
+        tela("const inicial = { start: 'jan', end: 5 };\nconst a = <ChartBar defaultVisibleRange={inicial} />;"),
+      ).toEqual(['faixa-sem-indice']);
+      expect(
+        tela(
+          `const a = [<ChartBar defaultVisibleRange={{ start: 0, end: 5 }} />,
+            <ChartBar defaultVisibleRange={{ start: primeiro, end: meses.indexOf('mar') }} />,
+            <ChartBar defaultVisibleRange={{ start: new Date().getMonth(), end: 11 }} />,
+            <ChartBar defaultVisibleRange={{ start: indiceDe({ start: 'jan', ano: 26 }), end: 11 }} />,
+            <ChartBar defaultVisibleRange={faixaDe('jan')} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa o zoom sem botões nem alternativa sem arrasto', () => {
+      expect(tela('const a = <ChartLine zoomable showZoomControls={false} />;')).toEqual(['zoom-sem-alternativa']);
+      expect(tela('const a = <ChartLine zoomable showZoomControls={false} overview />;')).toEqual([
+        'zoom-sem-alternativa',
+      ]);
+      expect(
+        tela('const a = <ChartLine zoomable showZoomControls={false} defaultVisibleRange={{ start: 0, end: 5 }} />;'),
+      ).toEqual(['zoom-sem-alternativa']);
+      expect(
+        tela(
+          `const a = [<ChartLine zoomable showZoomControls={false} visibleRange={f} onVisibleRangeChange={g} />,
+            <ChartLine zoomable showZoomControls={botoes} />,
+            <ChartLine zoomable showZoomControls={false} {...p} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa o que está sem efeito, numa sugestão por elemento', () => {
+      const { achados } = rodar({
+        'src/App.tsx': `${ESTILOS}${IMPORTA}const a = <ChartLine overview showZoomControls={false} minVisibleCategories={4} onVisibleRangeChange={f} />;`,
+      });
+      expect(achados.map((a) => a.regra)).toEqual(['zoom-sem-efeito']);
+      for (const propriedade of ['overview', 'showZoomControls', 'minVisibleCategories', 'onVisibleRangeChange']) {
+        expect(achados[0].mensagem).toContain(`\`${propriedade}\``);
+      }
+      expect(
+        tela('const a = <ChartArea visibleRange={{ start: 0, end: 5 }} defaultVisibleRange={{ start: 0, end: 2 }} />;'),
+      ).toEqual(['zoom-sem-efeito']);
+    });
+
+    it('não acusa o requisito escrito ou dinâmico, nem o mínimo que ajusta a faixa', () => {
+      expect(
+        tela(
+          `const a = [<ChartLine zoomable overview minVisibleCategories={4} />,
+            <ChartLine zoomable={pode} overview />,
+            <ChartLine minVisibleCategories={4} visibleRange={f} />,
+            <ChartLine minVisibleCategories={4} defaultVisibleRange={{ start: 0, end: 1 }} />,
+            <ChartLine overview={false} />,
+            <ChartLine visibleRange={f} defaultVisibleRange={g} />,
+            <ChartLine overview {...p} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa zoom em gráfico que não o tem', () => {
+      expect(tela('const a = <ChartScatter zoomable />;')).toEqual(['zoom-indisponivel']);
+      expect(tela('const a = <ChartWaterfall overview visibleRange={f} />;')).toEqual(['zoom-indisponivel']);
+      expect(tela('const a = [<ChartScatter zoomable={false} />, <ChartWaterfall {...p} zoomable={pode} />];')).toEqual(
+        [],
+      );
+    });
+
+    it('não acusa componente de outro pacote nem os com zoom próprio', () => {
+      const jsx = 'const a = <ChartScatter zoomable />;';
+      expect(rodar({ 'src/App.tsx': `${ESTILOS}import { ChartScatter } from './graficos';\n${jsx}` }).regras).toEqual(
+        [],
+      );
+      expect(
+        rodar({
+          'src/App.tsx': `${ESTILOS}import { ChartMap, ChartTimeline } from '@plenustech/design-system';\nconst a = [<ChartMap zoomable />, <ChartTimeline zoomable showZoomControls={false} />];`,
+        }).regras,
+      ).toEqual([]);
+    });
+  });
+
+  describe('rotas do ChartMap', () => {
+    const IMPORTA = "import { ChartMap } from '@plenustech/design-system';\n";
+    const tela = (jsx) => rodar({ 'src/App.tsx': `${ESTILOS}${IMPORTA}${jsx}` }).regras;
+    const PONTOS = "const marcadores = [{ id: 's', label: 'S', points: [{ id: 'a' }, { id: 'b' }] }];\n";
+
+    it('acusa rotas sem marcadores', () => {
+      expect(tela('const a = <ChartMap flows={rotas} />;')).toEqual(['rotas-sem-marcadores']);
+      expect(tela('const a = <ChartMap flows={rotas} markers={[]} />;')).toEqual(['rotas-sem-marcadores']);
+      expect(
+        tela(
+          `const a = [<ChartMap flows={rotas} markers={m} />,
+            <ChartMap flows={[]} />,
+            <ChartMap flows={rotas} {...p} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa propriedade de rota sem flows', () => {
+      expect(tela('const a = <ChartMap markers={m} flowColor="value" onFlowClick={abrir} />;')).toEqual([
+        'rotas-sem-efeito',
+      ]);
+      expect(
+        tela('const a = [<ChartMap flows={r} markers={m} flowColor="value" />, <ChartMap {...p} flowArrow="none" />];'),
+      ).toEqual([]);
+    });
+
+    it('acusa a cor pela medida sobre regiões pintadas por rampa', () => {
+      for (const escala of [
+        '',
+        "colorScale={{ type: 'sequential' }}",
+        "colorScale={{ type: 'diverging', center: 0 }}",
+        "colorScale={{ type: 'classes' }}",
+      ]) {
+        expect(tela(`const a = <ChartMap data={vendas} ${escala} flows={r} markers={m} flowColor="value" />;`)).toEqual(
+          ['rotas-sobre-escala'],
+        );
+      }
+      expect(
+        tela(
+          `const a = [<ChartMap data={vendas} colorScale={{ type: 'none' }} flows={r} markers={m} flowColor="value" />,
+            <ChartMap data={vendas} colorScale={escala} flows={r} markers={m} flowColor="value" />,
+            <ChartMap data={[]} flows={r} markers={m} flowColor="value" />,
+            <ChartMap data={undefined} flows={r} markers={m} flowColor="value" />,
+            <ChartMap flows={r} markers={m} flowColor="value" />,
+            <ChartMap data={vendas} flows={r} markers={m} flowColor={cor} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa a curvatura escrita fora de 0 a 1', () => {
+      for (const valor of ['-0.2', '1.5', '25']) {
+        expect(tela(`const a = <ChartMap flows={r} markers={m} flowCurvature={${valor}} />;`)).toEqual([
+          'curvatura-fora-do-intervalo',
+        ]);
+      }
+      expect(
+        tela(
+          `const a = [<ChartMap flows={r} markers={m} flowCurvature={0} />,
+            <ChartMap flows={r} markers={m} flowCurvature={1} />,
+            <ChartMap flows={r} markers={m} flowCurvature={curva * 2} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa a rota esperada nos avisos de região e marcador', () => {
+      expect(tela("const a = <ChartMap clickableMarks={['marker', 'flow']} />;")).toEqual(['clique-de-rota']);
+      expect(tela("const a = <ChartMap onMarkClick={(m) => m.kind === 'flow' && abrir(m)} />;")).toEqual([
+        'clique-de-rota',
+      ]);
+      expect(
+        tela("const a = <ChartMap onMarkClick={(m) => { switch (m.kind) { case 'flow': abrir(m); } }} />;"),
+      ).toEqual(['clique-de-rota']);
+      expect(
+        tela(
+          `const a = [<ChartMap clickableMarks={['marker']} />,
+            <ChartMap onHover={(m) => painel.kind === 'flow' && fechar(m)} />,
+            <ChartMap clickableMarks={especies} />,
+            <ChartMap onMarkClick={(m) => m.kind === 'marker' && abrir(m)} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa a rota escrita que não será desenhada', () => {
+      const rotas = (links) => `flows={[{ id: 'r', label: 'R', links: [${links}] }]}`;
+      expect(
+        tela(`${PONTOS}const a = <ChartMap markers={marcadores} ${rotas("{ source: 'a', target: 'z' }")} />;`),
+      ).toEqual(['rota-sem-ponta']);
+      expect(
+        tela(
+          `${PONTOS}marcadores[0].points.push({ id: 'z' });\nconst a = <ChartMap markers={marcadores} ${rotas("{ source: 'a', target: 'z' }")} />;`,
+        ),
+      ).toEqual([]);
+      expect(tela(`const a = <ChartMap markers={m} ${rotas("{ source: 'a', target: 'a' }")} />;`)).toEqual([
+        'rota-sem-ponta',
+      ]);
+      expect(
+        tela(
+          `${PONTOS}const a = [<ChartMap markers={marcadores} ${rotas("{ source: 'a', target: 'b', value: 3 }, { source: de, target: para }")} />,
+            <ChartMap markers={m} ${rotas("{ source: 'a', target: 'z' }")} />,
+            <ChartMap markers={[{ id: 's', label: 'S', points: lidos }]} ${rotas("{ source: 'a', target: 'z' }")} />,
+            <ChartMap markers={[...base, { id: 's', label: 'S', points: [{ id: 'a' }] }]} ${rotas("{ source: 'a', target: 'z' }")} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('não acusa componente de outro pacote', () => {
+      expect(
+        rodar({ 'src/App.tsx': `${ESTILOS}import { ChartMap } from './mapa';\nconst a = <ChartMap flows={r} />;` })
+          .regras,
+      ).toEqual([]);
+    });
+  });
 });
