@@ -88,6 +88,7 @@ const {
   ChartTreemap,
   ChartWaterfall,
   Checkbox,
+  CommandPalette,
   CheckboxGroup,
   CodeBlock,
   ColorField,
@@ -95,6 +96,7 @@ const {
   ComboBox,
   Columns,
   Container,
+  ContextMenu,
   CopyField,
   DataGrid,
   DatePicker,
@@ -143,6 +145,7 @@ const {
   Sparkline,
   Spinner,
   SplitButton,
+  Splitter,
   Stack,
   Steps,
   Switch,
@@ -716,6 +719,20 @@ const entradas = {
       </Menu>
     ),
   },
+  ContextMenu: {
+    ref: false,
+    className: false,
+    interativo: true,
+    semCapacidade: {
+      ref: 'a ref e a className do filho ficam com o alvo; o menu de contexto nao tem props de elemento',
+      className: 'a ref e a className do filho ficam com o alvo; o menu de contexto nao tem props de elemento',
+    },
+    render: (e) => (
+      <ContextMenu items={[{ key: 'a', label: 'Editar' }]} label="Ações" {...e}>
+        <button type="button">Alvo</button>
+      </ContextMenu>
+    ),
+  },
   Tooltip: {
     ref: false,
     className: false,
@@ -725,6 +742,12 @@ const entradas = {
       className: 'a ref e a className do filho ficam com o gatilho; o balao nao tem props de elemento',
     },
     render: (e) => <TooltipAberto {...e} />,
+  },
+  CommandPalette: {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => <CommandPalette items={[{ key: 'a', label: 'Editar' }]} open {...e} />,
   },
   Dialog: {
     ref: true,
@@ -1226,6 +1249,17 @@ const entradas = {
     interativo: false,
     semCapacidade: { interativo: 'nao tem elemento focavel: so exibe conteudo' },
     render: (e) => <Stack {...e}>Conteúdo</Stack>,
+  },
+  Splitter: {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => (
+      <Splitter {...e}>
+        <Splitter.Panel label="lista">Lista</Splitter.Panel>
+        <Splitter.Panel label="detalhe">Detalhe</Splitter.Panel>
+      </Splitter>
+    ),
   },
   IconAlignCenter: {
     ref: true,

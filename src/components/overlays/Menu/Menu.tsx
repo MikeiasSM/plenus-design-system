@@ -24,6 +24,7 @@ import { useSelection, type SelectionItem } from '../../../hooks/useSelection';
 import { IconCheck, IconChevronRight } from '../../icons';
 import { blockRepeatedPress, isRepeatedClick } from '../../../utils/press/press';
 import { toAriaKeyShortcuts } from './keyShortcuts';
+import { openMenus } from './openMenus';
 import styles from './Menu.module.css';
 import { thinScrollbar } from '../../../utils/scrollbar/scrollbar';
 
@@ -206,6 +207,8 @@ interface MenuListProps {
   label: string;
   linkAs: ElementType;
   listRef?: Ref<HTMLDivElement>;
+  /** Distância da âncora; sem ela, a do menu ou a do submenu. */
+  offset?: number;
   /** Só no submenu: fecha ele e devolve o foco ao item pai. */
   onBack?: () => void;
   /** Fecha o menu inteiro, com os submenus. */
@@ -214,9 +217,14 @@ interface MenuListProps {
   ownerId: string;
   /** Só no menu: o submenu abre sempre à direita do item pai. */
   placement?: PopoverPlacement;
+  /** Quem recebe o foco ao fechar, quando não é a âncora. */
+  returnFocusRef?: RefObject<HTMLElement | null>;
+  /** Elemento cuja rolagem dos contêineres em volta fecha o menu, quando a âncora é só um ponto. */
+  scrollAnchorRef?: RefObject<HTMLElement | null>;
 }
 
-function MenuList({
+/** Interna à biblioteca: o painel do `Menu`, usado também pelo `ContextMenu`. */
+export function MenuList({
   anchorRef,
   container,
   header,
@@ -225,11 +233,14 @@ function MenuList({
   label,
   linkAs: Link,
   listRef,
+  offset,
   onBack,
   onClose,
   onPointerEnter,
   ownerId,
   placement = 'bottom start',
+  returnFocusRef,
+  scrollAnchorRef,
 }: MenuListProps) {
   const ref = useRef<HTMLDivElement>(null);
   const mergedRef = useMergedRefs(ref, listRef);
@@ -277,11 +288,23 @@ function MenuList({
     targetRef: anchorRef,
     overlayRef: ref,
     placement: isSubmenu ? 'end top' : placement,
-    offset: isSubmenu ? 2 : 6,
+    offset: offset ?? (isSubmenu ? 2 : 6),
     crossOffset: isSubmenu ? -5 : 0,
     containerPadding: 8,
     isOpen: true,
     onClose: null,
+  });
+
+  useEffect(() => {
+    if (isSubmenu) {
+      return;
+    }
+
+    openMenus.set(ownerId, {
+      close: () => onClose(false),
+      returnFocus: () => (returnFocusRef ?? anchorRef).current,
+    });
+    return () => void openMenus.delete(ownerId);
   });
 
   const onScroll = useRef({ close: () => {}, follow: () => {} });
@@ -308,14 +331,16 @@ function MenuList({
         return;
       }
 
-      if (anchorRef.current && target.contains(anchorRef.current)) {
+      const anchor = (scrollAnchorRef ?? anchorRef).current;
+
+      if (anchor && target.contains(anchor)) {
         onScroll.current.close();
       }
     }
 
     window.addEventListener('scroll', handleScroll, true);
     return () => window.removeEventListener('scroll', handleScroll, true);
-  }, [anchorRef]);
+  }, [anchorRef, scrollAnchorRef]);
 
   const alturaMaxima = Math.min(Number(positionProps.style?.maxHeight) || 360, 360);
 

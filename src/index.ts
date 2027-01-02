@@ -281,10 +281,19 @@ export type {
 } from './components/forms/ComboBox';
 export { Menu } from './components/overlays/Menu';
 export type { MenuItem, MenuProps, MenuSection } from './components/overlays/Menu';
+export { ContextMenu } from './components/overlays/ContextMenu';
+export type { ContextMenuNative, ContextMenuOpenDetails, ContextMenuProps } from './components/overlays/ContextMenu';
 export { Tooltip } from './components/overlays/Tooltip';
 export type { TooltipProps, TooltipPlacement } from './components/overlays/Tooltip';
 export { Dialog } from './components/overlays/Dialog';
 export type { DialogPlacement, DialogProps, DialogRole, DialogSize } from './components/overlays/Dialog';
+export { CommandPalette } from './components/overlays/CommandPalette';
+export type {
+  CommandGroup,
+  CommandItem,
+  CommandPaletteLabels,
+  CommandPaletteProps,
+} from './components/overlays/CommandPalette';
 export { Drawer } from './components/overlays/Drawer';
 export type { DrawerProps, DrawerSide, DrawerSize } from './components/overlays/Drawer';
 export { SidePanel } from './components/overlays/SidePanel';
@@ -694,3 +703,5 @@ export { Grid } from './components/layout/Grid';
 export type { GridAlign, GridGap, GridItemProps, GridProps } from './components/layout/Grid';
 export { Stack } from './components/layout/Stack';
 export type { StackAlign, StackDirection, StackGap, StackJustify, StackProps } from './components/layout/Stack';
+export { Splitter } from './components/layout/Splitter';
+export type { PanelSize, SplitterPanelProps, SplitterProps } from './components/layout/Splitter';

@@ -869,6 +869,172 @@ describe('pl-verificar', () => {
     });
   });
 
+  describe('paleta, menu de contexto e painéis', () => {
+    const IMPORTA = "import { CommandPalette, ContextMenu, Menu, Splitter } from '@plenustech/design-system';\n";
+    const tela = (jsx) => rodar({ 'src/App.tsx': `${ESTILOS}${IMPORTA}${jsx}` }).regras;
+    const DOIS = '<Splitter.Panel label="a">A</Splitter.Panel><Splitter.Panel label="b">B</Splitter.Panel>';
+
+    it('acusa painel sem nome e recolhimento sem collapsible', () => {
+      expect(
+        tela('const a = <Splitter><Splitter.Panel>A</Splitter.Panel><Splitter.Panel label="b" /></Splitter>;'),
+      ).toEqual(['painel-sem-nome']);
+      expect(
+        tela(
+          `const a = <Splitter><Splitter.Panel label="a" collapsedSize={32} /><Splitter.Panel label="b" collapsible={false} onCollapsedChange={f} /></Splitter>;`,
+        ),
+      ).toEqual(['painel-sem-efeito', 'painel-sem-efeito']);
+      expect(
+        tela(
+          `const a = <Splitter><Splitter.Panel {...p} /><Splitter.Panel label="b" collapsible collapsedSize={32} />
+            <Splitter.Panel label={nome} collapsible={pode} onCollapsedChange={f} /></Splitter>;`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa menos de dois painéis literais', () => {
+      expect(tela('const a = <Splitter><Splitter.Panel label="a">A</Splitter.Panel></Splitter>;')).toEqual([
+        'paineis-insuficientes',
+      ]);
+      expect(tela('const a = <Splitter />;')).toEqual(['paineis-insuficientes']);
+      expect(
+        tela(
+          `const a = [<Splitter>{paineis}</Splitter>,
+            <Splitter><Splitter.Panel label="a" />{extra}</Splitter>,
+            <Splitter><Splitter.Panel label="a" /><PainelDoProduto /></Splitter>,
+            <Splitter>
+              {/* navegação */}
+              <Splitter.Panel label="a"><Splitter orientation="vertical">${DOIS}</Splitter></Splitter.Panel>
+              <Splitter.Panel label="b">Texto com 'aspas' e <b>marca</b></Splitter.Panel>
+            </Splitter>,
+            <Splitter {...p} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa tamanhos controlados que não mudam', () => {
+      expect(tela(`const a = <Splitter sizes={tamanhos}>${DOIS}</Splitter>;`)).toEqual(['paineis-travados']);
+      expect(
+        tela(
+          `const a = [<Splitter sizes={t} onSizesChange={f}>${DOIS}</Splitter>,
+            <Splitter sizes={t} onSizesCommit={f}>${DOIS}</Splitter>,
+            <Splitter sizes={t} disabled>${DOIS}</Splitter>,
+            <Splitter defaultSizes={t}>${DOIS}</Splitter>];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa atalho da paleta que não abre como escrito ou é do navegador', () => {
+      for (const atalho of ['Ctrl K', 'Ctrl-K', 'Win+K', 'cmd+k', '⌘K']) {
+        expect(tela(`const a = <CommandPalette items={i} label="x" shortcut="${atalho}" />;`)).toEqual([
+          'atalho-invalido',
+        ]);
+      }
+      for (const atalho of ['Mod+N', 'Ctrl+T', 'Mod+Shift+W']) {
+        expect(tela(`const a = <CommandPalette items={i} shortcut="${atalho}" />;`)).toEqual(['atalho-reservado']);
+      }
+      for (const atalho of [
+        'Mod+K',
+        'Ctrl + K',
+        '⌘K, Ctrl+K',
+        'Mod+Shift+P',
+        'Mod+Alt+N',
+        '?',
+        'F2',
+        'Mod++',
+        'Mod+,',
+      ]) {
+        expect(tela(`const a = <CommandPalette items={i} shortcut="${atalho}" />;`)).toEqual([]);
+      }
+    });
+
+    it('acusa propriedade sem efeito na paleta e no menu de contexto', () => {
+      expect(tela('const a = <CommandPalette items={i} searchDelay={400} />;')).toEqual(['paleta-sem-efeito']);
+      expect(tela('const a = <CommandPalette items={i} shortcutInFields={false} />;')).toEqual(['paleta-sem-efeito']);
+      expect(tela('const a = <CommandPalette items={i} loading={carregando} />;')).toEqual([]);
+      expect(tela('const a = <CommandPalette items={i} searchDelay={400} {...p} />;')).toEqual([]);
+      expect(
+        tela(
+          'const a = <ContextMenu items={i} label="x" longPress={false} longPressDelay={300}><div /></ContextMenu>;',
+        ),
+      ).toEqual(['menu-de-contexto-sem-efeito']);
+      expect(tela('const a = <ContextMenu items={i} label="x" placement="top"><div /></ContextMenu>;')).toEqual([
+        'menu-de-contexto-sem-efeito',
+      ]);
+      expect(tela('const a = <ContextMenu items={i} label="x" longPressDelay={300}><div /></ContextMenu>;')).toEqual(
+        [],
+      );
+    });
+
+    it('acusa elemento solto entre os painéis', () => {
+      expect(tela('const a = <Splitter><div>A</div><div>B</div></Splitter>;')).toEqual(['filho-fora-de-painel']);
+      expect(tela(`const a = <Splitter>${DOIS}<p>nota</p></Splitter>;`)).toEqual(['filho-fora-de-painel']);
+      expect(
+        tela(
+          `const a = <Splitter><Splitter.Panel label="a"><div>A</div></Splitter.Panel><PainelDoProduto /><Splitter.Panel label="b" /></Splitter>;`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('acusa a paleta controlada que não fecha', () => {
+      expect(tela('const a = <CommandPalette items={i} open={aberta} />;')).toEqual(['paleta-travada']);
+      expect(
+        tela(
+          `const a = [<CommandPalette items={i} open={aberta} onOpenChange={f} />, <CommandPalette items={i} defaultOpen />,
+            <CommandPalette items={i} open={aberta} {...p} />, <CommandPalette items={i} open={false} />];`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('lê o atalho em constante e o painel desestruturado', () => {
+      expect(tela("const ATALHO = 'Ctrl K';\nconst a = <CommandPalette items={i} shortcut={ATALHO} />;")).toEqual([
+        'atalho-invalido',
+      ]);
+      expect(tela("const ATALHO = 'Mod+K';\nconst a = <CommandPalette items={i} shortcut={ATALHO} />;")).toEqual([]);
+      expect(tela('const a = <CommandPalette items={i} shortcut={atalho} />;')).toEqual([]);
+      for (const declara of ['const { Panel } = Splitter;', 'const Panel = Splitter.Panel;']) {
+        expect(tela(`${declara}\nconst a = <Splitter><Panel>A</Panel><Panel label="b" /></Splitter>;`)).toEqual([
+          'painel-sem-nome',
+        ]);
+      }
+      expect(tela('const { Panel } = Outro;\nconst a = <Panel>A</Panel>;')).toEqual([]);
+    });
+
+    it('acusa fragmento como alvo do menu de contexto', () => {
+      expect(tela('const a = <ContextMenu items={i} label="x">\n  <>\n    <p />\n  </>\n</ContextMenu>;')).toEqual([
+        'menu-de-contexto-alvo',
+      ]);
+      expect(tela('const a = <ContextMenu items={i} label="x"><div><></></div></ContextMenu>;')).toEqual([]);
+    });
+
+    it('acusa item com lista e ação, também em constante e seção', () => {
+      const item = "{ key: 'm', label: 'Mover', onSelect: () => mover(), items: [{ key: 'a', label: 'A' }] }";
+      for (const jsx of [
+        `const a = <Menu label="x" items={[${item}]}><button /></Menu>;`,
+        `const ITENS = [{ key: 'g', items: [${item}] }];\nconst a = <CommandPalette items={ITENS} />;`,
+        `const a = <ContextMenu label="x" items={[${item}]}><div /></ContextMenu>;`,
+        `const a = <ContextMenu label="x" items={(alvo) => [${item}]}><div /></ContextMenu>;`,
+        `const a = <Menu label="x" items={useMemo(() => [${item}], [mover])}><button /></Menu>;`,
+        `const a = <CommandPalette items={[{ key: 'm', label: 'M', href: '/m', items: [{ key: 'a', label: 'A' }] }]} />;`,
+      ]) {
+        expect(tela(jsx).filter((regra) => regra !== 'html-cru')).toEqual(['item-com-lista-e-acao']);
+      }
+      expect(
+        tela(
+          `const a = <CommandPalette items={[{ key: 'g', items: [{ key: 'a', label: 'A', onSelect: f }] },
+            { key: 'm', label: 'M', items: [{ key: 'b', label: 'B' }] }]} />;`,
+        ),
+      ).toEqual([]);
+    });
+
+    it('não acusa componente de outro pacote', () => {
+      expect(
+        rodar({
+          'src/App.tsx': `${ESTILOS}import { Splitter, CommandPalette } from 'outro';\nconst a = [<Splitter />, <CommandPalette shortcut="Ctrl K" />];`,
+        }).regras,
+      ).toEqual([]);
+    });
+  });
+
   describe('rotas do ChartMap', () => {
     const IMPORTA = "import { ChartMap } from '@plenustech/design-system';\n";
     const tela = (jsx) => rodar({ 'src/App.tsx': `${ESTILOS}${IMPORTA}${jsx}` }).regras;

@@ -1,0 +1,45 @@
+.anchor {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* O contorno não muda a medida do alvo, que é um elemento do produto: o próprio alvo ou uma linha de dentro dele. */
+.longPress[data-context-open],
+.selectable[data-context-open],
+.longPress [data-context-open],
+.selectable [data-context-open] {
+  outline: 2px solid var(--pl-color-primary-strong);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .longPress[data-context-open],
+  .selectable[data-context-open],
+  .longPress [data-context-open],
+  .selectable [data-context-open] {
+    outline-color: Highlight;
+  }
+}
+
+/* O toque longo abre o menu; sem isto, ele selecionaria o texto do alvo. */
+@media (pointer: coarse) {
+  .longPress {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .longPress .selectable,
+  .longPress input,
+  .longPress textarea,
+  .longPress [contenteditable]:not([contenteditable='false']) {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .nativeLinks :is(a[href], img, video) {
+    -webkit-touch-callout: default;
+  }
+}

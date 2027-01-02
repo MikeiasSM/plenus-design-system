@@ -49,7 +49,9 @@
     "ColorPicker": 900,
     "Columns": 800,
     "ComboBox": 1200,
+    "CommandPalette": 1500,
     "Container": 200,
+    "ContextMenu": 400,
     "CopyField": 500,
     "DataGrid": 3600,
     "DatePicker": 1600,
@@ -98,6 +100,7 @@
     "Sparkline": 400,
     "Spinner": 300,
     "SplitButton": 500,
+    "Splitter": 1000,
     "Stack": 400,
     "Steps": 1200,
     "Switch": 900,
@@ -116,7 +119,7 @@
     "VisuallyHidden": 200,
     "scrollbar": 400
   },
-  "folhaInteira": 44000,
+  "folhaInteira": 45500,
   "js": {
     "index.cjs": 3600,
     "index.js": 4100

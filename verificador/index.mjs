@@ -342,6 +342,18 @@ export const VERIFICACOES = [
   'curvatura-fora-do-intervalo',
   'clique-de-rota',
   'rota-sem-ponta',
+  'painel-sem-nome',
+  'paineis-insuficientes',
+  'filho-fora-de-painel',
+  'painel-sem-efeito',
+  'paineis-travados',
+  'atalho-invalido',
+  'atalho-reservado',
+  'paleta-sem-efeito',
+  'paleta-travada',
+  'menu-de-contexto-sem-efeito',
+  'menu-de-contexto-alvo',
+  'item-com-lista-e-acao',
   'estilos-ausentes',
   'reset-ausente',
   'barra-de-rolagem',
@@ -595,6 +607,7 @@ export function verificar(
       verificarLinhaDoTempo(codigo, semStrings, achar);
       verificarZoom(codigo, semStrings, achar);
       verificarRotas(codigo, semStrings, achar);
+      verificarInteracoes(codigo, semStrings, achar);
       // So valor que e estilo: o mesmo nome aparece em rotulo, em tipo e dentro de texto.
       for (const { index, 1: valor } of codigo.matchAll(
         /\bscrollbar(?:Width\s*:\s*['"`](thin|none)['"`]|Color\s*:\s*['"`](?:#|(?:rgba?|hsla?|oklch|var|color-mix)\(|transparent\b|[a-z]+ transparent\b))(?!\s*\|)/g,
@@ -1465,6 +1478,285 @@ function verificarRotas(codigo, semStrings, achar) {
         'rota-sem-ponta',
         `Rota que não é desenhada: ${motivos.join('; ')}. \`source\` e \`target\` são \`id\` de dois pontos diferentes de \`markers\`: acrescente o ponto que falta ou corrija o \`id\`; o que fica no mesmo lugar é medida do marcador, e não rota.`,
       );
+  }
+}
+
+const MODIFICADORES = {
+  mod: 'Mod',
+  '⌘': 'Meta',
+  cmd: 'Meta',
+  command: 'Meta',
+  meta: 'Meta',
+  '⌥': 'Alt',
+  alt: 'Alt',
+  opt: 'Alt',
+  option: 'Alt',
+  '⇧': 'Shift',
+  shift: 'Shift',
+  '⌃': 'Control',
+  ctrl: 'Control',
+  control: 'Control',
+};
+
+/** O texto entre aspas de uma constante declarada uma vez só no arquivo. */
+function textoDaConstante(codigo, semStrings, nome) {
+  if (!/^[A-Za-z_]\w*$/.test(nome ?? '')) return undefined;
+  const vinculos = [...semStrings.matchAll(new RegExp(`\\b(?:const|let|var|function)\\s+${nome}\\b`, 'g'))];
+  const noEscopo = semStrings.replace(/=\s*\{\s*\w+\s*\}/g, '');
+  if (vinculos.length !== 1 || new RegExp(`[{,(]\\s*${nome}\\s*[,})=:]`).test(noEscopo)) return undefined;
+  return codigo.slice(vinculos[0].index).match(/^const\s+\w+(?:\s*:\s*string)?\s*=\s*((['"])[^'"\\\n]*\2)/)?.[1];
+}
+
+/** As combinações de um `shortcut`, separadas como a biblioteca as separa. */
+function combinacoesDoAtalho(atalho) {
+  return atalho
+    .replace(/\s*\+\s*/g, '+')
+    .replace(/([^+]),/g, '$1 ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((combinacao) => {
+      const partes = combinacao.replace(/([⌘⌥⇧⌃])(?=[^+])/g, '$1+').match(/[^+]+|\+$/g) ?? [];
+      const tecla = partes.pop() ?? '';
+      return { tecla, modificadores: partes.map((parte) => MODIFICADORES[parte.toLowerCase()] ?? parte) };
+    });
+}
+
+/** Sugestão para o `shortcut` da paleta: primeiro a forma que não abre como escrito, depois a retida pelo navegador. */
+function verificarAtalho(atalho, sugerir) {
+  const combinacoes = combinacoesDoAtalho(atalho);
+  const conhecidos = new Set(Object.values(MODIFICADORES));
+  const invalida = combinacoes.some(
+    ({ tecla, modificadores }) =>
+      MODIFICADORES[tecla.toLowerCase()] ||
+      modificadores.some((m) => !conhecidos.has(m)) ||
+      (tecla.length > 1 && /[^\p{L}\p{N}↑↓←→↵⇥⌫]/u.test(tecla)),
+  );
+  if (invalida) {
+    sugerir(
+      'atalho-invalido',
+      `\`shortcut="${atalho}"\` não abre como escrito: as teclas de uma combinação se ligam por \`+\`, e o espaço ou a vírgula separam atalhos diferentes. A forma prevista é como \`Mod+K\` ou \`Mod+Shift+P\`.`,
+    );
+    return;
+  }
+
+  const com = (modificador) => combinacoes.some((c) => c.modificadores.includes(modificador));
+  if (com('Meta') && !com('Control') && !com('Mod')) {
+    sugerir(
+      'atalho-invalido',
+      `\`shortcut="${atalho}"\` só vale com a tecla ⌘: no Windows e no Linux, a paleta não abre por ele. \`Mod\` vale Ctrl, ou ⌘ no macOS.`,
+    );
+    return;
+  }
+
+  const retida = combinacoes.some(
+    ({ tecla, modificadores }) =>
+      /^[ntw]$/i.test(tecla) &&
+      !modificadores.includes('Alt') &&
+      modificadores.some((m) => /^(Mod|Control|Meta)$/.test(m)),
+  );
+  if (retida) {
+    sugerir(
+      'atalho-reservado',
+      `\`shortcut="${atalho}"\` é retido pelo navegador (janela nova, aba nova ou fechar), e a página não o recebe. Alternativa: outra tecla, como \`Mod+K\`.`,
+    );
+  }
+}
+
+/** Posição seguinte ao elemento que abre em `inicio`. */
+function fimDoElemento(codigo, semStrings, nome, inicio) {
+  const abertura = fimDaTag(codigo, inicio);
+  if (codigo[abertura - 1] === '/') return abertura + 1;
+  const marcas = new RegExp(`<(/?)${nome.replace(/\./g, '\\.')}(?=[\\s/>])`, 'g');
+  marcas.lastIndex = abertura;
+  let profundidade = 1;
+  for (let marca = marcas.exec(semStrings); marca; marca = marcas.exec(semStrings)) {
+    if (marca[1]) {
+      if (--profundidade === 0) return semStrings.indexOf('>', marca.index) + 1;
+    } else if (codigo[fimDaTag(codigo, marca.index) - 1] !== '/') profundidade++;
+  }
+  return undefined;
+}
+
+const VAZIO_DE_JSX = /^(?:\s|\{\s*\})*/;
+
+/** O primeiro elemento HTML solto entre os painéis, que o `Splitter` ignora. */
+function elementoForaDePainel(codigo, semStrings, de) {
+  for (let i = de; ;) {
+    i += codigo.slice(i).match(VAZIO_DE_JSX)[0].length;
+    const nome = semStrings.slice(i).match(/^<([A-Za-z][\w.]*)/)?.[1];
+    if (!nome || /^[a-z][\w-]*$/.test(nome)) return nome;
+    i = fimDoElemento(codigo, semStrings, nome, i);
+    if (i === undefined) return undefined;
+  }
+}
+
+/** A lista de dentro de uma função ou de um `useMemo` que só a devolve, como `(alvo) => [...]`. */
+function listaDevolvida(valor) {
+  const memo = valor?.match(/^(?:React\.)?useMemo(?:<[^()]*>)?\(\s*([^]*),\s*\[[^\]]*\]\s*,?\s*\)$/);
+  return (memo?.[1] ?? valor)?.replace(/^(?:\([^()]*\)|\w+)\s*=>\s*(?=\[)/, '');
+}
+
+/** Quantos painéis há entre a abertura e o fechamento; `undefined` com outro filho, que pode trazer painéis. */
+function paineisLiterais(codigo, semStrings, painel, de) {
+  const abre = new RegExp(`^<${painel.replace(/\./g, '\\.')}(?=[\\s/>])`);
+  let i = de;
+  for (let total = 0; ; total++) {
+    i += codigo.slice(i).match(VAZIO_DE_JSX)[0].length;
+    if (semStrings.startsWith('</', i)) return total;
+    if (!abre.test(semStrings.slice(i))) return undefined;
+    i = fimDoElemento(codigo, semStrings, painel, i);
+    if (i === undefined) return undefined;
+  }
+}
+
+/**
+ * `Splitter`, `CommandPalette`, `ContextMenu` e os itens do `Menu`. Mesmo critério dos gráficos: só o componente
+ * importado da biblioteca e o que está escrito no arquivo.
+ */
+function verificarInteracoes(codigo, semStrings, achar) {
+  const nomes = importadosDaBiblioteca(codigo, ['Splitter', 'CommandPalette', 'ContextMenu', 'Menu']);
+  if (!nomes.size) return;
+
+  const soltos = new Set();
+  for (const { 1: renomeado, 2: desestruturada, 3: direto, 4: origem } of semStrings.matchAll(
+    /\bconst\s+(?:\{\s*Panel(?:\s*:\s*(\w+))?\s*\}\s*=\s*([\w.]+)|(\w+)\s*=\s*([\w.]+)\.Panel)\s*(?:;|\n|$)/g,
+  )) {
+    if (nomes.get(desestruturada ?? origem) === 'Splitter') soltos.add(direto ?? renomeado ?? 'Panel');
+  }
+
+  for (const { 1: nome, index } of semStrings.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)) {
+    const painel =
+      soltos.has(nome) || (nome.endsWith('.Panel') && nomes.get(nome.slice(0, -'.Panel'.length)) === 'Splitter');
+    const peca = painel ? 'Splitter.Panel' : nomes.get(nome);
+    if (!peca) continue;
+
+    const fim = fimDaTag(codigo, index);
+    const { atributos, espalha } = atributosDaTag(codigo.slice(index, fim));
+    const sugerir = (regra, mensagem) => achar(index + 1, regra, mensagem);
+    const tem = (propriedade) => atributos.has(propriedade) && atributos.get(propriedade)?.expressao !== 'undefined';
+    const expressao = (propriedade) => atributos.get(propriedade)?.expressao;
+    const falsa = (propriedade) => expressao(propriedade) === 'false';
+    const desligada = (propriedade) => !tem(propriedade) || falsa(propriedade);
+    const nomear = (propriedades) => propriedades.map((p) => `\`${p}\``).join(', ');
+
+    if (peca === 'Splitter.Panel') {
+      if (espalha) continue;
+      if (!tem('label') || atributos.get('label') === '') {
+        sugerir(
+          'painel-sem-nome',
+          '`Splitter.Panel` sem `label`: a divisória fica sem nome para o leitor de tela. O `label` diz o que o painel é, como `label="navegação"`.',
+        );
+      }
+      const semEfeito = ['collapsedSize', 'onCollapsedChange'].filter(tem);
+      if (desligada('collapsible') && semEfeito.length) {
+        sugerir('painel-sem-efeito', `${nomear(semEfeito)} sem efeito sem \`collapsible\`: o painel não recolhe.`);
+      }
+      continue;
+    }
+
+    if (peca === 'Splitter') {
+      if (!espalha && tem('sizes') && !tem('onSizesChange') && !tem('onSizesCommit') && desligada('disabled')) {
+        sugerir(
+          'paineis-travados',
+          '`sizes` sem `onSizesChange`: os tamanhos ficam controlados e a divisória não os muda. Alternativas: guardar o valor de `onSizesChange`, ou `defaultSizes` para o tamanho inicial.',
+        );
+      }
+      const solto = codigo[fim - 1] === '/' ? undefined : elementoForaDePainel(codigo, semStrings, fim + 1);
+      if (solto) {
+        sugerir(
+          'filho-fora-de-painel',
+          `\`<${solto}>\` direto no \`Splitter\` não aparece: só os \`Splitter.Panel\` são desenhados. O conteúdo vai dentro de um painel.`,
+        );
+        continue;
+      }
+      const paineis =
+        codigo[fim - 1] === '/'
+          ? espalha || tem('children')
+            ? undefined
+            : 0
+          : paineisLiterais(codigo, semStrings, `${nome}.Panel`, fim + 1);
+      if (paineis < 2) {
+        sugerir(
+          'paineis-insuficientes',
+          `\`Splitter\` com ${paineis === 0 ? 'nenhum painel' : 'um painel só'}: não há divisória. São dois ou mais \`Splitter.Panel\`.`,
+        );
+      }
+      continue;
+    }
+
+    if (peca === 'CommandPalette') {
+      const atalho =
+        typeof atributos.get('shortcut') === 'string'
+          ? atributos.get('shortcut')
+          : soTexto(textoDaConstante(codigo, semStrings, expressao('shortcut')) ?? expressao('shortcut'));
+      if (atalho) verificarAtalho(atalho, sugerir);
+
+      if (!espalha && tem('open') && !falsa('open') && !tem('onOpenChange')) {
+        sugerir(
+          'paleta-travada',
+          '`open` sem `onOpenChange`: a abertura fica controlada, e o Esc, a escolha e o atalho não a mudam. Alternativas: guardar o valor de `onOpenChange`, ou `defaultOpen` para só começar aberta.',
+        );
+      }
+
+      if (!espalha) {
+        const semEfeito = [
+          ['searchDelay', 'onSearch'],
+          ['shortcutInFields', 'shortcut'],
+        ].filter(([propriedade, falta]) => tem(propriedade) && !tem(falta));
+        if (semEfeito.length) {
+          sugerir(
+            'paleta-sem-efeito',
+            `Sem efeito em \`${nome}\`: ${semEfeito.map(([p, falta]) => `\`${p}\` sem \`${falta}\``).join('; ')}.`,
+          );
+        }
+      }
+    }
+
+    if (peca === 'ContextMenu') {
+      const semEfeito = [
+        tem('longPressDelay') && falsa('longPress') && '`longPressDelay` com `longPress={false}`',
+        ...['open', 'defaultOpen', 'placement']
+          .filter(tem)
+          .map((p) => `\`${p}\`, que a peça não tem: o menu abre pelo gesto, na posição dele`),
+      ].filter(Boolean);
+      if (semEfeito.length) {
+        sugerir('menu-de-contexto-sem-efeito', `Sem efeito em \`${nome}\`: ${semEfeito.join('; ')}.`);
+      }
+
+      if (codigo[fim - 1] !== '/') {
+        const alvo = semStrings.slice(fim + 1 + codigo.slice(fim + 1).match(VAZIO_DE_JSX)[0].length);
+        if (/^<(?:>|(?:React\.)?Fragment[\s>])/.test(alvo)) {
+          sugerir(
+            'menu-de-contexto-alvo',
+            'Fragmento como alvo do `ContextMenu`: ele não recebe os eventos, e o menu não abre. O alvo é um elemento só, como uma `div`.',
+          );
+        }
+      }
+    }
+
+    const resolver = (valor) =>
+      /^[A-Za-z_]\w*$/.test(valor ?? '') ? (constanteDoArquivo(codigo, semStrings, valor) ?? valor) : valor;
+    const ignorados = new Set();
+    const procurar = (valor) => {
+      for (const item of itensDoArray(listaDevolvida(resolver(valor))) ?? []) {
+        if (!objetoAberto(item)) continue;
+        const lista = trechoDoCampo(item, 'items');
+        if (lista === undefined || lista === 'undefined') continue;
+        const acoes = ['onSelect', 'href', 'linkProps'].map((campo) => trechoDoCampo(item, campo));
+        if (acoes.some((acao) => acao !== undefined && acao !== 'undefined')) {
+          ignorados.add(item.match(/\blabel\s*:\s*(['"])([^'"\\]*)\1/)?.[2] ?? 'um item');
+        }
+        procurar(lista);
+      }
+    };
+    procurar(expressao('items'));
+    procurar(expressao('recentItems'));
+    if (ignorados.size) {
+      sugerir(
+        'item-com-lista-e-acao',
+        `Item com \`items\` e ação em \`${nome}\` (${[...ignorados].join(', ')}): o \`onSelect\` não é chamado e o \`href\` não é seguido, porque escolher o item abre a lista. A ação cabe num item de dentro.`,
+      );
+    }
   }
 }
 
