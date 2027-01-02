@@ -695,7 +695,7 @@ export function ChartBullet({
             )}
 
             {layout.head.length > 0 && (
-              <g className={partClass('value')} {...partText('value')}>
+              <g className={partClass('value')} key={`${status}-value`} {...partText('value')}>
                 {layout.head.map(({ anchor, line, x, y }) => (
                   <text
                     className={
@@ -705,7 +705,7 @@ export function ChartBullet({
                           ? styles.warn
                           : styles.line
                     }
-                    key={loading ? 'loading' : line.kind}
+                    key={line.kind}
                     style={line.kind === 'value' ? { fontFamily: font.headingFamily, fontSize: valueSize } : undefined}
                     textAnchor={anchor}
                     x={x}
@@ -734,13 +734,13 @@ export function ChartBullet({
             )}
 
             {layout.names.map((label) => (
-              <g className={partClass(label.index)} key={label.index} {...partText(label.index)}>
+              <g className={partClass(label.index)} key={`${status}-${label.index}`} {...partText(label.index)}>
                 {text(label, `${styles.segmentLabel} ${nameMode === 'onHover' ? styles.segmentLabelOnHover : ''}`)}
               </g>
             ))}
 
             {layout.target && (
-              <g className={partClass('target')} {...partText('target')}>
+              <g className={partClass('target')} key={`${status}-target`} {...partText('target')}>
                 {text(layout.target, styles.targetLabel)}
               </g>
             )}

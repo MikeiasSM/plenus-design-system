@@ -411,6 +411,27 @@ describe('ChartBullet', () => {
     expect(all(`.${styles.hot}`).length).toBeGreaterThan(0);
   });
 
+  it.each(['Atenção', 'Meta 95%'])('o toque em "%s" realça de novo depois de o valor sumir e voltar', (name) => {
+    const onHover = vi.fn();
+    const touch = { clientX: 40, clientY: 40, isPrimary: true, pointerType: 'touch' };
+    const props = { onHover, showSegmentLabels: 'visible' as const };
+    const tap = () => {
+      fireEvent.pointerDown(screen.getByText(name), touch);
+      fireEvent.pointerUp(screen.getByText(name), touch);
+    };
+    const { rerender } = render(sla(props));
+
+    tap();
+    rerender(sla({ ...props, value: null }));
+    rerender(sla(props));
+    expect(onHover).toHaveBeenLastCalledWith(null);
+
+    tap();
+    expect(onHover).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: expect.stringMatching(/segment|target/) }),
+    );
+  });
+
   it('a carga que termina sem valor mantém a altura, com ponteiro', () => {
     const height = () => query(`.${styles.canvas}`)!.getAttribute('height');
     const { rerender } = render(sla({ indicator: 'needle', loading: true, value: null }));

@@ -3,7 +3,13 @@ import { ChartBar } from './ChartBar';
 import { ChartHeatmap } from './ChartHeatmap';
 import { ChartLine } from './ChartLine';
 import { ChartPie } from './ChartPie';
+import { ChartRadial } from './ChartRadial';
+import { ChartSankey } from './ChartSankey';
+import { ChartScatter } from './ChartScatter';
+import { ChartSunburst } from './ChartSunburst';
 import { ChartTimeline } from './ChartTimeline';
+import { ChartTreemap } from './ChartTreemap';
+import { ChartWaterfall } from './ChartWaterfall';
 
 const fatias = [
   { label: 'Alfa', value: 30 },
@@ -261,5 +267,141 @@ describe('toque e onMarkClick', () => {
     fireEvent.click(within(screen.getByRole('group')).getByRole('button'));
 
     expect(onMarkClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('toque e recarga', () => {
+  type Aviso = (dado: unknown) => void;
+  const nomes = ['Alfa', 'Beta', 'Gama'];
+  const itens = (quantidade: number) =>
+    nomes.slice(0, quantidade).map((label, indice) => ({ label, value: indice + 2 }));
+
+  const graficos: [string, (quantidade: number, onHover: Aviso) => React.ReactElement][] = [
+    [
+      'ChartBar',
+      (n, onHover) => (
+        <ChartBar
+          categories={itens(n).map(({ label }) => label)}
+          onHover={onHover}
+          series={[{ label: 'Receita', values: itens(n).map(({ value }) => value) }]}
+          title="Receita"
+        />
+      ),
+    ],
+    ['ChartWaterfall', (n, onHover) => <ChartWaterfall onHover={onHover} steps={itens(n)} title="Receita" />],
+    [
+      'ChartScatter',
+      (n, onHover) => (
+        <ChartScatter
+          onHover={onHover}
+          series={
+            n
+              ? [{ label: 'Carteira', points: itens(n).map(({ label, value }) => ({ label, x: value, y: value })) }]
+              : []
+          }
+          title="Receita"
+        />
+      ),
+    ],
+    [
+      'ChartHeatmap',
+      (n, onHover) => (
+        <ChartHeatmap
+          cells={itens(n).map(({ label, value }) => ({ value, x: label, y: 'Manhã' }))}
+          onHover={onHover}
+          title="Receita"
+        />
+      ),
+    ],
+    ['ChartPie', (n, onHover) => <ChartPie onHover={onHover} slices={itens(n)} title="Receita" />],
+    ['ChartRadial', (n, onHover) => <ChartRadial onHover={onHover} title="Receita" tracks={itens(n)} />],
+    ['ChartTreemap', (n, onHover) => <ChartTreemap nodes={itens(n)} onHover={onHover} title="Receita" />],
+    ['ChartSunburst', (n, onHover) => <ChartSunburst nodes={itens(n)} onHover={onHover} title="Receita" />],
+    [
+      'ChartSankey',
+      (n, onHover) => (
+        <ChartSankey
+          flows={itens(n).map(({ label, value }) => ({ source: 'Origem', target: label, value }))}
+          onHover={onHover}
+          title="Receita"
+        />
+      ),
+    ],
+  ];
+
+  const marcas = () => [...document.querySelectorAll('figure svg[role] [aria-label]')];
+  const realce = () =>
+    document.querySelectorAll('figure svg[role] [class*="Dim"], figure svg[role] [class*="focused"]');
+
+  const momentos: [string, number, (recarregado: () => void) => void][] = [
+    [
+      'tocar fora depois da volta',
+      3,
+      (voltar) => {
+        voltar();
+        fireEvent.pointerDown(document.body, dedo);
+      },
+    ],
+    [
+      'rolar durante a recarga',
+      3,
+      (voltar) => {
+        fireEvent.scroll(window);
+        voltar();
+      },
+    ],
+    [
+      'tocar na mensagem de vazio',
+      3,
+      (voltar) => {
+        const aviso = document.querySelector('figure [class*="empty"]');
+
+        if (aviso) {
+          tocar(aviso.querySelector('*') ?? aviso);
+        } else {
+          fireEvent.scroll(window);
+        }
+        voltar();
+      },
+    ],
+    [
+      'tocar fora quando voltam menos marcas',
+      2,
+      (voltar) => {
+        voltar();
+        fireEvent.pointerDown(document.body, dedo);
+      },
+    ],
+  ];
+
+  describe.each(graficos)('%s', (_, grafico) => {
+    it.each(momentos)('solta o realce ao %s', (__, naVolta, agir) => {
+      const onHover = vi.fn();
+      const { rerender } = render(grafico(3, onHover));
+      const marca = marcas().at(-1)!;
+
+      tocar(marca);
+      expect(ultimo(onHover)).toBeTruthy();
+
+      rerender(grafico(0, onHover));
+      expect(marca.isConnected).toBe(false);
+      agir(() => rerender(grafico(naVolta, onHover)));
+
+      expect(ultimo(onHover)).toBeNull();
+      expect(realce()).toHaveLength(0);
+    });
+
+    it('realça de novo a marca tocada depois da volta', () => {
+      const onHover = vi.fn();
+      const { rerender } = render(grafico(3, onHover));
+
+      tocar(marcas().at(-1)!);
+      const primeiro = ultimo(onHover);
+      rerender(grafico(0, onHover));
+      rerender(grafico(3, onHover));
+      tocar(marcas().at(-1)!);
+
+      expect(JSON.stringify(ultimo(onHover))).toBe(JSON.stringify(primeiro));
+    });
   });
 });

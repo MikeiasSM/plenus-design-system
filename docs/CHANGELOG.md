@@ -20,7 +20,7 @@ A política de versão está em `CONTRIBUTING.md` §11. Cada versão tem uma se�
 
 - `AvatarGroup`: o painel com as pessoas que não cabem passa a ter o recuo de 8px previsto também para quem importa a folha inteira (`styles.css`). Nela, a regra do `Popover` vinha depois e deixava 12px; quem importa as folhas por componente já tinha 8px.
 - `CardMetric.Bar`: o esqueleto do carregamento passa a ter as pontas arredondadas da barra também na folha inteira, pelo mesmo motivo. Só aparece em quem dá altura à barra.
-- Gráficos, no toque: depois de o desenho recarregar com uma marca fixada pelo dedo, tocar nela de novo não a realçava, e em `ChartPie` e `ChartDonut` tocar fora não soltava o realce.
+- Gráficos, no toque: depois de o desenho recarregar com uma marca fixada pelo dedo, tocar nela de novo não a realçava, e tocar fora ou rolar a página não soltava o realce nem avisava `onHover` com `null`. Agora vale também quando o toque ou a rolagem acontece durante a recarga e quando os dados voltam com menos marcas.
 - Gráficos, em cores forçadas: a amostra de cor da legenda, da barra de gradiente, do balão e da tabela do `ChartTimeline` sumia, e o nome ficava sem a cor que o liga ao desenho. Agora ela mantém a cor do desenho.
 - `ChartGauge`: o valor acima do máximo, ou igual a ele, era classificado na última faixa que cabe na escala: com `max` igual à meta, 127% saía como "Atenção" em vez de "Atingida". A faixa passa a ser a do valor real, no texto do leitor de tela e na cor do `colorBySegment`, e também no balão quando o valor é igual ao máximo.
 

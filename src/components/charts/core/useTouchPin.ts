@@ -9,10 +9,18 @@ const COMPAT_MOUSE_WINDOW = 700;
 /** O que o clique ativa: a marca (`data-mark`), a celula do `ChartHeatmap` e a faixa do ponto em `ChartLine` e `ChartArea`. */
 const MARK = '[data-mark], [data-cell], [data-band]';
 
+const DRAWING = 'svg[role]';
+
 interface Touch {
   moved: boolean;
   x: number;
   y: number;
+}
+
+/** Marca fixada que saiu do desenho, a espera de quem volte no lugar dela. */
+interface Lost {
+  path: readonly number[];
+  tagName: string;
 }
 
 function markOf(target: Element) {
@@ -30,8 +38,17 @@ function pathOf(root: Element | null, node: Element | null) {
   return path;
 }
 
-function nodeAt(root: Element | null, path: readonly number[]) {
-  return path.reduce<Element | null>((node, index) => node?.children[index] ?? null, root);
+/** Quem ocupa a posicao, ou o vizinho mais proximo dela quando o desenho voltou com menos marcas. */
+function heirAt(root: Element | null, path: readonly number[], tagName: string) {
+  let exact = true;
+  let node = root;
+
+  for (const index of path) {
+    exact &&= node?.children[index] !== undefined;
+    node = node?.children[index] ?? node?.lastElementChild ?? null;
+  }
+
+  return node?.tagName === tagName && node.closest(DRAWING) ? { exact, node } : null;
 }
 
 function dispatchMouse(
@@ -45,16 +62,22 @@ function dispatchMouse(
 }
 
 /**
- * A marca que saiu do desenho numa recarga nao recebe mais evento: quem avisa a saida e a que ficou no lugar dela. Falso
- * enquanto o desenho esta fora e ninguem ocupa o lugar.
+ * A marca que saiu do desenho numa recarga nao recebe mais evento: quem avisa a saida e a que ficou no lugar dela. O
+ * vizinho entra antes de sair, que alguns graficos so aceitam a saida da marca realcada. Falso enquanto o desenho esta fora.
  */
-function releaseLost(lost: Element, heir: Element | null, target: Element | null) {
-  if (heir?.tagName !== lost.tagName) {
+function releaseLost(root: Element | null, { path, tagName }: Lost, target: Element | null) {
+  const heir = heirAt(root, path, tagName);
+
+  if (!heir) {
     return false;
   }
 
-  if (heir !== target) {
-    dispatchMouse('mouseout', heir, null, 0, 0);
+  if (heir.node !== target) {
+    if (!heir.exact) {
+      dispatchMouse('mouseover', heir.node, null, 0, 0);
+    }
+
+    dispatchMouse('mouseout', heir.node, null, 0, 0);
   }
 
   return true;
@@ -71,7 +94,7 @@ export function useTouchPin() {
   const [pinned, setPinned] = useState<Element | null>(null);
   const pinnedRef = useRef<Element | null>(null);
   const pinnedPath = useRef<number[]>([]);
-  const orphan = useRef<Element | null>(null);
+  const waiting = useRef<Lost | null>(null);
   const touch = useRef<Touch | null>(null);
   const holdClick = useRef(false);
   const area = useRef<HTMLElement | null>(null);
@@ -99,10 +122,19 @@ export function useTouchPin() {
   }, []);
 
   useEffect(() => {
-    if (orphan.current) {
-      orphan.current = releaseLost(orphan.current, nodeAt(area.current, pinnedPath.current), null)
-        ? null
-        : orphan.current;
+    // O realce pode por elementos antes da marca: o caminho vale como esta no ultimo desenho com ela.
+    if (pinnedRef.current?.isConnected) {
+      pinnedPath.current = pathOf(area.current, pinnedRef.current);
+    }
+
+    const lost = waiting.current;
+
+    if (lost) {
+      waiting.current = null;
+
+      if (!releaseLost(area.current, lost, null)) {
+        waiting.current = lost;
+      }
     }
   });
 
@@ -113,19 +145,17 @@ export function useTouchPin() {
       return;
     }
 
-    const lost = kept !== null && !kept.isConnected;
+    const lost = kept && !kept.isConnected ? { path: pinnedPath.current, tagName: kept.tagName } : null;
 
-    orphan.current = null;
-
-    if (lost && !releaseLost(kept, nodeAt(area.current, pinnedPath.current), target) && !target) {
-      orphan.current = kept;
+    if (target?.closest(DRAWING)) {
+      waiting.current = null;
     }
 
-    // Sem marca que entre, o caminho da que saiu fica guardado para a espera.
-    if (target) {
-      pinnedPath.current = pathOf(area.current, target);
+    if (lost && !releaseLost(area.current, lost, target) && !target?.closest(DRAWING)) {
+      waiting.current = lost;
     }
 
+    pinnedPath.current = pathOf(area.current, target);
     pinnedRef.current = target;
     setPinned(target);
 
