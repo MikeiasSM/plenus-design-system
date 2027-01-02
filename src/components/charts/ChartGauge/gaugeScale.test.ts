@@ -1,4 +1,4 @@
-import { gaugeDomain, gaugeOrigin, gaugeSegments, majorTicks, segmentAt, tickLabelPriority } from './gaugeScale';
+import { gaugeDomain, gaugeOrigin, gaugeSegments, majorTicks, segmentIndexFor, tickLabelPriority } from './gaugeScale';
 
 describe('gaugeDomain', () => {
   it('vai de 0 a 100 sem escala nem meta', () => {
@@ -57,13 +57,18 @@ describe('gaugeSegments', () => {
   });
 });
 
-describe('segmentAt', () => {
-  const segments = gaugeSegments([{ to: 50 }, {}], { min: 0, max: 100 }, { unit: 1 });
+describe('segmentIndexFor', () => {
+  const domain = { min: 0, max: 100 };
 
   it('poe o limite na faixa de cima e o maximo na ultima', () => {
-    expect(segmentAt(segments, 50)).toBe(segments[1]);
-    expect(segmentAt(segments, 100)).toBe(segments[1]);
-    expect(segmentAt(segments, 49.9)).toBe(segments[0]);
+    expect(segmentIndexFor([{ to: 50 }, {}], 50, domain, 1)).toBe(1);
+    expect(segmentIndexFor([{ to: 50 }, { to: 100 }], 100, domain, 1)).toBe(1);
+    expect(segmentIndexFor([{ to: 50 }, {}], 49.9, domain, 1)).toBe(0);
+  });
+
+  it('classifica o valor alem da escala pela faixa dele, e nenhuma quando as faixas terminam antes', () => {
+    expect(segmentIndexFor([{ to: 50 }, { to: 100 }, {}], 127, domain, 1)).toBe(2);
+    expect(segmentIndexFor([{ to: 50 }, { to: 80 }], 90, domain, 1)).toBeUndefined();
   });
 });
 

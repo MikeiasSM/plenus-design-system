@@ -252,8 +252,11 @@ export function ChartSunburst({
     }
   }
 
+  // Os nos sao outros depois de uma recarga: o realcado que nao esta mais na arvore se solta em qualquer saida.
   function soltar(arco: Arco) {
-    if (realcado.current === arco.data) {
+    const saiu = realcado.current !== null && !arcos.some(({ data }) => data === realcado.current);
+
+    if (saiu || realcado.current === arco.data) {
       focar(null);
     }
   }

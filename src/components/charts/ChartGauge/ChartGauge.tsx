@@ -36,7 +36,7 @@ import {
   gaugeSegments,
   isNumber,
   majorTicks,
-  segmentAt,
+  segmentIndexFor,
   targetBase,
   tickLabelPriority,
 } from './gaugeScale';
@@ -200,8 +200,13 @@ export function ChartGauge({
   const reached = measured === null ? start : clampToDomain(measured, domain);
   const [tweened = reached] = useTweenedNumbers([reached]);
   const shown = clampToDomain(tweened, domain);
-  const current = measured === null ? undefined : segmentAt(bands, reached);
+  const currentIndex = measured === null ? undefined : segmentIndexFor(segments, measured, domain, unit);
+  const currentLabel = currentIndex === undefined ? undefined : segments[currentIndex].label;
+  const current = bands.find((band) => band.index === currentIndex);
   const arcColor = resolveSeriesColors([{ color, intent }], { accent })[0];
+  const segmentColors = resolveSeriesColors(segments, { accent });
+  const colorAt = (index: number | undefined) =>
+    colorBySegment && index !== undefined ? segmentColors[index] : arcColor;
 
   const startRadians = toRadians(startAngle);
   const endRadians = toRadians(endAngle);
@@ -259,7 +264,8 @@ export function ChartGauge({
   const valueText =
     measured === null
       ? undefined
-      : (ariaValueText ?? gaugeValueText({ delta, domain, reading, segment: current, target, value: measured }));
+      : (ariaValueText ??
+        gaugeValueText({ delta, domain, reading, segment: { label: currentLabel }, target, value: measured }));
   const accessibleName =
     status === 'loading'
       ? `${title}: carregando`
@@ -273,13 +279,13 @@ export function ChartGauge({
     }
 
     if (hovered === 'value') {
-      const tipColor = colorBySegment && current ? current.color : arcColor;
       return valueTooltip({
-        color: tipColor,
+        color: colorAt(currentIndex),
         delta,
         domain,
         reading,
         segment: current,
+        segmentLabel: currentLabel,
         target,
         title,
         value: measured,
@@ -339,7 +345,7 @@ export function ChartGauge({
       `${styles.segment} ${hovered === index ? styles.segmentHot : typeof hovered === 'number' ? styles.segmentDimmed : ''}`;
     const fillStart = angleOf(start);
     const fillEnd = angleOf(shown);
-    const fillColor = colorBySegment ? (segmentAt(bands, shown)?.color ?? arcColor) : arcColor;
+    const fillColor = colorAt(shown === reached ? currentIndex : segmentIndexFor(segments, shown, domain, unit));
     const hitInner = innerRadius - 4;
     const hitOuter = radius + outerBand + 3;
     const describe = (text: string) => (showTooltip ? null : <title>{text}</title>);

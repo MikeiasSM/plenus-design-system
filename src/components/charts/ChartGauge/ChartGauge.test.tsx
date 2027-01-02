@@ -94,6 +94,22 @@ describe('ChartGauge', () => {
     expect(centerTexts()).toEqual(['112%', '▲ acima do máximo']);
   });
 
+  it('classifica pelo valor real, mesmo com a faixa fora da escala', () => {
+    const { rerender } = render(revenue({ colorBySegment: true, max: 2_000_000, value: 2_540_000 }));
+    const text = () => screen.getByRole('meter').getAttribute('aria-valuetext');
+    const fill = () => document.querySelector(`.${styles.fill}`)!.getAttribute('fill');
+
+    expect(text()).toContain('faixa Atingida');
+    expect(fill()).toBe('var(--pl-chart-positive)');
+
+    rerender(revenue({ colorBySegment: true, max: 2_000_000, value: 2_000_000 }));
+    expect(text()).toContain('faixa Atingida');
+
+    fireEvent.pointerMove(document.querySelector(`.${styles.hits} circle`)!, { clientX: 10, clientY: 10 });
+    fireEvent.mouseEnter(document.querySelector(`.${styles.hits} circle`)!);
+    expect(screen.getByText('Faixa Atingida')).toBeInTheDocument();
+  });
+
   it('desenha uma faixa por limite e, com colorBySegment, pinta o arco pela faixa do valor', () => {
     const { rerender } = render(sla());
 
@@ -290,6 +306,37 @@ describe('ChartGauge', () => {
       expect(middle).not.toBe(before);
       expect(middle).not.toBe(fillPath());
       expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '80');
+    });
+
+    it('termina na cor da faixa do valor, mesmo quando a conta para antes do maximo', () => {
+      let frame: FrameRequestCallback = () => undefined;
+      let now = 0;
+      vi.stubGlobal('matchMedia', () => ({ matches: false }));
+      vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((step) => {
+        frame = step;
+        return 1;
+      });
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+
+      const gauge = (value: number) => (
+        <ChartGauge
+          colorBySegment
+          max={10}
+          min={-50}
+          segments={[
+            { to: 10, intent: 'negative' },
+            { intent: 'positive', label: 'Atingida' },
+          ]}
+          title="Saldo"
+          value={value}
+        />
+      );
+      const { rerender } = render(gauge(-30.8));
+      rerender(gauge(12));
+      now = 1000;
+      act(() => frame(now));
+
+      expect(document.querySelector(`.${styles.fill}`)).toHaveAttribute('fill', 'var(--pl-chart-positive)');
     });
   });
 });

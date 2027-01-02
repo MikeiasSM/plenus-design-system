@@ -69,13 +69,6 @@ export function gaugeSegments(
   return resolved;
 }
 
-export function segmentAt(segments: readonly GaugeSegment[], value: number) {
-  return segments.find(
-    (segment, index) =>
-      value >= segment.from && (value < segment.to || (index === segments.length - 1 && value <= segment.to)),
-  );
-}
-
 export function segmentIndexFor(
   segments: readonly ChartGaugeSegment[],
   value: number,

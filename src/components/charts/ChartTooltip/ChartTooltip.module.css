@@ -89,6 +89,12 @@
   border-radius: var(--pl-radius-full);
 }
 
+@media (forced-colors: active) {
+  .swatch {
+    forced-color-adjust: none;
+  }
+}
+
 /* Valor de tabela e JetBrains Mono, conforme `TOKENS-REFERENCE-TYPOGRAPHY.md`:
    e o monoespacado que alinha os digitos de uma coluna para outra. */
 .value {

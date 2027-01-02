@@ -1155,7 +1155,12 @@ export const pagina: Pagina = {
     },
     { nome: 'color', tipo: 'string', descricao: 'Cor da barra.' },
     { nome: 'accent', tipo: 'string', descricao: 'Cor de tema da barra e das faixas sem cor nem intenção.' },
-    { nome: 'loading', tipo: 'boolean', padrao: 'false', descricao: 'Trilho pulsando.' },
+    {
+      nome: 'loading',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Trilho pulsando, com o lugar do que vai chegar guardado.',
+    },
     {
       nome: 'emptyMessage',
       tipo: 'string',

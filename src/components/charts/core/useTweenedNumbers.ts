@@ -61,13 +61,17 @@ export function useTweenedNumbers(target: readonly number[], { duration = DURACA
 
     const passo = () => {
       const decorrido = Math.min((performance.now() - comeco) / duration, 1);
+
+      // O ultimo quadro e o alvo exato: a conta da interpolacao pode parar um arredondamento antes dele.
+      if (decorrido === 1) {
+        assumir(target);
+        return;
+      }
+
       const fator = suavizar(decorrido);
 
       assumir(inicio.map((valor, indice) => valor + (target[indice] - valor) * fator));
-
-      if (decorrido < 1) {
-        quadro = requestAnimationFrame(passo);
-      }
+      quadro = requestAnimationFrame(passo);
     };
 
     quadro = requestAnimationFrame(passo);

@@ -445,6 +445,12 @@
   vertical-align: -1px;
 }
 
+@media (forced-colors: active) {
+  .tableSwatch {
+    forced-color-adjust: none;
+  }
+}
+
 .table .tableEmpty {
   color: var(--pl-color-text-tertiary);
 }

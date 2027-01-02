@@ -355,6 +355,125 @@ describe('ChartBullet', () => {
     expect(all(`.${styles.hot}, .${styles.dimmed}`)).toHaveLength(0);
   });
 
+  it('o toque numa faixa realça de novo depois de recarregar com ela fixada', () => {
+    const onHover = vi.fn();
+    const touch = { clientX: 40, clientY: 40, isPrimary: true, pointerType: 'touch' };
+    const tap = () => {
+      fireEvent.pointerDown(hit(1), touch);
+      fireEvent.pointerUp(hit(1), touch);
+    };
+    const { rerender } = render(sla({ onHover }));
+
+    tap();
+    rerender(sla({ loading: true, onHover }));
+    rerender(sla({ onHover }));
+    expect(onHover).toHaveBeenLastCalledWith(null);
+
+    tap();
+    expect(onHover).toHaveBeenLastCalledWith(expect.objectContaining({ index: 1, kind: 'segment' }));
+  });
+
+  it.each<[string, () => Element, () => Element, Partial<ChartBulletProps>, Partial<ChartBulletProps>]>([
+    [
+      'o número, com uma linha a mais na volta',
+      () => query(`.${styles.headHit}`)!,
+      () => query(`.${styles.headHit}`)!,
+      {},
+      { value: 127 },
+    ],
+    [
+      'o texto ao lado, que ocupa o lugar do de carregamento',
+      () => screen.getByText('no mês'),
+      () => screen.getByText('no mês'),
+      { showValue: true, valueLabel: 'no mês' },
+      {},
+    ],
+    [
+      'a barra, e depois o ponteiro',
+      () => hit('value').querySelector('rect')!,
+      () => hit('value').querySelector('rect:last-of-type')!,
+      { indicator: 'fillAndNeedle' },
+      {},
+    ],
+  ])('o toque realça em qualquer elemento da parte depois de recarregar: %s', (_, first, second, props, after) => {
+    const onHover = vi.fn();
+    const touch = { clientX: 40, clientY: 40, isPrimary: true, pointerType: 'touch' };
+    const { rerender } = render(sla({ ...props, onHover }));
+
+    fireEvent.pointerDown(first(), touch);
+    fireEvent.pointerUp(first(), touch);
+    rerender(sla({ ...props, loading: true, onHover }));
+    rerender(sla({ ...props, ...after, onHover }));
+    fireEvent.pointerDown(second(), touch);
+    fireEvent.pointerUp(second(), touch);
+
+    expect(onHover).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'value' }));
+    expect(all(`.${styles.hot}`).length).toBeGreaterThan(0);
+  });
+
+  it.each(['Atenção', 'Meta 95%'])('o toque em "%s" realça de novo depois de o valor sumir e voltar', (name) => {
+    const onHover = vi.fn();
+    const touch = { clientX: 40, clientY: 40, isPrimary: true, pointerType: 'touch' };
+    const props = { onHover, showSegmentLabels: 'visible' as const };
+    const tap = () => {
+      fireEvent.pointerDown(screen.getByText(name), touch);
+      fireEvent.pointerUp(screen.getByText(name), touch);
+    };
+    const { rerender } = render(sla(props));
+
+    tap();
+    rerender(sla({ ...props, value: null }));
+    rerender(sla(props));
+    expect(onHover).toHaveBeenLastCalledWith(null);
+
+    tap();
+    expect(onHover).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: expect.stringMatching(/segment|target/) }),
+    );
+  });
+
+  it('a carga que termina sem valor mantém a altura, com ponteiro', () => {
+    const height = () => query(`.${styles.canvas}`)!.getAttribute('height');
+    const { rerender } = render(sla({ indicator: 'needle', loading: true, value: null }));
+    const loading = height();
+
+    rerender(sla({ indicator: 'needle', value: null }));
+    expect(height()).toBe(loading);
+  });
+
+  it('o texto de carregamento que não cabe na largura fica de fora', () => {
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 24 });
+    render(sla({ loading: true, size: 'compact' }));
+
+    expect(query(`.${styles.canvas}`)).not.toBeNull();
+    expect(screen.queryByText('Carregando…')).not.toBeInTheDocument();
+  });
+
+  it.each<[string, Partial<ChartBulletProps>]>([
+    ['padrão', {}],
+    ['sem valor ainda', { value: null }],
+    ['sem meta', { target: undefined }],
+    ['sem o número', { showValue: false }],
+    ['ponteiro e marcas', { indicator: 'needle', ticks: 'major' }],
+    ['faixas acima, com nomes', { rimPosition: 'start', showSegmentLabels: 'visible' }],
+    ['faixas abaixo, com nomes', { showSegmentLabels: 'visible' }],
+    ['variação', { delta: { label: 'vs. setembro', value: 3 }, valueLabel: 'no mês' }],
+    ['compacto', { size: 'compact' }],
+    ['vertical', { indicator: 'fillAndNeedle', orientation: 'vertical', showSegmentLabels: 'visible' }],
+  ])('carregando ocupa o mesmo espaço e deixa o trilho no mesmo lugar: %s', (_, props) => {
+    const place = () => {
+      const svg = query(`.${styles.canvas}`)!;
+      const track = query(`.${styles.track}`)!;
+
+      return [svg, track].map((node) => ['x', 'y', 'width', 'height'].map((name) => node.getAttribute(name)));
+    };
+    const { rerender } = render(sla({ ...props, loading: true }));
+    const loading = place();
+
+    rerender(sla({ ...props, value: 87 }));
+    expect(loading).toEqual(place());
+  });
+
   it('a parte leva a posição em segments quando uma faixa não é desenhada', () => {
     const onHover = vi.fn();
     render(
