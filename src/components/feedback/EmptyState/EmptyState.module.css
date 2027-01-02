@@ -68,6 +68,12 @@
   color: var(--pl-color-danger-text);
 }
 
+/* Com `iconTone`, o ladrilho é tonal: sem borda nem sombra. */
+.icon.toned {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 /* Dois cartoes vazios, inclinados, flutuam devagar atras do icone: o conteudo que ainda nao chegou. */
 .card {
   position: absolute;

@@ -111,6 +111,7 @@ const {
   FilePreview,
   FileUpload,
   Grid,
+  IconTile,
   InputCurrency,
   InputNumber,
   InputPassword,
@@ -519,6 +520,16 @@ const entradas = {
     semCapacidade: { interativo: 'nao tem elemento focavel: so exibe conteudo' },
     render: (e) => <Spinner {...e} />,
   },
+  'Alert (fechar)': {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => (
+      <Alert onDismiss={nada} {...e}>
+        Aviso
+      </Alert>
+    ),
+  },
   EmptyState: {
     ref: true,
     className: true,
@@ -616,6 +627,18 @@ const entradas = {
     render: (e) => (
       <LinkList {...e}>
         <LinkList.Item href="/a" title="A" />
+      </LinkList>
+    ),
+  },
+  'LinkList (grupo recolhivel)': {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => (
+      <LinkList {...e}>
+        <LinkList.Group collapsible title="Grupo">
+          <LinkList.Item href="/a" title="A" />
+        </LinkList.Group>
       </LinkList>
     ),
   },
@@ -921,6 +944,29 @@ const entradas = {
         {...e}
       />
     ),
+  },
+  'SortableList (arvore)': {
+    ref: true,
+    className: true,
+    interativo: true,
+    render: (e) => (
+      <SortableList
+        items={[
+          { key: 'a', title: 'Um', children: [{ key: 'c', title: 'Tres' }] },
+          { key: 'b', title: 'Dois' },
+        ]}
+        label="Estrutura"
+        onMove={nada}
+        {...e}
+      />
+    ),
+  },
+  IconTile: {
+    ref: true,
+    className: true,
+    interativo: false,
+    semCapacidade: { interativo: 'nao tem elemento focavel: ladrilho decorativo' },
+    render: (e) => <IconTile icon={<IconCheck />} {...e} />,
   },
   Timeline: {
     ref: true,

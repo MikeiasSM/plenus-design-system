@@ -91,3 +91,119 @@
 .chevron {
   color: var(--pl-color-text-tertiary);
 }
+
+/* Item atual. A barra é o começo do próprio fundo: a borda de dentro fica reta, e a de fora segue o raio. */
+.root .link[aria-current]:not([aria-current='false'], [aria-current='']) {
+  background: linear-gradient(to right, var(--pl-color-primary-strong) 3px, var(--pl-color-primary-container) 3px);
+  color: var(--pl-color-on-primary-container);
+}
+
+.root .link[aria-current]:not([aria-current='false'], [aria-current='']):dir(rtl) {
+  background: linear-gradient(to left, var(--pl-color-primary-strong) 3px, var(--pl-color-primary-container) 3px);
+}
+
+.root
+  .link[aria-current]:not([aria-current='false'], [aria-current=''])
+  :is(.title, .description, .trailing, .chevron) {
+  color: var(--pl-color-on-primary-container);
+}
+
+.root .link[aria-current]:not([aria-current='false'], [aria-current=''])[data-tone='neutral'] .icon {
+  color: var(--pl-color-on-primary-container);
+}
+
+.root[data-layout='grid'] .group {
+  grid-column: 1 / -1;
+}
+
+.heading {
+  margin: 0;
+  font: inherit;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--pl-space-3) var(--pl-space-4);
+  border: 0;
+  background: none;
+  color: var(--pl-color-text);
+  font-family: var(--pl-font-body);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.trigger:is(button) {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .trigger:is(button):hover {
+    background: var(--pl-color-surface-subtle);
+  }
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--pl-color-primary-strong);
+  outline-offset: -2px;
+}
+
+.overline {
+  display: block;
+  font-size: var(--pl-type-caption-size);
+  line-height: var(--pl-type-caption-line-height);
+  color: var(--pl-color-text-secondary);
+}
+
+.overline::first-letter {
+  text-transform: uppercase;
+}
+
+.groupTrailing {
+  flex: none;
+  color: var(--pl-color-text-secondary);
+  font-size: var(--pl-type-caption-size);
+  line-height: var(--pl-type-caption-line-height);
+}
+
+.caret {
+  flex: none;
+  color: var(--pl-color-text-tertiary);
+  transition: transform var(--pl-speed-1) var(--pl-ease);
+}
+
+.trigger[aria-expanded='true'] > .caret {
+  transform: rotate(180deg);
+}
+
+.panel {
+  padding-inline-start: var(--pl-space-6);
+}
+
+/* Fechado em `until-found`, o painel não some da caixa: sem o respiro, não sobra nada. */
+.panel[hidden] {
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .root .link[aria-current]:not([aria-current='false'], [aria-current='']) {
+    position: relative;
+  }
+
+  .root .link[aria-current]:not([aria-current='false'], [aria-current=''])::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-inline-start: 3px solid Highlight;
+  }
+}

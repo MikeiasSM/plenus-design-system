@@ -1,0 +1,30 @@
+/* Cores por tom, usadas pelo IconTile e pelos ladrilhos do Card.Header e do EmptyState. */
+.tone[data-tone='primary']:is(span) {
+  background: var(--pl-color-primary-container);
+  color: var(--pl-color-on-primary-container);
+}
+
+.tone[data-tone='neutral']:is(span) {
+  background: var(--pl-color-surface-muted);
+  color: var(--pl-color-text-secondary);
+}
+
+.tone[data-tone='info']:is(span) {
+  background: var(--pl-color-info-container);
+  color: var(--pl-color-on-info-container);
+}
+
+.tone[data-tone='success']:is(span) {
+  background: var(--pl-color-success-container);
+  color: var(--pl-color-on-success-container);
+}
+
+.tone[data-tone='warning']:is(span) {
+  background: var(--pl-color-warning-container);
+  color: var(--pl-color-on-warning-container);
+}
+
+.tone[data-tone='danger']:is(span) {
+  background: var(--pl-color-danger-container);
+  color: var(--pl-color-on-danger-container);
+}

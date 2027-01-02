@@ -527,7 +527,7 @@ body {
 
 .examples {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: var(--pl-space-6) var(--pl-space-4);
 }
 
@@ -570,7 +570,7 @@ body {
 
 .dodonts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: var(--pl-space-4);
   margin-top: var(--pl-space-6);
 }

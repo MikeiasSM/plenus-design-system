@@ -88,12 +88,15 @@ Exemplos:
 - `--pl-color-surface`
 - `--pl-color-surface-muted`
 - `--pl-color-border`
+- `--pl-color-border-subtle`
 - `--pl-color-primary`
 - `--pl-color-primary-hover`
 - `--pl-color-danger`
 - `--pl-color-success`
 
 Um token semântico pode apontar para diferentes valores primitivos dependendo do tema.
+
+`--pl-color-border-subtle` é a divisória interna, um degrau abaixo de `--pl-color-border`: `#f1f1f1` no claro e `#25282c` no escuro. É decorativa, sem mínimo de contraste (o laudo `check:contraste` a mede só para registro), e quase não se distingue de `--pl-color-surface-muted` no claro. Nenhum componente a usa: o contorno externo segue em `--pl-color-border`, e o de controle, em `--pl-control-border`.
 
 ## 4. Temas
 

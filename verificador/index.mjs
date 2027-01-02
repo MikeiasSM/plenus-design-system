@@ -354,6 +354,16 @@ export const VERIFICACOES = [
   'menu-de-contexto-sem-efeito',
   'menu-de-contexto-alvo',
   'item-com-lista-e-acao',
+  'arvore-sem-onmove',
+  'arvore-sem-efeito',
+  'arvore-grupo-sem-id',
+  'arvore-travada',
+  'grupo-de-links-sem-efeito',
+  'grupo-de-links-travado',
+  'grupo-de-links-aninhado',
+  'ladrilho-sem-icone',
+  'tom-sem-icone',
+  'fechar-sem-efeito',
   'estilos-ausentes',
   'reset-ausente',
   'barra-de-rolagem',
@@ -608,6 +618,7 @@ export function verificar(
       verificarZoom(codigo, semStrings, achar);
       verificarRotas(codigo, semStrings, achar);
       verificarInteracoes(codigo, semStrings, achar);
+      verificarApoio(codigo, semStrings, achar);
       // So valor que e estilo: o mesmo nome aparece em rotulo, em tipo e dentro de texto.
       for (const { index, 1: valor } of codigo.matchAll(
         /\bscrollbar(?:Width\s*:\s*['"`](thin|none)['"`]|Color\s*:\s*['"`](?:#|(?:rgba?|hsla?|oklch|var|color-mix)\(|transparent\b|[a-z]+ transparent\b))(?!\s*\|)/g,
@@ -1755,6 +1766,197 @@ function verificarInteracoes(codigo, semStrings, achar) {
       sugerir(
         'item-com-lista-e-acao',
         `Item com \`items\` e ação em \`${nome}\` (${[...ignorados].join(', ')}): o \`onSelect\` não é chamado e o \`href\` não é seguido, porque escolher o item abre a lista. A ação cabe num item de dentro.`,
+      );
+    }
+  }
+}
+
+const PROPRIEDADES_DE_ARVORE = [
+  'autoScroll',
+  'canDrop',
+  'group',
+  'listId',
+  'expandedKeys',
+  'defaultExpandedKeys',
+  'onExpandedKeysChange',
+];
+
+/** A lista escrita no elemento, numa constante do arquivo ou no começo de um `useState` ou `useMemo`. */
+function listaEscrita(codigo, semStrings, valor) {
+  if (!/^[A-Za-z_]\w*$/.test(valor ?? '')) return valor;
+  const estados = [
+    ...semStrings.matchAll(
+      new RegExp(
+        `\\bconst\\s+(?:\\[\\s*${valor}\\s*(?:,\\s*\\w*\\s*)?\\]\\s*=\\s*(?:React\\.)?useState|${valor}\\s*=\\s*(?:React\\.)?useMemo)(?:<[^()]*>)?\\(\\s*(?:\\(\\s*\\)\\s*=>\\s*)?`,
+        'g',
+      ),
+    ),
+  ];
+  if (!estados.length) return constanteDoArquivo(codigo, semStrings, valor);
+  if (estados.length > 1) return undefined;
+  const inicio = estados[0].index + estados[0][0].length;
+  const nome = semStrings.slice(inicio).match(/^([A-Za-z_]\w*)\s*[,)]/)?.[1];
+  if (nome) {
+    const semUso = semStrings.slice(0, inicio) + ' '.repeat(nome.length) + semStrings.slice(inicio + nome.length);
+    return constanteDoArquivo(codigo, semUso, nome);
+  }
+  if (semStrings[inicio] !== '[') return undefined;
+  let profundidade = 0;
+  for (let i = inicio; i < semStrings.length; i++) {
+    if ('[{('.includes(semStrings[i])) profundidade++;
+    else if (']})'.includes(semStrings[i]) && --profundidade === 0) return codigo.slice(inicio, i + 1);
+  }
+  return undefined;
+}
+
+/** A propriedade que pode faltar: a expressão tem uma condição fora do corpo de uma função. */
+function podeFaltar(expressao = '') {
+  const funcao = /^(?:async\s+)?(?:function\b|(?:\w+|\([^()]*\))\s*(?::[^=]*)?=>)/;
+  return !funcao.test(expressao) && /[?&|]/.test(expressao);
+}
+
+/** Os campos `children` e `level` escritos nos itens literais, em qualquer profundidade. */
+function camposDosItens(lista, campos = new Set()) {
+  for (const item of itensDoArray(lista) ?? []) {
+    if (!objetoAberto(item)) continue;
+    const filhos = trechoDoCampo(item, 'children');
+    if (filhos !== undefined && filhos !== 'undefined') campos.add('children');
+    const nivel = trechoDoCampo(item, 'level');
+    if (nivel !== undefined && nivel !== 'undefined') campos.add('level');
+    camposDosItens(filhos, campos);
+  }
+  return campos;
+}
+
+/** `SortableList`, `LinkList.Group`, `IconTile`, `Card.Header` e `Alert`, com o critério das demais peças. */
+function verificarApoio(codigo, semStrings, achar) {
+  const nomes = importadosDaBiblioteca(codigo, ['SortableList', 'LinkList', 'IconTile', 'Card', 'Alert']);
+  if (!nomes.size) return;
+
+  const pecaDe = (nome) => {
+    const [, base, parte] = nome.match(/^(.*)\.(Group|Header)$/) ?? [];
+    if (parte === 'Group' && nomes.get(base) === 'LinkList') return 'LinkList.Group';
+    if (parte === 'Header' && nomes.get(base) === 'Card') return 'Card.Header';
+    const peca = nomes.get(nome);
+    return ['SortableList', 'IconTile', 'Alert'].includes(peca) ? peca : undefined;
+  };
+  const grupos = [];
+
+  for (const { 1: nome, index } of semStrings.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)) {
+    const peca = pecaDe(nome);
+    if (!peca) continue;
+
+    const sugerir = (regra, mensagem) => achar(index + 1, regra, mensagem);
+    if (peca === 'LinkList.Group') {
+      if (grupos.some((grupo) => envolve(semStrings, codigo, grupo.nome, grupo.index, index))) {
+        sugerir(
+          'grupo-de-links-aninhado',
+          `\`${nome}\` dentro de outro: há um nível de grupo só, e o item atual do grupo de dentro não abre o de fora. Alternativa: grupos lado a lado, na mesma \`LinkList\`.`,
+        );
+      }
+      grupos.push({ nome, index });
+    }
+
+    const { atributos, espalha } = atributosDaTag(codigo.slice(index, fimDaTag(codigo, index)));
+    if (espalha) continue;
+    const tem = (propriedade) => atributos.has(propriedade) && atributos.get(propriedade)?.expressao !== 'undefined';
+    const expressao = (propriedade) => atributos.get(propriedade)?.expressao;
+    const nomear = (propriedades) => propriedades.map((p) => `\`${p}\``).join(', ');
+    const semIcone = !tem('icon') || /^(?:null|false)$/.test(expressao('icon') ?? '');
+
+    if (peca === 'SortableList') {
+      const campos = camposDosItens(listaEscrita(codigo, semStrings, expressao('items')));
+
+      if (!tem('onMove')) {
+        const escritas = PROPRIEDADES_DE_ARVORE.filter(tem);
+        if (campos.has('children')) escritas.push('children');
+        if (escritas.length) {
+          sugerir(
+            'arvore-sem-onmove',
+            `${nomear(escritas)} sem efeito sem \`onMove\`: a lista fica plana. A árvore é ligada por \`onMove\`, com o movimento aplicado por \`moveTreeItem\`.`,
+          );
+        }
+        continue;
+      }
+
+      // Com `onMove` condicional, o `onReorder` e o `level` atendem a lista plana.
+      const sempreArvore = !podeFaltar(expressao('onMove'));
+      const semEfeito = [
+        sempreArvore && tem('onReorder') && '`onReorder`, que não é chamado: o movimento chega por `onMove`',
+        sempreArvore && campos.has('level') && '`level` nos itens: o aninhamento vem de `children`',
+        tem('expandedKeys') &&
+          tem('defaultExpandedKeys') &&
+          !podeFaltar(expressao('expandedKeys')) &&
+          '`defaultExpandedKeys`, porque `expandedKeys` controla os pais abertos',
+      ].filter(Boolean);
+      if (semEfeito.length)
+        sugerir('arvore-sem-efeito', `Sem efeito na árvore de \`${nome}\`: ${semEfeito.join('; ')}.`);
+
+      if (tem('group') && !tem('listId')) {
+        sugerir(
+          'arvore-grupo-sem-id',
+          '`group` sem `listId`: `from` e `to` levam um identificador gerado, que o produto não reconhece. Cada lista do grupo tem o próprio `listId`.',
+        );
+      }
+      if (tem('expandedKeys') && !tem('onExpandedKeysChange')) {
+        sugerir(
+          'arvore-travada',
+          '`expandedKeys` sem `onExpandedKeysChange`: os pais ficam controlados e não abrem nem fecham. Alternativas: guardar o valor de `onExpandedKeysChange`, ou `defaultExpandedKeys` para o estado inicial.',
+        );
+      }
+      continue;
+    }
+
+    if (peca === 'LinkList.Group') {
+      const recolhivel = tem('collapsible') && expressao('collapsible') !== 'false';
+      if (!recolhivel) {
+        const escritas = ['expanded', 'defaultExpanded', 'onExpandedChange'].filter(tem);
+        if (escritas.length) {
+          sugerir(
+            'grupo-de-links-sem-efeito',
+            `${nomear(escritas)} sem efeito sem \`collapsible\`: o grupo fica sempre aberto.`,
+          );
+        }
+        continue;
+      }
+      if (!tem('expanded')) continue;
+      if (tem('defaultExpanded') && !podeFaltar(expressao('expanded'))) {
+        sugerir(
+          'grupo-de-links-sem-efeito',
+          '`defaultExpanded` sem efeito com `expanded`, que controla o grupo e vale no lugar dele.',
+        );
+      }
+      if (!tem('onExpandedChange')) {
+        sugerir(
+          'grupo-de-links-travado',
+          '`expanded` sem `onExpandedChange`: o grupo fica controlado e o cabeçalho não o abre nem fecha. Alternativas: guardar o valor de `onExpandedChange`, ou `defaultExpanded` para o estado inicial.',
+        );
+      }
+      continue;
+    }
+
+    if (peca === 'IconTile') {
+      if (semIcone) {
+        sugerir(
+          'ladrilho-sem-icone',
+          `\`${nome}\` sem \`icon\`: o ladrilho sai vazio. O ícone vai em \`icon\`, e não como filho.`,
+        );
+      }
+      continue;
+    }
+
+    if (peca === 'Card.Header') {
+      if (tem('iconTone') && semIcone) {
+        sugerir('tom-sem-icone', '`iconTone` sem `icon`: não há ladrilho no cabeçalho, e o tom não aparece.');
+      }
+      continue;
+    }
+
+    const semBotao = ['dismissLabel', 'returnFocusRef'].filter(tem);
+    if (!tem('onDismiss') && semBotao.length) {
+      sugerir(
+        'fechar-sem-efeito',
+        `${nomear(semBotao)} sem efeito sem \`onDismiss\`: o aviso não tem botão de fechar.`,
       );
     }
   }

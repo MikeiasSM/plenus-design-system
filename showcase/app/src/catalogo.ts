@@ -108,6 +108,7 @@ export const familias: readonly Familia[] = [
         'Indicador num cartão: valor, tendência, composição ou evolução, com ativação para o detalhe.',
       ),
       componente('Badge', 'Rótulo curto de estado ou categoria.'),
+      componente('IconTile', 'Ladrilho tonal de ícone, decorativo, em seis tons e três tamanhos.'),
       componente(
         'FilePreview',
         'Quadro de prévia de arquivo: imagem ou pôster, ícone de reserva, play no vídeo, estado em borda e ícone, progresso e selo.',
@@ -125,7 +126,10 @@ export const familias: readonly Familia[] = [
       componente('Timeline', 'Histórico de estados de um registro, com datas e o estado atual destacado.'),
       componente('ActivityFeed', 'Registro do que aconteceu, do mais recente ao mais antigo, com comentários.'),
       componente('NumberedList', 'Sequência numerada de passos que explica como algo funciona, sem etapa atual.'),
-      componente('SortableList', 'Lista reordenável por arrasto ou teclado, com seleção de um item.'),
+      componente(
+        'SortableList',
+        'Lista reordenável por arrasto ou teclado, plana ou em árvore, com seleção de um item.',
+      ),
       componente('DescriptionList', 'Pares de termo e descrição, empilhados ou em linha, com destaque para o total.'),
       componente('Table', 'Tabela básica, em HTML semântico.'),
       componente('DataGrid', 'Grade completa, com ordenação, paginação, seleção e virtualização.'),

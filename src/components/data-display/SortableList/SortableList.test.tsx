@@ -184,6 +184,27 @@ describe('SortableList', () => {
       expect(screen.getByRole('status')).toHaveTextContent('Movido para a posição 3 de 4');
     });
 
+    it('a lista que encolhe no gesto reordena o item certo, e o item que sai cancela', () => {
+      const onReorder = vi.fn();
+      const lista = (itens: SortableListItem[]) => (
+        <SortableList items={itens} label="Estrutura" onReorder={onReorder} />
+      );
+      const { rerender } = render(lista(blocos));
+      const alca = screen.getByRole('button', { name: 'Reordenar Imagem' });
+
+      fireEvent.pointerDown(alca, { button: 0, clientY: 140, pointerId: 1 });
+      fireEvent.pointerMove(alca, { clientY: 10, pointerId: 1 });
+      rerender(lista(blocos.slice(2)));
+      fireEvent.pointerUp(alca, { pointerId: 1 });
+      expect(onReorder).toHaveBeenCalledExactlyOnceWith(1, 0);
+
+      fireEvent.pointerDown(alca, { button: 0, clientY: 60, pointerId: 1 });
+      fireEvent.pointerMove(alca, { clientY: 10, pointerId: 1 });
+      rerender(lista(blocos.slice(0, 3)));
+      expect(document.querySelector(`.${styles.dropBefore}, .${styles.dragging}`)).toBeNull();
+      expect(onReorder).toHaveBeenCalledTimes(1);
+    });
+
     it('Esc cancela sem reordenar', () => {
       const onReorder = vi.fn();
       render(<Documento onReorder={onReorder} />);

@@ -1,6 +1,7 @@
-import type { ComponentPropsWithoutRef, MouseEvent } from 'react';
+import { useState, type ComponentPropsWithoutRef, type MouseEvent } from 'react';
 import {
   Badge,
+  Button,
   Card,
   IconClock,
   IconExclamationTriangle,
@@ -9,6 +10,7 @@ import {
   type LinkListLayout,
   type LinkListTone,
 } from '@plenustech/design-system';
+import { IconPeople, IconTruck } from '@plenustech/design-system/icons';
 import { gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina } from '../estrutura/tipos';
 import { Demonstracao } from '../estrutura/Demonstracao';
@@ -76,9 +78,119 @@ const playground = definirPlayground({
     ),
 });
 
+const GRUPOS = [
+  {
+    chave: 'cadastros',
+    titulo: 'Cadastros',
+    sobrelinha: 'base',
+    Icone: IconPeople,
+    itens: [
+      ['/clientes', 'Clientes', 'Pessoas e empresas'],
+      ['/fornecedores', 'Fornecedores', 'Quem entrega'],
+    ],
+  },
+  {
+    chave: 'operacao',
+    titulo: 'Operação',
+    sobrelinha: 'dia a dia',
+    Icone: IconTruck,
+    itens: [
+      ['/pedidos', 'Pedidos', 'Em aberto e concluídos'],
+      ['/entregas', 'Entregas', 'Rotas do dia'],
+    ],
+  },
+] as const;
+
+interface GruposProps {
+  layout?: LinkListLayout;
+  overline?: boolean;
+  recolhivel?: boolean;
+  largura?: number | string;
+  controlado?: boolean;
+}
+
+function Grupos({ controlado, largura = '100%', layout = 'list', overline, recolhivel = true }: GruposProps) {
+  const [atual, setAtual] = useState('/pedidos');
+  const [aberto, setAberto] = useState<string | null>('operacao');
+
+  return (
+    <div style={{ width: largura, maxWidth: '100%' }}>
+      {controlado && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--pl-space-2)' }}>
+          <Button onClick={() => setAberto('cadastros')} size="sm" variant="secondary">
+            Abrir Cadastros
+          </Button>
+          <Button onClick={() => setAberto(null)} size="sm" variant="ghost">
+            Fechar todos
+          </Button>
+        </div>
+      )}
+      <LinkList aria-label="Áreas" as={LinkDaDemonstracao} layout={layout}>
+        {GRUPOS.map(({ chave, titulo, sobrelinha, Icone, itens }) => (
+          <LinkList.Group
+            collapsible={recolhivel}
+            expanded={controlado ? aberto === chave : undefined}
+            icon={<Icone />}
+            key={chave}
+            onExpandedChange={(abrir) => setAberto(abrir ? chave : null)}
+            overline={overline ? sobrelinha : undefined}
+            title={titulo}
+            trailing={<Badge>{itens.length}</Badge>}
+          >
+            {itens.map(([href, nome, descricao]) => (
+              <LinkList.Item
+                aria-current={href === atual ? 'page' : undefined}
+                description={descricao}
+                href={href}
+                key={href}
+                onClick={() => setAtual(href)}
+                title={nome}
+              />
+            ))}
+          </LinkList.Group>
+        ))}
+      </LinkList>
+    </div>
+  );
+}
+
 function Modos() {
   return (
     <>
+      <div className="subsection">
+        <h3>Grupos recolhíveis e item atual</h3>
+        <Demonstracao
+          codigo={`<LinkList as={Link} aria-label="Áreas">
+  <LinkList.Group collapsible icon={<IconTruck />} overline="dia a dia" title="Operação" trailing={<Badge>2</Badge>}>
+    <LinkList.Item href="/pedidos" title="Pedidos" aria-current="page" />
+    <LinkList.Item href="/entregas" title="Entregas" />
+  </LinkList.Group>
+</LinkList>`}
+        >
+          <Grupos overline />
+        </Demonstracao>
+        <p className="note">
+          O grupo com o item <code>aria-current</code> nasce aberto, e o item é marcado por fundo e barra. Só os filhos
+          diretos são vistos, também em fragmentos e arrays.
+        </p>
+      </div>
+      <div className="subsection">
+        <h3>Controlado, um aberto por vez</h3>
+        <Demonstracao
+          codigo={`<LinkList.Group collapsible expanded={aberto === 'operacao'} onExpandedChange={abrir} title="Operação">…</LinkList.Group>`}
+        >
+          <Grupos controlado />
+        </Demonstracao>
+      </div>
+      <div className="subsection">
+        <h3>Sem collapsible, em grade e em painel estreito</h3>
+        <Demonstracao codigo={`<LinkList layout="grid"><LinkList.Group title="Operação">…</LinkList.Group></LinkList>`}>
+          <div className="stack" style={{ width: '100%' }}>
+            <Grupos layout="grid" recolhivel={false} />
+            <Grupos largura={280} />
+          </div>
+        </Demonstracao>
+      </div>
       <div className="subsection">
         <h3>Linhas e grade</h3>
         <Demonstracao
@@ -295,6 +407,7 @@ export const pagina: Pagina = {
   teclado: [
     { teclas: ['Tab'], acao: 'Percorre os links, um por item.' },
     { teclas: ['Enter'], acao: 'Abre o destino do item em foco.' },
+    { teclas: ['Enter', 'Space'], acao: 'No cabeçalho de um grupo recolhível, abre e fecha.' },
   ],
   garantias: [
     {
@@ -353,5 +466,28 @@ export const pagina: Pagina = {
       padrao: "'neutral'",
       descricao: 'danger marca o item que pede atenção.',
     },
+    { nome: 'LinkList.Group title', tipo: 'string', descricao: 'Obrigatório. Nome do grupo e da lista aninhada.' },
+    {
+      nome: 'LinkList.Group collapsible',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'O cabeçalho vira botão que mostra e esconde a lista.',
+    },
+    { nome: 'LinkList.Group icon', tipo: 'ReactNode', descricao: 'Decorativo, no ladrilho do cabeçalho.' },
+    { nome: 'LinkList.Group overline', tipo: 'ReactNode', descricao: 'Linha de apoio acima do título.' },
+    { nome: 'LinkList.Group trailing', tipo: 'ReactNode', descricao: 'Ao fim, não interativo.' },
+    { nome: 'LinkList.Group expanded', tipo: 'boolean', descricao: 'Aberto, no modo controlado.' },
+    {
+      nome: 'LinkList.Group defaultExpanded',
+      tipo: 'boolean',
+      padrao: 'false',
+      descricao: 'Aberto no início; com item aria-current, nasce aberto.',
+    },
+    {
+      nome: 'LinkList.Group onExpandedChange',
+      tipo: '(expanded: boolean) => void',
+      descricao: 'Também quando a busca da página abre o grupo.',
+    },
+    { nome: 'LinkList.Group headingLevel', tipo: '2 | 3 | 4 | 5 | 6', descricao: 'Envolve o cabeçalho num título.' },
   ],
 };

@@ -1,4 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
+import type { IconTileTone } from '../../data-display/IconTile';
+import tones from '../../data-display/IconTile/tones.module.css';
 import { IconSearch } from '../../icons';
 import styles from './EmptyState.module.css';
 
@@ -16,6 +18,8 @@ export interface EmptyStateProps extends Omit<ComponentPropsWithRef<'div'>, 'tit
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   /** Sem icone proprio, a lupa. */
   icon?: ReactNode;
+  /** Ladrilho tonal nesse tom, no lugar do desenho elevado; com `tone="danger"`, vale só no ladrilho. Padrão: nenhum. */
+  iconTone?: IconTileTone;
   size?: EmptyStateSize;
   title: ReactNode;
   tone?: EmptyStateTone;
@@ -27,6 +31,7 @@ export function EmptyState({
   description,
   headingLevel,
   icon = <IconSearch />,
+  iconTone,
   size = 'md',
   title,
   tone = 'neutral',
@@ -57,7 +62,11 @@ export function EmptyState({
             </span>
           </>
         )}
-        <span aria-hidden="true" className={styles.icon}>
+        <span
+          aria-hidden="true"
+          className={[styles.icon, iconTone && styles.toned, iconTone && tones.tone].filter(Boolean).join(' ')}
+          data-tone={iconTone}
+        >
           {icon}
         </span>
       </div>

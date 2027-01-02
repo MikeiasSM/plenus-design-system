@@ -183,3 +183,122 @@
 .selected:active .excerpt {
   color: inherit;
 }
+
+/* Árvore (com onMove). O recuo encolhe em tela estreita, para os níveis fundos seguirem legíveis. */
+.tree .row {
+  --tree-step: min(var(--pl-space-5), 4vw);
+  --tree-indent: calc(var(--tree-depth, 0) * var(--tree-step));
+}
+
+.tree .cell {
+  padding-inline-start: calc(var(--pl-space-1) + var(--tree-indent));
+}
+
+.toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pl-radius-sm);
+  background: none;
+  color: var(--pl-color-text-tertiary);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--pl-color-primary-strong);
+}
+
+.toggle svg {
+  transition: rotate var(--pl-speed-1) var(--pl-ease);
+}
+
+.toggle[data-open] svg {
+  rotate: 90deg;
+}
+
+@media (pointer: coarse) {
+  .tree .handle,
+  .toggle {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+.tree .dropBefore::before,
+.tree .dropAfter::after {
+  inset-inline-start: calc(var(--tree-mark-depth, 0) * var(--tree-step));
+  z-index: 1;
+  background: var(--pl-color-primary-strong);
+}
+
+.tree .dropInside {
+  outline: 2px solid var(--pl-color-primary-strong);
+  outline-offset: -2px;
+  background: var(--pl-color-primary-container);
+  color: var(--pl-color-on-primary-container);
+}
+
+.tree .refused {
+  outline: 2px dashed var(--pl-color-danger);
+  outline-offset: -2px;
+  cursor: not-allowed;
+}
+
+.marker {
+  position: absolute;
+  top: 50%;
+  right: var(--pl-space-2);
+  z-index: 2;
+  max-width: 70%;
+  overflow: hidden;
+  padding: 2px var(--pl-space-2);
+  border-radius: var(--pl-radius-sm);
+  background: var(--pl-color-ink);
+  color: var(--pl-color-on-ink);
+  font-size: var(--pl-type-caption-size);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: 4rem;
+  padding: var(--pl-space-2);
+  border: 1px dashed var(--pl-color-border-strong);
+  border-radius: var(--pl-radius-sm);
+  color: var(--pl-color-text-secondary);
+  font-size: var(--pl-type-caption-size);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle svg {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tree .dropBefore::before,
+  .tree .dropAfter::after {
+    background: Highlight;
+  }
+
+  .tree .dropInside,
+  .tree .refused {
+    outline-color: Highlight;
+  }
+
+  .marker {
+    border: 1px solid CanvasText;
+  }
+}

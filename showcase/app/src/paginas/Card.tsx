@@ -6,6 +6,7 @@ import {
   type CardHeadingLevel,
   type CardSize,
   type CardTrailingWhenNarrow,
+  type IconTileTone,
 } from '@plenustech/design-system';
 import { expr, gerarJsx } from '../estrutura/codigo';
 import { definirPlayground, type Pagina, type Verificacao } from '../estrutura/tipos';
@@ -38,6 +39,7 @@ const playground = definirPlayground({
     flush: false,
     rodape: true,
     icon: false,
+    iconTone: 'primary',
     href: false,
   },
   controles: [
@@ -52,6 +54,7 @@ const playground = definirPlayground({
     { tipo: 'booleano', nome: 'flush' },
     { tipo: 'booleano', nome: 'rodape' },
     { tipo: 'booleano', nome: 'icon' },
+    { tipo: 'opcoes', nome: 'iconTone', opcoes: ['primary', 'neutral', 'info', 'success', 'warning', 'danger'] },
     { tipo: 'booleano', nome: 'href' },
   ],
   renderizar: (valores, registrar) => (
@@ -64,6 +67,7 @@ const playground = definirPlayground({
             headingLevel={Number(valores.headingLevel) as CardHeadingLevel}
             href={valores.href ? '#membros' : undefined}
             icon={valores.icon ? <IconFile /> : undefined}
+            iconTone={valores.iconTone as IconTileTone}
             linkProps={
               valores.href
                 ? {
@@ -110,6 +114,7 @@ const playground = definirPlayground({
         ['description', valores.description || undefined],
         ['headingLevel', Number(valores.headingLevel), 3],
         ['icon', valores.icon ? expr('<IconFile />') : undefined],
+        ['iconTone', valores.icon ? valores.iconTone : 'primary', 'primary'],
         ['href', valores.href ? '/membros' : undefined],
         ['badge', valores.badge ? expr('<Badge>12</Badge>') : undefined],
         ['trailing', valores.trailing ? expr('<Button size="sm">Convidar</Button>') : undefined],
@@ -543,6 +548,12 @@ export const pagina: Pagina = {
       nome: 'Card.Header icon',
       tipo: 'ReactNode',
       descricao: 'Ícone decorativo num ladrilho tonal de 28px, à esquerda do título; fora do nome.',
+    },
+    {
+      nome: 'Card.Header iconTone',
+      tipo: 'IconTileTone',
+      padrao: "'primary'",
+      descricao: 'Tom do ladrilho do ícone.',
     },
     {
       nome: 'Card.Header href',
