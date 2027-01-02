@@ -38,6 +38,54 @@ export function targetTooltip(reading: GaugeReading, target: ChartGaugeTarget, v
   return { rows, subtitle: targetSide(value, target.value), title: targetTitle(reading, target) };
 }
 
+export interface BulletMarkReading {
+  label?: string;
+  value: number;
+}
+
+export function comparisonTooltip(reading: GaugeReading, mark: BulletMarkReading, value: number): GaugeTooltip {
+  const gap = value - mark.value;
+  const rows: ChartTooltipRow[] = [{ label: 'Valor', values: [value] }];
+
+  if (gap !== 0) {
+    rows.push({ label: gap > 0 ? 'Acima' : 'Abaixo', values: [Math.abs(gap)] });
+  }
+
+  return { rows, title: `${mark.label || 'Referência'}: ${reading.formatExact(mark.value)}` };
+}
+
+export function projectionTooltip(
+  reading: GaugeReading,
+  mark: BulletMarkReading,
+  value: number,
+  target?: ChartGaugeTarget,
+): GaugeTooltip {
+  const rows: ChartTooltipRow[] = [{ label: 'Realizado', values: [value] }];
+
+  if (target) {
+    const gap = mark.value - target.value;
+    rows.push({ label: target.label || 'Meta', values: [target.value] });
+
+    if (gap !== 0) {
+      rows.push({ label: gap > 0 ? 'Passa da meta' : 'Falta para a meta', values: [Math.abs(gap)] });
+    }
+  }
+
+  return {
+    rows,
+    subtitle: 'No fim do período',
+    title: `${mark.label || 'Projeção'}: ${reading.formatExact(mark.value)}`,
+  };
+}
+
+export function comparisonPartName(reading: GaugeReading, mark: BulletMarkReading) {
+  return `${mark.label || 'Referência'}: ${reading.formatExact(mark.value)}`;
+}
+
+export function projectionPartName(reading: GaugeReading, mark: BulletMarkReading) {
+  return `${mark.label || 'Projeção no fim do período'}: ${reading.formatExact(mark.value)}`;
+}
+
 export function bandTooltip(options: {
   current?: GaugeSegment;
   reading: GaugeReading;

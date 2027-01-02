@@ -18,6 +18,8 @@ import { TABLE_TOGGLE_MIN_WIDTH } from './decomposition';
 import { useShowTableToggle } from '../ChartsProvider';
 import { useChartMetrics } from './useChartMetrics';
 import { useTouchPin } from './useTouchPin';
+import { LegendSlot } from './LegendSlot';
+import type { LegendReveal } from './useLegendReveal';
 import type { ChartAnchorPoint } from './useMarkNavigation';
 import styles from './Chart.module.css';
 
@@ -40,9 +42,20 @@ export interface ChartCardProps {
 export function chartRoot(
   { className, hideTitle = false, ...props }: ChartRootProps,
   classNames: { figure: string; title: string },
+  reveal: LegendReveal['figureProps'] = {},
 ) {
+  const handlers = Object.fromEntries(
+    (Object.keys(reveal) as (keyof LegendReveal['figureProps'])[]).map((name) => [
+      name,
+      (event: never) => {
+        (props[name] as ((event: never) => void) | undefined)?.(event);
+        (reveal[name] as ((event: never) => void) | undefined)?.(event);
+      },
+    ]),
+  );
+
   return {
-    figureProps: { ...props, className: [classNames.figure, className].filter(Boolean).join(' ') },
+    figureProps: { ...props, ...handlers, className: [classNames.figure, className].filter(Boolean).join(' ') },
     titleClassName: hideTitle ? styles.titleHidden : classNames.title,
   };
 }
@@ -67,6 +80,8 @@ export interface ChartFrameProps {
   /** Legenda propria do grafico, no lugar da lista de series, como a de uma escala de cor. */
   legendContent?: ReactNode;
   legendPosition: ChartLegendPosition;
+  /** Legenda `onHover`, vinda de `useLegendReveal`. */
+  legendReveal?: LegendReveal;
   /** Complemento do nome acessivel do desenho, depois do titulo, como as referencias que ele traz. */
   nameDetail?: string;
   /** A partir de quantas entradas a legenda aparece. */
@@ -78,6 +93,8 @@ export interface ChartFrameProps {
   onPointerLeave?: () => void;
   onToggleSeries?: (label: string) => void;
   root?: ChartRootProps & ChartCardProps;
+  /** Largura da area da forma ao lado da legenda, quando ela pede mais que a altura, como a dos rotulos externos. */
+  shapeWidth?: number;
   swatch?: ChartLegendSwatch;
   /** Leitura medida a medida, no lugar do desenho, pelo botao "Ver como tabela". */
   table?: ReactNode;
@@ -109,6 +126,7 @@ export function ChartFrame({
   legendAlign,
   legendContent,
   legendPosition,
+  legendReveal,
   minLegendEntries = 1,
   nameDetail,
   onHighlightSeries,
@@ -116,6 +134,7 @@ export function ChartFrame({
   onPointerLeave,
   onToggleSeries,
   root = {},
+  shapeWidth,
   showTableToggle: showTableToggleProp,
   swatch = 'square',
   table,
@@ -137,10 +156,11 @@ export function ChartFrame({
   const alternavel =
     table !== undefined && showTableToggle && !empty && (corpo.width === 0 || corpo.width >= TABLE_TOGGLE_MIN_WIDTH);
   const { exportable = false, subtitle, ...raiz } = root;
-  const { figureProps, titleClassName } = chartRoot(raiz, {
-    figure: fillHeight ? `${styles.figure} ${styles.figureFill}` : styles.figure,
-    title: styles.title,
-  });
+  const { figureProps, titleClassName } = chartRoot(
+    raiz,
+    { figure: fillHeight ? `${styles.figure} ${styles.figureFill}` : styles.figure, title: styles.title },
+    legendReveal?.figureProps,
+  );
   const lateral = legendPosition === 'left' || legendPosition === 'right';
   const plotDaForma = centerOrigin && lateral;
   const mostraTabela = alternavel && emTabela;
@@ -160,6 +180,8 @@ export function ChartFrame({
           swatch={swatch}
         />
       )));
+
+  const legendaNoLugar = legendReveal && legenda ? <LegendSlot reveal={legendReveal}>{legenda}</LegendSlot> : legenda;
 
   const desenho = (
     <svg
@@ -252,7 +274,7 @@ export function ChartFrame({
       )}
 
       <div className={`${styles.body} ${lateral ? styles.bodyRow : styles.bodyColumn}`} ref={corpo.ref}>
-        {(legendPosition === 'top' || legendPosition === 'left') && legenda}
+        {(legendPosition === 'top' || legendPosition === 'left') && legendaNoLugar}
 
         <div
           className={[styles.plot, fillHeight && styles.plotFill, plotDaForma && styles.plotShape]
@@ -262,7 +284,13 @@ export function ChartFrame({
           onPointerEnter={onPointerEnter}
           onPointerLeave={onPointerLeave}
           ref={containerRef}
-          style={fillHeight ? undefined : { minHeight: height, flexBasis: plotDaForma ? height : undefined }}
+          style={
+            fillHeight
+              ? plotDaForma && shapeWidth && height > 0
+                ? { aspectRatio: shapeWidth / height }
+                : undefined
+              : { minHeight: height, flexBasis: plotDaForma ? (shapeWidth ?? height) : undefined }
+          }
         >
           {/* Sem medida ainda — SSR, aba escondida, contêiner recolhido — o
               desenho espera. Anunciar ausencia de dados ali seria mentira: eles
@@ -282,7 +310,7 @@ export function ChartFrame({
           )}
         </div>
 
-        {(legendPosition === 'bottom' || legendPosition === 'right') && legenda}
+        {(legendPosition === 'bottom' || legendPosition === 'right') && legendaNoLugar}
       </div>
 
       {nameDetail && (

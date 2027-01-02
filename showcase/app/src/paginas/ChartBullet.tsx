@@ -205,6 +205,8 @@ function codigoDasFaixas(faixas: readonly ChartGaugeSegment[]) {
 function descreverParte(parte: ChartBulletPart) {
   if (parte.kind === 'value') return `valor ${formatNumber(parte.value)}`;
   if (parte.kind === 'target') return `${parte.label ?? 'meta'} ${formatNumber(parte.value)}`;
+  if (parte.kind === 'comparison') return `${parte.label ?? 'referência'} ${formatNumber(parte.value)}`;
+  if (parte.kind === 'projection') return `${parte.label ?? 'projeção'} ${formatNumber(parte.value)}`;
 
   return `faixa ${parte.label ?? parte.index + 1}, de ${formatNumber(parte.from)} a ${formatNumber(parte.to)}${parte.current ? ', a do valor' : ''}`;
 }
@@ -216,6 +218,10 @@ const CORES: Record<string, string | undefined> = {
   'série 3': 'var(--pl-chart-series-3)',
   'série 5': 'var(--pl-chart-series-5)',
 };
+
+function marcaEm([inicio, fim]: readonly [number, number], fracao: number, label?: string) {
+  return { label, value: Number((inicio + (fim - inicio) * fracao).toFixed(2)) };
+}
 
 function origemDa(opcao: string, [inicio, fim]: readonly [number, number]) {
   return opcao === AUTOMATICO ? undefined : opcao === 'início da escala' ? inicio : (inicio + fim) / 2;
@@ -247,6 +253,10 @@ const playground = definirPlayground({
     ticks: 'major',
     tickCount: 4,
     scaleLabels: 'ticks',
+    comparison: false,
+    projection: false,
+    segmentGap: 0,
+    segmentPalette: 'series',
     showLegend: AUTOMATICO,
     legend: 'bottom',
     legendAlign: 'center',
@@ -274,6 +284,10 @@ const playground = definirPlayground({
     { tipo: 'opcoes', nome: 'intent', opcoes: ['nenhuma', 'segment', 'positive', 'warning', 'negative', 'neutral'] },
     { tipo: 'opcoes', nome: 'color', opcoes: Object.keys(CORES) },
     { tipo: 'booleano', nome: 'target' },
+    { tipo: 'booleano', nome: 'comparison' },
+    { tipo: 'booleano', nome: 'projection' },
+    { tipo: 'numero', nome: 'segmentGap', min: 0, max: 12, passo: 1 },
+    { tipo: 'opcoes', nome: 'segmentPalette', opcoes: ['series', 'tones'] },
     { tipo: 'booleano', nome: 'delta' },
     { tipo: 'booleano', nome: 'showValue' },
     { tipo: 'booleano', nome: 'valueLabel' },
@@ -300,6 +314,7 @@ const playground = definirPlayground({
           {...cenario.props}
           accent={accentDa(valores.accent)}
           color={CORES[valores.color]}
+          comparison={valores.comparison ? marcaEm(cenario.escala, 0.55, 'Ano anterior') : undefined}
           delta={valores.delta ? cenario.props.delta : undefined}
           height={valores.height === AUTOMATICO ? undefined : Number(valores.height)}
           hideTitle={valores.hideTitle}
@@ -311,11 +326,14 @@ const playground = definirPlayground({
           onHover={(parte) => parte && registrar(`onHover: ${descreverParte(parte)}`)}
           onMarkClick={valores.onMarkClick ? (parte) => registrar(`onMarkClick: ${descreverParte(parte)}`) : undefined}
           orientation={valores.orientation as ChartBulletOrientation}
+          projection={valores.projection ? marcaEm(cenario.escala, 0.9) : undefined}
           origin={origemDa(valores.origin, cenario.escala)}
           rimPosition={valores.rimPosition as ChartBulletRimPosition}
           scaleLabels={valores.scaleLabels as ChartGaugeScaleLabels}
           segmentStyle={valores.segmentStyle as ChartGaugeSegmentStyle}
           segmentUnit={valores.segmentUnit as ChartGaugeSegmentUnit}
+          segmentGap={valores.segmentGap}
+          segmentPalette={valores.segmentPalette as ChartBulletProps['segmentPalette']}
           segments={faixasNaUnidade(cenario, valores.segmentUnit as ChartGaugeSegmentUnit)}
           showLegend={valores.showLegend === AUTOMATICO ? undefined : (valores.showLegend as MarkVisibility)}
           showSegmentLabels={valores.showSegmentLabels as MarkVisibility}
@@ -362,6 +380,15 @@ const playground = definirPlayground({
       ['color', CORES[valores.color]],
       ['segments', expr(codigoDasFaixas(faixasNaUnidade(cenario, valores.segmentUnit as ChartGaugeSegmentUnit)))],
       ['segmentUnit', valores.segmentUnit, 'value'],
+      ['segmentGap', valores.segmentGap, 0],
+      ['segmentPalette', valores.segmentPalette, 'series'],
+      [
+        'comparison',
+        valores.comparison
+          ? expr(`{ value: ${marcaEm(cenario.escala, 0.55).value}, label: 'Ano anterior' }`)
+          : undefined,
+      ],
+      ['projection', valores.projection ? expr(`{ value: ${marcaEm(cenario.escala, 0.9).value} }`) : undefined],
       ['segmentStyle', valores.segmentStyle, 'rim'],
       ['rimPosition', valores.segmentStyle === 'rim' ? valores.rimPosition : undefined, 'end'],
       ['showSegmentLabels', valores.showSegmentLabels, 'hidden'],
@@ -398,7 +425,7 @@ const playground = definirPlayground({
         nivel: 'ok',
         titulo: 'Partes acionáveis',
         detalhe:
-          'role="group" com a frase no nome; valor, faixas e meta são botões numa parada só de Tab, percorridos pelas setas.',
+          'role="group" com a frase no nome; valor, faixas e marcas são botões numa parada só de Tab, percorridos pelas setas.',
       });
     } else {
       verificacoes.push({
@@ -627,6 +654,108 @@ function MetaPorVendedor() {
   );
 }
 
+const FAIXAS_EM_TONS: ChartGaugeSegment[] = [
+  { to: 1_400_000, label: 'Fraco' },
+  { to: 2_000_000, label: 'Regular' },
+  { label: 'Bom' },
+];
+
+const RECEITA = {
+  formatValue: moedaCompacta,
+  max: 2_500_000,
+  segments: FAIXAS_EM_TONS,
+  segmentPalette: 'tones',
+  segmentStyle: 'track',
+  target: { value: 2_000_000, label: 'Meta' },
+  thickness: 22,
+} as const;
+
+function EmTons() {
+  return (
+    <div style={PILHA}>
+      <ChartBullet
+        {...RECEITA}
+        comparison={{ value: 1_500_000, label: 'Ano anterior' }}
+        title="Receita"
+        value={1_720_000}
+      />
+      <ChartBullet
+        {...RECEITA}
+        comparison={{ value: 1_900_000, label: 'Ano anterior' }}
+        title="Receita da filial"
+        value={2_100_000}
+      />
+    </div>
+  );
+}
+
+function MesEmAndamento() {
+  return (
+    <div style={{ width: '100%' }}>
+      <ChartBullet
+        {...RECEITA}
+        onMarkClick={() => {}}
+        projection={{ value: 1_860_000 }}
+        title="Receita até o dia 18"
+        value={1_150_000}
+      />
+    </div>
+  );
+}
+
+function EmBlocos() {
+  return (
+    <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', width: '100%' }}>
+      {[
+        { nome: 'Loja A', valor: 1_900_000, projecao: 2_100_000 },
+        { nome: 'Loja B', valor: 1_200_000, projecao: 1_500_000 },
+      ].map(({ nome, projecao, valor }) => (
+        <ChartBullet
+          formatValue={moedaCompacta}
+          height={320}
+          key={nome}
+          max={2_500_000}
+          orientation="vertical"
+          projection={{ value: projecao }}
+          segmentGap={4}
+          segments={FAIXAS_EM_TONS}
+          segmentPalette="tones"
+          segmentStyle="track"
+          target={{ value: 2_000_000, label: 'Meta' }}
+          title={nome}
+          value={valor}
+        />
+      ))}
+    </div>
+  );
+}
+
+function MarcasNoCompacto() {
+  return (
+    <div style={PILHA}>
+      {[
+        { nome: 'Norte', valor: 1_400_000, anterior: 1_200_000, projecao: 1_800_000 },
+        { nome: 'Sul', valor: 2_100_000, anterior: 1_900_000, projecao: 2_300_000 },
+      ].map(({ anterior, nome, projecao, valor }) => (
+        <ChartBullet
+          comparison={{ value: anterior, label: 'Ano anterior' }}
+          formatValue={moedaCompacta}
+          key={nome}
+          max={2_500_000}
+          projection={{ value: projecao }}
+          segmentGap={2}
+          segmentPalette="tones"
+          segments={FAIXAS_EM_TONS}
+          size="compact"
+          target={{ value: 2_000_000 }}
+          title={nome}
+          value={valor}
+        />
+      ))}
+    </div>
+  );
+}
+
 /* ---- Variantes e modos ----------------------------------------------------------------------------------------- */
 
 const CODIGO_DAS_VARIANTES = `<ChartBullet title="SLA de atendimento" value={87.4} max={100} segments={faixasDoSla} target={{ value: 95 }} indicator="fill" />
@@ -744,6 +873,47 @@ export const pagina: Pagina = {
 />`,
     },
     {
+      titulo: 'Faixas em tons e segunda marca',
+      descricao:
+        'segmentPalette="tones" pinta as faixas em tons de um matiz, a primeira mais forte, e deixa a barra na cor do texto. comparison é o losango vazado.',
+      largo: true,
+      Previa: EmTons,
+      codigo: `<ChartBullet
+  title="Receita"
+  value={1720000}
+  max={2500000}
+  segments={faixas}
+  segmentPalette="tones"
+  segmentStyle="track"
+  thickness={22}
+  target={{ value: 2000000, label: 'Meta' }}
+  comparison={{ value: 1500000, label: 'Ano anterior' }}
+/>`,
+    },
+    {
+      titulo: 'Período em andamento, com projeção',
+      descricao:
+        'projection é o valor calculado pelo produto para o fim do período: hachura do realizado até ele, e uma linha sob o número.',
+      largo: true,
+      Previa: MesEmAndamento,
+      codigo: `<ChartBullet {...receita} title="Receita até o dia 18" value={1150000} projection={{ value: 1860000 }}
+  onMarkClick={abrirDetalhe} />`,
+    },
+    {
+      titulo: 'Em pé, em blocos',
+      descricao: 'segmentGap separa as faixas, cortando trilho, faixas e barra, também na vertical.',
+      Previa: EmBlocos,
+      codigo: `<ChartBullet {...loja} orientation="vertical" height={320} segmentGap={4} segmentStyle="track"
+  projection={{ value: 2100000 }} />`,
+    },
+    {
+      titulo: 'Marcas no compacto',
+      descricao: 'Sem os rótulos: a segunda marca e a projeção ficam no desenho, no balão e no texto acessível.',
+      Previa: MarcasNoCompacto,
+      codigo: `<ChartBullet {...loja} size="compact" segmentGap={2}
+  comparison={{ value: 1200000, label: 'Ano anterior' }} projection={{ value: 1800000 }} />`,
+    },
+    {
       titulo: 'Barra na cor da faixa',
       descricao:
         'Com intent="segment", a barra assume a cor da faixa em que o valor caiu. Um color informado vence. Cinco faixas, com o ideal no meio.',
@@ -787,7 +957,7 @@ export const pagina: Pagina = {
     {
       titulo: 'Legenda nos lados e com o ponteiro',
       descricao:
-        'legend diz o lado e showLegend, quando. Em onHover, o lugar da legenda fica reservado; onde não há hover, ela fica à vista. Ao lado e em figura estreita, desce para baixo. Passar na entrada realça a faixa.',
+        'legend diz o lado e showLegend, quando. Em onHover, a legenda escondida não ocupa lugar, e a altura da figura é a mesma nos dois estados; onde não há hover, ela fica à vista. Ao lado e em figura estreita, desce para baixo. Passar na entrada realça a faixa.',
       largo: true,
       Previa: Legendas,
       codigo: `<ChartBullet {...sla} legend="top" legendAlign="left" />
@@ -798,12 +968,13 @@ export const pagina: Pagina = {
     {
       titulo: 'Partes clicáveis',
       descricao:
-        'Com onMarkClick, o valor, cada faixa e a meta viram botões numa parada só de Tab. No toque, o primeiro toque fixa a parte e o segundo a ativa.',
+        'Com onMarkClick, o valor, cada faixa e cada marca viram botões numa parada só de Tab. No toque, o primeiro toque fixa a parte e o segundo a ativa.',
       Previa: PartesClicaveis,
       codigo: `const [ativada, setAtivada] = useState(null);
 
 <ChartBullet {...sla} legend="bottom" onMarkClick={setAtivada} title="SLA de atendimento" />
-// { kind: 'value', value } | { kind: 'segment', index, label, from, to, current } | { kind: 'target', label, value }`,
+// { kind: 'value', value } | { kind: 'segment', index, label, from, to, current }
+// | { kind: 'target' | 'comparison' | 'projection', label, value }`,
     },
     {
       titulo: 'Menor é melhor, com ponteiro',
@@ -974,7 +1145,7 @@ export const pagina: Pagina = {
     },
     {
       teclas: ['←', '→', '↑', '↓'],
-      acao: 'Com onMarkClick, andam entre o valor, as faixas e a meta: → e ↓ avançam na horizontal; → e ↑, na vertical.',
+      acao: 'Com onMarkClick, andam entre o valor, a projeção, as faixas, a meta e a segunda marca: → e ↓ avançam na horizontal; → e ↑, na vertical.',
     },
     { teclas: ['Home', 'End'], acao: 'Vão à primeira e à última parte.' },
     { teclas: ['Enter', 'Espaço'], acao: 'Ativam a parte com foco.' },
@@ -1071,6 +1242,24 @@ export const pagina: Pagina = {
       tipo: "'value' | 'percentOfTarget'",
       padrao: "'value'",
       descricao: 'Leitura no valor ou no atingimento da meta.',
+    },
+    {
+      nome: 'comparison',
+      tipo: '{ value: number; label?: string }',
+      descricao: "Segunda marca: losango vazado no meio da barra. Não muda a escala. Nome padrão 'Referência'.",
+    },
+    {
+      nome: 'projection',
+      tipo: '{ value: number; label?: string }',
+      descricao:
+        "Do valor até a projeção: hachura com contorno tracejado e traço no fim. Nome padrão 'Projeção no fim do período'.",
+    },
+    { nome: 'segmentGap', tipo: 'number', padrao: '0', descricao: 'Vão entre as faixas, em px.' },
+    {
+      nome: 'segmentPalette',
+      tipo: "'series' | 'tones'",
+      padrao: "'series'",
+      descricao: 'tones: um matiz (accent, ou a cor do texto), da primeira faixa, mais forte, à última.',
     },
     { nome: 'showValue', tipo: 'boolean', padrao: 'true', descricao: 'O número acima da barra.' },
     {

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { formatCurrency, formatNumber } from '../../../utils/formatters';
 import { ChartGauge, type ChartGaugeProps, type ChartGaugeSegment } from './ChartGauge';
 import styles from './ChartGauge.module.css';
@@ -338,5 +338,193 @@ describe('ChartGauge', () => {
 
       expect(document.querySelector(`.${styles.fill}`)).toHaveAttribute('fill', 'var(--pl-chart-positive)');
     });
+  });
+});
+
+describe('ChartGauge: partes, vão, cores e legenda', () => {
+  beforeEach(() => {
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 360 });
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, value: 240 });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
+    Reflect.deleteProperty(HTMLElement.prototype, 'clientHeight');
+  });
+
+  const hit = (part: number | 'value' | 'target') =>
+    document.querySelector<SVGElement>(`.${styles.hits} [data-part="${part}"]`)!;
+  const tooltip = () => document.querySelector('[class*="tooltip"]');
+  const over = (node: Element) => {
+    fireEvent.pointerMove(node, { clientX: 10, clientY: 10 });
+    fireEvent.mouseEnter(node);
+  };
+  const fill = () => document.querySelector(`.${styles.fill}`)!.getAttribute('fill');
+  const paths = () => [...document.querySelectorAll('svg path')].map((path) => path.getAttribute('d'));
+
+  it('sem as propriedades novas, continua medidor sem botões, vão, recorte de linha ou legenda', () => {
+    render(sla());
+
+    expect(screen.getByRole('meter')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(byClass(styles.track)).toHaveLength(1);
+    expect(byClass(styles.separator)).toHaveLength(2);
+  });
+
+  it('cada parte responde sozinha, com balão próprio, e atenua as demais', () => {
+    const onHover = vi.fn();
+    render(sla({ onHover }));
+
+    over(hit(0));
+    expect(onHover).toHaveBeenLastCalledWith({
+      current: false,
+      from: 0,
+      index: 0,
+      kind: 'segment',
+      label: 'Crítico',
+      to: 80,
+    });
+    fireEvent.mouseLeave(hit(0));
+    expect(onHover).toHaveBeenLastCalledWith(null);
+
+    over(hit('target'));
+    expect(onHover).toHaveBeenLastCalledWith({ kind: 'target', label: undefined, value: 95 });
+    expect(byClass(styles.segmentDimmed)).toHaveLength(3);
+    fireEvent.mouseLeave(hit('target'));
+
+    over(hit('value'));
+    expect(onHover).toHaveBeenLastCalledWith({ kind: 'value', value: 87.4 });
+    expect(tooltip()).toHaveTextContent('Valor87,4%');
+  });
+
+  it('realça a parte mesmo sem onHover nem onMarkClick', () => {
+    render(sla());
+    over(hit('value'));
+
+    expect(byClass(styles.segmentDimmed)).toHaveLength(3);
+    expect(byClass(styles.dimmed).length).toBeGreaterThan(0);
+  });
+
+  it('com onMarkClick é um grupo de botões com uma parada de Tab, percorrido pelas setas', () => {
+    const onMarkClick = vi.fn();
+    render(sla({ delta: undefined, onMarkClick }));
+    const group = screen.getByRole('group', { name: 'SLA de atendimento: 87,4%, faixa Atenção, meta 95%' });
+    const value = within(group).getByRole('button', { name: /^Valor:/ });
+    const first = within(group).getByRole('button', { name: 'Faixa Crítico, 0% a 80%' });
+    const target = within(group).getByRole('button', { name: /^Meta: 95%/ });
+
+    expect(screen.queryByRole('meter')).not.toBeInTheDocument();
+    expect(group).not.toHaveAttribute('aria-valuenow');
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .filter((node) => node.getAttribute('tabindex') === '0'),
+    ).toEqual([value]);
+
+    act(() => value.focus());
+    fireEvent.keyDown(value, { key: 'ArrowRight' });
+    expect(first).toHaveFocus();
+    fireEvent.keyDown(first, { key: 'End' });
+    expect(target).toHaveFocus();
+    fireEvent.keyDown(target, { key: 'Enter' });
+    expect(onMarkClick).toHaveBeenLastCalledWith({ kind: 'target', label: undefined, value: 95 });
+    fireEvent.keyDown(target, { key: 'Home' });
+    expect(value).toHaveFocus();
+    fireEvent.keyDown(value, { key: ' ' });
+    expect(onMarkClick).toHaveBeenLastCalledWith({ kind: 'value', value: 87.4 });
+    fireEvent.click(first);
+    expect(onMarkClick).toHaveBeenLastCalledWith(expect.objectContaining({ index: 0, kind: 'segment' }));
+  });
+
+  it('carregando ou sem dado continua imagem, mesmo com onMarkClick', () => {
+    const { rerender } = render(sla({ loading: true, onMarkClick: vi.fn() }));
+    expect(screen.getByRole('img')).toBeInTheDocument();
+
+    rerender(sla({ onMarkClick: vi.fn(), value: null }));
+    expect(screen.getByRole('img')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('no toque, o primeiro realça e o segundo na mesma parte clica', () => {
+    const onMarkClick = vi.fn();
+    render(sla({ onMarkClick }));
+    const node = hit(0).querySelector('path')!;
+    const tap = () => {
+      fireEvent.pointerDown(node, { isPrimary: true, pointerType: 'touch' });
+      fireEvent.pointerUp(node, { isPrimary: true, pointerType: 'touch' });
+      fireEvent.click(node);
+    };
+
+    tap();
+    expect(onMarkClick).not.toHaveBeenCalled();
+    expect(tooltip()).toHaveTextContent('Crítico');
+    tap();
+    expect(onMarkClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('em rim o arco responde como valor e a linha como faixa; em track o arco é a faixa', () => {
+    const { rerender } = render(sla({ segmentStyle: 'rim' }));
+
+    expect(hit('value').querySelectorAll('path')).toHaveLength(1);
+    rerender(sla({ segmentStyle: 'track' }));
+    expect(hit('value').querySelectorAll('path')).toHaveLength(0);
+  });
+
+  it('com intent segment pinta o arco pela faixa do valor; color vence, e colorBySegment vence color', () => {
+    const { rerender } = render(sla({ intent: 'segment' }));
+    expect(fill()).toBe('var(--pl-chart-warning)');
+
+    rerender(sla({ color: '#123456', intent: 'segment' }));
+    expect(fill()).toBe('#123456');
+
+    rerender(sla({ color: '#123456', colorBySegment: true }));
+    expect(fill()).toBe('var(--pl-chart-warning)');
+  });
+
+  it('com segmentGap separa o trilho em blocos, sem linhas divisórias, e ignora sem faixas ou em hidden', () => {
+    const { rerender } = render(sla({ segmentGap: 4 }));
+    expect(byClass(styles.track)).toHaveLength(3);
+    expect(byClass(styles.separator)).toHaveLength(0);
+
+    rerender(sla({ segmentGap: 4, segmentStyle: 'rim' }));
+    expect(byClass(styles.track)).toHaveLength(3);
+    expect(byClass(styles.separator)).toHaveLength(0);
+    expect(document.querySelectorAll('clipPath')).toHaveLength(2);
+
+    rerender(sla({ segmentGap: 4, segmentStyle: 'hidden' }));
+    expect(byClass(styles.track)).toHaveLength(1);
+
+    rerender(sla({ segmentGap: 4, segments: [] }));
+    expect(byClass(styles.track)).toHaveLength(1);
+    expect(paths().some((d) => d?.includes('NaN'))).toBe(false);
+  });
+
+  it('mostra a legenda pelo lado informado, e showLegend ou none decidem', () => {
+    const { rerender } = render(sla({ legend: 'bottom' }));
+    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(3);
+
+    rerender(sla({ showLegend: 'visible' }));
+    expect(screen.getByRole('list')).toBeInTheDocument();
+
+    rerender(sla({ legend: 'bottom', showLegend: 'onHover' }));
+    expect(screen.getByRole('list').closest('[data-chart-legend-slot]')).not.toBeNull();
+
+    rerender(sla({ legend: 'bottom', showLegend: 'hidden' }));
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+
+    rerender(sla({ legend: 'none', showLegend: 'visible' }));
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
+
+  it('a entrada da legenda realça a faixa, abre o balão dela e avisa', () => {
+    const onHover = vi.fn();
+    render(sla({ legend: 'bottom', onHover }));
+    const entry = within(screen.getByRole('list')).getByText('Bom').closest('li')!;
+
+    fireEvent.pointerEnter(entry, { clientX: 5, clientY: 5 });
+    expect(onHover).toHaveBeenLastCalledWith(expect.objectContaining({ index: 2, kind: 'segment' }));
+    expect(tooltip()).toHaveTextContent('Bom');
+    fireEvent.pointerLeave(screen.getByRole('list'));
+    expect(onHover).toHaveBeenLastCalledWith(null);
   });
 });

@@ -9,6 +9,7 @@ import {
   fitCenterText,
   ringDiameter,
   useChartMetrics,
+  useLegendReveal,
   useRingFit,
   useMarkNavigation,
   useSeriesToggle,
@@ -18,6 +19,7 @@ import {
   type ChartHoverDetails,
   type ChartLegendAlign,
   type ChartLegendPosition,
+  type MarkVisibility,
   type ChartCardProps,
   type ChartRootProps,
 } from '../core';
@@ -62,6 +64,11 @@ export interface ChartRadialProps extends Omit<ChartRootProps, 'hidden'>, ChartC
   palette?: ChartPalette;
   /** Valor no centro. Ele reserva o proprio espaco, ate metade do raio: com muitos aneis, quem cede e a espessura deles. */
   showCenter?: boolean;
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é `visible`. Em
+   * `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, o desenho ocupa o lugar.
+   */
+  showLegend?: MarkVisibility;
   /** Botao "Ver como tabela". Sem a prop, vale o do `ChartsProvider`, ligado por padrao. */
   showTableToggle?: boolean;
   /** Balao com o detalhe do que esta sob o ponteiro. Desligue para nao mostrar nada alem do `<title>` nativo. */
@@ -102,6 +109,7 @@ export function ChartRadial({
   onMarkClick,
   palette,
   showCenter = true,
+  showLegend = 'visible',
   showTableToggle,
   showTooltip = true,
   startAngle = 0,
@@ -112,7 +120,14 @@ export function ChartRadial({
   ...root
 }: ChartRadialProps) {
   const { font, height: alturaMedida, radius: raioDoCanto, ref, width } = useChartMetrics();
-  const { fillHeight, value: alturaDoDesenho } = chartHeight(height, alturaMedida);
+  const { fillHeight, value: alturaBase } = chartHeight(height, alturaMedida);
+  const revelacao = useLegendReveal({
+    fillHeight,
+    hasLegend: tracks.length > 1,
+    position: tracks.length > 1 ? legend : 'none',
+    showLegend,
+  });
+  const alturaDoDesenho = alturaBase + revelacao.extraHeight;
   const { isHidden, toggle } = useSeriesToggle({
     defaultHidden,
     hidden,
@@ -218,14 +233,14 @@ export function ChartRadial({
     label: anel.label,
     value: valido(anel) ? formatValue(anel.value) : undefined,
   }));
-  const posicaoDaLegenda = tracks.length > 1 ? legend : 'none';
   const removed = useRingFit({
     center: valorDoCentroPedido === undefined ? undefined : { innerShare: 0.5, value: valorDoCentroPedido },
     fillHeight,
     font,
     height: alturaDoDesenho,
     legend: entradasDaLegenda,
-    legendPosition: posicaoDaLegenda,
+    legendPosition: revelacao.position,
+    reveal: revelacao,
     width,
   });
   const valorDoCentro = removed.has('centerText') ? undefined : valorDoCentroPedido;
@@ -262,7 +277,8 @@ export function ChartRadial({
       height={alturaDoDesenho}
       legend={entradasDaLegenda}
       legendAlign={legendAlign}
-      legendPosition={removed.has('legend') ? 'none' : posicaoDaLegenda}
+      legendPosition={removed.has('legend') ? 'none' : revelacao.position}
+      legendReveal={revelacao}
       onHighlightSeries={realcarAnel}
       onToggleSeries={alternarAnel}
       root={root}

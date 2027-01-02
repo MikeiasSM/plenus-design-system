@@ -54,6 +54,7 @@ const playground = definirPlayground({
     lacuna: false,
     legend: 'bottom',
     legendAlign: 'center',
+    showLegend: 'visible',
     xAxis: 'visible',
     yAxis: 'visible',
     accent: 'nenhuma',
@@ -69,6 +70,7 @@ const playground = definirPlayground({
     { tipo: 'booleano', nome: 'includeZero' },
     { tipo: 'booleano', nome: 'lacuna' },
     { tipo: 'opcoes', nome: 'legend', opcoes: ['top', 'right', 'bottom', 'left', 'none'] },
+    { tipo: 'opcoes', nome: 'showLegend', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
     { tipo: 'opcoes', nome: 'xAxis', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'yAxis', opcoes: VISIBILIDADES },
@@ -87,6 +89,7 @@ const playground = definirPlayground({
         includeZero={valores.includeZero}
         legend={valores.legend as ChartLegendPosition}
         legendAlign={valores.legendAlign as ChartLegendAlign}
+        showLegend={valores.showLegend as MarkVisibility}
         onHiddenChange={(ocultas) => registrar(`onHiddenChange: [${ocultas.join(', ')}]`)}
         onHover={(categoria) =>
           registrar(`onHover: ${categoria ? `${categoria.category} (${categoria.index})` : null}`)
@@ -114,6 +117,7 @@ const playground = definirPlayground({
       ['includeZero', valores.includeZero, true],
       ['legend', valores.legend, 'bottom'],
       ['legendAlign', valores.legendAlign, 'center'],
+      ['showLegend', valores.showLegend, 'visible'],
       ['xAxis', valores.xAxis, 'visible'],
       ['yAxis', valores.yAxis, 'visible'],
       ['accent', accentDa(valores.accent)],
@@ -411,6 +415,31 @@ exportChart(ref.current, { format: 'png', fileName: 'atendimentos' });`,
 />`,
     },
     {
+      titulo: 'Legenda no hover',
+      descricao:
+        'Com showLegend="onHover", o desenho ocupa o lugar da legenda até o ponteiro ou o foco chegarem ao gráfico. A altura da figura não muda, e em tela de toque a legenda fica à vista.',
+      Previa: () => (
+        <div style={{ width: '100%' }}>
+          <ChartLine
+            categories={MESES}
+            formatValue={formatarCompacto}
+            legend="right"
+            series={COMPOSICAO.slice(0, 2)}
+            showLegend="onHover"
+            title="Faturamento por origem"
+          />
+        </div>
+      ),
+      codigo: `<ChartLine
+  title="Faturamento por origem"
+  categories={meses}
+  series={series}
+  legend="right"
+  showLegend="onHover"
+  formatValue={formatarCompacto}
+/>`,
+    },
+    {
       titulo: 'Linha reta, marcadores visíveis',
       descricao: 'Uma série só dispensa a legenda: o título já a nomeia.',
       Previa: () => (
@@ -673,6 +702,13 @@ const cores = resolveSeriesColors([{}, {}]);
       tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
       padrao: "'bottom'",
       descricao: 'Posição da legenda, que aparece a partir de duas séries.',
+    },
+    {
+      nome: 'showLegend',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible'",
+      descricao:
+        'Quando a legenda aparece. Escondida, não reserva lugar: o desenho o ocupa. Em onHover, revela com o ponteiro ou o foco no gráfico, sem mudar a altura da figura. legend="none" vence.',
     },
     {
       nome: 'legendAlign',

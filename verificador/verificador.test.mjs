@@ -373,4 +373,171 @@ describe('pl-verificar', () => {
     const achados = verificar(Object.keys(arquivos), regras, (a) => arquivos[a], { desligar: ['html-cru'] });
     expect(achados.map((a) => [a.regra, a.excecao])).toEqual([['html-cru', 'configuracao']]);
   });
+
+  const grafico = (jsx) => rodar({ 'src/App.tsx': `${ESTILOS}${jsx}` }).regras;
+
+  it('acusa `showLegend` junto de `legend="none"`, e só com valores escritos', () => {
+    expect(grafico('const a = <ChartBar legend="none" showLegend="onHover" />;')).toEqual(['legenda-sem-efeito']);
+    expect(grafico("const a = <ChartPie legend={'none'} showLegend={'visible'} />;")).toEqual(['legenda-sem-efeito']);
+    expect(
+      grafico(
+        'const a = [<ChartBar legend="none" showLegend="hidden" />, <ChartBar legend="none" showLegend={quando} />, <ChartBar legend="top" showLegend="onHover" />, <ChartWaterfall legend="none" showLegend="visible" />];',
+      ),
+    ).toEqual([]);
+  });
+
+  it('acusa a série desligada sem legenda na tela, uma vez por gráfico', () => {
+    expect(grafico('const a = <ChartLine showLegend="hidden" legend="none" defaultHidden={[\'Meta\']} />;')).toEqual([
+      'serie-sem-volta',
+    ]);
+    expect(grafico('const a = <ChartDonut legend="none" defaultHidden={[\'Outros\']} />;')).toEqual([
+      'serie-sem-volta',
+    ]);
+    expect(grafico('const a = <ChartMap regions={r} showLegend="hidden" defaultHiddenClasses={[0]} />;')).toEqual([
+      'serie-sem-volta',
+    ]);
+    expect(
+      grafico(
+        'const a = [<ChartLine showLegend="hidden" defaultHidden={[]} />, <ChartLine showLegend="hidden" defaultHidden={ocultas} />, <ChartLine showLegend="onHover" defaultHidden={[\'Meta\']} />];',
+      ),
+    ).toEqual([]);
+  });
+
+  it('acusa `segmentGap` sem faixas desenhadas no ChartGauge e no ChartBullet', () => {
+    expect(grafico('const a = <ChartGauge segments={faixas} segmentStyle="hidden" segmentGap={2} />;')).toEqual([
+      'vao-sem-efeito',
+    ]);
+    expect(grafico('const a = <ChartBullet value={1} segmentGap={2} />;')).toEqual(['vao-sem-efeito']);
+    expect(
+      grafico(
+        'const a = [<ChartBullet segments={faixas} segmentGap={2} />, <ChartGauge {...props} segmentGap={2} />, <ChartGauge segmentGap={0} />, <ChartGauge segmentGap={vao} />];',
+      ),
+    ).toEqual([]);
+  });
+
+  it('acusa `intent="segment"` vencido por outra propriedade', () => {
+    expect(grafico('const a = <ChartGauge segments={faixas} intent="segment" color="red" />;')).toContain(
+      'cor-sem-efeito',
+    );
+    expect(grafico('const a = <ChartBullet segments={faixas} intent="segment" segmentPalette="tones" />;')).toEqual([
+      'cor-sem-efeito',
+    ]);
+    expect(
+      grafico(
+        'const a = [<ChartBullet segments={faixas} intent="segment" />, <ChartBullet segments={faixas} intent="positive" segmentPalette="tones" />, <ChartGauge segments={faixas} intent="segment" colorBySegment />];',
+      ),
+    ).toEqual([]);
+  });
+
+  it('não acusa a cor que pode faltar nem o que um espalhamento posterior pode trocar', () => {
+    expect(
+      grafico(
+        `const a = [<ChartGauge segments={f} intent="segment" color={cor} />,
+          <ChartGauge segments={f} intent="segment" color={alerta ? 'red' : undefined} />,
+          <ChartBar legend="none" showLegend="visible" {...props} />,
+          <ChartBullet {...props} intent="segment" />,
+          <ChartLine legend="none" defaultHidden={['Meta']} hidden={fora} onHiddenChange={setFora} />];`,
+      ),
+    ).toEqual([]);
+  });
+
+  it('acusa a cor da faixa sem faixas, e não a cor de reserva do `colorBySegment`', () => {
+    expect(grafico('const a = <ChartBullet value={1} intent="segment" />;')).toEqual(['cor-sem-efeito']);
+    expect(
+      grafico('const a = <ChartGauge segments={f} value={1} colorBySegment color="var(--pl-color-primary)" />;'),
+    ).not.toContain('cor-sem-efeito');
+  });
+
+  it('não acusa a função de outro lugar nem a série que o espalhamento pode controlar', () => {
+    const estado = 'const [h, setH] = useState(false)';
+    expect(
+      grafico(`function A() {
+        ${estado}
+        const entrar = () => buscar()
+        const alternar = () => { setH(!h) }
+        return <div onMouseEnter={entrar}><ChartBar legend={h ? 'top' : 'none'} /></div>
+      }`),
+    ).toEqual([]);
+    expect(
+      grafico(`function P() { ${estado}; const entrar = () => setH(true); return <div onMouseEnter={entrar} />; }
+      function T() { ${estado}; const entrar = () => buscar(); return <div onMouseEnter={entrar}><ChartBar legend={h ? 'top' : 'none'} /></div>; }`),
+    ).toEqual([]);
+    expect(
+      grafico(`function A() {
+        ${estado}
+        const entrar = () => {
+          if (ativo) { buscar(); }
+          setH(true);
+        };
+        return <div onMouseEnter={entrar}><ChartBar legend={h ? 'top' : 'none'} /></div>;
+      }`),
+    ).toEqual(['legenda-a-mao']);
+    expect(grafico('const A = (p) => <ChartLine {...p} legend="none" defaultHidden={[1]} />;')).toEqual([]);
+  });
+
+  it('a barra de rolagem não se confunde com rótulo, tipo, texto, comentário nem com um eixo só', () => {
+    const codigo = `const r = { scrollbarWidth: 'Largura da barra', scrollbarColor: 'Cor da barra' };
+      interface O { scrollbarWidth: 'thin' | 'none' }
+      const e = "style={{ scrollbarWidth: 'none' }}";`;
+    expect(grafico(codigo)).toEqual([]);
+    expect(grafico("const s = { scrollbarColor: 'var(--pl-color-border) transparent' };")).toEqual([
+      'barra-de-rolagem',
+    ]);
+    expect(rodar({ 'a.scss': '.a { color: inherit; }\n// &::-webkit-scrollbar { display: none; }' }).regras).toEqual(
+      [],
+    );
+    expect(
+      rodar({ 'a.css': '.g::-webkit-scrollbar:horizontal { height: 0; }' }).achados.map((a) =>
+        a.mensagem.includes('escondida'),
+      ),
+    ).toEqual([false]);
+  });
+
+  it('a alternativa da série sem volta inclui o lado quando `legend` é `none`', () => {
+    const mensagem = (jsx) => rodar({ 'src/App.tsx': `${ESTILOS}const a = ${jsx};` }).achados[0].mensagem;
+    expect(mensagem('<ChartLine legend="none" defaultHidden={[1]} />')).toContain('`legend` com o lado');
+    expect(mensagem('<ChartLine showLegend="hidden" defaultHidden={[1]} />')).not.toContain('com o lado');
+  });
+
+  it('a legenda à mão vale no próprio gráfico e por função com nome, e não fora do elemento nem só para trocar o lado', () => {
+    const estado = 'const [h, setH] = useState(false);';
+    expect(
+      grafico(
+        `function A() { ${estado} return <ChartBar onMouseEnter={() => setH(true)} legend={h ? 'top' : 'none'} />; }`,
+      ),
+    ).toEqual(['legenda-a-mao']);
+    expect(
+      grafico(
+        `function A() { ${estado} const entrar = () => setH(true); return <div onMouseOver={entrar}><ChartBar legend={h === true ? 'top' : 'none'} /></div>; }`,
+      ),
+    ).toEqual(['legenda-a-mao']);
+    expect(
+      grafico(
+        `function A() { ${estado} return <div><ChartBar legend={h ? 'top' : 'none'} /></div>; }
+         function B() { ${estado} return <div onMouseEnter={() => setH(true)}><ChartBar legend={h ? 'right' : 'bottom'} /></div>; }`,
+      ),
+    ).toEqual([]);
+  });
+
+  it('acusa a legenda alternada por estado de ponteiro do elemento em volta', () => {
+    const tela = (jsx) =>
+      grafico(
+        `function A() { const [sobre, setSobre] = useState(false); const [aberto] = useState(false); return ${jsx}; }`,
+      );
+
+    expect(
+      tela("<div onMouseEnter={() => setSobre(true)}><div /><ChartBar legend={sobre ? 'bottom' : 'none'} /></div>"),
+    ).toEqual(['legenda-a-mao']);
+    expect(
+      tela(
+        "<Card onPointerEnter={() => setSobre(true)}><ChartGauge showLegend={!sobre ? 'hidden' : 'visible'} /></Card>",
+      ),
+    ).toEqual(['legenda-a-mao']);
+    expect(
+      tela("<div><span onMouseEnter={() => setSobre(true)} /><ChartBar legend={sobre ? 'top' : 'none'} /></div>"),
+    ).toEqual([]);
+    expect(
+      tela("<div onMouseEnter={() => setSobre(true)}><ChartBar legend={aberto ? 'top' : 'none'} /></div>"),
+    ).toEqual([]);
+  });
 });

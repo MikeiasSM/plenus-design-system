@@ -2,6 +2,7 @@ export { ChartGauge } from './ChartGauge';
 export type {
   ChartGaugeDelta,
   ChartGaugeIndicator,
+  ChartGaugePart,
   ChartGaugeProps,
   ChartGaugeScaleLabels,
   ChartGaugeSegment,

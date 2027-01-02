@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type SyntheticEvent } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { blockRepeatedPress } from '../../../utils/press/press';
 import styles from './Chart.module.css';
 
@@ -62,6 +62,12 @@ function markFrom(event: SyntheticEvent) {
   return (event.target as Element).closest?.('[data-mark]') ?? null;
 }
 
+function centerOf(mark: Element): ChartAnchorPoint {
+  const box = mark.getBoundingClientRect();
+
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+}
+
 function positionFrom(event: SyntheticEvent): MarkPosition | null {
   const mark = markFrom(event)?.getAttribute('data-mark');
   const [row, column] = mark?.split(':').map(Number) ?? [];
@@ -93,9 +99,26 @@ function neighbor(present: readonly MarkPosition[], from: MarkPosition, { column
 export function useMarkNavigation({ linear, onActivate, onFocusMark, present }: MarkNavigationOptions) {
   const [tabStop, setTabStop] = useState<string | null>(null);
   const [tooltipAnchor, setTooltipAnchor] = useState<ChartAnchorPoint>();
+  const anchored = useRef<Element | null>(null);
   const interactive = onActivate !== undefined;
   const keys = present.map(keyOf);
   const stop = tabStop !== null && keys.includes(tabStop) ? tabStop : keys[0];
+
+  // A marca em foco pode andar depois do foco, como na passagem da legenda `onHover`: o balao vai com ela.
+  const follow = useCallback(() => {
+    if (!anchored.current?.isConnected) {
+      return;
+    }
+
+    const next = centerOf(anchored.current);
+    setTooltipAnchor((current) =>
+      current && (Math.abs(next.x - current.x) >= 0.5 || Math.abs(next.y - current.y) >= 0.5) ? next : current,
+    );
+  }, []);
+
+  useLayoutEffect(() => {
+    follow();
+  });
 
   function move(event: KeyboardEvent<SVGElement>, to: MarkPosition | undefined) {
     event.preventDefault();
@@ -137,10 +160,14 @@ export function useMarkNavigation({ linear, onActivate, onFocusMark, present }: 
 
   return {
     /** Ancora o balao fora das marcas, como na entrada da legenda; `undefined` o solta. */
-    anchorTooltip: setTooltipAnchor,
+    anchorTooltip: (anchor: ChartAnchorPoint | undefined) => {
+      anchored.current = null;
+      setTooltipAnchor(anchor);
+    },
     groupProps: interactive
       ? {
           onBlur: () => {
+            anchored.current = null;
             setTooltipAnchor(undefined);
             onFocusMark?.(null);
           },
@@ -154,8 +181,8 @@ export function useMarkNavigation({ linear, onActivate, onFocusMark, present }: 
           onFocus: (event: SyntheticEvent) => {
             const position = positionFrom(event);
             if (position) {
-              const box = markFrom(event)!.getBoundingClientRect();
-              setTooltipAnchor({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
+              anchored.current = markFrom(event)!;
+              setTooltipAnchor(centerOf(anchored.current));
               setTabStop(keyOf(position));
               onFocusMark?.(position);
             }

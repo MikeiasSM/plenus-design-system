@@ -16,6 +16,7 @@ import {
   axisOf,
   rightAxisVisibility,
   useCartesianLayout,
+  useLegendReveal,
   chartHeight,
   linePath,
   markShown,
@@ -111,6 +112,11 @@ export interface ChartLineProps extends Omit<ChartRootProps, 'hidden'>, ChartCar
   showDataLabels?: MarkVisibility;
   /** Pontos de cada valor: sempre, nunca, ou so os da serie mais proxima do ponteiro. */
   showDots?: MarkVisibility;
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é `visible`. Em
+   * `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, o desenho ocupa o lugar.
+   */
+  showLegend?: MarkVisibility;
   /** Botao "Ver como tabela". Sem a prop, vale o do `ChartsProvider`, ligado por padrao. */
   showTableToggle?: boolean;
   /**
@@ -158,6 +164,7 @@ export function ChartLine({
   series,
   showDataLabels = 'hidden',
   showDots = 'onHover',
+  showLegend = 'visible',
   showTableToggle,
   showTooltip = true,
   title,
@@ -171,7 +178,14 @@ export function ChartLine({
   ...root
 }: ChartLineProps) {
   const { font, height: alturaMedida, ref, width } = useChartMetrics();
-  const { fillHeight, value: alturaDoDesenho } = chartHeight(height, alturaMedida);
+  const { fillHeight, value: alturaBase } = chartHeight(height, alturaMedida);
+  const revelacao = useLegendReveal({
+    fillHeight,
+    hasLegend: series.length + validReferences(references).length > 1,
+    position: legend,
+    showLegend,
+  });
+  const alturaDoDesenho = alturaBase + revelacao.extraHeight;
   const { isHidden, isOutOfScale, toggle } = useSeriesToggle({
     defaultHidden,
     hidden,
@@ -223,7 +237,13 @@ export function ChartLine({
   ];
 
   const { axisReveal, margins, plot, removed, rotation } = useCartesianLayout({
-    decomposition: { fillHeight, legend: entradasDaLegenda, legendPosition: legend, valueAxes: ['yRight', 'y'] },
+    decomposition: {
+      fillHeight,
+      legend: entradasDaLegenda,
+      legendPosition: revelacao.position,
+      reveal: revelacao,
+      valueAxes: ['yRight', 'y'],
+    },
     axisTitles: { x: xAxisTitle, y: yAxisTitle, yRight: yAxisRightTitle },
     bottomLabels: categories,
     font,
@@ -341,7 +361,8 @@ export function ChartLine({
       height={alturaDoDesenho}
       legend={entradasDaLegenda}
       legendAlign={legendAlign}
-      legendPosition={legend}
+      legendPosition={revelacao.position}
+      legendReveal={revelacao}
       margins={margins}
       nameDetail={referenceName(referencias, formatValue)}
       onToggleSeries={toggle}

@@ -11,6 +11,7 @@ import {
   pathTooltip,
   truncateToWidth,
   useChartMetrics,
+  useLegendReveal,
   useFit,
   CHART_MIN_PLOT,
   legendRoom,
@@ -21,6 +22,7 @@ import {
   type ChartHoveredNode,
   type ChartLegendAlign,
   type ChartLegendPosition,
+  type MarkVisibility,
   type ChartCardProps,
   type ChartRootProps,
 } from '../core';
@@ -72,6 +74,11 @@ export interface ChartTreemapProps extends Omit<ChartRootProps, 'hidden'>, Chart
   /** Cores das series sem cor propria: lista em rotacao ou `{ base }`, que gera os tons. Vence o `accent`. */
   palette?: ChartPalette;
   showDataLabels?: boolean;
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é `visible`. Em
+   * `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, o desenho ocupa o lugar.
+   */
+  showLegend?: MarkVisibility;
   /** Botao "Ver como tabela". Sem a prop, vale o do `ChartsProvider`, ligado por padrao. */
   showTableToggle?: boolean;
   /**
@@ -105,13 +112,21 @@ export function ChartTreemap({
   onMarkClick,
   palette,
   showDataLabels = true,
+  showLegend = 'visible',
   showTableToggle,
   showTooltip = true,
   title,
   ...root
 }: ChartTreemapProps) {
   const { font, height: alturaMedida, ref, width } = useChartMetrics();
-  const { fillHeight, value: alturaDoDesenho } = chartHeight(height, alturaMedida);
+  const { fillHeight, value: alturaBase } = chartHeight(height, alturaMedida);
+  const revelacao = useLegendReveal({
+    fillHeight,
+    hasLegend: true,
+    position: legend,
+    showLegend,
+  });
+  const alturaDoDesenho = alturaBase + revelacao.extraHeight;
   const { isHidden, toggle } = useSeriesToggle({
     defaultHidden,
     hidden,
@@ -147,7 +162,8 @@ export function ChartTreemap({
 
   const [emFoco, setEmFoco] = useState<(typeof retangulos)[number] | null>(null);
   // A folha guardada deixa de existir quando o mapa e remontado; sem conferir, o balao falaria de um no que saiu.
-  const foco = emFoco && retangulos.includes(emFoco) ? emFoco : null;
+  // Na passagem da legenda o mapa e remontado a cada quadro, e o no a reencontra.
+  const foco = retangulos.find((folha) => (revelacao.active ? folha.data === emFoco?.data : folha === emFoco)) ?? null;
 
   function focar(folha: (typeof retangulos)[number] | null) {
     setEmFoco(folha);
@@ -189,12 +205,17 @@ export function ChartTreemap({
       }));
 
   const medido = width > 0 && alturaDoDesenho > 0;
-  const espacoDaLegenda = legendRoom(entradasDaLegenda, legend, font, width, fillHeight);
+  const espacoDaLegenda = revelacao.room(
+    legendRoom(entradasDaLegenda, revelacao.position, font, width, fillHeight),
+    width,
+  );
   const removed = useFit(
     medido ? (['legend'] as const) : [],
-    (partes, legendaEstava) =>
-      plotRoom({ height: alturaDoDesenho, width }, espacoDaLegenda, legendaEstava, !partes.has('legend')),
+    (partes, parteDaLegenda) =>
+      plotRoom({ height: alturaBase, width }, espacoDaLegenda, parteDaLegenda, !partes.has('legend')),
     CHART_MIN_PLOT,
+    undefined,
+    revelacao.progress,
   );
 
   return (
@@ -207,7 +228,8 @@ export function ChartTreemap({
       height={alturaDoDesenho}
       legend={entradasDaLegenda}
       legendAlign={legendAlign}
-      legendPosition={removed.has('legend') ? 'none' : legend}
+      legendPosition={removed.has('legend') ? 'none' : revelacao.position}
+      legendReveal={revelacao}
       onToggleSeries={intentLabels ? undefined : toggle}
       root={root}
       showTableToggle={showTableToggle}
@@ -238,7 +260,10 @@ export function ChartTreemap({
           const cor = corDa(folha);
 
           return (
-            <g className={styles.cell} key={`${folha.data.label}-${folha.x0}-${folha.y0}`}>
+            <g
+              className={styles.cell} // Na passagem da legenda a posicao muda a cada quadro: a chave por ela tiraria o foco do retangulo.
+              key={revelacao.active ? `${indice}-${folha.data.label}` : `${folha.data.label}-${folha.x0}-${folha.y0}`}
+            >
               <rect
                 aria-label={descricao}
                 {...marcas.markProps({ column: indice, row: 0 }, styles.tile)}

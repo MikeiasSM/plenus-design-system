@@ -1,5 +1,5 @@
 import { labelFontOf } from '../core';
-import { layoutGauge, type GaugeLayoutInput } from './gaugeLayout';
+import { gaugeBlocks, layoutGauge, type GaugeLayoutInput } from './gaugeLayout';
 
 const half = Math.PI / 2;
 
@@ -65,5 +65,33 @@ describe('layoutGauge', () => {
     const tight = layoutGauge(input({ compact: true, height: 96, thickness: 8, width: 140 }));
 
     expect(tight.center.value!.size).toBeLessThan(roomy.center.value!.size);
+  });
+});
+
+describe('gaugeBlocks', () => {
+  const points = (path: string) =>
+    [...path.matchAll(/[ML](-?[\d.e-]+),(-?[\d.e-]+)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+  const blocks = (angles: number[], gap: number) =>
+    gaugeBlocks({ angles, cornerRadius: 0, gap, innerRadius: 80, outerRadius: 100 });
+
+  it('deixa vão de largura constante ao longo da espessura', () => {
+    const [left, right] = blocks([-half, 0, half], 6);
+    const edge = (path: string, side: number) =>
+      points(path)
+        .map(([x]) => x)
+        .filter((x) => Math.sign(x) === side && Math.abs(x) < 10);
+
+    edge(left, -1).forEach((x) => expect(x).toBeCloseTo(-3, 1));
+    edge(right, 1).forEach((x) => expect(x).toBeCloseTo(3, 1));
+    expect(edge(left, -1).length).toBeGreaterThan(0);
+    expect(edge(right, 1).length).toBeGreaterThan(0);
+  });
+
+  it('mantém o trecho estreito, sem sumir nem inverter', () => {
+    const [, narrow] = blocks([-half, 0, 0.02, half], 12);
+    const xs = points(narrow).map(([x]) => x);
+
+    expect(narrow).not.toMatch(/NaN/);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(0.5);
   });
 });

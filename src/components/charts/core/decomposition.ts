@@ -121,10 +121,11 @@ export function legendRoom(
 export function plotRoom(
   measured: ChartPlot,
   legend: ChartPlot,
-  legendWasShown: boolean,
+  /** Quanto da legenda estava na tela: de 0 a 1, ou sim e não. */
+  legendWasShown: boolean | number,
   legendKept: boolean,
 ): ChartPlot {
-  const own = legendWasShown ? 1 : 0;
+  const own = Number(legendWasShown);
   const kept = legendKept ? 1 : 0;
 
   return {
@@ -134,20 +135,31 @@ export function plotRoom(
 }
 
 /**
- * As partes retiradas pela medida, na ordem da familia. `measure` recebe o que ja saiu e se a legenda estava na tela na
- * ultima pintura, porque a medida do desenho ja descontou a que estava la, e devolve a area que sobra as marcas.
+ * As partes retiradas pela medida, na ordem da familia. `measure` recebe o que ja saiu e quanto da legenda estava na
+ * tela na ultima pintura, porque a medida do desenho ja descontou o que estava la, e devolve a area que sobra as marcas.
+ * Com a legenda `onHover` em passagem, a decisao anterior se mantem: a medida chega um quadro atrasada.
  */
 export function useFit<Part extends string>(
   order: readonly Part[],
-  measure: (removed: ReadonlySet<Part>, legendWasShown: boolean) => ChartPlot,
+  measure: (removed: ReadonlySet<Part>, legendShare: number) => ChartPlot,
   minimum: ChartPlot,
   lastResort?: Part,
+  progress = 1,
 ) {
-  const legendShown = useRef(true);
-  const removed = removedParts(order, (parts) => measure(parts, legendShown.current), minimum, lastResort);
+  const last = useRef<{ progress: number; removed?: ReadonlySet<Part>; share: number }>({ progress, share: progress });
+  const moving = (progress > 0 && progress < 1) || progress !== last.current.progress;
+  const removed =
+    moving && last.current.removed
+      ? last.current.removed
+      : removedParts(order, (parts) => measure(parts, last.current.share), minimum, lastResort);
 
   useLayoutEffect(() => {
-    legendShown.current = !removed.has('legend' as Part);
+    last.current = {
+      progress,
+      // Sem nada a decidir ainda, como antes da primeira medida, não há decisão a manter.
+      removed: order.length > 0 ? removed : undefined,
+      share: removed.has('legend' as Part) ? 0 : progress,
+    };
   });
 
   return removed;

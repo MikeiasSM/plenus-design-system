@@ -5,6 +5,7 @@ import {
   formatCurrency,
   type ChartHoveredNode,
   type ChartLegendAlign,
+  type MarkVisibility,
   type ChartLegendPosition,
   type ChartTreemapNode,
 } from '@plenustech/design-system';
@@ -18,6 +19,7 @@ import {
   accentDa,
   formatarCompacto,
   FORMATOS,
+  VISIBILIDADES,
 } from '../dadosDosGraficos';
 import { DecomposicaoDoTreemap } from '../estrutura/decomposicao';
 
@@ -57,6 +59,7 @@ const playground = definirPlayground({
     showDataLabels: true,
     legend: 'bottom',
     legendAlign: 'center',
+    showLegend: 'visible',
     accent: 'nenhuma',
     formatValue: 'compacto',
     formatTooltipValue: 'igual',
@@ -68,6 +71,7 @@ const playground = definirPlayground({
     { tipo: 'numero', nome: 'gap', min: 0, max: 16 },
     { tipo: 'booleano', nome: 'showDataLabels' },
     { tipo: 'opcoes', nome: 'legend', opcoes: ['top', 'right', 'bottom', 'left', 'none'] },
+    { tipo: 'opcoes', nome: 'showLegend', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
     { tipo: 'opcoes', nome: 'accent', opcoes: OPCOES_DE_ACCENT },
     { tipo: 'opcoes', nome: 'formatValue', opcoes: Object.keys(FORMATOS) },
@@ -83,6 +87,7 @@ const playground = definirPlayground({
         intentLabels={valores.intentLabels ? NOMES_DAS_MARGENS : undefined}
         legend={valores.legend as ChartLegendPosition}
         legendAlign={valores.legendAlign as ChartLegendAlign}
+        showLegend={valores.showLegend as MarkVisibility}
         nodes={valores.dados === 'margem' ? PRODUTOS_POR_MARGEM : DESPESAS}
         onHiddenChange={(ocultos) => registrar(`onHiddenChange: [${ocultos.join(', ')}]`)}
         onHover={(caminho) => registrar(`onHover: ${caminho ? caminho.map((nivel) => nivel.label).join(' › ') : null}`)}
@@ -100,6 +105,7 @@ const playground = definirPlayground({
       ['showDataLabels', valores.showDataLabels, true],
       ['legend', valores.legend, 'bottom'],
       ['legendAlign', valores.legendAlign, 'center'],
+      ['showLegend', valores.showLegend, 'visible'],
       ['accent', accentDa(valores.accent)],
       ['formatValue', expr(FORMATOS[valores.formatValue].codigo)],
       ['formatTooltipValue', FORMATOS[valores.formatTooltipValue] && expr(FORMATOS[valores.formatTooltipValue].codigo)],
@@ -446,6 +452,13 @@ export const pagina: Pagina = {
       tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
       padrao: "'bottom'",
       descricao: 'Posição da legenda.',
+    },
+    {
+      nome: 'showLegend',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible'",
+      descricao:
+        'Quando a legenda aparece. Escondida, não reserva lugar: o desenho o ocupa. Em onHover, revela com o ponteiro ou o foco no gráfico, sem mudar a altura da figura. legend="none" vence.',
     },
     {
       nome: 'legendAlign',

@@ -4,6 +4,7 @@ import {
   CartesianFrame,
   seriesInScale,
   useCartesianLayout,
+  useLegendReveal,
   chartHeight,
   useChartMetrics,
   useMarkNavigation,
@@ -15,6 +16,7 @@ import {
   type ChartHeight,
   type ChartLegendAlign,
   type ChartLegendPosition,
+  type MarkVisibility,
   type ChartCardProps,
   type ChartRootProps,
 } from '../core';
@@ -75,6 +77,11 @@ export interface ChartScatterProps extends Omit<ChartRootProps, 'hidden'>, Chart
   /** Cores das series sem cor propria: lista em rotacao ou `{ base }`, que gera os tons. Vence o `accent`. */
   palette?: ChartPalette;
   series: readonly ChartScatterSeries[];
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é `visible`. Em
+   * `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, o desenho ocupa o lugar.
+   */
+  showLegend?: MarkVisibility;
   /** Botao "Ver como tabela". Sem a prop, vale o do `ChartsProvider`, ligado por padrao. */
   showTableToggle?: boolean;
   /** Balao com o detalhe do que esta sob o ponteiro. Desligue para nao mostrar nada alem do `<title>` nativo. */
@@ -127,6 +134,7 @@ export function ChartScatter({
   onMarkClick,
   palette,
   series,
+  showLegend = 'visible',
   showTableToggle,
   showTooltip = true,
   title,
@@ -142,7 +150,14 @@ export function ChartScatter({
   ...root
 }: ChartScatterProps) {
   const { font, height: alturaMedida, ref, width } = useChartMetrics();
-  const { fillHeight, value: alturaDoDesenho } = chartHeight(height, alturaMedida);
+  const { fillHeight, value: alturaBase } = chartHeight(height, alturaMedida);
+  const revelacao = useLegendReveal({
+    fillHeight,
+    hasLegend: series.length > 1,
+    position: legend,
+    showLegend,
+  });
+  const alturaDoDesenho = alturaBase + revelacao.extraHeight;
   const { isHidden, isOutOfScale, toggle } = useSeriesToggle({
     defaultHidden,
     hidden,
@@ -206,7 +221,13 @@ export function ChartScatter({
   }));
 
   const { axisReveal, margins, plot, removed, rotation } = useCartesianLayout({
-    decomposition: { fillHeight, legend: entradasDaLegenda, legendPosition: legend, valueAxes: ['yRight', 'y', 'x'] },
+    decomposition: {
+      fillHeight,
+      legend: entradasDaLegenda,
+      legendPosition: revelacao.position,
+      reveal: revelacao,
+      valueAxes: ['yRight', 'y', 'x'],
+    },
     axisTitles: { x: xAxisTitle, y: yAxisTitle, yRight: yAxisRightTitle },
     bottomLabels: rotulosX,
     font,
@@ -311,7 +332,8 @@ export function ChartScatter({
       height={alturaDoDesenho}
       legend={entradasDaLegenda}
       legendAlign={legendAlign}
-      legendPosition={legend}
+      legendPosition={revelacao.position}
+      legendReveal={revelacao}
       margins={margins}
       onToggleSeries={toggle}
       plot={plot}

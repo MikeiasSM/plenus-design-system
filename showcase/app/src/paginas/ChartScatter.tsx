@@ -3,6 +3,7 @@ import {
   formatPercent,
   type AxisVisibility,
   type ChartLegendAlign,
+  type MarkVisibility,
   type ChartLegendPosition,
   type ChartScatterSeries,
 } from '@plenustech/design-system';
@@ -62,6 +63,7 @@ const playground = definirPlayground({
     includeZero: 'true',
     legend: 'bottom',
     legendAlign: 'center',
+    showLegend: 'visible',
     xAxis: 'visible',
     yAxis: 'visible',
     accent: 'nenhuma',
@@ -71,6 +73,7 @@ const playground = definirPlayground({
     { tipo: 'booleano', nome: 'tamanhoPorZ' },
     { tipo: 'opcoes', nome: 'includeZero', opcoes: Object.keys(ZEROS) },
     { tipo: 'opcoes', nome: 'legend', opcoes: ['top', 'right', 'bottom', 'left', 'none'] },
+    { tipo: 'opcoes', nome: 'showLegend', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
     { tipo: 'opcoes', nome: 'xAxis', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'yAxis', opcoes: VISIBILIDADES },
@@ -86,6 +89,7 @@ const playground = definirPlayground({
         includeZero={ZEROS[valores.includeZero as keyof typeof ZEROS]}
         legend={valores.legend as ChartLegendPosition}
         legendAlign={valores.legendAlign as ChartLegendAlign}
+        showLegend={valores.showLegend as MarkVisibility}
         onHiddenChange={(ocultas) => registrar(`onHiddenChange: [${ocultas.join(', ')}]`)}
         series={valores.tamanhoPorZ ? CLIENTES : semZ(CLIENTES)}
         title={valores.title}
@@ -101,6 +105,7 @@ const playground = definirPlayground({
       ['includeZero', ZEROS[valores.includeZero as keyof typeof ZEROS], true],
       ['legend', valores.legend, 'bottom'],
       ['legendAlign', valores.legendAlign, 'center'],
+      ['showLegend', valores.showLegend, 'visible'],
       ['xAxis', valores.xAxis, 'visible'],
       ['yAxis', valores.yAxis, 'visible'],
       ['accent', accentDa(valores.accent)],
@@ -424,6 +429,13 @@ export const pagina: Pagina = {
       tipo: "'top' | 'bottom' | 'left' | 'right' | 'none'",
       padrao: "'bottom'",
       descricao: 'Posição da legenda, que aparece a partir de duas séries.',
+    },
+    {
+      nome: 'showLegend',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible'",
+      descricao:
+        'Quando a legenda aparece. Escondida, não reserva lugar: o desenho o ocupa. Em onHover, revela com o ponteiro ou o foco no gráfico, sem mudar a altura da figura. legend="none" vence.',
     },
     {
       nome: 'legendAlign',

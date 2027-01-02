@@ -20,6 +20,7 @@ import {
   isDevelopment,
   stackByAxis,
   useCartesianLayout,
+  useLegendReveal,
   chartHeight,
   roundedBarPath,
   useChartMetrics,
@@ -112,6 +113,11 @@ export interface ChartBarProps extends Omit<ChartRootProps, 'hidden'>, ChartCard
    * so os da serie da barra sob o ponteiro, ou o total da pilha sob ele.
    */
   showDataLabels?: MarkVisibility;
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é `visible`. Em
+   * `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, o desenho ocupa o lugar.
+   */
+  showLegend?: MarkVisibility;
   /** Botao "Ver como tabela". Sem a prop, vale o do `ChartsProvider`, ligado por padrao. */
   showTableToggle?: boolean;
   /** Balao com o detalhe do que esta sob o ponteiro. Desligue para montar o proprio `ChartTooltip` pela costura. */
@@ -154,6 +160,7 @@ export function ChartBar({
   references,
   series,
   showDataLabels = 'hidden',
+  showLegend = 'visible',
   showTableToggle,
   showTooltip = true,
   stacked = false,
@@ -167,7 +174,16 @@ export function ChartBar({
   ...root
 }: ChartBarProps) {
   const { font, height: alturaMedida, radius: raioDoCanto, ref, width } = useChartMetrics();
-  const { fillHeight, value: alturaDoDesenho } = chartHeight(height, alturaMedida);
+  const { fillHeight, value: alturaBase } = chartHeight(height, alturaMedida);
+  // Barras horizontais consomem a largura: a legenda ao lado espremeria o desenho.
+  const posicaoDaLegenda = orientation !== 'vertical' && (legend === 'left' || legend === 'right') ? 'bottom' : legend;
+  const revelacao = useLegendReveal({
+    fillHeight,
+    hasLegend: series.length + validReferences(references).length > 1,
+    position: posicaoDaLegenda,
+    showLegend,
+  });
+  const alturaDoDesenho = alturaBase + revelacao.extraHeight;
   const { isHidden, isOutOfScale, toggle } = useSeriesToggle({
     defaultHidden,
     hidden,
@@ -250,9 +266,6 @@ export function ChartBar({
   );
   const [dominioEsquerda, dominioDireita] = dominios;
 
-  // Barras horizontais consomem a largura: a legenda ao lado espremeria o desenho.
-  const posicaoDaLegenda = !vertical && (legend === 'left' || legend === 'right') ? 'bottom' : legend;
-
   const comprimentoDoEixoDeValor = vertical ? alturaDoDesenho : width;
   const rotulosEsquerda = valueLabelsFor(dominioEsquerda, comprimentoDoEixoDeValor, formatValue, minTickStep);
   const rotulosDireita = valueLabelsFor(dominioDireita, comprimentoDoEixoDeValor, formatarDireita, passoDireito);
@@ -294,7 +307,8 @@ export function ChartBar({
     decomposition: {
       fillHeight,
       legend: entradasDaLegenda,
-      legendPosition: posicaoDaLegenda,
+      legendPosition: revelacao.position,
+      reveal: revelacao,
       valueAxes: vertical ? ['yRight', 'y'] : ['x'],
     },
     bottomBand: vertical,
@@ -472,7 +486,8 @@ export function ChartBar({
       height={alturaDoDesenho}
       legend={entradasDaLegenda}
       legendAlign={legendAlign}
-      legendPosition={posicaoDaLegenda}
+      legendPosition={revelacao.position}
+      legendReveal={revelacao}
       margins={margins}
       nameDetail={referenceName(referencias, formatValue)}
       onToggleSeries={toggle}

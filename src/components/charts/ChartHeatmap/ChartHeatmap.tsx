@@ -18,6 +18,7 @@ import {
   measureLabel,
   useCartesianLayout,
   useChartMetrics,
+  useLegendReveal,
   useSeriesToggle,
   type AxisLabelAngle,
   type AxisPosition,
@@ -66,6 +67,11 @@ export interface ChartHeatmapProps extends ChartRootProps, ChartCardProps {
   onHover?: (cell: ChartHeatmapCell | null) => void;
   /** Torna as celulas botoes, percorridos pelas setas. */
   onMarkClick?: (cell: ChartHeatmapCell) => void;
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é `visible`. Em
+   * `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, o desenho ocupa o lugar.
+   */
+  showLegend?: MarkVisibility;
   /** Botao "Ver como tabela". Sem a prop, vale o do `ChartsProvider`, ligado por padrao. */
   showTableToggle?: boolean;
   showTooltip?: boolean;
@@ -183,6 +189,7 @@ export function ChartHeatmap({
   noDataStyle = 'hatch',
   onHover,
   onMarkClick,
+  showLegend = 'visible',
   showTableToggle,
   showTooltip = true,
   showValues = 'visible',
@@ -197,7 +204,9 @@ export function ChartHeatmap({
   ...root
 }: ChartHeatmapProps) {
   const { font, height: alturaMedida, radius, ref, width } = useChartMetrics();
-  const { fillHeight, value: alturaDoDesenho } = chartHeight(height, alturaMedida);
+  const { fillHeight, value: alturaBase } = chartHeight(height, alturaMedida);
+  const revelacao = useLegendReveal({ fillHeight, hasLegend: true, position: legend, showLegend });
+  const alturaDoDesenho = alturaBase + revelacao.extraHeight;
   const [emFoco, setEmFoco] = useState<Position | null>(null);
   const [ancora, setAncora] = useState<{ x: number; y: number }>();
   const [parada, setParada] = useState<Position>({ column: 0, row: 0 });
@@ -268,8 +277,9 @@ export function ChartHeatmap({
     ...opcoesDoLayout,
     decomposition: {
       fillHeight,
-      legendPosition: legend,
-      legendRoom: colorLegendRoom(legend, fillHeight),
+      legendPosition: revelacao.position,
+      legendRoom: colorLegendRoom(revelacao.position, fillHeight),
+      reveal: revelacao,
       minPlot: {
         height: Math.min(CHART_MIN_PLOT.height, linhas.length * DENSE_CELL_SIZE),
         width: Math.min(CHART_MIN_PLOT.width, colunas.length * DENSE_CELL_SIZE),
@@ -283,6 +293,18 @@ export function ChartHeatmap({
     ? Math.min(plot.width / Math.max(colunas.length, 1), plot.height / Math.max(linhas.length, 1))
     : undefined;
   const area = lado === undefined ? plot : { height: lado * linhas.length, width: lado * colunas.length };
+  // Celulas quadradas: o desenho tem a altura do conteudo com a legenda a vista, para a figura nao mudar de tamanho.
+  let alturaDoQuadriculado = margins.top + area.height + margins.bottom;
+
+  if (lado !== undefined && revelacao.active && revelacao.size) {
+    const aoLado = revelacao.position === 'right';
+    const recuo = aoLado ? (1 - revelacao.progress) * (revelacao.size.width + revelacao.size.gap) : 0;
+    const conteudo = Math.min(
+      ((plot.width - recuo) / Math.max(colunas.length, 1)) * linhas.length,
+      plot.height - revelacao.extraHeight,
+    );
+    alturaDoQuadriculado = margins.top + conteudo + revelacao.extraHeight + margins.bottom;
+  }
   const escalaX = bandScale({ domain: colunas, padding: 0, range: [0, area.width] });
   const escalaY = bandScale({ domain: linhas, padding: 0, range: [0, area.height] });
   const vao = Math.min(escalaX.bandwidth(), escalaY.bandwidth()) < DENSE_CELL_SIZE ? DENSE_CELL_GAP : CELL_GAP;
@@ -411,9 +433,10 @@ export function ChartHeatmap({
       empty={colunas.length === 0 || linhas.length === 0}
       emptyMessage={emptyMessage}
       fillHeight={fillHeight}
-      height={lado === undefined ? alturaDoDesenho : margins.top + area.height + margins.bottom}
+      height={lado === undefined ? alturaDoDesenho : alturaDoQuadriculado}
       legendContent={legenda}
-      legendPosition={legend}
+      legendPosition={revelacao.position}
+      legendReveal={revelacao}
       margins={margins}
       plot={area}
       removed={removed}

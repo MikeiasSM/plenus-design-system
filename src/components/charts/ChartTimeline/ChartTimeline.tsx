@@ -33,6 +33,9 @@ import {
   type ChartRootProps,
   type CornerRadii,
   type LabelFont,
+  useLegendReveal,
+  LegendSlot,
+  type MarkVisibility,
 } from '../core';
 import {
   INTENT_TOKENS,
@@ -209,6 +212,11 @@ export interface ChartTimelineProps extends Omit<ChartRootProps, 'hidden'> {
   showGrid?: boolean;
   showProgress?: boolean;
   showSegmentLabels?: ChartTimelineSegmentLabels;
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é `visible`. Em
+   * `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, a altura da figura é a mesma.
+   */
+  showLegend?: MarkVisibility;
   /** Botao "Ver como tabela". Sem a prop, vale o do `ChartsProvider`, ligado por padrao. */
   showTableToggle?: boolean;
   showTooltip?: boolean;
@@ -352,6 +360,7 @@ export function ChartTimeline({
   showGrid = true,
   showProgress = true,
   showSegmentLabels = 'auto',
+  showLegend = 'visible',
   showTableToggle: showTableToggleProp,
   showTooltip = true,
   states,
@@ -518,6 +527,7 @@ export function ChartTimeline({
   const svgHeight = rowsBottom + BOTTOM_ROOM + (axisOnTop ? 0 : axisHeight);
   const sized = height !== undefined;
   const fillHeight = height === 'fill';
+  const revelacao = useLegendReveal({ fillHeight, hasLegend: series.length >= 2, position: legend, showLegend });
   // Com altura, o eixo sai do desenho das linhas e fica fixo enquanto elas rolam na vertical.
   const fixedAxis = sized && xAxis !== 'hidden';
   const rowsViewTop = fixedAxis && axisOnTop ? axisHeight : 0;
@@ -1119,7 +1129,7 @@ export function ChartTimeline({
   const body = (
     <div
       className={`${styles.body} ${sized ? styles.bodySized : ''}`}
-      style={typeof height === 'number' ? { height } : undefined}
+      style={typeof height === 'number' ? { height: height + revelacao.extraHeight } : undefined}
     >
       <TimelineLabels
         className={labelsClass}
@@ -1198,7 +1208,7 @@ export function ChartTimeline({
   }
 
   const hatchedSeries = new Set((bands ?? []).map((band) => band.series));
-  const legendView = legend !== 'none' && series.length >= 2 && (
+  const legendView = revelacao.position !== 'none' && series.length >= 2 && (
     <ChartLegend
       align={legendAlign}
       entries={series.map((entry, index) => ({
@@ -1211,10 +1221,15 @@ export function ChartTimeline({
       position={legend}
     />
   );
-  const { figureProps, titleClassName } = chartRoot(root, {
-    figure: `${styles.figure} ${chartStyles.figure} ${fillHeight ? chartStyles.figureFill : ''}`,
-    title: `${styles.title} ${chartStyles.title}`,
-  });
+  const { figureProps, titleClassName } = chartRoot(
+    root,
+    {
+      figure: `${styles.figure} ${chartStyles.figure} ${fillHeight ? chartStyles.figureFill : ''}`,
+      title: `${styles.title} ${chartStyles.title}`,
+    },
+    revelacao.figureProps,
+  );
+  const placedLegend = <LegendSlot reveal={revelacao}>{legendView}</LegendSlot>;
 
   return (
     <figure {...figureProps}>
@@ -1241,9 +1256,14 @@ export function ChartTimeline({
         </span>
       )}
 
-      {legend === 'top' && legendView}
+      {legend === 'top' && placedLegend}
 
-      <div className={`${styles.plot} ${fillHeight ? styles.plotFill : ''}`} ref={outer.ref}>
+      <div
+        className={`${styles.plot} ${fillHeight ? styles.plotFill : ''}`}
+        ref={outer.ref}
+        // Sem altura imposta as linhas nao crescem: o lugar da legenda fica vazio, e a figura nao muda de tamanho.
+        style={height === undefined && revelacao.extraHeight ? { paddingBottom: revelacao.extraHeight } : undefined}
+      >
         {empty ? (
           <div className={styles.empty}>
             <EmptyState icon={<IconChartBar />} size="sm" title={emptyMessage} />
@@ -1260,7 +1280,7 @@ export function ChartTimeline({
         )}
       </div>
 
-      {legend === 'bottom' && legendView}
+      {legend === 'bottom' && placedLegend}
     </figure>
   );
 }

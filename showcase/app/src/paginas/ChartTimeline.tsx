@@ -9,6 +9,7 @@ import {
   IconChevronRight,
   type AxisVisibility,
   type ChartLegendAlign,
+  type MarkVisibility,
   type ChartTimelineBand,
   type ChartTimelineDensity,
   type ChartTimelineLabelAlign,
@@ -565,6 +566,7 @@ const playground = definirPlayground({
     collapsibleGroups: true,
     legend: 'top',
     legendAlign: 'left',
+    showLegend: 'visible',
     showTooltip: true,
     highlightOnHover: false,
     onMarkClick: true,
@@ -588,6 +590,7 @@ const playground = definirPlayground({
     { tipo: 'numero', nome: 'rowGap', min: 0, max: 12 },
     { tipo: 'booleano', nome: 'collapsibleGroups' },
     { tipo: 'opcoes', nome: 'legend', opcoes: ['top', 'bottom', 'none'] },
+    { tipo: 'opcoes', nome: 'showLegend', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
     { tipo: 'booleano', nome: 'showTooltip' },
     { tipo: 'booleano', nome: 'highlightOnHover' },
@@ -610,6 +613,7 @@ const playground = definirPlayground({
           key={valores.conjunto}
           legend={valores.legend as 'top' | 'bottom' | 'none'}
           legendAlign={valores.legendAlign as ChartLegendAlign}
+          showLegend={valores.showLegend as MarkVisibility}
           mergeConsecutive={valores.mergeConsecutive}
           onCollapsedGroupsChange={(grupos) => registrar(`onCollapsedGroupsChange: [${grupos.join(', ')}]`)}
           onHiddenChange={(ocultas) => registrar(`onHiddenChange: [${ocultas.join(', ')}]`)}
@@ -660,6 +664,7 @@ const playground = definirPlayground({
       ['collapsibleGroups', valores.collapsibleGroups, true],
       ['legend', valores.legend, 'top'],
       ['legendAlign', valores.legendAlign, 'left'],
+      ['showLegend', valores.showLegend, 'visible'],
       ['showTooltip', valores.showTooltip, true],
       ['highlightOnHover', valores.highlightOnHover, false],
       ['onMarkClick', valores.onMarkClick ? expr('abrirDetalhe') : undefined],
@@ -1490,6 +1495,13 @@ const dias = jornadaDoMes(mes);
       tipo: "'top' | 'bottom' | 'none'",
       padrao: "'top'",
       descricao: 'Posição da legenda, que aparece a partir de duas séries.',
+    },
+    {
+      nome: 'showLegend',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible'",
+      descricao:
+        'Quando a legenda aparece. Escondida, não reserva lugar. Em onHover, revela com o ponteiro ou o foco no gráfico, sem mudar a altura da figura; sem height, o lugar dela fica vazio abaixo das linhas. legend="none" vence.',
     },
     { nome: 'legendAlign', tipo: "'left' | 'center' | 'right'", padrao: "'left'", descricao: 'Apoio da legenda.' },
     { nome: 'hidden', tipo: 'readonly string[]', descricao: 'Séries ocultas, pelo rótulo, no modo controlado.' },

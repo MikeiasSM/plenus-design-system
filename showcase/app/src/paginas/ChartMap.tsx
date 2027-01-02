@@ -7,6 +7,7 @@ import {
   formatPercent,
   Skeleton,
   type ChartLegendAlign,
+  type MarkVisibility,
   type ChartColorScale,
   type ChartMapFeature,
   type ChartMapFeatureCollection,
@@ -376,6 +377,7 @@ const playground = definirPlayground({
     focus: 'Brasil',
     legend: 'bottom',
     legendAlign: 'center',
+    showLegend: 'visible',
     height: 440,
     showTableToggle: true,
     accent: 'nenhuma',
@@ -395,6 +397,7 @@ const playground = definirPlayground({
     { tipo: 'booleano', nome: 'onMarkClick' },
     { tipo: 'opcoes', nome: 'focus', opcoes: ['Brasil', ...REGIOES] },
     { tipo: 'opcoes', nome: 'legend', opcoes: ['bottom', 'right', 'top', 'none'] },
+    { tipo: 'opcoes', nome: 'showLegend', opcoes: VISIBILIDADES },
     { tipo: 'opcoes', nome: 'legendAlign', opcoes: ['left', 'center', 'right'] },
     { tipo: 'numero', nome: 'height', min: 240, max: 640, passo: 20 },
     { tipo: 'booleano', nome: 'showTableToggle' },
@@ -424,6 +427,7 @@ const playground = definirPlayground({
             height: valores.height,
             legend: valores.legend as ChartMapLegendPosition,
             legendAlign: valores.legendAlign as ChartLegendAlign,
+            showLegend: valores.showLegend as MarkVisibility,
             markers: comMarcadores ? CAPITAIS : undefined,
             markerValueLabel: 'Clientes',
             noDataStyle: valores.noDataStyle as 'hatch' | 'neutral',
@@ -486,6 +490,7 @@ const playground = definirPlayground({
       ['showTableToggle', valores.showTableToggle, true],
       ['legend', valores.legend, 'bottom'],
       ['legendAlign', valores.legendAlign, 'center'],
+      ['showLegend', valores.showLegend, 'visible'],
       ['height', valores.height, 440],
     ];
 
@@ -1515,6 +1520,13 @@ const contexto = malhaDasUfs.features.filter((feicao) =>
       tipo: "'top' | 'bottom' | 'right' | 'none'",
       padrao: "'bottom'",
       descricao: "Abaixo de 640px, 'right' cai para 'bottom'.",
+    },
+    {
+      nome: 'showLegend',
+      tipo: "'visible' | 'hidden' | 'onHover'",
+      padrao: "'visible'",
+      descricao:
+        'Quando a legenda aparece. Escondida, não reserva lugar: o desenho o ocupa. Em onHover, revela com o ponteiro ou o foco no gráfico, sem mudar a altura da figura. legend="none" vence.',
     },
     {
       nome: 'legendAlign',

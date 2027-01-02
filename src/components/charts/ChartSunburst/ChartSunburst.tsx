@@ -16,6 +16,7 @@ import {
   ringDiameter,
   truncateToWidth,
   useChartMetrics,
+  useLegendReveal,
   useFit,
   CHART_MIN_RING,
   legendRoom,
@@ -29,6 +30,7 @@ import {
   type ChartHoverDetails,
   type ChartLegendAlign,
   type ChartLegendPosition,
+  type MarkVisibility,
   type ChartCardProps,
   type ChartRootProps,
 } from '../core';
@@ -74,6 +76,11 @@ export interface ChartSunburstProps extends Omit<ChartRootProps, 'hidden'>, Char
   /** Raio das pontas de cada arco. Sem valor, o token de raio pequeno. */
   sliceRadius?: number;
   showLabels?: boolean;
+  /**
+   * Quando a legenda aparece; o lado é de `legend`, e `legend="none"` a esconde sempre. O padrão é `visible`. Em
+   * `onHover`, com o ponteiro ou o foco no gráfico, e sempre à vista no toque; sem ela, o desenho ocupa o lugar.
+   */
+  showLegend?: MarkVisibility;
   /** Botao "Ver como tabela". Sem a prop, vale o do `ChartsProvider`, ligado por padrao. */
   showTableToggle?: boolean;
   /**
@@ -89,6 +96,8 @@ type Arco = HierarchyRectangularNode<ChartSunburstNode>;
 /** Arco menor que isso nao comporta rotulo nem conector legivel. */
 const ANGULO_MINIMO_DO_ROTULO = 0.18;
 const COMPRIMENTO_DO_CONECTOR = 14;
+/** O que a banda de um lado tem alem do texto: os dois trechos do conector e o afastamento. */
+const BANDA_FIXA = COMPRIMENTO_DO_CONECTOR * 2 + CHART_LABEL_OFFSET;
 /**
  * Rotulos de cada nivel da arvore declarada. Medir a banda antes de montar o
  * anel exige saber os rotulos antes, e o nivel mais profundo declarado e o
@@ -139,6 +148,7 @@ export function ChartSunburst({
   palette,
   ringGap = 2,
   showLabels = true,
+  showLegend = 'visible',
   showTableToggle,
   showTooltip = true,
   sliceRadius,
@@ -146,7 +156,14 @@ export function ChartSunburst({
   ...root
 }: ChartSunburstProps) {
   const { font, height: alturaMedida, radius: raioDoCanto, ref, width } = useChartMetrics();
-  const { fillHeight, value: alturaDoDesenho } = chartHeight(height, alturaMedida);
+  const { fillHeight, value: alturaBase } = chartHeight(height, alturaMedida);
+  const revelacao = useLegendReveal({
+    fillHeight,
+    hasLegend: nodes.length > 0,
+    position: legend,
+    showLegend,
+  });
+  const alturaDoDesenho = alturaBase + revelacao.extraHeight;
   const { isHidden, toggle } = useSeriesToggle({
     defaultHidden,
     hidden,
@@ -183,20 +200,42 @@ export function ChartSunburst({
     hidden: isHidden(grupo.label),
     label: grupo.label,
   }));
-  const larguraDoRotulo = Math.min(widestLabel(rotulosExternos, font), width * CHART_LABEL_BAND);
-  const bandaDosRotulos = COMPRIMENTO_DO_CONECTOR * 2 + CHART_LABEL_OFFSET + larguraDoRotulo;
+  const maiorRotulo = widestLabel(rotulosExternos, font);
+  const larguraDoRotuloEm = (largura: number) => Math.min(maiorRotulo, largura * CHART_LABEL_BAND);
+  const bandaEm = (largura: number) => BANDA_FIXA + larguraDoRotuloEm(largura);
+  const larguraDoRotulo = larguraDoRotuloEm(width);
+  const bandaDosRotulos = bandaEm(width);
+  // Ao lado da legenda, a area da forma precisa caber o anel e as bandas dos rotulos, e a banda depende dela.
+  const larguraDaForma = showLabels
+    ? Math.min(
+        alturaDoDesenho + (BANDA_FIXA + maiorRotulo) * 2,
+        (alturaDoDesenho + BANDA_FIXA * 2) / (1 - CHART_LABEL_BAND * 2),
+      )
+    : alturaDoDesenho;
+  const lateral = revelacao.position === 'left' || revelacao.position === 'right';
   const medido = width > 0 && alturaDoDesenho > 0;
-  const espacoDaLegenda = legendRoom(entradasDaLegenda, legend, font, width, fillHeight);
+  const espacoDaLegenda = revelacao.room(
+    legendRoom(entradasDaLegenda, revelacao.position, font, width, fillHeight),
+    width,
+  );
   const removed = useFit(
     medido ? (['legend', 'labels'] as const) : [],
-    (partes, legendaEstava) => {
-      const area = plotRoom({ height: alturaDoDesenho, width }, espacoDaLegenda, legendaEstava, !partes.has('legend'));
-      const banda = showLabels && !partes.has('labels') ? bandaDosRotulos : 0;
+    (partes, parteDaLegenda) => {
+      const fica = !partes.has('legend');
+      const area = plotRoom({ height: alturaBase, width }, espacoDaLegenda, parteDaLegenda, fica);
+
+      if (fica && lateral && revelacao.bodyWidth > 0) {
+        area.width = Math.min(larguraDaForma, revelacao.bodyWidth - espacoDaLegenda.width);
+      }
+
+      const banda = showLabels && !partes.has('labels') ? bandaEm(area.width) : 0;
       const diametro = ringDiameter(Math.max(area.width - banda * 2, 0), area.height);
 
       return { height: diametro, width: diametro };
     },
     { height: CHART_MIN_RING, width: CHART_MIN_RING },
+    undefined,
+    revelacao.progress,
   );
   const comRotulos = showLabels && !removed.has('labels');
   const banda = comRotulos ? bandaDosRotulos : 0;
@@ -223,9 +262,9 @@ export function ChartSunburst({
   const profundidadeMaxima = arcos.reduce((maior, arco) => Math.max(maior, arco.depth), 0);
   const total = arcos.filter((arco) => arco.depth === 1).reduce((soma, arco) => soma + (arco.value ?? 0), 0);
 
-  // O arco guardado deixa de existir quando a arvore e remontada, num
-  // redimensionamento por exemplo. Sem conferir, o foco perdido apagaria tudo.
-  const foco = emFoco && arcos.includes(emFoco) ? emFoco : null;
+  // O arco guardado deixa de existir quando a arvore e remontada, num redimensionamento por exemplo. Sem conferir,
+  // o foco perdido apagaria tudo. Na passagem da legenda ela e remontada a cada quadro, e o no o reencontra.
+  const foco = arcos.find((arco) => (revelacao.active ? arco.data === emFoco?.data : arco === emFoco)) ?? null;
   const grupoEmFoco = foco?.ancestors().find((arco) => arco.depth === 1)?.data.label;
 
   /**
@@ -317,10 +356,12 @@ export function ChartSunburst({
       height={alturaDoDesenho}
       legend={entradasDaLegenda.map((entrada) => ({ ...entrada, active: entrada.label === grupoEmFoco }))}
       legendAlign={legendAlign}
-      legendPosition={removed.has('legend') ? 'none' : legend}
+      legendPosition={removed.has('legend') ? 'none' : revelacao.position}
+      legendReveal={revelacao}
       onHighlightSeries={realcarGrupo}
       onToggleSeries={alternarGrupo}
       root={root}
+      shapeWidth={larguraDaForma}
       showTableToggle={showTableToggle}
       table={<ChartTable {...treeTable(arvoreCompleta, formatValue, formatPercent)} title={title} />}
       swatch="dot"

@@ -8,6 +8,7 @@ import {
 } from './cartesianLayout';
 import type { ChartLegendEntry, ChartLegendPosition } from './ChartLegend';
 import { CHART_MIN_PLOT, legendRoom, plotRoom, useFit } from './decomposition';
+import type { LegendReveal } from './useLegendReveal';
 import { useTweenedNumbers } from './useTweenedNumbers';
 
 /** Ponteiro parado sobre o grafico ate os eixos `onHover` entrarem: so atravessar o grafico nao o faz encolher. */
@@ -39,6 +40,8 @@ export interface CartesianDecomposition {
   /** Menor area de marcas que cabe, quando o dado pede menos que o padrao, como a matriz de poucas linhas. */
   minPlot?: ChartPlot;
   legendPosition: ChartLegendPosition;
+  /** Legenda `onHover`: o desenho de altura fixa chega já somado a ela. */
+  reveal?: LegendReveal;
   /** Os eixos de valor, na ordem em que perdem os rotulos. No `ChartCombo`, o direito primeiro. */
   valueAxes: readonly CartesianAxisSide[];
 }
@@ -85,7 +88,8 @@ export function useCartesianLayout({ decomposition, ...options }: CartesianLayou
   useEffect(() => () => clearTimeout(relogio.current), []);
 
   const measured = options.width > 0 && options.height > 0;
-  const legend =
+  const { reveal } = decomposition;
+  const estimate =
     decomposition.legendRoom ??
     legendRoom(
       decomposition.legend,
@@ -95,24 +99,57 @@ export function useCartesianLayout({ decomposition, ...options }: CartesianLayou
       decomposition.fillHeight,
       MIN_LEGEND_ENTRIES,
     );
+  const legend = reveal ? reveal.room(estimate, options.width) : estimate;
+  const base = options.height - (reveal?.extraHeight ?? 0);
   const order: readonly CartesianPart[] = measured
     ? ['legend', 'titles', ...decomposition.valueAxes.map((side) => `labels:${side}` as const), 'axes']
     : [];
   const removed = useFit(
     order,
-    (parts, legendWasShown) => {
-      const room = plotRoom(options, legend, legendWasShown, !parts.has('legend'));
+    (parts, legendShare) => {
+      const room = plotRoom({ height: base, width: options.width }, legend, legendShare, !parts.has('legend'));
 
       return cartesianLayout({ ...withoutParts(options, parts), ...room, revealed: false }).plot;
     },
     decomposition.minPlot ?? CHART_MIN_PLOT,
     measured ? 'detail' : undefined,
+    reveal?.progress,
   );
 
   const effective = withoutParts(options, removed);
-  const recolhido = cartesianLayout({ ...effective, revealed: false });
-  const aberto = dinamico ? cartesianLayout({ ...effective, revealed: true }) : recolhido;
-  const margins = interpolar(recolhido.margins, aberto.margins, progresso);
+
+  /** Margens e rotacao numa das pontas da legenda, ja com os eixos revelados ou nao. */
+  function layoutAt(room: ChartPlot) {
+    const recolhido = cartesianLayout({ ...effective, ...room, revealed: false });
+    const aberto = dinamico ? cartesianLayout({ ...effective, ...room, revealed: true }) : recolhido;
+
+    return {
+      margins: interpolar(recolhido.margins, aberto.margins, progresso),
+      rotation: (revealed ? aberto : recolhido).rotation,
+    };
+  }
+
+  // Com a legenda em passagem, as margens caminham entre o layout com ela escondida e o com ela à vista.
+  const swing = reveal?.active && !removed.has('legend') && reveal.size ? reveal.size : null;
+  let layout = layoutAt({ height: options.height, width: options.width });
+
+  if (swing && reveal) {
+    const lateral = decomposition.legendPosition === 'left' || decomposition.legendPosition === 'right';
+    const taken = { height: lateral ? 0 : swing.height + swing.gap, width: lateral ? swing.width + swing.gap : 0 };
+    const hidden = {
+      height: options.height + reveal.progress * taken.height,
+      width: options.width + reveal.progress * taken.width,
+    };
+    const without = layoutAt(hidden);
+    const withLegend = layoutAt({ height: hidden.height - taken.height, width: hidden.width - taken.width });
+
+    layout = {
+      margins: interpolar(without.margins, withLegend.margins, reveal.progress),
+      rotation: (reveal.target === 1 ? withLegend : without).rotation,
+    };
+  }
+
+  const { margins } = layout;
 
   const axisReveal: AxisReveal = {
     onPointerEnter: () => {
@@ -136,6 +173,6 @@ export function useCartesianLayout({ decomposition, ...options }: CartesianLayou
       width: Math.max(options.width - margins.left - margins.right, 0),
     },
     removed,
-    rotation: (revealed ? aberto : recolhido).rotation,
+    rotation: layout.rotation,
   };
 }
